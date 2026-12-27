@@ -1,0 +1,361 @@
+/**
+ * Bubble Pop: bubbles float up the screen and she pops the ones Twinkle asks
+ * for. Three right ones finish each thing asked; five things make a round.
+ *
+ * A wrong bubble does not pop: it wobbles, says what it is, and the bubbles
+ * go quiet for a moment, so popping everything in sight gets nowhere fast.
+ */
+import { useRef, useState, type CSSProperties } from 'react'
+import { TopBar } from '../components/TopBar'
+import { COLORS } from '../data/shapes'
+import { yes } from '../games/phrases'
+import { POPS_EACH, faceKey, faceName, makePopRound, nextFace, type Face, type PopTarget } from '../games/pop'
+import { useAlive, useLater, useMount } from '../lib/hooks'
+import { buzz, sfx, unlockAudio } from '../lib/sfx'
+import { speak, voiceOn } from '../lib/speech'
+import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+
+type Props = {
+  onFinish: (result: RoundResult) => void
+  onHome: () => void
+}
+
+type Bubble = {
+  id: number
+  face: Face
+  right: boolean
+  /** Where it is, as a share of the field: across, and (when bubbles keep still) down. */
+  x: number
+  y: number
+  /** How long it stays. */
+  secs: number
+  tint: string
+  state: 'up' | 'popped' | 'no'
+}
+
+const GUIDE = 'pop'
+/** A new bubble this often, up to this many at once. */
+const SPAWN_MS = 780
+const MOST = 7
+/** After a wrong pop the bubbles go quiet for this long. */
+const QUIET_MS = 900
+/** This many wrong pops in a round, and it was popping whatever floats by: no stars for that. */
+const WILD = 6
+/** With no right pop: say it again, then light up the ones to pop. */
+const IDLE_MS = [9000, 9000, 12000]
+const TINTS = ['#bfe3ff', '#ffd3e4', '#d4f5bf', '#fff0ad', '#e2d5ff', '#c4f3ee']
+/** Where bubbles sit when the device asks for less movement: three rows of three. */
+const PLACES = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ x: 18 + (i % 3) * 32, y: 6 + Math.floor(i / 3) * 31 }))
+/** Dots as on a dice, in a 60 × 60 box. */
+const PIPS: Record<number, [number, number][]> = {
+  1: [[30, 30]],
+  2: [
+    [19, 19],
+    [41, 41],
+  ],
+  3: [
+    [17, 17],
+    [30, 30],
+    [43, 43],
+  ],
+  4: [
+    [19, 19],
+    [41, 19],
+    [19, 41],
+    [41, 41],
+  ],
+  5: [
+    [17, 17],
+    [43, 17],
+    [30, 30],
+    [17, 43],
+    [43, 43],
+  ],
+  6: [
+    [19, 15],
+    [41, 15],
+    [19, 30],
+    [41, 30],
+    [19, 45],
+    [41, 45],
+  ],
+}
+
+function FaceView({ face }: { face: Face }) {
+  if (face.kind === 'colour') return null
+  if (face.kind === 'text') {
+    return <span className={`bubble-text ${face.text.length > 1 ? 'long' : ''}`}>{face.text}</span>
+  }
+  return (
+    <svg className="bubble-dots" viewBox="0 0 60 60" aria-hidden="true">
+      {PIPS[face.count].map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r={6.2} />
+      ))}
+    </svg>
+  )
+}
+
+export function PopGame({ onFinish, onHome }: Props) {
+  const [round] = useState<PopTarget[]>(() => makePopRound(getState().games.pop.level, Math.random, voiceOn()))
+  const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
+  const [index, setIndex] = useState(0)
+  const [bubbles, setBubbles] = useState<Bubble[]>([])
+  const [popped, setPopped] = useState(0)
+  const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
+  const [glow, setGlow] = useState(false)
+  const [quiet, setQuiet] = useState(false)
+  const [talking, setTalking] = useState(false)
+  const [caption, setCaption] = useState<string | null>(null)
+  const later = useLater()
+  const alive = useAlive()
+
+  // What the timers need to know when they fire.
+  const now = useRef({
+    index: 0,
+    popped: 0,
+    clean: true,
+    firstTime: false,
+    /** Between one thing asked and the next: nothing can be popped. */
+    changing: true,
+    done: false,
+    quietUntil: 0,
+    bubbles: [] as Bubble[],
+    marks: round.map(() => null) as (boolean | null)[],
+    nextId: 1,
+    lanes: [] as number[],
+    /** Bubbles sent since the last one to pop. */
+    othersInARow: 2,
+    wrong: 0,
+  })
+  const voice = useRef(0)
+  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const say = (text: string, shown = false) => {
+    const mine = ++voice.current
+    setTalking(true)
+    setCaption(shown ? text : null)
+    return speak(text).then(() => {
+      if (alive() && voice.current === mine) setTalking(false)
+    })
+  }
+
+  const keep = (next: Bubble[]) => {
+    now.current.bubbles = next
+    setBubbles(next)
+  }
+  const remove = (id: number) => keep(now.current.bubbles.filter((b) => b.id !== id))
+  const change = (id: number, state: Bubble['state']) =>
+    keep(now.current.bubbles.map((b) => (b.id === id ? { ...b, state } : b)))
+
+  const rest = () => {
+    if (idle.current) clearTimeout(idle.current)
+    idle.current = null
+  }
+
+  /** Waits for a right pop. First the words again, then the bubbles to pop light up. */
+  const watch = (stage = 0) => {
+    rest()
+    idle.current = setTimeout(
+      () => {
+        idle.current = null
+        const s = now.current
+        if (!alive() || s.done || s.changing) return
+        if (stage >= 1) {
+          if (!s.firstTime) s.clean = false
+          setGlow(true)
+        }
+        void say(round[s.index].say)
+        watch(stage + 1)
+      },
+      IDLE_MS[Math.min(stage, IDLE_MS.length - 1)],
+    )
+  }
+
+  const start = (i: number) => {
+    const s = now.current
+    s.index = i
+    s.popped = 0
+    s.clean = true
+    s.changing = false
+    s.othersInARow = 2
+    setIndex(i)
+    setPopped(0)
+    setGlow(s.firstTime)
+    void say(round[i].say)
+    watch()
+  }
+
+  const finish = () => {
+    const s = now.current
+    s.done = true
+    rest()
+    const clean = s.marks.filter(Boolean).length
+    const wild = s.wrong >= WILD
+    onFinish({
+      asked: round.length,
+      firstTry: clean,
+      stars: wild ? 0 : clean,
+      outcome: outcomeFor(round.length, clean),
+      // The sticker is for three in five with no wrong pop, and never for popping whatever floats by.
+      earned: !wild && clean * 5 >= round.length * 3,
+    })
+  }
+
+  /** Three right ones popped: cheer, clear the sky, and ask for the next thing. */
+  const complete = () => {
+    const s = now.current
+    s.changing = true
+    rest()
+    s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
+    setMarks(s.marks)
+    if (s.firstTime) {
+      markGuided(GUIDE)
+      s.firstTime = false
+    }
+    sfx.correct()
+    setGlow(false)
+    void say(yes(Math.random))
+    later(() => keep([]), 450)
+    later(() => {
+      if (s.index + 1 < round.length) start(s.index + 1)
+      else finish()
+    }, 1300)
+  }
+
+  const spawn = () => {
+    const s = now.current
+    if (s.done || s.changing || s.bubbles.length >= (still ? 6 : MOST)) return
+    const target = round[s.index]
+    const face = nextFace(target, s.othersInARow, Math.random)
+    const right = faceKey(face) === faceKey(target.face)
+    s.othersInARow = right ? 0 : s.othersInARow + 1
+    let x: number
+    let y = 0
+    if (still) {
+      const taken = new Set(s.bubbles.map((b) => `${b.x}:${b.y}`))
+      const free = PLACES.filter((p) => !taken.has(`${p.x}:${p.y}`))
+      if (free.length === 0) return
+      const place = free[Math.floor(Math.random() * free.length)]
+      x = place.x
+      y = place.y
+    } else {
+      // Five lanes; not one of the two used last, so bubbles do not ride on each other.
+      const lanes = [0, 1, 2, 3, 4].filter((l) => !s.lanes.includes(l))
+      const lane = lanes[Math.floor(Math.random() * lanes.length)]
+      s.lanes = [...s.lanes, lane].slice(-2)
+      x = 14 + lane * 18
+    }
+    const bubble: Bubble = {
+      id: s.nextId++,
+      face,
+      right,
+      x,
+      y,
+      secs: still ? 5.5 : 7.5 + Math.random() * 2,
+      tint: face.kind === 'colour' ? COLORS[face.color] : TINTS[Math.floor(Math.random() * TINTS.length)],
+      state: 'up',
+    }
+    keep([...s.bubbles, bubble])
+    later(() => remove(bubble.id), bubble.secs * 1000)
+  }
+
+  useMount(() => {
+    now.current.firstTime = needsGuide(GUIDE)
+    start(0)
+    const timer = setInterval(spawn, SPAWN_MS)
+    return () => {
+      clearInterval(timer)
+      rest()
+    }
+  })
+
+  const pop = (bubble: Bubble) => {
+    const s = now.current
+    if (s.done || s.changing || bubble.state !== 'up') return
+    unlockAudio()
+    if (performance.now() < s.quietUntil) return
+    if (bubble.right) {
+      change(bubble.id, 'popped')
+      later(() => remove(bubble.id), 260)
+      sfx.pop()
+      buzz()
+      s.popped++
+      setPopped(s.popped)
+      if (s.popped >= POPS_EACH) complete()
+      else watch()
+      return
+    }
+    // Not that one: it stays, says what it is, and everything goes quiet for a moment.
+    if (!s.firstTime) s.clean = false
+    s.wrong++
+    s.quietUntil = performance.now() + QUIET_MS
+    change(bubble.id, 'no')
+    later(() => change(bubble.id, 'up'), 420)
+    setQuiet(true)
+    later(() => setQuiet(false), QUIET_MS)
+    sfx.wrong()
+    void say(`That is ${faceName(bubble.face)}. ${round[s.index].say}`, true)
+    watch()
+  }
+
+  const replay = () => {
+    if (now.current.done) return
+    unlockAudio()
+    void say(round[now.current.index].say)
+  }
+
+  const showMe = () => {
+    const s = now.current
+    if (s.done || s.changing) return
+    unlockAudio()
+    if (!s.firstTime) s.clean = false
+    setGlow(true)
+    void say(round[s.index].say)
+    watch(1)
+  }
+
+  const target = round[index]
+  return (
+    <div className="screen pop">
+      <TopBar
+        onHome={onHome}
+        prompt={target.text}
+        caption={caption}
+        onReplay={replay}
+        talking={talking}
+        onShowMe={showMe}
+        marks={marks}
+        current={index}
+      />
+      <main className={`pop-field ${quiet ? 'quiet' : ''}`}>
+        <div className="pop-count" role="img" aria-label={`${popped} of ${POPS_EACH} popped`}>
+          {Array.from({ length: POPS_EACH }, (_, i) => (
+            <i key={i} className={i < popped ? 'on' : ''} />
+          ))}
+        </div>
+        {bubbles.map((b) => (
+          <div
+            key={b.id}
+            className={still ? 'bubble-lift still' : 'bubble-lift rising'}
+            style={
+              {
+                left: `${b.x}%`,
+                top: still ? `${b.y}%` : undefined,
+                '--secs': `${b.secs}s`,
+                '--tint': b.tint,
+              } as CSSProperties
+            }
+          >
+            <button
+              className={`bubble ${b.face.kind} ${b.state} ${glow && b.right ? 'glow' : ''}`}
+              onPointerDown={() => pop(b)}
+              aria-label={faceName(b.face)}
+            >
+              <FaceView face={b.face} />
+            </button>
+          </div>
+        ))}
+      </main>
+    </div>
+  )
+}

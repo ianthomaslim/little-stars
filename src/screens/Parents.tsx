@@ -171,9 +171,9 @@ export function Parents() {
             {stickers.length} of {STICKERS.length} stickers
           </p>
           <p className="hint">
-            Levels move up by themselves after a round with 5 or 6 right first time, and ease back after a hard round.
-            Every round opens with one easier question as a warm-up. If a game is too easy or too hard, set its level
-            here with + and −.
+            Levels move up by themselves after a round with nearly everything right first time, and ease back after a
+            hard round. Every round of questions opens with one easier question as a warm-up. If a game is too easy or
+            too hard, set its level here with + and −.
           </p>
           <ul className="progress">
             {GAME_IDS.map((id) => {
@@ -213,7 +213,7 @@ export function Parents() {
                   <p className="progress-stats">
                     {g.rounds === 0
                       ? 'Not played yet'
-                      : `${g.rounds} ${g.rounds === 1 ? 'round' : 'rounds'}${accuracy !== null && id !== 'tracing' && id !== 'paint' ? ` · ${accuracy}% right first time` : ''}`}
+                      : `${g.rounds} ${g.rounds === 1 ? 'round' : 'rounds'}${accuracy !== null && id !== 'tracing' && id !== 'paint' && id !== 'puzzle' ? ` · ${accuracy}% right first time` : ''}`}
                   </p>
                 </li>
               )

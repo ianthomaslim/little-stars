@@ -1,6 +1,7 @@
 /** The picture on each game's tile. A child chooses by picture, so each one shows what the game is. */
 import { emojiUrl } from '../data/emoji'
 import type { GameId } from '../data/games'
+import { Munch } from './Munch'
 
 export function GameIcon({ game }: { game: GameId }) {
   switch (game) {
@@ -102,5 +103,83 @@ export function GameIcon({ game }: { game: GameId }) {
       )
     case 'tracing':
       return <img className="game-icon" src={emojiUrl('pencil')} alt="" draggable={false} />
+    case 'pop':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          {[
+            [30, 40, 22],
+            [70, 25, 16],
+            [76, 56, 10],
+          ].map(([cx, cy, r]) => (
+            <g key={cx}>
+              <circle cx={cx} cy={cy} r={r} fill="rgba(255,255,255,0.32)" stroke="#fff" strokeWidth={3} />
+              <path
+                d={`M${cx - r * 0.55} ${cy - r * 0.2}a${r * 0.6} ${r * 0.6} 0 0 1 ${r * 0.42} ${-r * 0.42}`}
+                fill="none"
+                stroke="#fff"
+                strokeWidth={3}
+                strokeLinecap="round"
+              />
+            </g>
+          ))}
+        </svg>
+      )
+    case 'feed':
+      return <Munch className="game-icon" />
+    case 'dots':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path
+            d="M14 54 32 14 54 44 74 12"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={4}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M74 12 88 52"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={4}
+            strokeLinecap="round"
+            strokeDasharray="0.1 8"
+          />
+          {[
+            [14, 54],
+            [32, 14],
+            [54, 44],
+            [74, 12],
+          ].map(([cx, cy], i) => (
+            <g key={i}>
+              <circle cx={cx} cy={cy} r={9} fill="#fff" />
+              <text x={cx} y={cy + 4.6} textAnchor="middle" className="game-icon-ink" fontSize={13}>
+                {i + 1}
+              </text>
+            </g>
+          ))}
+          <circle cx={88} cy={52} r={8} fill="none" stroke="#fff" strokeWidth={3} />
+        </svg>
+      )
+    case 'puzzle':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path
+            d="M12 22h17a8 8 0 1 1 14 0h17v12a8 8 0 1 1 0 14v14H12V48a8 8 0 1 0 0-14z"
+            fill="#fff"
+            stroke="#fff"
+            strokeWidth={2}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M70 24h20v14a7 7 0 1 0 0 12v12H70V50a8 8 0 1 0 0-14z"
+            fill="#FFD166"
+            stroke="#FFD166"
+            strokeWidth={2}
+            strokeLinejoin="round"
+            transform="translate(2 0)"
+          />
+        </svg>
+      )
   }
 }

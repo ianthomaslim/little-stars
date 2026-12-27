@@ -1,7 +1,13 @@
 /** The list of games, how they look on the home screen, and what each level practises. */
 
-/** In home-screen order: maths first. */
+/**
+ * In home-screen order. The top row is play that counts and reads numbers,
+ * so the first thing she sees is a game; the question games follow, maths first.
+ */
 export const GAME_IDS = [
+  'pop',
+  'feed',
+  'dots',
   'numbers',
   'bonds',
   'sums',
@@ -11,6 +17,7 @@ export const GAME_IDS = [
   'oddone',
   'letters',
   'tracing',
+  'puzzle',
   'memory',
   'paint',
 ] as const
@@ -202,6 +209,77 @@ export const GAMES: Record<GameId, GameInfo> = {
     skill: 'Pencil control and letter formation: lines and shapes first, then numbers, letters and their own name.',
     start: 1,
     levels: ['Choose lines, numbers, capital letters, small letters or their name'],
+  },
+  pop: {
+    id: 'pop',
+    title: 'Bubble Pop',
+    say: 'Bubble pop',
+    color: '#38BDF8',
+    shade: '#0E93CF',
+    skill: 'Knowing colours, numbers and letters at a glance, and listening for which one to look for.',
+    start: 1,
+    levels: [
+      'Pop the colour you hear',
+      'Pop the number you hear (1 to 5)',
+      'Pop the number you hear (1 to 10)',
+      'Pop the bubbles with the right number of dots (1 to 6)',
+      'Pop the capital letter you hear',
+      'Pop the small letter you hear',
+      'Pop the number that comes next (to 20)',
+    ],
+  },
+  feed: {
+    id: 'feed',
+    title: 'Feed Munch',
+    say: 'Feed Munch',
+    color: '#7CB518',
+    shade: '#5C8A0C',
+    skill:
+      'Counting out an exact number of things and knowing when to stop, which is harder than counting what is there.',
+    primary: 'Counting out to 10; one more and one less; how many more make a number.',
+    start: 1,
+    levels: [
+      'Give Munch 1 to 3 things',
+      'Give Munch up to 5 things',
+      'Give Munch up to 10 things',
+      'Two kinds of food at once',
+      'One more or one less than a number',
+      'Some are on the plate already: how many more?',
+    ],
+  },
+  dots: {
+    id: 'dots',
+    title: 'Dot to Dot',
+    say: 'Dot to dot',
+    color: '#D6457F',
+    shade: '#AE2D63',
+    skill: 'Number order and the alphabet, by joining dots to find a hidden picture.',
+    primary: 'Number order to 20; counting in twos and tens.',
+    start: 1,
+    levels: [
+      'Join 1 to 5',
+      'Join 1 to 10',
+      'Join 1 to 15',
+      'Join 1 to 20',
+      'Join the letters in order: A, B, C...',
+      'Count in twos: 2, 4, 6...',
+      'Count in tens: 10, 20, 30...',
+    ],
+  },
+  puzzle: {
+    id: 'puzzle',
+    title: 'Puzzles',
+    say: 'Puzzles',
+    color: '#B7791F',
+    shade: '#8C590F',
+    skill: 'Matching shapes and sizes, and seeing how parts make a whole picture.',
+    start: 1,
+    levels: [
+      'Up to 6 pieces, with each place tinted in its colour',
+      '7 or 8 pieces',
+      '8 pieces or more',
+      'Any picture, with only its shadow to go by',
+    ],
   },
   memory: {
     id: 'memory',

@@ -6,8 +6,12 @@ import { goHome } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, type RoundResult as Result, type RoundReward } from '../lib/store'
+import { DotsGame } from './DotsGame'
+import { FeedGame } from './FeedGame'
 import { MemoryGame } from './MemoryGame'
 import { PaintGame } from './PaintGame'
+import { PopGame } from './PopGame'
+import { PuzzleGame } from './PuzzleGame'
 import { QuizGame } from './QuizGame'
 import { TracingGame } from './TracingGame'
 
@@ -54,6 +58,14 @@ export function Play({ game, onBreak }: Props) {
         <MemoryGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'paint' ? (
         <PaintGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'pop' ? (
+        <PopGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'feed' ? (
+        <FeedGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'dots' ? (
+        <DotsGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'puzzle' ? (
+        <PuzzleGame key={roundNo} onFinish={finish} onHome={home} />
       ) : (
         <TracingGame key={roundNo} onFinish={finish} onHome={home} />
       )}
