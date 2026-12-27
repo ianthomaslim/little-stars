@@ -1,6 +1,6 @@
 /** The celebration at the end of every round: stars, a new sticker, and what to do next. */
 import { useEffect, useState } from 'react'
-import { emojiName, withArticle } from '../data/emoji'
+import { oneOf } from '../data/emoji'
 import { GAMES } from '../data/games'
 import { cheer } from '../games/phrases'
 import { useLater } from '../lib/hooks'
@@ -38,7 +38,7 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
     if (reward.earned) {
       sfx.win()
       const name = playerName(getState())
-      const sticker = reward.sticker ? ` You won a sticker: ${withArticle(emojiName(reward.sticker))}!` : ''
+      const sticker = reward.sticker ? ` You won a sticker: ${oneOf(reward.sticker)}!` : ''
       const opened = reward.opened ? ` And a new game is open: ${GAMES[reward.opened].say}!` : ''
       void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}${opened}`)
     } else {

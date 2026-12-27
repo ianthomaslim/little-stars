@@ -1,0 +1,61 @@
+/**
+ * When a level may be left behind.
+ *
+ * One good round is enough to go up a level when the levels are about an
+ * idea: a child who can pay 13 can pay 14. Letters, numbers and words are
+ * different, because each has to be learned by itself. Six good answers out
+ * of 26 letters say nothing about the other twenty, and once a game has gone
+ * on to something else it does not ask about them again. So a level that is
+ * the last to ask about such things keeps her until she has met most of
+ * them. The rest come back a question at a time later on (see `lookBack`).
+ */
+import { MAX_LEVEL, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/games'
+import { evenly, oneByOne } from '../lib/adapt'
+import { seededRng } from '../lib/random'
+import type { ItemStat } from '../lib/store'
+import { makeRound } from './index'
+import { makePopRound } from './pop'
+import { makeWordRound } from './words'
+
+/** How much of a level she has to have met: two things in three, and never more than `ENOUGH`. */
+const MOST = 2 / 3
+const ENOUGH = 18
+
+/** Rounds looked at to find out what a level asks about: enough for 40 words, five at a time. */
+const SAMPLES = 60
+
+const found = new Map<string, readonly string[]>()
+
+/** The letters, numbers and words a level asks about. Empty for a level about an idea. */
+export function thingsAt(game: GameId, level: number): readonly string[] {
+  const id = `${game}:${level}`
+  const known = found.get(id)
+  if (known) return known
+  const keys = new Set<string>()
+  for (let seed = 1; seed <= SAMPLES; seed++) {
+    for (const key of roundKeys(game, level, seed)) if (key && oneByOne(key)) keys.add(key)
+  }
+  const things = [...keys]
+  found.set(id, things)
+  return things
+}
+
+function roundKeys(game: GameId, level: number, seed: number): (string | undefined)[] {
+  const rng = seededRng(seed)
+  if (game === 'pop') return makePopRound(level, rng).map((target) => target.key)
+  if (game === 'words') return makeWordRound(level, rng).map((spelling) => spelling.key)
+  if (!(QUIZ_GAME_IDS as readonly string[]).includes(game)) return []
+  // The first question is a warm-up from the level below.
+  return makeRound(game as QuizGameId, level, { rng, voice: true, weight: evenly })
+    .slice(1)
+    .map((question) => question.itemKey)
+}
+
+/** True when she has met enough of what only this level, and none above it, will ask about. */
+export function readyToGoUp(game: GameId, level: number, items: Record<string, ItemStat>): boolean {
+  if (level >= MAX_LEVEL[game]) return true
+  const next = new Set(thingsAt(game, level + 1))
+  const leaving = thingsAt(game, level).filter((key) => !next.has(key))
+  const met = leaving.filter((key) => (items[key]?.seen ?? 0) > 0).length
+  return met >= Math.min(ENOUGH, leaving.length * MOST)
+}

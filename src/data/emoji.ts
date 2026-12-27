@@ -18,7 +18,12 @@ for (const [path, url] of Object.entries(urls)) {
   urlById[id] = url
 }
 
-type Entry = { name: string; plural?: string }
+/**
+ * `as` marks what English does not count one by one: 'many' for things that
+ * are always spoken of in the plural ("these are socks"), 'some' for stuff
+ * that takes no "a" ("this is milk").
+ */
+type Entry = { name: string; plural?: string; as?: 'many' | 'some' }
 
 /** id → spoken name. Plurals are only listed where adding "s" would be wrong. */
 const ENTRIES = {
@@ -93,24 +98,24 @@ const ENTRIES = {
   // fruit
   apple: { name: 'apple' },
   banana: { name: 'banana' },
-  grapes: { name: 'grapes', plural: 'grapes' },
+  grapes: { name: 'grapes', plural: 'grapes', as: 'many' },
   strawberry: { name: 'strawberry', plural: 'strawberries' },
   watermelon: { name: 'watermelon' },
   orange: { name: 'orange' },
   lemon: { name: 'lemon' },
   pear: { name: 'pear' },
-  cherries: { name: 'cherries', plural: 'cherries' },
+  cherries: { name: 'cherries', plural: 'cherries', as: 'many' },
   peach: { name: 'peach', plural: 'peaches' },
   pineapple: { name: 'pineapple' },
   mango: { name: 'mango', plural: 'mangoes' },
   kiwi: { name: 'kiwi' },
   coconut: { name: 'coconut' },
-  blueberries: { name: 'blueberries', plural: 'blueberries' },
+  blueberries: { name: 'blueberries', plural: 'blueberries', as: 'many' },
   melon: { name: 'melon' },
   // vegetables
   carrot: { name: 'carrot' },
-  corn: { name: 'corn', plural: 'corn' },
-  broccoli: { name: 'broccoli', plural: 'broccoli' },
+  corn: { name: 'corn', plural: 'corn', as: 'some' },
+  broccoli: { name: 'broccoli', plural: 'broccoli', as: 'some' },
   tomato: { name: 'tomato', plural: 'tomatoes' },
   mushroom: { name: 'mushroom' },
   onion: { name: 'onion' },
@@ -119,8 +124,8 @@ const ENTRIES = {
   pepper: { name: 'pepper' },
   // food and treats
   egg: { name: 'egg' },
-  bread: { name: 'bread', plural: 'bread' },
-  cheese: { name: 'cheese', plural: 'cheese' },
+  bread: { name: 'bread', plural: 'bread', as: 'some' },
+  cheese: { name: 'cheese', plural: 'cheese', as: 'some' },
   cookie: { name: 'cookie' },
   cupcake: { name: 'cupcake' },
   doughnut: { name: 'doughnut' },
@@ -129,15 +134,15 @@ const ENTRIES = {
   pizza: { name: 'pizza' },
   lollipop: { name: 'lollipop' },
   candy: { name: 'sweet' },
-  honey: { name: 'honey', plural: 'honey' },
-  milk: { name: 'milk', plural: 'milk' },
-  juice: { name: 'juice', plural: 'juice' },
+  honey: { name: 'honey', plural: 'honey', as: 'some' },
+  milk: { name: 'milk', plural: 'milk', as: 'some' },
+  juice: { name: 'juice', plural: 'juice', as: 'some' },
   nut: { name: 'nut' },
-  pancakes: { name: 'pancakes', plural: 'pancakes' },
+  pancakes: { name: 'pancakes', plural: 'pancakes', as: 'many' },
   burger: { name: 'burger' },
-  popcorn: { name: 'popcorn', plural: 'popcorn' },
+  popcorn: { name: 'popcorn', plural: 'popcorn', as: 'some' },
   sandwich: { name: 'sandwich', plural: 'sandwiches' },
-  chocolate: { name: 'chocolate', plural: 'chocolate' },
+  chocolate: { name: 'chocolate', plural: 'chocolate', as: 'some' },
   // things that go
   car: { name: 'car' },
   bus: { name: 'bus', plural: 'buses' },
@@ -180,19 +185,19 @@ const ENTRIES = {
   // clothes
   hat: { name: 'hat' },
   cap: { name: 'cap' },
-  sock: { name: 'socks', plural: 'socks' },
+  sock: { name: 'socks', plural: 'socks', as: 'many' },
   shoe: { name: 'shoe' },
-  glove: { name: 'gloves', plural: 'gloves' },
-  jeans: { name: 'jeans', plural: 'jeans' },
+  glove: { name: 'gloves', plural: 'gloves', as: 'many' },
+  jeans: { name: 'jeans', plural: 'jeans', as: 'many' },
   shirt: { name: 'shirt' },
   dress: { name: 'dress', plural: 'dresses' },
   coat: { name: 'coat' },
   scarf: { name: 'scarf', plural: 'scarves' },
   crown: { name: 'crown' },
   boot: { name: 'boot' },
-  shorts: { name: 'shorts', plural: 'shorts' },
-  sunglasses: { name: 'sunglasses', plural: 'sunglasses' },
-  glasses: { name: 'glasses', plural: 'glasses' },
+  shorts: { name: 'shorts', plural: 'shorts', as: 'many' },
+  sunglasses: { name: 'sunglasses', plural: 'sunglasses', as: 'many' },
+  glasses: { name: 'glasses', plural: 'glasses', as: 'many' },
   ribbon: { name: 'bow' },
   iceskate: { name: 'ice skate' },
   // plants and sky
@@ -210,13 +215,13 @@ const ENTRIES = {
   rainbow: { name: 'rainbow' },
   snowflake: { name: 'snowflake' },
   fire: { name: 'fire' },
-  water: { name: 'water', plural: 'water' },
+  water: { name: 'water', plural: 'water', as: 'some' },
   volcano: { name: 'volcano', plural: 'volcanoes' },
   palm: { name: 'palm tree' },
   pinetree: { name: 'pine tree' },
   mountain: { name: 'mountain' },
   snowcloud: { name: 'snow cloud' },
-  lightning: { name: 'lightning', plural: 'lightning' },
+  lightning: { name: 'lightning', plural: 'lightning', as: 'some' },
   web: { name: 'spider web' },
   // everyday things
   umbrella: { name: 'umbrella' },
@@ -224,19 +229,19 @@ const ENTRIES = {
   bell: { name: 'bell' },
   book: { name: 'book' },
   pencil: { name: 'pencil' },
-  scissors: { name: 'scissors', plural: 'scissors' },
+  scissors: { name: 'scissors', plural: 'scissors', as: 'many' },
   clock: { name: 'clock' },
   bulb: { name: 'light' },
   house: { name: 'house' },
   gift: { name: 'present' },
   heart: { name: 'heart' },
   ring: { name: 'ring' },
-  yarn: { name: 'yarn', plural: 'yarn' },
+  yarn: { name: 'yarn', plural: 'yarn', as: 'some' },
   window: { name: 'window' },
   watch: { name: 'watch', plural: 'watches' },
   nest: { name: 'nest' },
   question: { name: 'question mark' },
-  ice: { name: 'ice', plural: 'ice' },
+  ice: { name: 'ice', plural: 'ice', as: 'some' },
   jar: { name: 'jar' },
   tooth: { name: 'tooth', plural: 'teeth' },
   nose: { name: 'nose' },
@@ -262,20 +267,20 @@ const ENTRIES = {
   trophy: { name: 'trophy', plural: 'trophies' },
   medal: { name: 'medal' },
   party: { name: 'party popper' },
-  sparkles: { name: 'sparkles', plural: 'sparkles' },
+  sparkles: { name: 'sparkles', plural: 'sparkles', as: 'many' },
   glowstar: { name: 'shining star' },
   wand: { name: 'magic wand' },
   gem: { name: 'gem' },
   locked: { name: 'lock' },
-  gear: { name: 'settings' },
+  gear: { name: 'settings', as: 'many' },
   speaker: { name: 'speaker' },
-  zzz: { name: 'sleep' },
+  zzz: { name: 'sleep', as: 'some' },
   brain: { name: 'brain' },
-  palette: { name: 'paints', plural: 'paints' },
+  palette: { name: 'paints', plural: 'paints', as: 'many' },
   crayon: { name: 'crayon' },
-  balance: { name: 'scales', plural: 'scales' },
+  balance: { name: 'scales', plural: 'scales', as: 'many' },
   magnifier: { name: 'magnifying glass', plural: 'magnifying glasses' },
-  books: { name: 'books', plural: 'books' },
+  books: { name: 'books', plural: 'books', as: 'many' },
   castle: { name: 'castle' },
   tent: { name: 'tent' },
   ferriswheel: { name: 'big wheel' },
@@ -284,7 +289,7 @@ const ENTRIES = {
   shell: { name: 'shell' },
   planet: { name: 'planet' },
   shootingstar: { name: 'shooting star' },
-  bubbles: { name: 'bubbles', plural: 'bubbles' },
+  bubbles: { name: 'bubbles', plural: 'bubbles', as: 'many' },
 } satisfies Record<string, Entry>
 
 export type EmojiId = keyof typeof ENTRIES
@@ -304,9 +309,27 @@ export function emojiPlural(id: EmojiId): string {
   return entry.plural ?? `${entry.name}s`
 }
 
-/** "an apple", "a dog": for speaking a single thing. */
+/** "an apple", "a dog", "a unicorn": for speaking a single thing. */
 export function withArticle(noun: string): string {
-  return `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`
+  // Going by the sound, not the letter: "unicorn" starts like "you".
+  return `${/^(?!uni)[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`
+}
+
+/** A picture's name as it is said on its own: "a dog", "socks", "milk". */
+export function oneOf(id: EmojiId): string {
+  const entry: Entry = ENTRIES[id]
+  return entry.as ? entry.name : withArticle(entry.name)
+}
+
+/** "is" or "are", to go with a picture's name: "the dog is", "the socks are". */
+export function isOrAre(id: EmojiId): 'is' | 'are' {
+  const entry: Entry = ENTRIES[id]
+  return entry.as === 'many' ? 'are' : 'is'
+}
+
+/** "This is a dog", "These are socks", "This is milk". */
+export function thisIs(id: EmojiId): string {
+  return `${isOrAre(id) === 'are' ? 'These are' : 'This is'} ${oneOf(id)}`
 }
 
 /** "1 apple", "3 apples". */

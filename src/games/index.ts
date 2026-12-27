@@ -1,6 +1,6 @@
 /** Builds a round of questions for any of the quiz games. */
 import { ROUND_LENGTH, type QuizGameId } from '../data/games'
-import { isShaky, type Weigh } from '../lib/adapt'
+import { isNew, isShaky, oneByOne, type Weigh } from '../lib/adapt'
 import type { Rng } from '../lib/random'
 import { bonds } from './bonds'
 import { compare } from './compare'
@@ -32,21 +32,29 @@ export type RoundOptions = {
 
 /** Every other question goes to something shaky, if there is anything. */
 const PRACTICE_TURNS = [1, 3, 5]
-/** One of them goes back to an earlier level first, when something there is still shaky. */
+/** One of them goes back to an earlier level first, when something there is still shaky or was never met. */
 const LOOK_BACK = 3
 /** The last may come back to something shaky from earlier in the round, when there is no other. */
 const AGAIN = 5
 
-/** A question from an earlier level about something that is still shaky, from the nearest level that has one. */
+/**
+ * A question from an earlier level: about something that is still shaky, from
+ * the nearest level that has one, or else about a letter or a number that
+ * never came up while she was there.
+ */
 function lookBack(generate: Generator, level: number, ctx: GenContext): Question | null {
+  let missed: Question | null = null
   for (let from = level - 1; from >= 1; from--) {
     // A level that asks more than one kind of question may need a few goes to come to the shaky one.
     for (let attempt = 0; attempt < 4; attempt++) {
       const question = generate(from, ctx)
-      if (isShaky(ctx.weight(question.itemKey)) && !ctx.used.has(question.topic)) return question
+      if (ctx.used.has(question.topic)) continue
+      const weight = ctx.weight(question.itemKey)
+      if (isShaky(weight)) return question
+      if (isNew(weight) && oneByOne(question.itemKey)) missed ??= question
     }
   }
-  return null
+  return missed
 }
 
 /** An opening question from the level below; from further down when all that level asks about is shaky. */

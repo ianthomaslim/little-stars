@@ -447,7 +447,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#2B8FD9',
     shade: '#1B6FB0',
     skill: 'Telling the time: setting the hands of a clock to the time asked for.',
-    primary: 'Telling the time to the hour and the half hour; later to five minutes.',
+    primary: 'Telling the time to the half hour, then to five minutes; one hour and half an hour later.',
     start: 1,
     levels: [
       "Something o'clock",

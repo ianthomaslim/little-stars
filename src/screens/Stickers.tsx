@@ -1,7 +1,7 @@
 /** The sticker book. Won stickers are in colour; the rest wait as shadows. */
 import { useEffect, useState } from 'react'
 import { TopBar } from '../components/TopBar'
-import { emojiName, emojiUrl, withArticle, type EmojiId } from '../data/emoji'
+import { emojiName, emojiUrl, oneOf, type EmojiId } from '../data/emoji'
 import { STICKERS } from '../data/stickers'
 import { goHome } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
@@ -27,7 +27,7 @@ export function Stickers() {
     }
     sfx.pop()
     setBounce(id)
-    void speak(withArticle(emojiName(id)), { slow: true })
+    void speak(oneOf(id), { slow: true })
     setTimeout(() => setBounce((b) => (b === id ? null : b)), 600)
   }
 

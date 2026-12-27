@@ -7,6 +7,8 @@ import {
   NEAR_CATEGORY_PAIRS,
   emojiName,
   emojiPlural,
+  isOrAre,
+  oneOf,
   withArticle,
   type Category,
   type EmojiId,
@@ -42,11 +44,11 @@ function threeTheSame(ctx: GenContext, lookalike: boolean): Question {
     say: 'Three are the same. One is different. Tap the one that is different.',
     hint: 'Look closely at each picture. Three are just the same.',
     coach: {
-      reveal: `These three are all ${emojiPlural(same)}. This one is ${withArticle(emojiName(odd))}. Tap the ${emojiName(odd)}.`,
+      reveal: `These three are all ${emojiPlural(same)}. ${isOrAre(odd) === 'are' ? 'These are' : 'This one is'} ${oneOf(odd)}. Tap the ${emojiName(odd)}.`,
     },
     stimulus: { kind: 'none' },
     ...build(ctx, [emoji(same), emoji(same), emoji(same)], emoji(odd)),
-    correctSay: `${yes(ctx.rng)} The ${emojiName(odd)} is different.`,
+    correctSay: `${yes(ctx.rng)} The ${emojiName(odd)} ${isOrAre(odd)} different.`,
     itemKey: lookalike ? 'sort:alike' : 'sort:picture',
     topic: `same:${same}:${odd}`,
   }
@@ -72,7 +74,7 @@ function byKind(ctx: GenContext, near: boolean): Question {
     say: 'Three belong together. One does not belong. Tap the one that does not belong.',
     hint: `Three of them are ${main.noun}. Which one is not?`,
     coach: {
-      reveal: `Three of them are ${main.noun}. The ${emojiName(odd)} is not. Tap the ${emojiName(odd)}.`,
+      reveal: `Three of them are ${main.noun}. The ${emojiName(odd)} ${isOrAre(odd)} not. Tap the ${emojiName(odd)}.`,
     },
     stimulus: { kind: 'none' },
     ...build(ctx, same.map(emoji), emoji(odd)),

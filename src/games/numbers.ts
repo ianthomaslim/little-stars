@@ -82,7 +82,7 @@ function findNumber(ctx: GenContext, min: number, max: number): Question {
       n === 20
         ? 'Listen again. Twenty is written with a 2 and a 0.'
         : n > 10
-          ? `Listen again. ${n} is written with a 1 and a ${n - 10}.`
+          ? `Listen again. ${n} is written with a 1 and ${n === 18 ? 'an' : 'a'} ${n - 10}.`
           : `Listen carefully. ${n}.`,
     coach: { reveal: `This is the number ${n}. Tap it.` },
     stimulus: ctx.voice ? { kind: 'none' } : { kind: 'visual', visual: glyph(String(n)) },

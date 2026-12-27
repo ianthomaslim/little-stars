@@ -100,9 +100,13 @@ function findBoth(ctx: GenContext): Question {
     hint: `It must be ${rightColour}, and it must be ${withArticle(rightShape)}.`,
     coach: { reveal: `This one is ${rightColour}, and it is ${withArticle(rightShape)}. Tap it.` },
     stimulus: { kind: 'none' },
-    choices: all.map((x) => ({ key: `${x.c}-${x.s}`, visual: shape(x.s, x.c), wrongSay: `That is a ${x.c} ${x.s}.` })),
+    choices: all.map((x) => ({
+      key: `${x.c}-${x.s}`,
+      visual: shape(x.s, x.c),
+      wrongSay: `That is ${withArticle(`${x.c} ${x.s}`)}.`,
+    })),
     answer: all.findIndex((x) => x.s === rightShape && x.c === rightColour),
-    correctSay: `${yes(ctx.rng)} A ${rightColour} ${rightShape}.`,
+    correctSay: `${yes(ctx.rng)} That is ${withArticle(`${rightColour} ${rightShape}`)}.`,
     itemKey: `s:${rightShape}`,
     topic,
   }

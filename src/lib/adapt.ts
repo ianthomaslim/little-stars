@@ -53,6 +53,14 @@ export function weightOf(stat: ItemStat | undefined): number {
 export const evenly: Weigh = () => 1
 
 export const isShaky = (weight: number): boolean => weight >= SHAKY_WEIGHT
+export const isNew = (weight: number): boolean => weight === NEW_WEIGHT
+
+/**
+ * True for what has to be learned one by one: each letter, first sound,
+ * number and word. Knowing some of them says nothing about the others, as it
+ * does with sums or prices.
+ */
+export const oneByOne = (key: string): boolean => /^(L|l|sound|n|word):/.test(key)
 
 /**
  * Chooses one thing to ask about: something shaky on a practice turn, and

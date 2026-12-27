@@ -1,5 +1,5 @@
 /** Letters: from matching a capital, to hearing letter names, to first sounds in words. */
-import { emojiName, withArticle, type EmojiId } from '../data/emoji'
+import { emojiName, thisIs, type EmojiId } from '../data/emoji'
 import { LETTER_PICTURES, LOWER, LOWER_LOOKALIKES, SAME_SOUND, UPPER, UPPER_LOOKALIKES } from '../data/letters'
 import { pick, sample, shuffle, type Rng } from '../lib/random'
 import { choose } from './choose'
@@ -128,7 +128,7 @@ function firstLetter(ctx: GenContext): Question {
   return {
     kind: 'first-letter',
     text: 'Which letter does it start with?',
-    say: `This is ${withArticle(name)}. Which letter does ${name} start with? Tap the letter.`,
+    say: `${thisIs(picture)}. Which letter does ${name} start with? Tap the letter.`,
     hint: `Say it slowly. ${name}. Listen to how it starts.`,
     coach: { reveal: `${name} starts with ${letter}. Tap the letter ${letter}.` },
     stimulus: { kind: 'visual', visual: emoji(picture) },

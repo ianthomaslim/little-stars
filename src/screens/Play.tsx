@@ -2,10 +2,11 @@
 import { useState, type CSSProperties } from 'react'
 import { RoundResult } from '../components/RoundResult'
 import { GAMES, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/games'
+import { readyToGoUp } from '../games/ready'
 import { goHome } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
-import { finishRound, type RoundResult as Result, type RoundReward } from '../lib/store'
+import { finishRound, getState, type RoundResult as Result, type RoundReward } from '../lib/store'
 import { ClockGame } from './ClockGame'
 import { DotsGame } from './DotsGame'
 import { FeedGame } from './FeedGame'
@@ -32,8 +33,13 @@ export function Play({ game, onBreak }: Props) {
   const info = GAMES[game]
 
   /** A painting comes with its picture, to show in the celebration. */
-  const finish = (result: Result, picture?: string) =>
-    setFinished({ reward: finishRound(game, result), outOf: result.asked, picture })
+  const finish = (result: Result, picture?: string) => {
+    const { games, items } = getState()
+    // A good round goes up a level, unless that would leave behind letters or words she has not met yet.
+    const stay = result.outcome === 'up' && !readyToGoUp(game, games[game].level, items)
+    const reward = finishRound(game, stay ? { ...result, outcome: 'same' } : result)
+    setFinished({ reward, outOf: result.asked, picture })
+  }
 
   const home = () => {
     stopSpeaking()

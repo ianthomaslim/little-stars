@@ -1700,14 +1700,9 @@ p {
 }
 
 @media (orientation: landscape) {
-  .trace-picker.count-4 {
+  /* The name keeps the whole second row: beside the others there was no room for it. */
+  .trace-picker {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .trace-picker.count-5 {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  .trace-picker.count-5 .trace-option:last-child {
-    grid-column: auto;
   }
 }
 
