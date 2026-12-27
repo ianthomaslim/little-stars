@@ -51,7 +51,7 @@ export function Home() {
           return (
             <button
               key={id}
-              className="tile"
+              className={`tile tile-${id}`}
               style={{ ['--game' as string]: info.color, ['--game-shade' as string]: info.shade }}
               onClick={() => open(`/play/${id}`, info.say)}
             >

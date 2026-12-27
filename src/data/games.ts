@@ -12,6 +12,7 @@ export const GAME_IDS = [
   'letters',
   'tracing',
   'memory',
+  'paint',
 ] as const
 
 export type GameId = (typeof GAME_IDS)[number]
@@ -218,6 +219,21 @@ export const GAMES: Record<GameId, GameInfo> = {
       '6 pairs: match each capital letter to its small letter',
       '6 pairs: match each number to the same amount',
       '6 pairs: match two numbers that make 10',
+    ],
+  },
+  paint: {
+    id: 'paint',
+    title: 'Paint & Draw',
+    say: 'Paint and draw',
+    color: '#5C6BC0',
+    shade: '#3F4FA3',
+    skill:
+      'Drawing freely builds hand control and imagination. Painting by numbers practises reading numbers, colour names and little sums.',
+    start: 1,
+    levels: [
+      'Paint by numbers with three colours (1 to 3)',
+      'Paint by numbers with four or five colours (1 to 5)',
+      'Paint by sums: 2 + 1 is painted as 3',
     ],
   },
 }

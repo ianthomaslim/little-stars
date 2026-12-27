@@ -176,7 +176,7 @@ export function Parents() {
                   <p className="progress-stats">
                     {g.rounds === 0
                       ? 'Not played yet'
-                      : `${g.rounds} ${g.rounds === 1 ? 'round' : 'rounds'}${accuracy !== null && id !== 'tracing' ? ` · ${accuracy}% right first time` : ''}`}
+                      : `${g.rounds} ${g.rounds === 1 ? 'round' : 'rounds'}${accuracy !== null && id !== 'tracing' && id !== 'paint' ? ` · ${accuracy}% right first time` : ''}`}
                   </p>
                 </li>
               )

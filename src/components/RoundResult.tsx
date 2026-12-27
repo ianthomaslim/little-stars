@@ -5,22 +5,27 @@ import { cheer } from '../games/phrases'
 import { useLater } from '../lib/hooks'
 import { sfx } from '../lib/sfx'
 import { speak } from '../lib/speech'
+import { sharePicture } from '../paint/ink'
 import { getState, type RoundReward } from '../lib/store'
 import { Confetti } from './Confetti'
 import { Icon, Star } from './Icon'
 import { Mascot } from './Mascot'
+import { ParentGate } from './ParentGate'
 import { VisualView } from './Visual'
 
 type Props = {
   reward: RoundReward
   /** How many stars the round could have earned. */
   outOf: number
+  /** The painting just finished (a PNG), shown in place of the mascot and offered to a grown-up to keep. */
+  picture?: string
   onAgain: () => void
   onHome: () => void
 }
 
-export function RoundResult({ reward, outOf, onAgain, onHome }: Props) {
+export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) {
   const [shown, setShown] = useState(0)
+  const [gate, setGate] = useState(false)
   const later = useLater()
   const levelUp = reward.levelAfter > reward.levelBefore
 
@@ -44,8 +49,12 @@ export function RoundResult({ reward, outOf, onAgain, onHome }: Props) {
   return (
     <div className="result" role="dialog" aria-label="Round finished">
       <Confetti />
-      <div className="result-card">
-        <Mascot mood="cheer" className="result-mascot" />
+      <div className={picture ? 'result-card with-picture' : 'result-card'}>
+        {picture ? (
+          <img className="result-picture" src={picture} alt="Your painting" draggable={false} />
+        ) : (
+          <Mascot mood="cheer" className="result-mascot" />
+        )}
         <div
           className="result-stars"
           style={{ ['--n' as string]: outOf }}
@@ -71,7 +80,23 @@ export function RoundResult({ reward, outOf, onAgain, onHome }: Props) {
             <Icon name="replay" />
           </button>
         </div>
+        {picture && (
+          <button className="result-keep" onClick={() => setGate(true)}>
+            <Icon name="save" />
+            <span>Keep this picture (grown-ups)</span>
+          </button>
+        )}
       </div>
+      {gate && picture && (
+        <ParentGate
+          title="Keep this picture"
+          onPass={() => {
+            setGate(false)
+            void sharePicture(picture)
+          }}
+          onCancel={() => setGate(false)}
+        />
+      )}
     </div>
   )
 }

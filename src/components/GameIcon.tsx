@@ -4,6 +4,21 @@ import type { GameId } from '../data/games'
 
 export function GameIcon({ game }: { game: GameId }) {
   switch (game) {
+    case 'paint':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path
+            d="M44 6C22 6 6 19 6 36c0 15 13 27 31 27 7 0 9-4 8-8-1-6 2-10 9-10h9c12 0 19-7 19-16C82 15 66 6 44 6z"
+            fill="#fff"
+          />
+          <circle cx={25} cy={27} r={6.5} fill="#E53935" />
+          <circle cx={41} cy={18} r={6.5} fill="#FDD835" />
+          <circle cx={59} cy={20} r={6.5} fill="#43A047" />
+          <circle cx={22} cy={44} r={6.5} fill="#1E88E5" />
+          <path d="M66 60 93 26" stroke="#FFD166" strokeWidth={6.5} strokeLinecap="round" />
+          <path d="M57 68c2-7 6-11 11-9 3 5-2 9-11 9z" fill="#2b2a4c" />
+        </svg>
+      )
     case 'letters':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

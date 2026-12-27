@@ -7,6 +7,7 @@ import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, type RoundResult as Result, type RoundReward } from '../lib/store'
 import { MemoryGame } from './MemoryGame'
+import { PaintGame } from './PaintGame'
 import { QuizGame } from './QuizGame'
 import { TracingGame } from './TracingGame'
 
@@ -18,10 +19,12 @@ type Props = {
 
 export function Play({ game, onBreak }: Props) {
   const [roundNo, setRoundNo] = useState(0)
-  const [finished, setFinished] = useState<{ reward: RoundReward; outOf: number } | null>(null)
+  const [finished, setFinished] = useState<{ reward: RoundReward; outOf: number; picture?: string } | null>(null)
   const info = GAMES[game]
 
-  const finish = (result: Result) => setFinished({ reward: finishRound(game, result), outOf: result.asked })
+  /** A painting comes with its picture, to show in the celebration. */
+  const finish = (result: Result, picture?: string) =>
+    setFinished({ reward: finishRound(game, result), outOf: result.asked, picture })
 
   const home = () => {
     stopSpeaking()
@@ -49,6 +52,8 @@ export function Play({ game, onBreak }: Props) {
         <QuizGame key={roundNo} game={game as QuizGameId} onFinish={finish} onHome={home} />
       ) : game === 'memory' ? (
         <MemoryGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'paint' ? (
+        <PaintGame key={roundNo} onFinish={finish} onHome={home} />
       ) : (
         <TracingGame key={roundNo} onFinish={finish} onHome={home} />
       )}
@@ -56,6 +61,7 @@ export function Play({ game, onBreak }: Props) {
         <RoundResult
           reward={finished.reward}
           outOf={finished.outOf}
+          picture={finished.picture}
           onAgain={afterRound(again)}
           onHome={afterRound(home)}
         />

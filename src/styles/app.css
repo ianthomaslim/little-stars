@@ -965,19 +965,53 @@ p {
   }
 }
 
+/* Eleven games on one screen, no scrolling: upright, two to a row with the last three sharing a row;
+   sideways, six to a row with the last one double width. */
 .home-grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-auto-rows: minmax(0, 1fr);
   gap: var(--gap);
 }
 
-@media (orientation: landscape) {
-  .home-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+.home-grid .tile {
+  grid-column: span 3;
+}
+
+.home-grid .tile:nth-last-child(-n + 3) {
+  grid-column: span 2;
+}
+
+@media (orientation: portrait) {
+  .home-grid .tile:nth-last-child(-n + 3) .tile-title {
+    font-size: 0.92rem;
   }
+}
+
+@media (orientation: landscape) {
+  .home-grid .tile,
+  .home-grid .tile:nth-last-child(-n + 3) {
+    grid-column: span 1;
+  }
+  .home-grid .tile:last-child {
+    grid-column: span 2;
+  }
+}
+
+/* The paint game is every colour at once. */
+.tile.tile-paint {
+  background: linear-gradient(115deg, #e8483f, #f59a13 27%, #2fa863 52%, #3f86f0 76%, #8f52d9);
+  box-shadow: 0 0.45rem 0 #5b47ab;
+}
+
+.tile.tile-paint:active {
+  box-shadow: 0 0.15rem 0 #5b47ab;
+}
+
+.tile-paint .tile-title {
+  text-shadow: 0 0.06rem 0.18rem rgba(30, 20, 70, 0.55);
 }
 
 .tile {
@@ -2223,5 +2257,458 @@ p {
   }
   .confetti {
     display: none;
+  }
+}
+
+/* ------------------------------------------------------------ paint & draw */
+
+.paint-picker {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+@media (orientation: landscape) {
+  .paint-picker {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.paint-option {
+  min-width: 0;
+  min-height: 0;
+  margin-bottom: 0.45rem;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  gap: 0.15rem;
+  padding: 0.45rem;
+  background: var(--card);
+  border: 0.24rem solid var(--game);
+  border-radius: var(--radius);
+  box-shadow: 0 0.45rem 0 var(--game-shade);
+}
+
+.paint-option.picture {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.paint-option:active {
+  transform: translateY(0.3rem);
+  box-shadow: 0 0.15rem 0 var(--game-shade);
+}
+
+.paint-option .page-art,
+.paint-sample {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.paint-option-label {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.scribble-a,
+.scribble-b {
+  fill: none;
+  stroke: #e53935;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.scribble-b {
+  stroke: #1e88e5;
+}
+
+.scribble-c {
+  fill: #fdd835;
+}
+
+.paint-sample-number {
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: 22px;
+  text-anchor: middle;
+}
+
+/* Brush size, undo, new page and finished sit where the progress stars are in other games. */
+.paint-actions {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.paint-actions .round-btn:disabled {
+  opacity: 0.4;
+}
+
+.brush-dot {
+  display: block;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.brush-dot.size-0 {
+  width: 0.45rem;
+  height: 0.45rem;
+}
+
+.brush-dot.size-2 {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.paint-done {
+  color: var(--ink-soft);
+}
+
+.paint-done.ready {
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.22rem 0 var(--go-shade);
+}
+
+.paint-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+@media (orientation: landscape) {
+  .paint-body {
+    flex-direction: row;
+  }
+}
+
+.paint-stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+/* The page keeps its shape and is as big as the space allows. */
+.paint-sheet {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--ar)));
+  aspect-ratio: var(--ar);
+  background: #fff;
+  border-radius: 0.9rem;
+  box-shadow:
+    0 0 0 0.14rem var(--edge),
+    0 0.32rem 0 0.14rem var(--edge);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.page-art {
+  display: block;
+}
+
+/* Paint stays on the paper; the pointing hand may reach past its edge. */
+.paint-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.paint-clip > .page-art,
+.paint-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.page-label {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.page-label.shake {
+  fill: #d0342c;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: label-no 0.45s;
+}
+
+/* The guiding hand on the page: its fingertip rests on the spot. */
+.paint-spot {
+  position: absolute;
+  z-index: 2;
+  width: 24%;
+  max-width: 5.5rem;
+  aspect-ratio: 1;
+  transform: translate(-47%, -6%);
+  pointer-events: none;
+}
+
+.paint-spot .hand {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* On a blank page the hand wanders, as if painting. */
+.paint-spot.scribble {
+  animation: scribble 2.6s ease-in-out infinite;
+}
+
+.paint-spot.scribble .hand {
+  animation: none;
+}
+
+.paint-tools {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.paint-chip {
+  position: relative;
+  min-width: 0;
+  height: 3rem;
+  margin-bottom: 0.22rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: var(--chip, var(--card));
+  box-shadow:
+    0 0.22rem 0 rgba(43, 42, 76, 0.3),
+    inset 0 0 0 0.14rem rgba(255, 255, 255, 0.4);
+  color: var(--ink);
+}
+
+.paint-chip.on {
+  outline: 0.24rem solid var(--ink);
+  outline-offset: 0.12rem;
+  transform: translateY(-0.12rem);
+}
+
+.paint-chip.rainbow {
+  background: conic-gradient(#e53935, #fb8c00, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+}
+
+.paint-chip.tool,
+.paint-chip.sticker {
+  background: var(--card);
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+
+.paint-chip img {
+  width: 2.1rem;
+  height: 2.1rem;
+  pointer-events: none;
+}
+
+.paint-chip .icon {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.chip-hand {
+  position: absolute;
+  left: 22%;
+  top: 38%;
+  z-index: 3;
+  width: 3.3rem;
+  height: 3.3rem;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* The sticker box: two rows that slide sideways. */
+.paint-tools.stickers {
+  grid-template-columns: none;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: 3.3rem;
+  padding: 0.3rem 0.2rem 0;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.paint-tools.stickers::-webkit-scrollbar {
+  display: none;
+}
+
+/* Painting by numbers: one big key per number. */
+.paint-keys {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--gap);
+  padding-top: 0.3rem;
+}
+
+.paint-key {
+  min-width: 0;
+  height: 4.2rem;
+  margin-bottom: 0.3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1.1rem;
+  background: var(--chip);
+  box-shadow:
+    0 0.3rem 0 rgba(43, 42, 76, 0.3),
+    inset 0 0 0 0.16rem rgba(255, 255, 255, 0.4);
+}
+
+.paint-key.on {
+  outline: 0.26rem solid var(--ink);
+  outline-offset: 0.14rem;
+  transform: translateY(-0.15rem);
+}
+
+.paint-key.done {
+  opacity: 0.55;
+}
+
+.paint-key-number {
+  width: 2.7rem;
+  height: 2.7rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.paint-key-number .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  color: var(--go-shade);
+}
+
+@media (orientation: landscape) {
+  .paint-tools {
+    grid-template-columns: repeat(3, 3.4rem);
+    grid-auto-rows: minmax(2.2rem, 3.4rem);
+    align-content: center;
+  }
+  .paint-chip {
+    height: auto;
+  }
+  .paint-tools.stickers {
+    grid-template-columns: repeat(3, 3.4rem);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    grid-auto-rows: 3rem;
+    align-content: start;
+    padding: 0.2rem 0.3rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .paint-keys {
+    grid-template-columns: 5.4rem;
+    grid-template-rows: repeat(var(--n), minmax(0, 4.4rem));
+    align-content: center;
+    padding: 0 0.3rem;
+  }
+  .paint-key {
+    height: auto;
+    margin-bottom: 0.2rem;
+  }
+}
+
+/* The finished painting on the celebration card. */
+.result-picture {
+  width: auto;
+  height: auto;
+  max-width: min(12rem, 58vw);
+  max-height: 26vh;
+  border-radius: 0.7rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.16rem var(--edge),
+    0 0.28rem 0 0.16rem var(--edge);
+}
+
+.result-card.with-picture .result-sticker .visual {
+  width: 4.2rem;
+  height: 4.2rem;
+}
+
+.result-keep {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.6rem;
+  padding: 0.2rem 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.result-keep .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@keyframes label-no {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-12%);
+  }
+  75% {
+    transform: translateX(12%);
+  }
+}
+
+@keyframes scribble {
+  0%,
+  100% {
+    transform: translate(-150%, 30%);
+  }
+  25% {
+    transform: translate(-90%, -70%);
+  }
+  50% {
+    transform: translate(-30%, 40%);
+  }
+  75% {
+    transform: translate(45%, -60%);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .result-picture {
+    grid-column: 1;
+    grid-row: 1;
+    max-height: 31vh;
+  }
+  .result-keep {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    justify-self: center;
+    min-height: 2.3rem;
   }
 }

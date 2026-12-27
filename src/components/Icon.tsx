@@ -13,6 +13,10 @@ const PATHS = {
   plus: 'M12 6v12M6 12h12',
   backspace: 'M9 6h10v12H9l-5-6zM12.5 9.5l5 5M17.5 9.5l-5 5',
   book: 'M5 5.5h6a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 0 11 16.5H5zM19 5.5h-3a2.5 2.5 0 0 0-2.5 2.5v11a2.5 2.5 0 0 1 2.5-2.5h3z',
+  undo: 'M8.5 6 4 10.5 8.5 15M4 10.5h9.5a5 5 0 0 1 0 10H10',
+  page: 'M6.5 3.5H14l4 4v13H6.5zM14 3.5v4h4',
+  eraser: 'M4.5 14.5 13 6l6 6-6.5 6.5H8.5zM9.5 9.5l6 6M5 20.5h14',
+  save: 'M12 4v10.5M7.5 10.5 12 15l4.5-4.5M5 19.5h14',
 } as const
 
 export type IconName = keyof typeof PATHS
