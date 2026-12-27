@@ -1,0 +1,476 @@
+/**
+ * The picture library. Each picture has a spoken name, and belongs to groups
+ * used by the sorting and counting games.
+ *
+ * Art: Microsoft Fluent Emoji (MIT licence). To add a picture, add it to
+ * scripts/emoji-sources.json, run `npm run emoji`, then name it here.
+ */
+
+const urls = import.meta.glob<string>('../assets/emoji/*.svg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+
+const urlById: Record<string, string> = {}
+for (const [path, url] of Object.entries(urls)) {
+  const id = path.slice(path.lastIndexOf('/') + 1, -'.svg'.length)
+  urlById[id] = url
+}
+
+type Entry = { name: string; plural?: string }
+
+/** id → spoken name. Plurals are only listed where adding "s" would be wrong. */
+const ENTRIES = {
+  // animals
+  dog: { name: 'dog' },
+  cat: { name: 'cat' },
+  rabbit: { name: 'rabbit' },
+  bear: { name: 'bear' },
+  panda: { name: 'panda' },
+  koala: { name: 'koala' },
+  tiger: { name: 'tiger' },
+  lion: { name: 'lion' },
+  cow: { name: 'cow' },
+  pig: { name: 'pig' },
+  frog: { name: 'frog' },
+  monkey: { name: 'monkey' },
+  horse: { name: 'horse' },
+  sheep: { name: 'sheep', plural: 'sheep' },
+  goat: { name: 'goat' },
+  fox: { name: 'fox', plural: 'foxes' },
+  wolf: { name: 'wolf', plural: 'wolves' },
+  mouse: { name: 'mouse', plural: 'mice' },
+  hamster: { name: 'hamster' },
+  hedgehog: { name: 'hedgehog' },
+  elephant: { name: 'elephant' },
+  giraffe: { name: 'giraffe' },
+  zebra: { name: 'zebra' },
+  kangaroo: { name: 'kangaroo' },
+  otter: { name: 'otter' },
+  unicorn: { name: 'unicorn' },
+  dinosaur: { name: 'dinosaur' },
+  snake: { name: 'snake' },
+  turtle: { name: 'turtle' },
+  snail: { name: 'snail' },
+  // birds
+  chicken: { name: 'chicken' },
+  chick: { name: 'chick' },
+  penguin: { name: 'penguin' },
+  bird: { name: 'bird' },
+  duck: { name: 'duck' },
+  owl: { name: 'owl' },
+  parrot: { name: 'parrot' },
+  flamingo: { name: 'flamingo' },
+  // minibeasts
+  butterfly: { name: 'butterfly', plural: 'butterflies' },
+  bee: { name: 'bee' },
+  ladybug: { name: 'ladybird' },
+  ant: { name: 'ant' },
+  spider: { name: 'spider' },
+  worm: { name: 'worm' },
+  // sea animals
+  fish: { name: 'fish', plural: 'fish' },
+  octopus: { name: 'octopus', plural: 'octopuses' },
+  whale: { name: 'whale' },
+  dolphin: { name: 'dolphin' },
+  crab: { name: 'crab' },
+  shark: { name: 'shark' },
+  jellyfish: { name: 'jellyfish', plural: 'jellyfish' },
+  seal: { name: 'seal' },
+  // fruit
+  apple: { name: 'apple' },
+  banana: { name: 'banana' },
+  grapes: { name: 'grapes', plural: 'grapes' },
+  strawberry: { name: 'strawberry', plural: 'strawberries' },
+  watermelon: { name: 'watermelon' },
+  orange: { name: 'orange' },
+  lemon: { name: 'lemon' },
+  pear: { name: 'pear' },
+  cherries: { name: 'cherries', plural: 'cherries' },
+  peach: { name: 'peach', plural: 'peaches' },
+  pineapple: { name: 'pineapple' },
+  mango: { name: 'mango', plural: 'mangoes' },
+  kiwi: { name: 'kiwi' },
+  // vegetables
+  carrot: { name: 'carrot' },
+  corn: { name: 'corn', plural: 'corn' },
+  broccoli: { name: 'broccoli', plural: 'broccoli' },
+  tomato: { name: 'tomato', plural: 'tomatoes' },
+  mushroom: { name: 'mushroom' },
+  onion: { name: 'onion' },
+  potato: { name: 'potato', plural: 'potatoes' },
+  cucumber: { name: 'cucumber' },
+  pepper: { name: 'pepper' },
+  // food and treats
+  egg: { name: 'egg' },
+  bread: { name: 'bread', plural: 'bread' },
+  cheese: { name: 'cheese', plural: 'cheese' },
+  cookie: { name: 'cookie' },
+  cupcake: { name: 'cupcake' },
+  doughnut: { name: 'doughnut' },
+  icecream: { name: 'ice cream' },
+  cake: { name: 'cake' },
+  pizza: { name: 'pizza' },
+  lollipop: { name: 'lollipop' },
+  candy: { name: 'sweet' },
+  honey: { name: 'honey', plural: 'honey' },
+  milk: { name: 'milk', plural: 'milk' },
+  juice: { name: 'juice', plural: 'juice' },
+  nut: { name: 'nut' },
+  // things that go
+  car: { name: 'car' },
+  bus: { name: 'bus', plural: 'buses' },
+  taxi: { name: 'taxi' },
+  fireengine: { name: 'fire engine' },
+  policecar: { name: 'police car' },
+  ambulance: { name: 'ambulance' },
+  tractor: { name: 'tractor' },
+  bicycle: { name: 'bicycle' },
+  airplane: { name: 'aeroplane' },
+  rocket: { name: 'rocket' },
+  helicopter: { name: 'helicopter' },
+  sailboat: { name: 'boat' },
+  ship: { name: 'ship' },
+  train: { name: 'train' },
+  truck: { name: 'truck' },
+  van: { name: 'van' },
+  scooter: { name: 'scooter' },
+  // toys and music
+  ball: { name: 'ball' },
+  basketball: { name: 'basketball' },
+  balloon: { name: 'balloon' },
+  teddy: { name: 'teddy bear' },
+  kite: { name: 'kite' },
+  yoyo: { name: 'yo-yo' },
+  drum: { name: 'drum' },
+  guitar: { name: 'guitar' },
+  violin: { name: 'violin' },
+  trumpet: { name: 'trumpet' },
+  robot: { name: 'robot' },
+  puzzle: { name: 'puzzle' },
+  // clothes
+  hat: { name: 'hat' },
+  cap: { name: 'cap' },
+  sock: { name: 'socks', plural: 'socks' },
+  shoe: { name: 'shoe' },
+  glove: { name: 'gloves', plural: 'gloves' },
+  jeans: { name: 'jeans', plural: 'jeans' },
+  shirt: { name: 'shirt' },
+  dress: { name: 'dress', plural: 'dresses' },
+  coat: { name: 'coat' },
+  scarf: { name: 'scarf', plural: 'scarves' },
+  crown: { name: 'crown' },
+  // plants and sky
+  tree: { name: 'tree' },
+  sunflower: { name: 'flower' },
+  tulip: { name: 'tulip' },
+  rose: { name: 'rose' },
+  blossom: { name: 'blossom' },
+  cactus: { name: 'cactus', plural: 'cactuses' },
+  leaf: { name: 'leaf', plural: 'leaves' },
+  sun: { name: 'sun' },
+  moon: { name: 'moon' },
+  star: { name: 'star' },
+  cloud: { name: 'cloud' },
+  rainbow: { name: 'rainbow' },
+  snowflake: { name: 'snowflake' },
+  fire: { name: 'fire' },
+  water: { name: 'water', plural: 'water' },
+  volcano: { name: 'volcano', plural: 'volcanoes' },
+  // everyday things
+  umbrella: { name: 'umbrella' },
+  key: { name: 'key' },
+  bell: { name: 'bell' },
+  book: { name: 'book' },
+  pencil: { name: 'pencil' },
+  scissors: { name: 'scissors', plural: 'scissors' },
+  clock: { name: 'clock' },
+  bulb: { name: 'light' },
+  house: { name: 'house' },
+  gift: { name: 'present' },
+  heart: { name: 'heart' },
+  ring: { name: 'ring' },
+  yarn: { name: 'yarn', plural: 'yarn' },
+  window: { name: 'window' },
+  watch: { name: 'watch', plural: 'watches' },
+  nest: { name: 'nest' },
+  question: { name: 'question mark' },
+  ice: { name: 'ice', plural: 'ice' },
+  jar: { name: 'jar' },
+  // rewards and decorations
+  trophy: { name: 'trophy', plural: 'trophies' },
+  medal: { name: 'medal' },
+  party: { name: 'party popper' },
+  sparkles: { name: 'sparkles', plural: 'sparkles' },
+  glowstar: { name: 'shining star' },
+  wand: { name: 'magic wand' },
+  gem: { name: 'gem' },
+  locked: { name: 'lock' },
+  gear: { name: 'settings' },
+  speaker: { name: 'speaker' },
+  zzz: { name: 'sleep' },
+  brain: { name: 'brain' },
+  palette: { name: 'paints', plural: 'paints' },
+  crayon: { name: 'crayon' },
+  balance: { name: 'scales', plural: 'scales' },
+  magnifier: { name: 'magnifying glass', plural: 'magnifying glasses' },
+  books: { name: 'books', plural: 'books' },
+  castle: { name: 'castle' },
+  tent: { name: 'tent' },
+  ferriswheel: { name: 'big wheel' },
+  carousel: { name: 'carousel' },
+  snowman: { name: 'snowman', plural: 'snowmen' },
+  shell: { name: 'shell' },
+  planet: { name: 'planet' },
+  shootingstar: { name: 'shooting star' },
+  bubbles: { name: 'bubbles', plural: 'bubbles' },
+} satisfies Record<string, Entry>
+
+export type EmojiId = keyof typeof ENTRIES
+
+export const EMOJI_IDS = Object.keys(ENTRIES) as EmojiId[]
+
+export function emojiUrl(id: EmojiId): string {
+  return urlById[id] ?? ''
+}
+
+export function emojiName(id: EmojiId): string {
+  return ENTRIES[id].name
+}
+
+export function emojiPlural(id: EmojiId): string {
+  const entry: Entry = ENTRIES[id]
+  return entry.plural ?? `${entry.name}s`
+}
+
+/** "an apple", "a dog": for speaking a single thing. */
+export function withArticle(noun: string): string {
+  return `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`
+}
+
+/** "1 apple", "3 apples". */
+export function countPhrase(count: number, id: EmojiId): string {
+  return `${count} ${count === 1 ? emojiName(id) : emojiPlural(id)}`
+}
+
+// ------------------------------------------------------------------ groups
+
+export type CategoryId =
+  | 'animals'
+  | 'birds'
+  | 'minibeasts'
+  | 'sea'
+  | 'fruit'
+  | 'vegetables'
+  | 'treats'
+  | 'vehicles'
+  | 'toys'
+  | 'instruments'
+  | 'clothes'
+  | 'plants'
+  | 'sky'
+
+export type Category = {
+  id: CategoryId
+  /** Fits "The others are all ___." */
+  noun: string
+  /** Broad family: two categories from different families are easy to tell apart. */
+  family: 'living' | 'food' | 'things' | 'nature'
+  items: EmojiId[]
+}
+
+export const CATEGORIES: Category[] = [
+  {
+    id: 'animals',
+    noun: 'animals',
+    family: 'living',
+    items: [
+      'dog',
+      'cat',
+      'rabbit',
+      'bear',
+      'panda',
+      'koala',
+      'tiger',
+      'lion',
+      'cow',
+      'pig',
+      'monkey',
+      'horse',
+      'sheep',
+      'fox',
+      'elephant',
+      'giraffe',
+      'zebra',
+      'kangaroo',
+    ],
+  },
+  {
+    id: 'birds',
+    noun: 'birds',
+    family: 'living',
+    items: ['chicken', 'chick', 'penguin', 'bird', 'duck', 'owl', 'parrot', 'flamingo'],
+  },
+  {
+    id: 'minibeasts',
+    noun: 'minibeasts',
+    family: 'living',
+    items: ['butterfly', 'bee', 'ladybug', 'ant', 'spider', 'snail', 'worm'],
+  },
+  {
+    id: 'sea',
+    noun: 'sea animals',
+    family: 'living',
+    items: ['fish', 'octopus', 'whale', 'dolphin', 'crab', 'shark', 'jellyfish', 'seal'],
+  },
+  {
+    id: 'fruit',
+    noun: 'fruit',
+    family: 'food',
+    items: [
+      'apple',
+      'banana',
+      'grapes',
+      'strawberry',
+      'watermelon',
+      'orange',
+      'lemon',
+      'pear',
+      'cherries',
+      'peach',
+      'pineapple',
+      'mango',
+      'kiwi',
+    ],
+  },
+  {
+    id: 'vegetables',
+    noun: 'vegetables',
+    family: 'food',
+    items: ['carrot', 'corn', 'broccoli', 'mushroom', 'onion', 'potato', 'cucumber', 'pepper'],
+  },
+  {
+    id: 'treats',
+    noun: 'treats',
+    family: 'food',
+    items: ['cookie', 'cupcake', 'doughnut', 'icecream', 'cake', 'lollipop', 'candy'],
+  },
+  {
+    id: 'vehicles',
+    noun: 'things that go',
+    family: 'things',
+    items: [
+      'car',
+      'bus',
+      'taxi',
+      'fireengine',
+      'policecar',
+      'ambulance',
+      'tractor',
+      'bicycle',
+      'airplane',
+      'rocket',
+      'helicopter',
+      'sailboat',
+      'ship',
+      'train',
+      'truck',
+      'van',
+      'scooter',
+    ],
+  },
+  {
+    id: 'toys',
+    noun: 'toys',
+    family: 'things',
+    items: ['ball', 'balloon', 'teddy', 'kite', 'yoyo', 'robot', 'puzzle'],
+  },
+  { id: 'instruments', noun: 'instruments', family: 'things', items: ['drum', 'guitar', 'violin', 'trumpet'] },
+  {
+    id: 'clothes',
+    noun: 'clothes',
+    family: 'things',
+    items: ['hat', 'cap', 'sock', 'shoe', 'glove', 'jeans', 'shirt', 'dress', 'coat', 'scarf'],
+  },
+  {
+    id: 'plants',
+    noun: 'plants',
+    family: 'nature',
+    items: ['tree', 'sunflower', 'tulip', 'rose', 'blossom', 'cactus', 'leaf'],
+  },
+  { id: 'sky', noun: 'things in the sky', family: 'nature', items: ['sun', 'moon', 'star', 'cloud', 'rainbow'] },
+]
+
+export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>
+
+/** Pairs that are close enough to need real thought. */
+export const NEAR_CATEGORY_PAIRS: [CategoryId, CategoryId][] = [
+  ['animals', 'sea'],
+  ['animals', 'birds'],
+  ['birds', 'minibeasts'],
+  ['sea', 'birds'],
+  ['fruit', 'vegetables'],
+  ['fruit', 'treats'],
+  ['vegetables', 'treats'],
+  ['toys', 'instruments'],
+  ['vehicles', 'toys'],
+  ['clothes', 'toys'],
+  ['plants', 'sky'],
+]
+
+/** Pictures that look alike enough to make "spot the different one" a challenge. */
+export const LOOKALIKES: EmojiId[][] = [
+  ['apple', 'tomato', 'peach', 'orange'],
+  ['lemon', 'pear', 'mango', 'banana'],
+  ['dog', 'bear', 'hamster', 'monkey'],
+  ['cat', 'fox', 'tiger', 'lion'],
+  ['car', 'taxi', 'policecar', 'van'],
+  ['bus', 'truck', 'ambulance', 'fireengine'],
+  ['fish', 'dolphin', 'whale', 'shark'],
+  ['sunflower', 'tulip', 'rose', 'blossom'],
+  ['cookie', 'doughnut', 'cupcake', 'cake'],
+  ['ball', 'basketball', 'balloon', 'yoyo'],
+  ['chick', 'duck', 'bird', 'chicken'],
+  ['sun', 'star', 'moon', 'glowstar'],
+  ['hat', 'cap', 'crown', 'shoe'],
+  ['mouse', 'rabbit', 'koala', 'panda'],
+]
+
+/** Simple, friendly things for counting and patterns: one clear object each. */
+export const COUNTABLES: EmojiId[] = [
+  'apple',
+  'banana',
+  'star',
+  'dog',
+  'cat',
+  'car',
+  'ball',
+  'duck',
+  'frog',
+  'bee',
+  'cookie',
+  'balloon',
+  'sunflower',
+  'fish',
+  'heart',
+  'egg',
+  'carrot',
+  'pear',
+  'lemon',
+  'rocket',
+  'bird',
+  'turtle',
+  'cupcake',
+  'ladybug',
+  'butterfly',
+  'strawberry',
+  'tree',
+  'kite',
+  'drum',
+  'key',
+  'bell',
+  'rabbit',
+  'pig',
+  'orange',
+]

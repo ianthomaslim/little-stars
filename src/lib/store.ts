@@ -1,0 +1,257 @@
+/**
+ * Everything the app remembers: the child's name, settings, progress and
+ * stickers. It all lives on this device (localStorage); nothing is sent
+ * anywhere.
+ */
+import { useSyncExternalStore } from 'react'
+import type { EmojiId } from '../data/emoji'
+import { GAME_IDS, MAX_LEVEL, type GameId } from '../data/games'
+import { STICKERS } from '../data/stickers'
+import { pick, type Rng } from './random'
+
+export type VoiceLang = 'en-US' | 'en-GB' | 'en-AU' | 'en-IN'
+
+export type GameProgress = {
+  /** Current level, starting at 1. */
+  level: number
+  rounds: number
+  /** Questions answered, and how many were right on the first try. */
+  asked: number
+  firstTry: number
+  /** When the game was last played (ms since epoch), 0 if never. */
+  last: number
+}
+
+export type ItemStat = { seen: number; missed: number }
+
+export type Save = {
+  v: 1
+  profile: { name: string }
+  settings: {
+    voice: boolean
+    sfx: boolean
+    lang: VoiceLang
+    /** Minutes of play before a "time for a break" screen; 0 turns it off. */
+    breakMins: number
+  }
+  games: Record<GameId, GameProgress>
+  /** Per-letter, per-number, per-shape results, e.g. "L:B" or "n:7". */
+  items: Record<string, ItemStat>
+  /** Sticker ids, in the order they were won. */
+  stickers: EmojiId[]
+  stars: number
+  tracing: {
+    /** Where the next set starts in each sequence. */
+    numbers: number
+    upper: number
+    lower: number
+    /** How many times each shape or letter has been traced. */
+    traced: Record<string, number>
+  }
+}
+
+const KEY = 'little-stars/v1'
+
+function freshGames(): Record<GameId, GameProgress> {
+  const games = {} as Record<GameId, GameProgress>
+  for (const id of GAME_IDS) games[id] = { level: 1, rounds: 0, asked: 0, firstTry: 0, last: 0 }
+  return games
+}
+
+export function defaultSave(): Save {
+  return {
+    v: 1,
+    profile: { name: '' },
+    settings: { voice: true, sfx: true, lang: 'en-GB', breakMins: 0 },
+    games: freshGames(),
+    items: {},
+    stickers: [],
+    stars: 0,
+    tracing: { numbers: 0, upper: 0, lower: 0, traced: {} },
+  }
+}
+
+function clampLevel(game: GameId, level: unknown): number {
+  const n = typeof level === 'number' && Number.isFinite(level) ? Math.round(level) : 1
+  return Math.min(MAX_LEVEL[game], Math.max(1, n))
+}
+
+/** Fills in anything missing so an older or damaged save still loads. */
+export function normalise(raw: unknown): Save {
+  const base = defaultSave()
+  if (!raw || typeof raw !== 'object') return base
+  const r = raw as Partial<Save>
+  const games = freshGames()
+  for (const id of GAME_IDS) {
+    const g = r.games?.[id]
+    if (g && typeof g === 'object') {
+      games[id] = { ...games[id], ...g, level: clampLevel(id, g.level) }
+    }
+  }
+  const known = new Set<string>(STICKERS)
+  const isSticker = (s: unknown): s is EmojiId => typeof s === 'string' && known.has(s)
+  return {
+    v: 1,
+    profile: { ...base.profile, ...r.profile },
+    settings: { ...base.settings, ...r.settings },
+    games,
+    items: r.items && typeof r.items === 'object' ? { ...r.items } : {},
+    stickers: Array.isArray(r.stickers) ? [...new Set(r.stickers.filter(isSticker))] : [],
+    stars: typeof r.stars === 'number' && r.stars > 0 ? Math.floor(r.stars) : 0,
+    tracing: {
+      ...base.tracing,
+      ...r.tracing,
+      traced: { ...r.tracing?.traced },
+    },
+  }
+}
+
+function load(): Save {
+  try {
+    const text = localStorage.getItem(KEY)
+    return text ? normalise(JSON.parse(text)) : defaultSave()
+  } catch {
+    // Storage blocked or the save is unreadable: start fresh, in memory.
+    return defaultSave()
+  }
+}
+
+let state: Save = load()
+const listeners = new Set<() => void>()
+
+function persist(): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    // Storage full or blocked: keep playing with what is in memory.
+  }
+}
+
+export function getState(): Save {
+  return state
+}
+
+export function setState(update: (s: Save) => Save): void {
+  state = update(state)
+  persist()
+  listeners.forEach((listener) => listener())
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** Read a slice of the save. The selector must return a stored value, not a new object. */
+export function useStore<T>(selector: (s: Save) => T): T {
+  return useSyncExternalStore(subscribe, () => selector(state))
+}
+
+// ---------------------------------------------------------------- actions
+
+export function setName(name: string): void {
+  const clean = name.replace(/\s+/g, ' ').trimStart().slice(0, 20)
+  setState((s) => ({ ...s, profile: { ...s.profile, name: clean } }))
+}
+
+export function setSetting<K extends keyof Save['settings']>(key: K, value: Save['settings'][K]): void {
+  setState((s) => ({ ...s, settings: { ...s.settings, [key]: value } }))
+}
+
+export function setLevel(game: GameId, level: number): void {
+  setState((s) => ({
+    ...s,
+    games: { ...s.games, [game]: { ...s.games[game], level: clampLevel(game, level) } },
+  }))
+}
+
+/** Notes whether one letter, number or shape was answered right first time. */
+export function recordItem(key: string, missed: boolean): void {
+  setState((s) => {
+    const prev = s.items[key] ?? { seen: 0, missed: 0 }
+    return {
+      ...s,
+      items: { ...s.items, [key]: { seen: prev.seen + 1, missed: prev.missed + (missed ? 1 : 0) } },
+    }
+  })
+}
+
+/**
+ * How strongly to favour an item when choosing what to ask next: new items
+ * and ones she has found tricky come up more often.
+ */
+export function itemWeight(key: string): number {
+  const stat = state.items[key]
+  if (!stat || stat.seen === 0) return 1.6
+  return 1 + 3 * (stat.missed / stat.seen)
+}
+
+export type RoundOutcome = 'up' | 'same' | 'down'
+
+export type RoundResult = {
+  /** Questions (or pairs, or shapes) in the round and how many went right first time. */
+  asked: number
+  firstTry: number
+  /** Stars to add to her total. */
+  stars: number
+  outcome: RoundOutcome
+}
+
+export type RoundReward = {
+  stars: number
+  /** The sticker won, or null once the book is full. */
+  sticker: EmojiId | null
+  levelBefore: number
+  levelAfter: number
+}
+
+/** Level changes for the quiz games: mostly right moves up, mostly stuck moves down. */
+export function outcomeFor(asked: number, firstTry: number): RoundOutcome {
+  if (asked <= 0) return 'same'
+  const ratio = firstTry / asked
+  if (ratio >= 0.8) return 'up'
+  if (ratio <= 0.34) return 'down'
+  return 'same'
+}
+
+export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.random): RoundReward {
+  const before = state.games[game]
+  const step = result.outcome === 'up' ? 1 : result.outcome === 'down' ? -1 : 0
+  const levelAfter = clampLevel(game, before.level + step)
+  const missing = STICKERS.filter((id) => !state.stickers.includes(id))
+  const sticker = missing.length > 0 ? pick(rng, missing) : null
+  setState((s) => ({
+    ...s,
+    stars: s.stars + result.stars,
+    stickers: sticker ? [...s.stickers, sticker] : s.stickers,
+    games: {
+      ...s.games,
+      [game]: {
+        level: levelAfter,
+        rounds: before.rounds + 1,
+        asked: before.asked + result.asked,
+        firstTry: before.firstTry + result.firstTry,
+        last: Date.now(),
+      },
+    },
+  }))
+  return { stars: result.stars, sticker, levelBefore: before.level, levelAfter }
+}
+
+export type TracingSequence = 'numbers' | 'upper' | 'lower'
+
+export function recordTraced(glyph: string): void {
+  setState((s) => ({
+    ...s,
+    tracing: { ...s.tracing, traced: { ...s.tracing.traced, [glyph]: (s.tracing.traced[glyph] ?? 0) + 1 } },
+  }))
+}
+
+export function setTracingPosition(sequence: TracingSequence, position: number): void {
+  setState((s) => ({ ...s, tracing: { ...s.tracing, [sequence]: position } }))
+}
+
+/** Clears progress, stickers and stars. The name and settings stay. */
+export function resetProgress(): void {
+  setState((s) => ({ ...defaultSave(), profile: s.profile, settings: s.settings }))
+}

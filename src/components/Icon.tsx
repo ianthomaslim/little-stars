@@ -1,0 +1,51 @@
+/** The few line icons the app needs, drawn to match the chunky rounded style. */
+
+const PATHS = {
+  home: 'M4 11.5 12 4l8 7.5M6.5 10v9.5h4v-5h3v5h4V10',
+  back: 'M14.5 5 7.5 12l7 7',
+  speaker: 'M4 9.5v5h3.5L12 18V6L7.5 9.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
+  replay: 'M19 12a7 7 0 1 1-2.3-5.2M19 4.5v3.8h-3.8',
+  play: 'M8 5.5v13l10.5-6.5z',
+  lock: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',
+  close: 'M6 6l12 12M18 6 6 18',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  minus: 'M6 12h12',
+  plus: 'M12 6v12M6 12h12',
+  backspace: 'M9 6h10v12H9l-5-6zM12.5 9.5l5 5M17.5 9.5l-5 5',
+  book: 'M5 5.5h6a2.5 2.5 0 0 1 2.5 2.5v11A2.5 2.5 0 0 0 11 16.5H5zM19 5.5h-3a2.5 2.5 0 0 0-2.5 2.5v11a2.5 2.5 0 0 1 2.5-2.5h3z',
+} as const
+
+export type IconName = keyof typeof PATHS
+
+export function Icon({ name, filled = false }: { name: IconName; filled?: boolean }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d={PATHS[name]}
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** A five-point star, used for progress and rewards. */
+export function Star({ on = true, className }: { on?: boolean; className?: string }) {
+  return (
+    <svg
+      className={`star ${on ? 'star-on' : 'star-off'} ${className ?? ''}`}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.9 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z"
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}

@@ -1,0 +1,98 @@
+/**
+ * Sound effects, made on the fly with the Web Audio API so the app ships no
+ * audio files. Every sound is short and soft: nothing here should startle.
+ */
+import { getState } from './store'
+
+type Wave = OscillatorType
+
+let ctx: AudioContext | null = null
+
+function audio(): AudioContext | null {
+  if (ctx) return ctx
+  const Ctor =
+    window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!Ctor) return null
+  try {
+    ctx = new Ctor()
+  } catch {
+    ctx = null
+  }
+  return ctx
+}
+
+/** Browsers keep audio silent until the first touch. Call this from a tap. */
+export function unlockAudio(): void {
+  const c = audio()
+  if (c && c.state === 'suspended') void c.resume().catch(() => {})
+}
+
+type Note = {
+  freq: number
+  /** Seconds from now. */
+  at?: number
+  dur?: number
+  wave?: Wave
+  gain?: number
+  /** Glide to this pitch by the end of the note. */
+  to?: number
+}
+
+function play(notes: Note[]): void {
+  if (!getState().settings.sfx) return
+  const c = audio()
+  if (!c || c.state !== 'running') return
+  const now = c.currentTime
+  for (const n of notes) {
+    const start = now + (n.at ?? 0)
+    const dur = n.dur ?? 0.15
+    const peak = n.gain ?? 0.18
+    const osc = c.createOscillator()
+    const amp = c.createGain()
+    osc.type = n.wave ?? 'sine'
+    osc.frequency.setValueAtTime(n.freq, start)
+    if (n.to) osc.frequency.exponentialRampToValueAtTime(n.to, start + dur)
+    amp.gain.setValueAtTime(0.0001, start)
+    amp.gain.exponentialRampToValueAtTime(peak, start + 0.012)
+    amp.gain.exponentialRampToValueAtTime(0.0001, start + dur)
+    osc.connect(amp).connect(c.destination)
+    osc.start(start)
+    osc.stop(start + dur + 0.02)
+  }
+}
+
+export const sfx = {
+  tap: () => play([{ freq: 520, dur: 0.06, wave: 'triangle', gain: 0.12 }]),
+  pop: () => play([{ freq: 700, to: 320, dur: 0.09, wave: 'sine', gain: 0.16 }]),
+  flip: () => play([{ freq: 380, to: 560, dur: 0.07, wave: 'triangle', gain: 0.1 }]),
+  correct: () =>
+    play([
+      { freq: 784, dur: 0.14, wave: 'triangle' },
+      { freq: 1175, at: 0.11, dur: 0.24, wave: 'triangle' },
+    ]),
+  /** A gentle low "boop": a nudge to try again, never a buzzer. */
+  wrong: () => play([{ freq: 240, to: 190, dur: 0.2, wave: 'sine', gain: 0.14 }]),
+  star: () =>
+    play([
+      { freq: 1319, dur: 0.1, wave: 'sine', gain: 0.12 },
+      { freq: 1760, at: 0.07, dur: 0.18, wave: 'sine', gain: 0.12 },
+    ]),
+  win: () =>
+    play([
+      { freq: 523, dur: 0.16, wave: 'triangle' },
+      { freq: 659, at: 0.13, dur: 0.16, wave: 'triangle' },
+      { freq: 784, at: 0.26, dur: 0.16, wave: 'triangle' },
+      { freq: 1047, at: 0.39, dur: 0.5, wave: 'triangle' },
+      { freq: 784, at: 0.39, dur: 0.5, wave: 'sine', gain: 0.1 },
+    ]),
+}
+
+/** A tiny buzz on phones that support it (Android). */
+export function buzz(ms = 12): void {
+  if (!getState().settings.sfx) return
+  try {
+    navigator.vibrate?.(ms)
+  } catch {
+    // Not supported: nothing to do.
+  }
+}
