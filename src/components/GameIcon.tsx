@@ -20,6 +20,32 @@ export function GameIcon({ game }: { game: GameId }) {
           </text>
         </svg>
       )
+    case 'bonds':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M50 20 L26 50 M50 20 L74 50" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+          <circle cx={50} cy={19} r={16} fill="#fff" />
+          <circle cx={25} cy={51} r={15} fill="#FFD9D5" />
+          <circle cx={75} cy={51} r={15} fill="#D6E8FF" />
+          <text x={50} y={27} textAnchor="middle" className="game-icon-ink" fontSize={22}>
+            5
+          </text>
+          <text x={25} y={58.5} textAnchor="middle" className="game-icon-ink" fontSize={20}>
+            2
+          </text>
+          <text x={75} y={58.5} textAnchor="middle" className="game-icon-ink" fontSize={20}>
+            3
+          </text>
+        </svg>
+      )
+    case 'sums':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <text x={50} y={54} textAnchor="middle" className="game-icon-text" fontSize={52}>
+            2+1
+          </text>
+        </svg>
+      )
     case 'shapes':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

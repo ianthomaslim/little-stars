@@ -135,3 +135,17 @@ export const NUMBER_WORDS = [
   'nineteen',
   'twenty',
 ]
+
+/** "first" is ORDINAL_WORDS[0]. */
+export const ORDINAL_WORDS = [
+  'first',
+  'second',
+  'third',
+  'fourth',
+  'fifth',
+  'sixth',
+  'seventh',
+  'eighth',
+  'ninth',
+  'tenth',
+]

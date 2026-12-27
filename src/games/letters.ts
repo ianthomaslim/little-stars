@@ -1,5 +1,5 @@
 /** Letters: from matching a capital, to hearing letter names, to first sounds in words. */
-import { emojiName, type EmojiId } from '../data/emoji'
+import { emojiName, withArticle, type EmojiId } from '../data/emoji'
 import { LETTER_PICTURES, LOWER, LOWER_LOOKALIKES, SAME_SOUND, UPPER, UPPER_LOOKALIKES } from '../data/letters'
 import { pick, pickWeighted, sample, shuffle, type Rng } from '../lib/random'
 import { freshPool, yes } from './phrases'
@@ -46,9 +46,14 @@ function findLetter(
   // Without a voice, a "listen and find" question would be impossible: show the letter instead.
   const show = !opts.heard || !ctx.voice
   const what = opts.lower ? 'small letter' : 'letter'
+  const pictures = LETTER_PICTURES[name]
+  const word = pictures.length > 0 ? ` ${name} is for ${emojiName(pick(ctx.rng, pictures))}.` : ''
   return {
-    text: show ? 'Find the same letter' : `Listen! Find the ${what}`,
-    say: opts.heard ? `Find the ${what} ${name}.` : `This is the letter ${name}. Can you find the letter ${name}?`,
+    kind: !opts.heard ? 'match-letter' : opts.lower ? 'find-small-letter' : 'find-letter',
+    text: show ? 'Tap the same letter' : `Listen! Tap the ${what}`,
+    say: opts.heard ? `Tap the ${what} ${name}.` : `This is the letter ${name}. Tap the same letter.`,
+    hint: opts.heard ? `Listen again. ${name}.${word}` : 'Look at its shape. Find one just the same.',
+    coach: { reveal: `This is the ${what} ${name}.${word} Tap it.` },
     stimulus: show ? { kind: 'visual', visual: glyph(letter) } : { kind: 'none' },
     choices,
     answer,
@@ -63,8 +68,11 @@ function capitalToSmall(ctx: GenContext): Question {
   const lower = upper.toLowerCase()
   const { choices, answer } = letterChoices(ctx.rng, lower, wrongLetters(ctx.rng, lower, 3, true))
   return {
-    text: 'Find the small letter that matches',
-    say: `This is capital ${upper}. Can you find small ${upper}?`,
+    kind: 'capital-to-small',
+    text: 'Tap the small letter that matches',
+    say: `This is capital ${upper}. Tap the small ${upper}.`,
+    hint: `Every capital letter has a small letter that goes with it. Look for small ${upper}.`,
+    coach: { reveal: `Capital ${upper}, and small ${upper}. They go together. Tap the small ${upper}.` },
     stimulus: { kind: 'visual', visual: glyph(upper) },
     choices,
     answer,
@@ -92,8 +100,11 @@ function startsWith(ctx: GenContext): Question {
     ...otherLetters.map((l) => ({ id: pick(ctx.rng, LETTER_PICTURES[l]), letter: l })),
   ])
   return {
+    kind: 'starts-with',
     text: `Which one starts with ${letter}?`,
-    say: `Which one starts with the letter ${letter}?`,
+    say: `Which one starts with the letter ${letter}? Tap the picture.`,
+    hint: `Say the name of each picture. Listen to how it starts. ${pictures.map((p) => emojiName(p.id)).join(', ')}.`,
+    coach: { reveal: `${letter} is for ${emojiName(right)}. Tap the ${emojiName(right)}.` },
     stimulus: { kind: 'visual', visual: glyph(`${letter}${letter.toLowerCase()}`) },
     choices: pictures.map((p) => ({
       key: p.id,
@@ -102,6 +113,35 @@ function startsWith(ctx: GenContext): Question {
     })),
     answer: pictures.findIndex((p) => p.id === right),
     correctSay: `${yes(ctx.rng)} ${letter} is for ${emojiName(right)}.`,
+    itemKey: `sound:${letter}`,
+    topic: topicOf(letter),
+  }
+}
+
+/** The other way round: see a picture, say its name, and find the letter it starts with. */
+function firstLetter(ctx: GenContext): Question {
+  const letter = pickWeighted(ctx.rng, freshPool(PICTURE_LETTERS, topicOf, ctx.used, ctx.last), (l) =>
+    ctx.weight(`sound:${l}`),
+  )
+  const picture = pick(ctx.rng, LETTER_PICTURES[letter])
+  const name = emojiName(picture)
+  const unfair = new Set([letter, ...(SAME_SOUND[letter] ?? [])])
+  const wrong = sample(
+    ctx.rng,
+    UPPER.filter((l) => !unfair.has(l)),
+    3,
+  )
+  const { choices, answer } = letterChoices(ctx.rng, letter, wrong)
+  return {
+    kind: 'first-letter',
+    text: 'Which letter does it start with?',
+    say: `This is ${withArticle(name)}. Which letter does ${name} start with? Tap the letter.`,
+    hint: `Say it slowly. ${name}. Listen to how it starts.`,
+    coach: { reveal: `${name} starts with ${letter}. Tap the letter ${letter}.` },
+    stimulus: { kind: 'visual', visual: emoji(picture) },
+    choices,
+    answer,
+    correctSay: `${yes(ctx.rng)} ${letter} is for ${name}.`,
     itemKey: `sound:${letter}`,
     topic: topicOf(letter),
   }
@@ -121,7 +161,9 @@ export const letters: Generator = (level, ctx) => {
       return findLetter(ctx, { lower: true, count: 4, tricky: true, heard: true })
     case 6:
       return capitalToSmall(ctx)
-    default:
+    case 7:
       return startsWith(ctx)
+    default:
+      return firstLetter(ctx)
   }
 }

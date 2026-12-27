@@ -3,7 +3,9 @@ import { EMOJI_IDS, emojiName } from '../data/emoji'
 import { GAMES, QUIZ_GAME_IDS, ROUND_LENGTH } from '../data/games'
 import { LETTER_PICTURES } from '../data/letters'
 import { seededRng } from '../lib/random'
+import { sceneFor } from '../components/scenes'
 import { GENERATORS, makeRound } from './index'
+import { buildDeck } from './memory'
 import { repeats } from './patterns'
 import { visualKey, type Question, type Visual } from './types'
 
@@ -41,9 +43,22 @@ describe.each(QUIZ_GAME_IDS)('%s', (game) => {
       expect(q.answer).toBeGreaterThanOrEqual(0)
       expect(q.answer).toBeLessThan(q.choices.length)
       expect(q.text).not.toBe('')
-      expect(q.say).not.toBe('')
-      expect(q.correctSay).not.toMatch(/undefined|NaN/)
-      expect(q.say).not.toMatch(/undefined|NaN/)
+      expect(q.kind).not.toBe('')
+      // Every question says what to do, how to work it out, and can show the way.
+      for (const spoken of [q.say, q.hint, q.coach.reveal, q.coach.intro ?? 'none', q.correctSay]) {
+        expect(spoken).not.toBe('')
+        expect(spoken).not.toMatch(/undefined|NaN|null/)
+      }
+      expect(q.say).toMatch(/tap/i)
+      expect(q.coach.reveal).toMatch(/tap/i)
+      // Anything counted aloud is really in the picture, is counted once, and has not been crossed out.
+      const things = sceneFor(q.stimulus, false)?.things ?? []
+      const counted = [...(q.coach.given ?? []), ...(q.coach.count ?? [])]
+      expect(new Set(counted).size).toBe(counted.length)
+      for (const i of counted) {
+        expect(things[i]).toBeDefined()
+        expect(things[i].gone).toBeFalsy()
+      }
       // Choice keys are unique, and nothing else looks the same as the right answer.
       expect(new Set(q.choices.map((c) => c.key)).size).toBe(q.choices.length)
       const right = visualKey(q.choices[q.answer].visual)
@@ -95,12 +110,26 @@ describe('letters', () => {
   })
 })
 
+describe('letters: first letter of a picture', () => {
+  it('asks for the letter the picture starts with, and offers no letter with the same sound', () => {
+    for (const q of rounds('letters', 8)) {
+      if (q.stimulus.kind !== 'visual' || q.stimulus.visual.kind !== 'emoji') throw new Error('expected a picture')
+      const letter = emojiName(q.stimulus.visual.id)[0].toUpperCase()
+      expect(q.choices[q.answer].key).toBe(letter)
+      const sameSound = ['C', 'K', 'Q'].includes(letter) ? ['C', 'K', 'Q'] : [letter]
+      q.choices.forEach((c, i) => {
+        if (i !== q.answer) expect(sameSound).not.toContain(c.key)
+      })
+    }
+  })
+})
+
 describe('numbers', () => {
   it('counts within the range for each level', () => {
     const limits: [number, number, number][] = [
-      [1, 1, 3],
-      [2, 1, 5],
-      [3, 1, 10],
+      [1, 1, 5],
+      [2, 3, 10],
+      [7, 11, 20],
     ]
     for (const [level, min, max] of limits) {
       for (const q of rounds('numbers', level)) {
@@ -108,26 +137,14 @@ describe('numbers', () => {
         expect(q.stimulus.count).toBeGreaterThanOrEqual(min)
         expect(q.stimulus.count).toBeLessThanOrEqual(max)
         expect(q.choices[q.answer].key).toBe(String(q.stimulus.count))
-      }
-    }
-  })
-
-  it('adds up correctly and stays within the total for the level', () => {
-    for (const [level, max] of [
-      [7, 5],
-      [8, 10],
-    ]) {
-      for (const q of rounds('numbers', level)) {
-        if (q.stimulus.kind !== 'sum') throw new Error('expected an adding question')
-        const total = q.stimulus.a + q.stimulus.b
-        expect(total).toBeLessThanOrEqual(max)
-        expect(q.choices[q.answer].key).toBe(String(total))
+        // Counting aloud ends on the answer.
+        expect((q.coach.given?.length ?? 0) + (q.coach.count?.length ?? 0)).toBe(q.stimulus.count)
       }
     }
   })
 
   it('never offers a number already showing in a "what comes next" row', () => {
-    for (const q of rounds('numbers', 6)) {
+    for (const q of rounds('numbers', 4)) {
       if (q.stimulus.kind !== 'sequence') throw new Error('expected a sequence')
       const shown = q.stimulus.items.filter((v) => v !== null).map((v) => visualKey(v))
       for (const c of q.choices) expect(shown).not.toContain(visualKey(c.visual))
@@ -136,17 +153,178 @@ describe('numbers', () => {
     }
   })
 
+  it('gets one more and one less right', () => {
+    for (const q of rounds('numbers', 5)) {
+      if (q.stimulus.kind === 'sum') {
+        expect(q.stimulus.b).toBe(1)
+        expect(q.choices[q.answer].key).toBe(String(q.stimulus.a + 1))
+        expect(q.coach.count).toHaveLength(q.stimulus.a + 1)
+      } else if (q.stimulus.kind === 'takeaway') {
+        expect(q.stimulus.gone).toBe(1)
+        expect(q.choices[q.answer].key).toBe(String(q.stimulus.total - 1))
+        expect(q.coach.count).toHaveLength(q.stimulus.total - 1)
+      } else {
+        throw new Error('expected pictures to count')
+      }
+    }
+  })
+
+  it('picks the animal standing in the place that was asked for', () => {
+    const places = ['first', 'second', 'third', 'fourth', 'fifth']
+    for (const q of rounds('numbers', 6)) {
+      if (q.stimulus.kind !== 'queue') throw new Error('expected a line of animals')
+      const line = q.stimulus.items
+      expect(new Set(line).size).toBe(line.length)
+      const word = /Who is (\w+) in line/.exec(q.say)?.[1] ?? ''
+      const index = word === 'last' ? line.length - 1 : places.indexOf(word)
+      expect(index).toBeGreaterThanOrEqual(0)
+      expect(q.choices[q.answer].key).toBe(line[index])
+      // Every choice is one of the animals in the line.
+      for (const c of q.choices) expect(line).toContain(c.key)
+    }
+  })
+
   it('hides the number when it is meant to be heard', () => {
-    for (const q of makeRound('numbers', 5, { rng: seededRng(3), voice: true, weight: () => 1 }).slice(1)) {
-      expect(q.stimulus.kind).toBe('none')
-      expect(q.text).not.toMatch(/\d/)
+    for (const level of [3, 8]) {
+      for (const q of makeRound('numbers', level, { rng: seededRng(3), voice: true, weight: () => 1 }).slice(1)) {
+        expect(q.stimulus.kind).toBe('none')
+        expect(q.text).not.toMatch(/\d/)
+      }
+    }
+  })
+
+  it('leaves one gap in a row of numbers that count on or count back by one', () => {
+    for (const q of rounds('numbers', 9)) {
+      if (q.stimulus.kind !== 'sequence') throw new Error('expected a sequence')
+      const row = q.stimulus.items.map((v) => Number(v ? visualKey(v).slice(2) : q.choices[q.answer].key))
+      const step = row[1] - row[0]
+      expect(Math.abs(step)).toBe(1)
+      row.forEach((n, i) => {
+        expect(n).toBe(row[0] + i * step)
+        expect(n).toBeGreaterThanOrEqual(1)
+        expect(n).toBeLessThanOrEqual(20)
+      })
+      expect(q.stimulus.items.filter((v) => v === null)).toHaveLength(1)
+      // No wrong answer is already in the row.
+      q.choices.forEach((c, i) => {
+        if (i !== q.answer) expect(row).not.toContain(Number(c.key))
+      })
+    }
+  })
+
+  it('makes the teens from ten and some more', () => {
+    for (const q of rounds('numbers', 10)) {
+      if (q.stimulus.kind !== 'equation') throw new Error('expected a number sentence')
+      expect(q.stimulus.a).toBe(10)
+      expect(q.choices[q.answer].key).toBe(String(10 + q.stimulus.b))
+      expect(q.coach.given).toHaveLength(10)
+      expect(q.coach.count).toHaveLength(q.stimulus.b)
+    }
+  })
+
+  it('counts in tens up to 100', () => {
+    for (const q of rounds('numbers', 11)) {
+      const right = Number(q.choices[q.answer].key)
+      expect(right % 10).toBe(0)
+      expect(right).toBeLessThanOrEqual(100)
+      if (q.stimulus.kind === 'sequence') {
+        const shown = q.stimulus.items.filter((v) => v !== null).map((v) => Number(visualKey(v).slice(2)))
+        expect(shown).toEqual([right - 30, right - 20, right - 10])
+        for (const c of q.choices) expect(shown).not.toContain(Number(c.key))
+      }
+    }
+  })
+})
+
+describe('number bonds', () => {
+  it('asks for the number that completes the bond', () => {
+    for (const level of [1, 2, 3, 4, 5, 6]) {
+      for (const q of rounds('bonds', level)) {
+        if (q.stimulus.kind !== 'bond') throw new Error('expected a number bond')
+        const { a, b, missing } = q.stimulus
+        expect(a).toBeGreaterThanOrEqual(1)
+        expect(b).toBeGreaterThanOrEqual(1)
+        expect(a + b).toBeLessThanOrEqual(10)
+        const right = missing === 'whole' ? a + b : missing === 'a' ? a : b
+        expect(q.choices[q.answer].key).toBe(String(right))
+        // Counting aloud ends on the answer.
+        if (q.coach.count) expect(q.coach.count).toHaveLength(right)
+      }
+    }
+  })
+
+  it('shows counters until the last level, and makes ten on level 5', () => {
+    for (const q of rounds('bonds', 5)) {
+      if (q.stimulus.kind !== 'bond') throw new Error('expected a number bond')
+      expect(q.stimulus.a + q.stimulus.b).toBe(10)
+      expect(q.stimulus.counters).toBe('first')
+      expect(q.stimulus.missing).toBe('b')
+    }
+    for (const q of rounds('bonds', 6)) {
+      if (q.stimulus.kind !== 'bond') throw new Error('expected a number bond')
+      expect(q.stimulus.counters).toBe('none')
+    }
+  })
+})
+
+describe('add and take away', () => {
+  it('adds pictures correctly and stays within the total for the level', () => {
+    for (const [level, max] of [
+      [1, 5],
+      [2, 10],
+    ]) {
+      for (const q of rounds('sums', level)) {
+        if (q.stimulus.kind !== 'sum') throw new Error('expected an adding question')
+        const total = q.stimulus.a + q.stimulus.b
+        expect(total).toBeLessThanOrEqual(max)
+        expect(q.choices[q.answer].key).toBe(String(total))
+        expect(q.coach.count).toHaveLength(total)
+      }
+    }
+  })
+
+  it('takes pictures away correctly, always leaving at least one', () => {
+    for (const [level, max] of [
+      [3, 5],
+      [4, 10],
+    ]) {
+      for (const q of rounds('sums', level)) {
+        if (q.stimulus.kind !== 'takeaway') throw new Error('expected a taking-away question')
+        const left = q.stimulus.total - q.stimulus.gone
+        expect(q.stimulus.total).toBeLessThanOrEqual(max)
+        expect(left).toBeGreaterThanOrEqual(1)
+        expect(q.choices[q.answer].key).toBe(String(left))
+        expect(q.coach.count).toHaveLength(left)
+      }
+    }
+  })
+
+  it('works out number sentences, with counters only where the level says so', () => {
+    const levels: [number, boolean, number][] = [
+      [5, true, 10],
+      [6, true, 10],
+      [7, false, 10],
+      [8, true, 18],
+    ]
+    for (const [level, counters, max] of levels) {
+      for (const q of rounds('sums', level)) {
+        if (q.stimulus.kind !== 'equation') throw new Error('expected a number sentence')
+        const { a, b, op } = q.stimulus
+        const result = op === '+' ? a + b : a - b
+        expect(result).toBeGreaterThanOrEqual(1)
+        expect(result).toBeLessThanOrEqual(max)
+        expect(q.stimulus.counters).toBe(counters)
+        expect(q.choices[q.answer].key).toBe(String(result))
+        expect(q.text).toContain(`${a} ${op === '+' ? '+' : '−'} ${b}`)
+        if (counters) expect((q.coach.given?.length ?? 0) + (q.coach.count?.length ?? 0)).toBe(result)
+      }
     }
   })
 })
 
 describe('patterns', () => {
   it('has one gap, and the right answer continues the repeat', () => {
-    for (const level of [1, 2, 3, 4, 5]) {
+    for (const level of [1, 2, 3, 4, 5, 6]) {
       for (const q of rounds('patterns', level)) {
         if (q.stimulus.kind !== 'sequence') throw new Error('expected a sequence')
         const items = q.stimulus.items
@@ -165,8 +343,16 @@ describe('patterns', () => {
 })
 
 describe('compare', () => {
+  it('picks the biggest or the smallest of three sizes', () => {
+    for (const q of rounds('compare', 1)) {
+      const scales = q.choices.map((c) => (c.visual.kind === 'sized' ? c.visual.scale : 0))
+      expect(new Set(scales).size).toBe(3)
+      expect(scales[q.answer]).toBe(/biggest/.test(q.say) ? Math.max(...scales) : Math.min(...scales))
+    }
+  })
+
   it('picks the group that matches the word', () => {
-    for (const level of [2, 3, 4]) {
+    for (const level of [2, 3]) {
       for (const q of rounds('compare', level)) {
         const sizes = q.choices.map((c) => groupSize(c.visual))
         const right = sizes[q.answer]
@@ -178,13 +364,80 @@ describe('compare', () => {
     }
   })
 
+  it('finds the group with the same number as the one shown', () => {
+    for (const q of rounds('compare', 4)) {
+      if (q.stimulus.kind !== 'count') throw new Error('expected something to count')
+      const sizes = q.choices.map((c) => groupSize(c.visual))
+      expect(sizes[q.answer]).toBe(q.stimulus.count)
+      expect(new Set(sizes).size).toBe(sizes.length)
+    }
+  })
+
   it('picks the right numeral', () => {
-    for (const level of [5, 6]) {
+    for (const level of [5, 6, 7]) {
       for (const q of rounds('compare', level)) {
         const values = q.choices.map((c) => Number(c.key))
-        expect(values[q.answer]).toBe(/bigger/.test(q.say) ? Math.max(...values) : Math.min(...values))
+        expect(new Set(values).size).toBe(values.length)
+        expect(values[q.answer]).toBe(/bigg/.test(q.say) ? Math.max(...values) : Math.min(...values))
       }
     }
+  })
+})
+
+describe('shapes', () => {
+  it('offers only one shape with the number of sides asked for', () => {
+    const sides: Record<string, number> = {
+      triangle: 3,
+      square: 4,
+      rectangle: 4,
+      diamond: 4,
+      hexagon: 6,
+      circle: 0,
+      oval: 0,
+    }
+    const words: Record<string, number> = { three: 3, four: 4, six: 6 }
+    for (const q of rounds('shapes', 6)) {
+      const asked = /no corners/.test(q.say) ? 0 : words[/with (\w+) sides/.exec(q.say)?.[1] ?? '']
+      expect(asked).toBeDefined()
+      const matching = q.choices.filter((c) => sides[c.key] === asked)
+      expect(matching).toHaveLength(1)
+      expect(q.choices[q.answer].key).toBe(matching[0].key)
+    }
+  })
+})
+
+describe('odd one out', () => {
+  it('has three groups with the same number and one with a different number', () => {
+    for (const q of rounds('oddone', 6)) {
+      const sizes = q.choices.map((c) => groupSize(c.visual))
+      const odd = sizes[q.answer]
+      const others = sizes.filter((_, i) => i !== q.answer)
+      expect(new Set(others).size).toBe(1)
+      expect(others[0]).not.toBe(odd)
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(6)
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(1)
+    }
+  })
+})
+
+describe('memory', () => {
+  it('deals pairs for every level', () => {
+    for (const level of [1, 2, 3, 4, 5, 6, 7]) {
+      for (const seed of SEEDS.slice(0, 10)) {
+        const deck = buildDeck(level, seededRng(seed))
+        const byPair = new Map<string, number>()
+        for (const card of deck) byPair.set(card.pair, (byPair.get(card.pair) ?? 0) + 1)
+        expect([...byPair.values()].every((n) => n === 2)).toBe(true)
+        expect([6, 8, 12, 16]).toContain(deck.length)
+      }
+    }
+  })
+
+  it('pairs numbers that make ten on the last level', () => {
+    const deck = buildDeck(7, seededRng(1))
+    const sums = new Map<string, number>()
+    for (const card of deck) sums.set(card.pair, (sums.get(card.pair) ?? 0) + (card.value ?? NaN))
+    expect([...sums.values()].every((n) => n === 10)).toBe(true)
   })
 })
 

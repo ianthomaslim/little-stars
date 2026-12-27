@@ -1,12 +1,14 @@
 /**
  * Trace & Write: follow the line with a finger. The path fills in behind the
  * finger, and each stroke must be drawn from its start, in the right direction.
+ * Whenever her finger is off the board for a moment, a hand shows the way by
+ * sliding along the line from the green dot.
  */
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
 import { yes } from '../games/phrases'
-import { useAlive, useLater } from '../lib/hooks'
+import { useAlive, useLater, useMount } from '../lib/hooks'
 import { sample } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
@@ -18,7 +20,7 @@ import {
   type RoundResult,
   type TracingSequence,
 } from '../lib/store'
-import { advance, headingAt, pathData, type Pt } from '../tracing/geometry'
+import { advance, dist, headingAt, pathData, type Pt } from '../tracing/geometry'
 import {
   CAPITAL_LINES,
   GLYPHS,
@@ -42,6 +44,12 @@ type SetId = 'lines' | 'numbers' | 'upper' | 'lower' | 'name'
 const SET_SIZE = 5
 /** How far (in the 100-wide box) a finger may stray from the line. */
 const REACH = 10
+
+/** How long her finger is off the board before the hand shows the way again. */
+const SHOW_AGAIN_MS = 2600
+/** With nothing traced for this long, say what to do once more. */
+const REMIND_MS = 11000
+const HOW = 'Put your finger on the green dot. Then follow the line.'
 
 /** The square of the drawing box that is shown: the 100 × 100 box with room for thick lines and tails. */
 const VIEW = { x: -3, y: -2, size: 106 }
@@ -68,6 +76,8 @@ export function TracingGame({ onFinish, onHome }: Props) {
   const name = useStore((s) => s.profile.name)
   const [ids, setIds] = useState<string[] | null>(null)
   const [index, setIndex] = useState(0)
+  /** Goes up each time "show me" is tapped, to bring the guiding hand back. */
+  const [shows, setShows] = useState(0)
   const hasName = nameGlyphs(name).length > 0
 
   useEffect(() => {
@@ -118,18 +128,24 @@ export function TracingGame({ onFinish, onHome }: Props) {
     if (index + 1 < ids.length) setIndex(index + 1)
     else onFinish({ asked: ids.length, firstTry: ids.length, stars: ids.length, outcome: 'same' })
   }
+  const showMe = () => {
+    unlockAudio()
+    void speak(HOW)
+    setShows((n) => n + 1)
+  }
 
   return (
     <div className="screen tracing">
       <TopBar
         onHome={onHome}
         prompt={`Trace ${displayName(glyph)}`}
-        onReplay={() => void speak(`Trace ${glyph.name}.`)}
+        onReplay={() => void speak(`Trace ${glyph.name}. ${HOW}`)}
+        onShowMe={showMe}
         marks={marks}
         current={index}
       />
       <main className="trace-stage">
-        <TraceBoard key={`${index}-${glyph.id}`} glyph={glyph} onDone={finishGlyph} />
+        <TraceBoard key={`${index}-${glyph.id}`} glyph={glyph} first={index === 0} shows={shows} onDone={finishGlyph} />
       </main>
     </div>
   )
@@ -141,19 +157,51 @@ function displayName(glyph: Glyph): string {
   return glyph.name
 }
 
-function TraceBoard({ glyph, onDone }: { glyph: Glyph; onDone: () => void }) {
+type BoardProps = {
+  glyph: Glyph
+  /** The first one of a sitting gets the full spoken instructions. */
+  first: boolean
+  shows: number
+  onDone: () => void
+}
+
+function TraceBoard({ glyph, first, shows, onDone }: BoardProps) {
   const [stroke, setStroke] = useState(0)
   const [reached, setReached] = useState(-1)
   const [complete, setComplete] = useState(false)
+  /** The guiding hand is sliding along the line. */
+  const [showing, setShowing] = useState(true)
   // The pointer handler runs many times a second: keep its position outside React state.
   const progress = useRef({ stroke: 0, reached: -1, complete: false })
   const svg = useRef<SVGSVGElement>(null)
+  const away = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const quiet = useRef<ReturnType<typeof setTimeout> | null>(null)
   const later = useLater()
   const alive = useAlive()
 
-  useEffect(() => {
-    void speak(`Trace ${glyph.name}.`)
-  }, [glyph])
+  /** Says what to do once more if nothing is traced for a good while. */
+  const remindLater = () => {
+    if (quiet.current) clearTimeout(quiet.current)
+    quiet.current = setTimeout(() => {
+      if (alive() && !progress.current.complete) void speak(HOW)
+    }, REMIND_MS)
+  }
+
+  useMount(() => {
+    void speak(first ? `Trace ${glyph.name}. ${HOW}` : `Trace ${glyph.name}.`)
+    remindLater()
+    return () => {
+      if (away.current) clearTimeout(away.current)
+      if (quiet.current) clearTimeout(quiet.current)
+    }
+  })
+
+  // "Show me" was tapped: bring the hand back now.
+  const [shown, setShown] = useState(shows)
+  if (shows !== shown) {
+    setShown(shows)
+    setShowing(true)
+  }
 
   const toBox = (event: PointerEvent): Pt | null => {
     const rect = svg.current?.getBoundingClientRect()
@@ -202,14 +250,29 @@ function TraceBoard({ glyph, onDone }: { glyph: Glyph; onDone: () => void }) {
 
   const down = (event: PointerEvent) => {
     unlockAudio()
+    if (away.current) clearTimeout(away.current)
+    setShowing(false)
+    remindLater()
     svg.current?.setPointerCapture?.(event.pointerId)
     follow(event)
+  }
+
+  /** Her finger has lifted: if the shape is not finished, show the way again shortly. */
+  const up = () => {
+    if (away.current) clearTimeout(away.current)
+    away.current = setTimeout(() => {
+      if (alive() && !progress.current.complete) setShowing(true)
+    }, SHOW_AGAIN_MS)
   }
 
   const rules = glyph.rules === 'capital' ? CAPITAL_LINES : glyph.rules === 'small' ? SMALL_LINES : null
   const current = glyph.strokes[stroke]
   const target = current[Math.min(reached + 1, current.length - 1)]
   const heading = headingAt(current, Math.max(0, reached))
+  // What is left of this stroke: the hand slides along it, slowly enough to follow.
+  const ahead = current.slice(Math.max(0, reached))
+  const length = ahead.reduce((sum, point, i) => (i === 0 ? 0 : sum + dist(ahead[i - 1], point)), 0)
+  const slide = Math.min(4.2, Math.max(1.6, length / 34))
 
   return (
     <div className="trace-cell">
@@ -219,6 +282,8 @@ function TraceBoard({ glyph, onDone }: { glyph: Glyph; onDone: () => void }) {
         viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.size} ${VIEW.size}`}
         onPointerDown={down}
         onPointerMove={follow}
+        onPointerUp={up}
+        onPointerCancel={up}
         role="img"
         aria-label={`Trace ${glyph.name}`}
       >
@@ -263,6 +328,36 @@ function TraceBoard({ glyph, onDone }: { glyph: Glyph; onDone: () => void }) {
                 <path d="M-2.2 -2.6 L2.4 0 L-2.2 2.6 Z" transform={`rotate(${heading})`} />
               )}
             </g>
+            {showing && ahead.length > 1 && (
+              <g className="trace-hand" key={`${stroke}-${reached}`}>
+                {/* Slide to the end of the stroke, wait there a moment, then start again. */}
+                <animateMotion
+                  ref={(motion) => {
+                    // Start from the dot each time the hand appears, not part-way along.
+                    try {
+                      ;(motion as SVGAnimationElement | null)?.beginElement()
+                    } catch {
+                      // Animation is not supported here: the hand simply rests on the dot.
+                    }
+                  }}
+                  begin="indefinite"
+                  dur={`${slide}s`}
+                  repeatCount="indefinite"
+                  path={pathData(ahead)}
+                  calcMode="linear"
+                  keyPoints="0;0;1;1"
+                  keyTimes="0;0.12;0.82;1"
+                />
+                {/* The fingertip (30, 4 in the hand's own box) rides on the line. */}
+                <g transform="rotate(-24) scale(0.4) translate(-30 -4)">
+                  <path
+                    className="hand-shape"
+                    d="M24 10a6 6 0 0 1 12 0V27C40 26 52 27 52 34V46C52 54 46 60 38 60H30C22 60 18 56 14 50L8 41C5 36 10 31 15 35L24 41V10Z"
+                  />
+                  <path className="hand-lines" d="M41 29V37M46.5 30.5V38" />
+                </g>
+              </g>
+            )}
           </>
         )}
       </svg>

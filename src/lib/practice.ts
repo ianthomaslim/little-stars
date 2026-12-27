@@ -16,6 +16,8 @@ export function itemLabel(key: string): string {
       return `Shape: ${value}`
     case 'sound':
       return `Words starting with ${value}`
+    case 'bond':
+      return `Number bonds of ${value}`
     default:
       return key
   }

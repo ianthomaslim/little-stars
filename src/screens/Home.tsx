@@ -1,4 +1,4 @@
-/** The home screen: eight big picture tiles, the sticker book, and a small door for grown-ups. */
+/** The home screen: a big picture tile for each game (maths first), the sticker book, and a small door for grown-ups. */
 import { GameIcon } from '../components/GameIcon'
 import { Icon, Star } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
@@ -59,9 +59,7 @@ export function Home() {
               <span className="tile-title">{info.title}</span>
               {levels > 1 && (
                 <span className="tile-level" role="img" aria-label={`Level ${level} of ${levels}`}>
-                  {Array.from({ length: levels }, (_, i) => (
-                    <i key={i} className={i < level ? 'on' : ''} />
-                  ))}
+                  <i style={{ width: `${(level / levels) * 100}%` }} />
                 </span>
               )}
             </button>

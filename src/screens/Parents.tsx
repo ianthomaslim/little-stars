@@ -135,7 +135,8 @@ export function Parents() {
           </p>
           <p className="hint">
             Levels move up by themselves after a round with 5 or 6 right first time, and ease back after a hard round.
-            You can also set a level yourself.
+            Every round opens with one easier question as a warm-up. If a game is too easy or too hard, set its level
+            here with + and −.
           </p>
           <ul className="progress">
             {GAME_IDS.map((id) => {
@@ -171,6 +172,7 @@ export function Parents() {
                   </div>
                   <p className="progress-now">{info.levels[Math.min(g.level, max) - 1]}</p>
                   <p className="hint">{info.skill}</p>
+                  {info.primary && <p className="hint primary-link">In Primary 1: {info.primary}</p>}
                   <p className="progress-stats">
                     {g.rounds === 0
                       ? 'Not played yet'
@@ -186,7 +188,8 @@ export function Parents() {
           <h2>Worth practising together</h2>
           {practice.length === 0 ? (
             <p className="hint">
-              Nothing stands out yet. Letters, numbers, colours and shapes that are often missed will be listed here.
+              Nothing stands out yet. Letters, numbers, number bonds, colours and shapes that are often missed will be
+              listed here.
             </p>
           ) : (
             <>
@@ -203,6 +206,62 @@ export function Parents() {
               <p className="hint">The games already bring these back more often.</p>
             </>
           )}
+        </section>
+
+        <section className="panel">
+          <h2>How the games help</h2>
+          <ul className="tips">
+            <li>
+              <strong>Shown first.</strong> The first time a new kind of question comes up, the game does one together
+              with your child: it counts aloud, then a hand points to the answer to tap.
+            </li>
+            <li>
+              <strong>A hint, then the way.</strong> A wrong tap is followed by how to work it out. After a second one,
+              the game shows the way. Nothing is ever marked with a cross, and the round always carries on.
+            </li>
+            <li>
+              <strong>If they stop.</strong> After a few seconds the question is said again, then the hint, then the way
+              is shown.
+            </li>
+            <li>
+              <strong>The yellow hand button</strong> shows how to do the question on screen, at any time. The speaker
+              says it again.
+            </li>
+            <li>
+              <strong>Things can be touched.</strong> Tapping the pictures or counters counts them aloud, one by one.
+            </li>
+            <li>
+              <strong>Words for you.</strong> Hints also appear in the bubble at the top, so you can read along or help.
+            </li>
+          </ul>
+        </section>
+
+        <section className="panel">
+          <h2>Maths the Singapore way</h2>
+          <p className="hint">
+            Primary schools in Singapore teach each idea in three steps: with real things, then with pictures, then with
+            numbers and signs. The maths games follow the same path, using what your child will meet in Primary 1.
+          </p>
+          <ul className="tips">
+            <li>
+              <strong>Ten frames.</strong> Counters sit in a box of ten (two rows of five), so 7 is seen as "five and
+              two", and "three more make ten".
+            </li>
+            <li>
+              <strong>Number bonds.</strong> A whole and its two parts: 5 is 2 and 3. Knowing these by heart is what
+              makes sums quick later.
+            </li>
+            <li>
+              <strong>Number sentences.</strong> 4 + 3 = 7 comes only after adding and taking away with pictures.
+            </li>
+            <li>
+              <strong>Ten and some more.</strong> 14 is one ten and four. This is how numbers to 100 are built.
+            </li>
+            <li>
+              <strong>Use real things too.</strong> Count stairs, share out grapes, ask "how many more to make ten?"
+              with ten bottle caps. The games work best alongside this.
+            </li>
+          </ul>
         </section>
 
         <section className="panel">

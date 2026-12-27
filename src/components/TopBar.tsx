@@ -1,5 +1,6 @@
-/** The bar at the top of every game: home, what to do (tap to hear it again), and progress. */
+/** The bar at the top of every game: home, what to do (tap to hear it again), "show me", and progress. */
 import type { ReactNode } from 'react'
+import { Hand } from './Hand'
 import { Icon, Star } from './Icon'
 import { Mascot } from './Mascot'
 
@@ -7,7 +8,13 @@ type Props = {
   onHome: () => void
   /** The instruction shown in the bubble. Tapping it says it again. */
   prompt?: string
+  /** Shown in place of the instruction while a hint or an explanation is being said. */
+  caption?: string | null
   onReplay?: () => void
+  /** True while the voice is speaking: the speaker button ripples. */
+  talking?: boolean
+  /** Shows the way to the answer. Left out where there is nothing to show. */
+  onShowMe?: () => void
   /** One entry per step of the round: true = right first time, false = needed help, null = still to come. */
   marks?: (boolean | null)[]
   /** Which step is in play (gets a ring). */
@@ -15,9 +22,9 @@ type Props = {
   children?: ReactNode
 }
 
-export function TopBar({ onHome, prompt, onReplay, marks, current, children }: Props) {
+export function TopBar({ onHome, prompt, caption, onReplay, talking, onShowMe, marks, current, children }: Props) {
   return (
-    <header className="topbar">
+    <header className={`topbar ${onShowMe ? 'with-help' : ''}`}>
       <button className="round-btn" onClick={onHome} aria-label="Home">
         <Icon name="home" />
       </button>
@@ -36,10 +43,15 @@ export function TopBar({ onHome, prompt, onReplay, marks, current, children }: P
       {prompt !== undefined && (
         <button className="prompt" onClick={onReplay} aria-label={`${prompt}. Tap to hear it again.`}>
           <Mascot className="prompt-mascot" />
-          <span className="prompt-text">{prompt}</span>
-          <span className="prompt-speaker">
+          <span className={caption ? 'prompt-text prompt-caption' : 'prompt-text'}>{caption || prompt}</span>
+          <span className={`prompt-speaker ${talking ? 'talking' : ''}`}>
             <Icon name="speaker" />
           </span>
+        </button>
+      )}
+      {onShowMe && (
+        <button className="round-btn show-me" onClick={onShowMe} aria-label="Show me how">
+          <Hand />
         </button>
       )}
     </header>

@@ -1,15 +1,26 @@
 /** Builds a round of questions for any of the quiz games. */
 import { ROUND_LENGTH, type QuizGameId } from '../data/games'
 import type { Rng } from '../lib/random'
+import { bonds } from './bonds'
 import { compare } from './compare'
 import { letters } from './letters'
 import { numbers } from './numbers'
 import { oddone } from './oddone'
 import { patterns } from './patterns'
 import { shapes } from './shapes'
+import { sums } from './sums'
 import type { Generator, Question } from './types'
 
-export const GENERATORS: Record<QuizGameId, Generator> = { letters, numbers, shapes, patterns, compare, oddone }
+export const GENERATORS: Record<QuizGameId, Generator> = {
+  numbers,
+  bonds,
+  sums,
+  compare,
+  shapes,
+  patterns,
+  oddone,
+  letters,
+}
 
 export type RoundOptions = {
   rng: Rng

@@ -1,45 +1,91 @@
-/** Memory: turn over two cards at a time and find the pairs. */
-import { useEffect, useState, type CSSProperties } from 'react'
+/**
+ * Memory: turn over two cards at a time and find the pairs. The first time,
+ * and whenever she waits a long while or taps "show me", a hand points at a
+ * card to turn and then at the card that goes with it.
+ */
+import { useRef, useState, type CSSProperties } from 'react'
+import { Hand } from '../components/Hand'
 import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
 import { VisualView } from '../components/Visual'
 import { describe } from '../games/describe'
-import { buildDeck, gridFor, type MemoryCard } from '../games/memory'
+import { MEMORY_SAY, buildDeck, gridFor, kindFor, type MemoryCard } from '../games/memory'
 import { yes } from '../games/phrases'
-import { useLater } from '../lib/hooks'
+import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, type RoundResult } from '../lib/store'
+import { getState, markGuided, needsGuide, type RoundResult } from '../lib/store'
 
 type Props = {
   onFinish: (result: RoundResult) => void
   onHome: () => void
 }
 
-const PROMPT = 'Find the pairs'
+const PROMPT = {
+  pictures: 'Find the pairs',
+  letters: 'Match capital and small letters',
+  amounts: 'Match the number and the dots',
+  'make-ten': 'Find two numbers that make 10',
+}
+
+/** With nothing tapped for this long, the hand comes back to show which card to turn. */
+const IDLE_MS = 10000
 
 export function MemoryGame({ onFinish, onHome }: Props) {
-  const [deck] = useState<MemoryCard[]>(() => buildDeck(getState().games.memory.level, Math.random))
+  const [level] = useState(() => getState().games.memory.level)
+  const kind = kindFor(level)
+  const guide = `memory-${kind}`
+  const [deck] = useState<MemoryCard[]>(() => buildDeck(level, Math.random))
   const [open, setOpen] = useState<number[]>([])
   const [matched, setMatched] = useState<string[]>([])
   const [misses, setMisses] = useState(0)
   const [busy, setBusy] = useState(false)
+  /** A hand is showing which card to turn next. */
+  const [guiding, setGuiding] = useState(() => needsGuide(guide))
+  const [talking, setTalking] = useState(false)
   const later = useLater()
+  const alive = useAlive()
+  const voice = useRef(0)
+  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pairs = deck.length / 2
 
-  useEffect(() => {
-    void speak('Find the pairs. Turn over two cards.')
-  }, [])
+  const say = (text: string) => {
+    const mine = ++voice.current
+    setTalking(true)
+    void speak(text).then(() => {
+      if (alive() && voice.current === mine) setTalking(false)
+    })
+  }
+
+  /** Brings the hand back after a long wait. */
+  const watch = () => {
+    if (idle.current) clearTimeout(idle.current)
+    idle.current = setTimeout(() => {
+      if (!alive()) return
+      setGuiding(true)
+      say(MEMORY_SAY[kind])
+      watch()
+    }, IDLE_MS)
+  }
+
+  useMount(() => {
+    say(MEMORY_SAY[kind])
+    watch()
+    return () => {
+      if (idle.current) clearTimeout(idle.current)
+    }
+  })
 
   const turn = (i: number) => {
     const card = deck[i]
     if (busy || open.includes(i) || matched.includes(card.pair)) return
     unlockAudio()
     sfx.flip()
+    watch()
     const nowOpen = [...open, i]
     setOpen(nowOpen)
     if (nowOpen.length < 2) {
-      void speak(card.say)
+      say(guiding ? `${card.say}. Now find the card that goes with it.` : card.say)
       return
     }
     const first = deck[nowOpen[0]]
@@ -47,11 +93,15 @@ export function MemoryGame({ onFinish, onHome }: Props) {
       const nowMatched = [...matched, card.pair]
       setMatched(nowMatched)
       setOpen([])
+      setGuiding(false)
+      if (needsGuide(guide)) markGuided(guide)
       sfx.correct()
       buzz()
       const done = nowMatched.length === pairs
-      void speak(done ? card.say : `${card.say}. ${yes(Math.random)}`)
+      const found = card.matched ?? `${card.say}.`
+      say(done ? found : `${found} ${yes(Math.random)}`)
       if (done) {
+        if (idle.current) clearTimeout(idle.current)
         later(() => {
           onFinish({
             asked: pairs,
@@ -63,14 +113,34 @@ export function MemoryGame({ onFinish, onHome }: Props) {
         }, 1200)
       }
     } else {
-      void speak(card.say)
+      const sum = first.value !== undefined && card.value !== undefined ? first.value + card.value : null
+      say(sum === null ? card.say : `${first.value} and ${card.value} make ${sum}. Not ten.`)
       setMisses(misses + 1)
       setBusy(true)
-      later(() => {
-        setOpen([])
-        setBusy(false)
-      }, 1300)
+      later(
+        () => {
+          setOpen([])
+          setBusy(false)
+        },
+        sum === null ? 1300 : 2200,
+      )
     }
+  }
+
+  const showMe = () => {
+    unlockAudio()
+    setGuiding(true)
+    say(open.length === 1 ? 'Find the card that goes with this one.' : MEMORY_SAY[kind])
+    watch()
+  }
+
+  // Where the hand points: at the partner of the card that is open, or else at the first card still face down.
+  let target = -1
+  if (guiding && !busy && matched.length < pairs) {
+    target =
+      open.length === 1
+        ? deck.findIndex((card, i) => i !== open[0] && card.pair === deck[open[0]].pair)
+        : deck.findIndex((card) => !matched.includes(card.pair))
   }
 
   const grid = gridFor(deck.length)
@@ -86,8 +156,10 @@ export function MemoryGame({ onFinish, onHome }: Props) {
     <div className="screen memory">
       <TopBar
         onHome={onHome}
-        prompt={PROMPT}
-        onReplay={() => void speak('Find the pairs. Turn over two cards.')}
+        prompt={PROMPT[kind]}
+        onReplay={() => say(MEMORY_SAY[kind])}
+        talking={talking}
+        onShowMe={showMe}
         marks={marks}
         current={matched.length}
       />
@@ -110,6 +182,7 @@ export function MemoryGame({ onFinish, onHome }: Props) {
                     <VisualView visual={card.visual} />
                   </span>
                 </button>
+                {i === target && <Hand className="memory-hand" />}
               </div>
             )
           })}

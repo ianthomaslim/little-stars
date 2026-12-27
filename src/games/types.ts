@@ -24,6 +24,18 @@ export type Stimulus =
   | { kind: 'sequence'; items: (Visual | null)[] }
   /** Two groups to add together. */
   | { kind: 'sum'; item: EmojiId; a: number; b: number }
+  /** A group with the last few crossed out: how many are left? */
+  | { kind: 'takeaway'; item: EmojiId; total: number; gone: number }
+  /**
+   * A number bond: a whole and its two parts, with one of the three missing.
+   * Counters above it show the same numbers as things to count: both parts in
+   * two colours, or only the first part with empty places for the rest.
+   */
+  | { kind: 'bond'; a: number; b: number; missing: 'whole' | 'a' | 'b'; counters: 'both' | 'first' | 'none' }
+  /** A number sentence such as 4 + 3 = ?, with or without counters in ten frames to count. */
+  | { kind: 'equation'; a: number; b: number; op: '+' | '-'; counters: boolean }
+  /** Animals in a line, the first one nearest the bus. */
+  | { kind: 'queue'; items: EmojiId[] }
 
 export type Choice = {
   visual: Visual
@@ -33,11 +45,33 @@ export type Choice = {
   wrongSay?: string
 }
 
+/**
+ * How the game shows the way to the answer. It runs the first time a kind of
+ * question is met, when she is stuck, and when the "show me" button is tapped.
+ */
+export type Coach = {
+  /** Said first, e.g. "Let's count the apples together." */
+  intro?: string
+  /** Things in the picture marked as counted straight away (the full ten, before counting on). */
+  given?: number[]
+  /** Things in the picture to count aloud one at a time, by position. */
+  count?: number[]
+  /** Count "first, second, third" instead of "one, two, three". */
+  ordinal?: boolean
+  /** Said last, while a hand points at the answer: "4 apples. Tap the number 4." */
+  reveal: string
+}
+
 export type Question = {
+  /** The kind of task, e.g. "count" or "bond-part". Each kind is walked through the first time it comes up. */
+  kind: string
   /** Shown on screen. Must not give away an answer that is meant to be heard. */
   text: string
-  /** Spoken aloud. */
+  /** Spoken aloud. Says what to look at and what to do: "Count the apples. Tap the number." */
   say: string
+  /** How to work it out, said after a wrong tap or a long wait. Does not give the answer away. */
+  hint: string
+  coach: Coach
   stimulus: Stimulus
   choices: Choice[]
   /** Index of the right choice. */

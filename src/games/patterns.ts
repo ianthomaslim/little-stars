@@ -1,4 +1,4 @@
-/** Patterns: see what repeats, then say what comes next. */
+/** Patterns: see what repeats, then say what comes next. Later, two features change at once. */
 import { COUNTABLES, emojiName } from '../data/emoji'
 import { COLOR_IDS, SHAPE_IDS } from '../data/shapes'
 import { pick, randInt, sample, shuffle } from '../lib/random'
@@ -65,30 +65,54 @@ function layout(ctx: GenContext, unit: number[], gapInMiddle: boolean): Layout {
   return { length: MAX_ROW, gap: MAX_ROW - 1 }
 }
 
+/** Two things that differ in colour and in shape, plus a look-alike that shares one of the two. */
+function twoFeatureTokens(ctx: GenContext): Token[] {
+  const [c1, c2] = sample(ctx.rng, COLOR_IDS, 2)
+  const [s1, s2] = sample(ctx.rng, SHAPE_IDS, 2)
+  const token = (c: (typeof COLOR_IDS)[number], s: (typeof SHAPE_IDS)[number]): Token => ({
+    visual: shape(s, c),
+    name: `${c} ${s}`,
+  })
+  return [token(c1, s1), token(c2, s2), ctx.rng() < 0.5 ? token(c1, s2) : token(c2, s1)]
+}
+
 export const patterns: Generator = (level, ctx): Question => {
-  const gapInMiddle = level >= 5
-  const unit = pick(ctx.rng, UNITS[gapInMiddle ? randInt(ctx.rng, 1, 4) : Math.max(1, Math.min(4, level))])
-  const all = tokens(ctx, 3)
+  const gapInMiddle = level === 5
+  const twoFeatures = level >= 6
+  const unitLevel = gapInMiddle ? randInt(ctx.rng, 1, 4) : twoFeatures ? randInt(ctx.rng, 1, 2) : Math.max(1, level)
+  const unit = pick(ctx.rng, UNITS[Math.min(4, unitLevel)])
+  const all = twoFeatures ? twoFeatureTokens(ctx) : tokens(ctx, 3)
   const { length, gap } = layout(ctx, unit, gapInMiddle)
   const row = Array.from({ length }, (_, i) => all[unit[i % unit.length]])
   const right = row[gap]
   // All three pieces are offered; in a two-part pattern the third is a newcomer.
   const choices = shuffle(ctx.rng, all)
 
-  const chant = row
+  const atEnd = gap === length - 1
+  const before = row
     .slice(0, gap)
     .map((t) => t.name)
     .join(', ')
-  const question = gap === length - 1 ? 'What comes next?' : 'What is missing?'
+  const whole = row.map((t) => t.name).join(', ')
+  const question = atEnd ? 'What comes next?' : 'What is missing?'
   return {
+    kind: atEnd ? 'pattern-next' : 'pattern-missing',
     text: question,
     // Chanting a short pattern aloud is how it is taught; longer ones are left to look at.
-    say: !gapInMiddle && level <= 2 ? `${chant}. ${question}` : question,
+    say: atEnd && level <= 2 ? `${before}. What comes next? Tap it.` : `Look at the pattern. ${question} Tap it.`,
+    hint: atEnd
+      ? `Say the pattern out loud: ${before}. What comes next?`
+      : 'Say the pattern out loud. Which part repeats?',
+    coach: {
+      intro: atEnd ? `Listen to the pattern. ${before}.` : `Listen to the pattern. ${whole}.`,
+      reveal: atEnd
+        ? `The ${right.name} comes next. Tap the ${right.name}.`
+        : `The ${right.name} is missing. Tap the ${right.name}.`,
+    },
     stimulus: { kind: 'sequence', items: row.map((t, i) => (i === gap ? null : t.visual)) },
     choices: choices.map((t) => ({ key: visualKey(t.visual), visual: t.visual })),
     answer: choices.indexOf(right),
-    correctSay:
-      gap === length - 1 ? `${yes(ctx.rng)} ${right.name} comes next.` : `${yes(ctx.rng)} ${right.name} was missing.`,
+    correctSay: atEnd ? `${yes(ctx.rng)} ${right.name} comes next.` : `${yes(ctx.rng)} ${right.name} was missing.`,
     topic: `pattern:${unit.join('')}:${all.map((t) => t.name).join('-')}`,
   }
 }

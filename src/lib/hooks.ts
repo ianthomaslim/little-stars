@@ -33,3 +33,14 @@ export function useAlive(): () => boolean {
   }, [])
   return useCallback(() => alive.current, [])
 }
+
+/**
+ * Runs once when a screen appears, and its returned function when the screen
+ * goes away. For starting something that then looks after itself (asking a
+ * question aloud and waiting for the answer), where re-running on every
+ * change would start it twice.
+ */
+export function useMount(effect: () => void | (() => void)): void {
+  const saved = useRef(effect)
+  useEffect(() => saved.current(), [])
+}

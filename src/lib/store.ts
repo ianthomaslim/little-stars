@@ -5,14 +5,14 @@
  */
 import { useSyncExternalStore } from 'react'
 import type { EmojiId } from '../data/emoji'
-import { GAME_IDS, MAX_LEVEL, type GameId } from '../data/games'
+import { GAME_IDS, MAX_LEVEL, START_LEVEL, type GameId } from '../data/games'
 import { STICKERS } from '../data/stickers'
 import { pick, type Rng } from './random'
 
 export type VoiceLang = 'en-US' | 'en-GB' | 'en-AU' | 'en-IN'
 
 export type GameProgress = {
-  /** Current level, starting at 1. */
+  /** Current level. Level 1 is the easiest; new players start a little above it. */
   level: number
   rounds: number
   /** Questions answered, and how many were right on the first try. */
@@ -25,7 +25,7 @@ export type GameProgress = {
 export type ItemStat = { seen: number; missed: number }
 
 export type Save = {
-  v: 1
+  v: 2
   profile: { name: string }
   settings: {
     voice: boolean
@@ -37,6 +37,8 @@ export type Save = {
   games: Record<GameId, GameProgress>
   /** Per-letter, per-number, per-shape results, e.g. "L:B" or "n:7". */
   items: Record<string, ItemStat>
+  /** How many times each kind of task has been walked through ("show me how"), e.g. "count" or "memory". */
+  guides: Record<string, number>
   /** Sticker ids, in the order they were won. */
   stickers: EmojiId[]
   stars: number
@@ -50,21 +52,23 @@ export type Save = {
   }
 }
 
+/** The storage key has kept its first name so that earlier saves still load; `v` inside says which layout it is. */
 const KEY = 'little-stars/v1'
 
 function freshGames(): Record<GameId, GameProgress> {
   const games = {} as Record<GameId, GameProgress>
-  for (const id of GAME_IDS) games[id] = { level: 1, rounds: 0, asked: 0, firstTry: 0, last: 0 }
+  for (const id of GAME_IDS) games[id] = { level: START_LEVEL[id], rounds: 0, asked: 0, firstTry: 0, last: 0 }
   return games
 }
 
 export function defaultSave(): Save {
   return {
-    v: 1,
+    v: 2,
     profile: { name: '' },
     settings: { voice: true, sfx: true, lang: 'en-GB', breakMins: 0 },
     games: freshGames(),
     items: {},
+    guides: {},
     stickers: [],
     stars: 0,
     tracing: { numbers: 0, upper: 0, lower: 0, traced: {} },
@@ -72,7 +76,7 @@ export function defaultSave(): Save {
 }
 
 function clampLevel(game: GameId, level: unknown): number {
-  const n = typeof level === 'number' && Number.isFinite(level) ? Math.round(level) : 1
+  const n = typeof level === 'number' && Number.isFinite(level) ? Math.round(level) : START_LEVEL[game]
   return Math.min(MAX_LEVEL[game], Math.max(1, n))
 }
 
@@ -80,22 +84,26 @@ function clampLevel(game: GameId, level: unknown): number {
 export function normalise(raw: unknown): Save {
   const base = defaultSave()
   if (!raw || typeof raw !== 'object') return base
-  const r = raw as Partial<Save>
+  const r = raw as Partial<Omit<Save, 'v'>> & { v?: number }
+  // The levels were reworked after the first layout, so an old level number no
+  // longer means the same thing: keep the play history and start from the new starting levels.
+  const sameLevels = r.v === 2
   const games = freshGames()
   for (const id of GAME_IDS) {
     const g = r.games?.[id]
     if (g && typeof g === 'object') {
-      games[id] = { ...games[id], ...g, level: clampLevel(id, g.level) }
+      games[id] = { ...games[id], ...g, level: sameLevels ? clampLevel(id, g.level) : START_LEVEL[id] }
     }
   }
   const known = new Set<string>(STICKERS)
   const isSticker = (s: unknown): s is EmojiId => typeof s === 'string' && known.has(s)
   return {
-    v: 1,
+    v: 2,
     profile: { ...base.profile, ...r.profile },
     settings: { ...base.settings, ...r.settings },
     games,
     items: r.items && typeof r.items === 'object' ? { ...r.items } : {},
+    guides: r.guides && typeof r.guides === 'object' ? { ...r.guides } : {},
     stickers: Array.isArray(r.stickers) ? [...new Set(r.stickers.filter(isSticker))] : [],
     stars: typeof r.stars === 'number' && r.stars > 0 ? Math.floor(r.stars) : 0,
     tracing: {
@@ -174,6 +182,15 @@ export function recordItem(key: string, missed: boolean): void {
       items: { ...s.items, [key]: { seen: prev.seen + 1, missed: prev.missed + (missed ? 1 : 0) } },
     }
   })
+}
+
+/** True until this kind of task has been walked through once. */
+export function needsGuide(kind: string): boolean {
+  return !state.guides[kind]
+}
+
+export function markGuided(kind: string): void {
+  setState((s) => ({ ...s, guides: { ...s.guides, [kind]: (s.guides[kind] ?? 0) + 1 } }))
 }
 
 /**

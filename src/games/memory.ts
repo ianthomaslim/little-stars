@@ -11,6 +11,10 @@ export type MemoryCard = {
   visual: Visual
   /** Said when the card is turned over. */
   say: string
+  /** Said when its pair is found, if there is more to say than the card itself. */
+  matched?: string
+  /** The number on the card, where two cards are matched by adding them up. */
+  value?: number
 }
 
 /** Clear, friendly pictures that are easy to tell apart at a glance. */
@@ -57,8 +61,22 @@ const PICTURES: EmojiId[] = [
   'umbrella',
 ]
 
-/** Pairs for each level; levels 6 and 7 use 6 pairs of matching ideas rather than matching pictures. */
-const PAIRS = [2, 3, 4, 6, 8, 6, 6]
+/** Pairs for each level; from level 5 the pairs are matching ideas rather than matching pictures. */
+const PAIRS = [3, 4, 6, 8, 6, 6, 6]
+
+/** What kind of pairs a level asks for, and how to explain it. */
+export type MemoryKind = 'pictures' | 'letters' | 'amounts' | 'make-ten'
+
+export function kindFor(level: number): MemoryKind {
+  return level <= 4 ? 'pictures' : level === 5 ? 'letters' : level === 6 ? 'amounts' : 'make-ten'
+}
+
+export const MEMORY_SAY: Record<MemoryKind, string> = {
+  pictures: 'Tap a card to turn it over. Then find the card that is the same.',
+  letters: 'Tap a card to turn it over. Match each capital letter with its small letter.',
+  amounts: 'Tap a card to turn it over. Match each number with the same number of dots.',
+  'make-ten': 'Tap a card to turn it over. Find two numbers that make ten.',
+}
 
 /** Letters whose capital and small forms look different enough to be worth matching. */
 const MATCH_LETTERS = UPPER.filter((l) => !'COSVWXZ'.includes(l))
@@ -69,13 +87,30 @@ export function pairsFor(level: number): number {
 
 export function buildDeck(level: number, rng: Rng): MemoryCard[] {
   const pairs = pairsFor(level)
+  const kind = kindFor(level)
   let cards: MemoryCard[]
-  if (level === 6) {
-    cards = sample(rng, MATCH_LETTERS, pairs).flatMap((l) => [
-      { pair: l, visual: glyph(l), say: `Capital ${l}` },
-      { pair: l, visual: glyph(l.toLowerCase()), say: `Small ${l}` },
-    ])
-  } else if (level >= 7) {
+  if (kind === 'make-ten') {
+    // Every way to make ten with two numbers, including five and five.
+    cards = [0, 1, 2, 3, 4, 5].flatMap((n) => {
+      const pair = `ten-${n}`
+      const matched = `${n} and ${10 - n} make ten.`
+      return [n, 10 - n].map((value) => ({
+        pair,
+        visual: glyph(String(value)),
+        say: NUMBER_WORDS[value],
+        matched,
+        value,
+      }))
+    })
+  } else if (kind === 'letters') {
+    cards = sample(rng, MATCH_LETTERS, pairs).flatMap((l) => {
+      const matched = `Capital ${l} and small ${l}.`
+      return [
+        { pair: l, visual: glyph(l), say: `Capital ${l}`, matched },
+        { pair: l, visual: glyph(l.toLowerCase()), say: `Small ${l}`, matched },
+      ]
+    })
+  } else if (kind === 'amounts') {
     cards = sample(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9], pairs).flatMap((n) => [
       { pair: String(n), visual: glyph(String(n)), say: NUMBER_WORDS[n] },
       {

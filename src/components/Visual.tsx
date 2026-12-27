@@ -15,7 +15,7 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
   switch (visual.kind) {
     case 'glyph': {
       const small = /[a-z]/.test(visual.text) && visual.text.length === 1
-      const fontSize = size * (visual.text.length > 1 ? 0.6 : 0.74)
+      const fontSize = size * (visual.text.length > 2 ? 0.46 : visual.text.length > 1 ? 0.6 : 0.74)
       // Small letters share one baseline so tall letters and tails keep their meaning (b, p, d, q).
       const baseline = y + size * (small ? 0.68 : 0.5) + (small ? 0 : fontSize * 0.36)
       return (

@@ -219,12 +219,13 @@ p {
 .prompt {
   grid-area: prompt;
   min-width: 0;
-  min-height: 2.9rem;
+  /* Tall enough for three lines of help, so nothing below moves when help appears. */
+  min-height: 3.5rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
   background: var(--card);
-  border-radius: 99rem;
+  border-radius: 1.75rem;
   box-shadow: 0 0.22rem 0 var(--edge);
   padding: 0.25rem 0.5rem 0.25rem 0.35rem;
   text-align: left;
@@ -249,6 +250,26 @@ p {
   line-height: 1.15;
 }
 
+/* Hints and explanations, as words for a grown-up to read along: smaller, and never more than three lines. */
+.prompt-caption {
+  font-size: 0.86rem;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Room to spare on a tablet or a phone held sideways. */
+@media (min-width: 600px) {
+  .prompt-caption {
+    font-size: 1rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
 .prompt-speaker {
   flex: none;
   width: 2.1rem;
@@ -260,10 +281,57 @@ p {
   color: #fff;
 }
 
+.prompt-speaker.talking {
+  animation: beat 0.7s ease-in-out infinite;
+}
+
+.topbar.with-help {
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'home marks marks'
+    'prompt prompt help';
+}
+
+/* "Show me how": the same hand that points at the answer. */
+.topbar > .show-me {
+  grid-area: help;
+  background: var(--gold);
+  box-shadow: 0 0.22rem 0 var(--gold-shade);
+}
+
+.show-me:active {
+  box-shadow: 0 0.07rem 0 var(--gold-shade);
+}
+
+.hand {
+  width: 68%;
+  height: 68%;
+  overflow: visible;
+}
+
+.hand-shape {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.hand-lines {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
 @media (orientation: landscape) {
   .topbar {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'home prompt marks';
+  }
+  .topbar.with-help {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'home prompt help marks';
   }
 }
 
@@ -280,16 +348,75 @@ p {
   grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr);
 }
 
-/* A row to complete needs the full width: keep it above the choices on every screen. */
-.quiz-split .quiz-body:has(.sequence) {
+/* A row to complete, or a long low picture, needs the full width: keep it above the choices on every screen. */
+.quiz-split .quiz-body:has(.sequence, .stimulus-row) {
   grid-template-rows: auto minmax(0, 1fr);
 }
 
 @media (orientation: landscape) {
-  .quiz-split .quiz-body:not(:has(.sequence)) {
+  .quiz-split .quiz-body:not(:has(.sequence, .stimulus-row)) {
     grid-template-rows: none;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   }
+}
+
+/* A question that is only heard: a big button to hear it again, then the choices. */
+.quiz-listen .quiz-body {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+@media (orientation: landscape) {
+  .quiz-listen .quiz-body {
+    grid-template-rows: none;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+.listen-strip {
+  display: grid;
+  place-items: center;
+  padding: 0.3rem 0.9rem 0.5rem;
+}
+
+.listen {
+  position: relative;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--game);
+  color: #fff;
+  box-shadow: 0 0.35rem 0 var(--game-shade);
+}
+
+.listen .icon {
+  width: 56%;
+  height: 56%;
+}
+
+.listen:active {
+  transform: translateY(0.22rem);
+  box-shadow: 0 0.12rem 0 var(--game-shade);
+}
+
+.listen::before,
+.listen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.22rem solid var(--game);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.listen.talking::before {
+  animation: ripple 1.2s ease-out infinite;
+}
+
+.listen.talking::after {
+  animation: ripple 1.2s ease-out 0.6s infinite;
 }
 
 .stimulus {
@@ -304,9 +431,16 @@ p {
   container-type: size;
 }
 
-.quiz-split .quiz-body:has(.sequence) .stimulus {
+.quiz-split .quiz-body:has(.sequence) .stimulus,
+.stimulus.stimulus-row {
   container-type: normal;
   padding: clamp(0.3rem, 1.4vmin, 1rem);
+}
+
+/* The picture takes its height from its own shape, up to about a third of the screen. */
+.stimulus-row .board {
+  height: auto;
+  max-height: 34vh;
 }
 
 .stimulus-card {
@@ -319,21 +453,69 @@ p {
   animation: pop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
-.countables {
+.board {
   width: 100%;
   height: 100%;
   touch-action: manipulation;
 }
 
-.countable {
+.thing {
   cursor: pointer;
   transform-box: fill-box;
   transform-origin: center;
   animation: drop-in 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
-.countable.counted image {
+.thing.counted image {
   opacity: 0.55;
+}
+
+.thing.gone {
+  cursor: default;
+}
+
+.thing.gone image {
+  opacity: 0.3;
+}
+
+.thing.gone .thing-dot {
+  opacity: 0.28;
+}
+
+.thing-dot {
+  stroke: rgba(20, 20, 50, 0.2);
+  stroke-width: 2;
+}
+
+/* An empty place in a ten frame: it can be counted too ("how many more?"). */
+.thing-empty {
+  fill: none;
+  stroke: var(--game);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
+}
+
+.thing.counted .thing-empty {
+  fill: #fff3cf;
+  stroke: var(--gold-shade);
+  stroke-dasharray: none;
+}
+
+.thing-cross {
+  fill: none;
+  stroke: #e53935;
+  stroke-linecap: round;
+}
+
+.thing-number {
+  fill: #fff;
+  font-family: var(--ui);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.thing:has(.thing-empty) .thing-number {
+  fill: var(--ink);
 }
 
 .count-badge {
@@ -352,14 +534,109 @@ p {
   fill: #fff;
   font-family: var(--ui);
   font-weight: 700;
-  font-size: 22px;
 }
 
-.countables-plus {
+.board-plus {
   font-family: var(--ui);
   font-weight: 700;
   font-size: 64px;
   fill: var(--ink-soft);
+}
+
+.board-frame rect {
+  fill: #fff;
+  stroke: #b9b3a3;
+  stroke-width: 3;
+}
+
+.board-frame line {
+  stroke: #b9b3a3;
+  stroke-width: 2;
+}
+
+/* The box round the first ten of a teen number. */
+.board-ten {
+  fill: rgba(77, 150, 255, 0.1);
+  stroke: var(--game);
+  stroke-width: 3;
+  stroke-dasharray: 10 8;
+}
+
+.board-ground {
+  stroke: var(--edge);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.board-sum text {
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: 60px;
+  fill: var(--ink);
+}
+
+.board-answer rect {
+  fill: #fff;
+  stroke: var(--game);
+  stroke-width: 4;
+  stroke-dasharray: 10 8;
+}
+
+.board-answer text {
+  fill: var(--game);
+}
+
+.board-answer.solved rect {
+  fill: #e9f9ef;
+  stroke: var(--go);
+  stroke-dasharray: none;
+}
+
+.board-answer.solved text {
+  fill: var(--ink);
+}
+
+/* A number bond: the whole on top, its two parts below, in the colours of the counters. */
+.bond line {
+  stroke: #b9b3a3;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.bond circle {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+.bond text {
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: 44px;
+  fill: var(--ink);
+}
+
+.bond-a circle {
+  fill: #ffe5e2;
+  stroke: #e53935;
+}
+
+.bond-b circle {
+  fill: #ddebfd;
+  stroke: #1e88e5;
+}
+
+.bond .missing circle {
+  stroke-dasharray: 10 8;
+}
+
+.bond .missing text {
+  fill: var(--ink-soft);
+}
+
+.bond .solved circle {
+  fill: #e9f9ef;
+  stroke: var(--go);
 }
 
 .sequence {
@@ -410,6 +687,10 @@ p {
   color: var(--game);
   font-size: 1.6rem;
   font-weight: 700;
+}
+
+.sequence-gap:not(.filled) > span {
+  animation: beat 1.3s ease-in-out infinite;
 }
 
 .sequence-gap.filled {
@@ -517,7 +798,29 @@ p {
   }
 }
 
+/* After a long wait the choices hop, one after another: "tap one of these". */
+:where(.nudge-0, .nudge-1) .choice {
+  animation: hop-a 0.55s ease-in-out 2;
+}
+
+:where(.nudge-1) .choice {
+  animation-name: hop-b;
+}
+
+:where(.nudge-0, .nudge-1) .choice:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+:where(.nudge-0, .nudge-1) .choice:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+:where(.nudge-0, .nudge-1) .choice:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
 .choice {
+  position: relative;
   width: var(--w);
   height: var(--h);
   margin-bottom: var(--lift);
@@ -560,6 +863,24 @@ p {
 
 .choice.hint {
   animation: glow 1s ease-in-out infinite;
+}
+
+/* While the answer is pointed out, the others step back. */
+.choice.dim {
+  opacity: 0.42;
+  animation: none;
+}
+
+.choice-hand {
+  position: absolute;
+  right: 2%;
+  bottom: -10%;
+  width: auto;
+  height: 52%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
 }
 
 /* ------------------------------------------------------------ home */
@@ -655,7 +976,7 @@ p {
 
 @media (orientation: landscape) {
   .home-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
@@ -697,6 +1018,12 @@ p {
   fill: #fff;
 }
 
+.game-icon-ink {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: #2b2a4c;
+}
+
 .tile-title {
   font-size: 1.12rem;
   font-weight: 600;
@@ -705,18 +1032,18 @@ p {
 }
 
 .tile-level {
-  display: flex;
-  gap: 0.22rem;
+  width: 62%;
+  max-width: 5.5rem;
+  height: 0.36rem;
+  border-radius: 99rem;
+  background: rgba(255, 255, 255, 0.36);
+  overflow: hidden;
 }
 
 .tile-level i {
-  width: 0.42rem;
-  height: 0.42rem;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.38);
-}
-
-.tile-level i.on {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
   background: #fff;
 }
 
@@ -1013,9 +1340,24 @@ p {
 }
 
 .memory-cell {
+  position: relative;
   width: var(--w);
   height: var(--w);
   perspective: 50rem;
+}
+
+/* The hand that shows which card to turn. It sits outside the card so it does not flip with it. */
+.memory-hand {
+  position: absolute;
+  right: -4%;
+  bottom: -14%;
+  z-index: 2;
+  width: auto;
+  height: 56%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
 }
 
 .memory-card {
@@ -1252,6 +1594,12 @@ p {
 
 .trace-start.later text {
   font-size: 5.2px;
+}
+
+/* The guiding hand: it must never get in the way of her own finger. */
+.trace-hand {
+  pointer-events: none;
+  filter: drop-shadow(0 0.5px 0.8px rgba(20, 20, 50, 0.35));
 }
 
 .trace-cheer {
@@ -1607,6 +1955,10 @@ p {
   font-size: 0.95rem;
 }
 
+.primary-link {
+  font-style: italic;
+}
+
 .progress-stats {
   font-size: 0.86rem;
   font-weight: 600;
@@ -1731,6 +2083,36 @@ p {
     box-shadow:
       0 0.45rem 0 var(--game-shade),
       0 0 0 0.6rem rgba(255, 197, 49, 0.75);
+  }
+}
+
+@keyframes tap-here {
+  0%,
+  100% {
+    transform: translate(16%, 16%) rotate(-28deg);
+  }
+  50% {
+    transform: translate(0, 0) rotate(-28deg) scale(0.93);
+  }
+}
+
+@keyframes hop-a {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-7%);
+  }
+}
+
+@keyframes hop-b {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-7%);
   }
 }
 
