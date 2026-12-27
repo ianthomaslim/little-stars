@@ -43,6 +43,15 @@ describe('saved progress', () => {
     expect(save.guides).toEqual({ count: 1 })
   })
 
+  it('gives a save made before a setting existed that setting as it starts out', () => {
+    const save = normalise({ v: 2, settings: { voice: false, lang: 'en-AU' } })
+    expect(save.settings.voice).toBe(false)
+    expect(save.settings.lang).toBe('en-AU')
+    // The app chooses the voice, and a picture to colour opens with the brush.
+    expect(save.settings.voiceName).toBe('')
+    expect(save.settings.colouring).toBe('brush')
+  })
+
   it('survives a damaged save', () => {
     expect(normalise(null).v).toBe(2)
     expect(normalise('nonsense').games.letters.level).toBe(START_LEVEL.letters)

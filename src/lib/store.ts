@@ -11,6 +11,9 @@ import { pick, type Rng } from './random'
 
 export type VoiceLang = 'en-US' | 'en-GB' | 'en-AU' | 'en-IN'
 
+/** How a picture is coloured in: freely with a finger, or a whole part at a tap. */
+export type Colouring = 'brush' | 'fill'
+
 export type GameProgress = {
   /** Current level. Level 1 is the easiest; new players start a little above it. */
   level: number
@@ -31,8 +34,12 @@ export type Save = {
     voice: boolean
     sfx: boolean
     lang: VoiceLang
+    /** The name of the device voice a grown-up chose; empty to let the app choose. */
+    voiceName: string
     /** Minutes of play before a "time for a break" screen; 0 turns it off. */
     breakMins: number
+    /** The tool last used on a picture to colour, so it is still in hand next time. */
+    colouring: Colouring
   }
   games: Record<GameId, GameProgress>
   /** Per-letter, per-number, per-shape results, e.g. "L:B" or "n:7". */
@@ -65,7 +72,7 @@ export function defaultSave(): Save {
   return {
     v: 2,
     profile: { name: '' },
-    settings: { voice: true, sfx: true, lang: 'en-GB', breakMins: 0 },
+    settings: { voice: true, sfx: true, lang: 'en-GB', voiceName: '', breakMins: 0, colouring: 'brush' },
     games: freshGames(),
     items: {},
     guides: {},

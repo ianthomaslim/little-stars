@@ -29,7 +29,7 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 | Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                             | 7      |
 | Paint & Draw     | Paint freely, colour in eight pictures, or paint by numbers: numbers 1 to 3, then 1 to 5, then little sums                                                      | 3      |
 
-Paint & Draw has three kinds of painting. **My picture** is a blank page with nine colours, a rainbow brush, three brush sizes, an eraser and sticker stamps (the stickers won in the other games). **Colouring pictures**: eight line drawings, where a tap colours a part and a drag paints over it. **By numbers**: every part of a picture carries a number and every number has a colour; on the last level the parts carry little sums instead, so `2 + 1` is painted with the colour for 3. Undo takes back one step at a time, even a cleared page, and an unfinished picture is still there next time.
+Paint & Draw has three kinds of painting. **My picture** is a blank page with nine colours, a rainbow brush, three brush sizes, an eraser and sticker stamps (the stickers won in the other games). **Colouring pictures**: eight line drawings to colour in freely with a finger; with the paint pot, a tap colours a whole part instead (the tool last used is kept for next time). **By numbers**: every part of a picture carries a number and every number has a colour; on the last level the parts carry little sums instead, so `2 + 1` is painted with the colour for 3. Undo takes back one step at a time, even a cleared page, and an unfinished picture is still there next time.
 
 A new player starts a little way in (counting to 10, not to 5). The easiest levels stay as a safety net, and any level can be set by hand in the grown-ups' area.
 
@@ -107,7 +107,7 @@ npm run dev        # start it at http://localhost:5173
 Other commands:
 
 ```sh
-npm test           # check the question makers, saved progress, tracing shapes and paint-by-numbers
+npm test           # check the question makers, saved progress, voice choice, tracing shapes and paint-by-numbers
 npm run lint       # look for mistakes in the code
 npm run build      # make the installable app in dist/
 npm run preview    # serve dist/ to try the built app
@@ -151,7 +151,7 @@ To change what a level asks, look in `src/games/` and the level descriptions and
 
 ## Good to know
 
-- **The voice is the device's own.** Questions are read by the text-to-speech voice built into the phone or tablet, so how it sounds depends on the device. Choose the accent in the grown-ups' area. If a device has no voice, listening questions show the answer to match instead.
+- **The voice is the device's own.** Questions are read by the text-to-speech voice built into the phone or tablet, so how it sounds depends on the device. The app picks the most natural voice it can tell apart by name, leaves its pitch alone, and otherwise uses the voice set up in the device's own settings. Choose the accent, and on devices that name their voices the voice itself, in the grown-ups' area. If it sounds like a machine, install a better voice on the device: on an iPad or iPhone, an Enhanced or Premium English voice under Settings › Accessibility (Voices, in the spoken content settings); on Android, Google's English voice under Settings › Text-to-speech. If a device has no voice, listening questions show the answer to match instead.
 - **Letter names, not phonics sounds.** Built-in voices cannot say single letter sounds reliably, so the app teaches letter names and first sounds through whole words ("B is for ball"). It complements phonics at school and does not replace it.
 - **English only** for now, with British spellings and words by default.
 - **Progress stays on the device.** It is not backed up or shared between devices, and clearing the browser's data for the site clears it. The same goes for a painting in progress.

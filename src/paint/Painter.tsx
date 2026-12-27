@@ -1,7 +1,8 @@
 /**
- * The painting page. On a blank page a finger paints; on a picture a tap
- * colours a part and a drag paints over it. Colours, a rainbow brush, an
- * eraser, sticker stamps, three brush sizes, undo and a new page.
+ * The painting page. A finger paints, on a blank page or over a picture to
+ * colour. A picture also has a paint pot: with it a tap colours a whole part
+ * (and a drag still paints). Colours, a rainbow brush, an eraser, sticker
+ * stamps, three brush sizes, undo and a new page.
  *
  * The first time, a hand shows the two steps: pick a colour, then touch the page.
  */
@@ -14,7 +15,7 @@ import { COLORS, type ColorId } from '../data/shapes'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { markGuided, needsGuide, useStore, type RoundResult } from '../lib/store'
+import { getState, markGuided, needsGuide, setSetting, useStore, type Colouring, type RoundResult } from '../lib/store'
 import {
   drawDot,
   drawEnd,
@@ -64,8 +65,19 @@ type Props = {
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 
+/** What to do, said aloud: it depends on the page and, on a picture, on the tool in hand. */
+function howTo(page: Page | null, pot: boolean): string {
+  if (pot) return 'Pick a colour. Then tap a part of the picture to paint it.'
+  return page
+    ? 'Pick a colour. Then colour the picture with your finger.'
+    : 'Pick a colour. Then paint with your finger.'
+}
+
 export function Painter({ page, onFinish, onHome }: Props) {
   const earned = useStore((s) => s.stickers)
+  const colouring = useStore((s) => s.settings.colouring)
+  /** With the paint pot on a picture, a tap colours the whole part under the finger. */
+  const pot = page !== null && colouring === 'fill'
   const stickers = [...[...earned].reverse(), ...STARTER_STICKERS.filter((id) => !earned.includes(id))]
   const [box, setBox] = useState<Box | null>(page ? { w: 100, h: 100 } : null)
   const [colour, setColour] = useState<InkColour>('blue')
@@ -93,9 +105,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
   const later = useLater()
   const alive = useAlive()
 
-  const how = page
-    ? 'Pick a colour. Then tap a part of the picture to paint it.'
-    : 'Pick a colour. Then paint with your finger.'
+  const how = howTo(page, pot)
   const kind = page ? 'paint-colour' : 'paint-free'
 
   const say = (text: string) => {
@@ -151,7 +161,8 @@ export function Painter({ page, onFinish, onHome }: Props) {
     if (first) setHint('colour')
     later(() => {
       if (now.current.touched || now.current.finished) return
-      void say(how)
+      // The tool may have changed since the page opened.
+      void say(howTo(page, page !== null && getState().settings.colouring === 'fill'))
       setHint((shown) => shown ?? 'colour')
     }, NUDGE_MS)
     void loadSticker(sticker)
@@ -249,8 +260,9 @@ export function Painter({ page, onFinish, onHome }: Props) {
         : { t: 's', c: colour, w: WIDTHS[size], p: [x, y] }
     const stroke: Live = { pointer: event.pointerId, op, length: 0, begun: false, x: event.clientX, y: event.clientY }
     live.current = stroke
-    // On a blank page the first touch already leaves a dot. On a picture it may be a tap to colour a part: wait and see.
-    if (!page) begin(stroke)
+    // The brush leaves a dot at the first touch. With the paint pot or the eraser on a picture it may be a tap
+    // on a part instead: wait and see.
+    if (!page || (tool === 'brush' && !pot)) begin(stroke)
   }
 
   const move = (event: PointerEvent<HTMLDivElement>) => {
@@ -309,6 +321,14 @@ export function Painter({ page, onFinish, onHome }: Props) {
     setTool('brush')
     void say(c === 'rainbow' ? 'Rainbow' : c)
     if (hint === 'colour') setHint('page')
+  }
+
+  const pickColouring = (next: Colouring) => {
+    unlockAudio()
+    sfx.tap()
+    setSetting('colouring', next)
+    setTool('brush')
+    void say(next === 'fill' ? 'Paint pot. Tap a part to fill it.' : 'Brush. Colour with your finger.')
   }
 
   const pickEraser = () => {
@@ -391,7 +411,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
     // A finished painting is done with: the next one starts on a clean page.
     if (!page) clearPainting()
     sfx.correct()
-    const full = page ? fills.every((c) => c !== null) : steps >= 12
+    const full = steps >= 12 || (page !== null && fills.every((c) => c !== null))
     const result: RoundResult = { asked: 3, firstTry: 3, stars: full ? 3 : 2, outcome: 'same' }
     const wait = new Promise<void>((resolve) => later(resolve, 900))
     void Promise.all([say('What a lovely picture!'), wait]).then(() => {
@@ -414,7 +434,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
     <div className="screen paint">
       <TopBar
         onHome={onHome}
-        prompt={page ? 'Pick a colour, then tap' : 'Pick a colour, then paint'}
+        prompt={pot ? 'Pick a colour, then tap' : 'Pick a colour, then paint'}
         onReplay={() => void say(how)}
         talking={talking}
         onShowMe={showMe}
@@ -460,7 +480,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
               </div>
               {hint === 'page' && (
                 <span
-                  className={`paint-spot ${page ? '' : 'scribble'}`}
+                  className={`paint-spot ${pot ? '' : 'scribble'}`}
                   style={{ left: `${spot[0]}%`, top: `${spot[1]}%` }}
                 >
                   <Hand />
@@ -487,7 +507,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
             ))}
           </div>
         ) : (
-          <div className="paint-tools">
+          <div className={`paint-tools ${page ? 'picture' : ''}`}>
             {PALETTE.map((c) => (
               <button
                 key={c}
@@ -506,6 +526,26 @@ export function Painter({ page, onFinish, onHome }: Props) {
               aria-label="Rainbow"
               aria-pressed={tool === 'brush' && colour === 'rainbow'}
             />
+            {page && (
+              <>
+                <button
+                  className={`paint-chip tool way ${tool === 'brush' && !pot ? 'on' : ''}`}
+                  onClick={() => pickColouring('brush')}
+                  aria-label="Brush: colour with your finger"
+                  aria-pressed={tool === 'brush' && !pot}
+                >
+                  <Icon name="brush" />
+                </button>
+                <button
+                  className={`paint-chip tool way ${tool === 'brush' && pot ? 'on' : ''}`}
+                  onClick={() => pickColouring('fill')}
+                  aria-label="Paint pot: tap a part to fill it"
+                  aria-pressed={tool === 'brush' && pot}
+                >
+                  <Icon name="pot" />
+                </button>
+              </>
+            )}
             <button
               className={`paint-chip tool ${tool === 'eraser' ? 'on' : ''}`}
               onClick={pickEraser}

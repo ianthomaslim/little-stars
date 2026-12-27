@@ -2515,6 +2515,19 @@ p {
   box-shadow: 0 0.22rem 0 var(--edge);
 }
 
+/* A picture to colour has two more tools, the brush and the paint pot: seven to a row keeps it to two rows. */
+.paint-tools.picture {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+/* The colour in hand keeps its ring, so the tool in hand is shown filled in instead. */
+.paint-chip.way.on {
+  outline: none;
+  background: var(--ink);
+  box-shadow: 0 0.22rem 0 rgba(43, 42, 76, 0.45);
+  color: #fff;
+}
+
 .paint-chip img {
   width: 2.1rem;
   height: 2.1rem;
@@ -2607,7 +2620,8 @@ p {
 }
 
 @media (orientation: landscape) {
-  .paint-tools {
+  .paint-tools,
+  .paint-tools.picture {
     grid-template-columns: repeat(3, 3.4rem);
     grid-auto-rows: minmax(2.2rem, 3.4rem);
     align-content: center;

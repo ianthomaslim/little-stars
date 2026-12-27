@@ -5,13 +5,17 @@
  * Nothing in the games waits on speech to move forward: `speak` always
  * settles, even on a device with no voice at all.
  */
+import { useMemo, useSyncExternalStore } from 'react'
 import { getState, type VoiceLang } from './store'
+import { pickVoice, voiceNames } from './voices'
 
 let voices: SpeechSynthesisVoice[] = []
 let token = 0
 let speaking: SpeechSynthesisUtterance | null = null
 /** How many times in a row speech was asked for and never began. */
 let unheard = 0
+/** False once a voice that is fetched over the internet has failed to speak: the device's stored voices are used from then on. */
+let fetchedVoicesWork = true
 
 /** How long to give the device's voice to begin before carrying on without it. */
 const START_WAIT_MS = 2500
@@ -21,8 +25,25 @@ function synth(): SpeechSynthesis | null {
   return typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
 }
 
+const voiceListeners = new Set<() => void>()
+
 function refreshVoices(): void {
-  voices = synth()?.getVoices() ?? []
+  const found = synth()?.getVoices() ?? []
+  const same = found.length === voices.length && found.every((v, i) => v.voiceURI === voices[i].voiceURI)
+  if (same) return
+  voices = found
+  voiceListeners.forEach((listener) => listener())
+}
+
+function subscribeVoices(listener: () => void): () => void {
+  voiceListeners.add(listener)
+  return () => voiceListeners.delete(listener)
+}
+
+/** The names of the device's voices for an accent, the most natural first. They arrive late on some devices. */
+export function useVoiceNames(lang: VoiceLang): string[] {
+  const all = useSyncExternalStore(subscribeVoices, () => voices)
+  return useMemo(() => voiceNames(all, lang), [all, lang])
 }
 
 /** Voices load late on Android, so keep the list fresh. */
@@ -42,16 +63,11 @@ export function voiceOn(): boolean {
   return speechSupported() && getState().settings.voice
 }
 
+/** The voice to use, or null to let the device speak with the one set up in its own settings. */
 function chooseVoice(lang: VoiceLang): SpeechSynthesisVoice | null {
   if (voices.length === 0) refreshVoices()
-  // Android reports "en_GB" where everything else says "en-GB".
-  const tag = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase()
-  const want = lang.toLowerCase()
-  const exact = voices.filter((v) => tag(v) === want)
-  const english = voices.filter((v) => tag(v).startsWith('en'))
-  const pool = exact.length > 0 ? exact : english
-  // Prefer a voice stored on the device, so it still works with no signal.
-  return pool.find((v) => v.localService) ?? pool[0] ?? null
+  const online = fetchedVoicesWork && (typeof navigator === 'undefined' || navigator.onLine !== false)
+  return pickVoice(voices, lang, getState().settings.voiceName, online)
 }
 
 export type SpeakOptions = {
@@ -88,6 +104,8 @@ export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
       () => {
         if (started || settled) return
         unheard++
+        // A phone can say it is online and still not reach the internet.
+        if (utterance?.voice && !utterance.voice.localService) fetchedVoicesWork = false
         done()
       },
       unheard >= 2 ? QUIET_WAIT_MS : START_WAIT_MS,
@@ -101,8 +119,10 @@ export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
         const voice = chooseVoice(lang)
         if (voice) u.voice = voice
         u.lang = voice?.lang.replace('_', '-') ?? lang
-        u.rate = options.slow ? 0.75 : 0.92
-        u.pitch = 1.08
+        // A voice sounds most like a person at its own pitch: raising or lowering it is what makes it sound like a
+        // machine. It is only slowed a little, so that a young child can follow.
+        u.rate = options.slow ? 0.8 : 0.95
+        u.pitch = 1
         u.onstart = () => {
           started = true
           unheard = 0

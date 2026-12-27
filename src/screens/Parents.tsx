@@ -6,7 +6,7 @@ import { GAMES, GAME_IDS, MAX_LEVEL } from '../data/games'
 import { STICKERS } from '../data/stickers'
 import { needsPractice } from '../lib/practice'
 import { goHome } from '../lib/router'
-import { speak, speechSupported } from '../lib/speech'
+import { speak, speechSupported, useVoiceNames } from '../lib/speech'
 import { resetProgress, setLevel, setName, setSetting, useStore, type VoiceLang } from '../lib/store'
 
 const ACCENTS: { id: VoiceLang; label: string }[] = [
@@ -27,6 +27,7 @@ export function Parents() {
   const items = useStore((s) => s.items)
   const stars = useStore((s) => s.stars)
   const stickers = useStore((s) => s.stickers)
+  const voices = useVoiceNames(settings.lang)
 
   if (!unlocked) {
     return (
@@ -38,6 +39,7 @@ export function Parents() {
 
   const practice = needsPractice(items)
   const played = GAME_IDS.reduce((sum, id) => sum + games[id].rounds, 0)
+  const testVoice = () => void speak(`Hello${name ? ` ${name}` : ''}! Can you find the letter B?`)
 
   return (
     <div className="screen parents">
@@ -92,16 +94,41 @@ export function Parents() {
               ))}
             </select>
           </label>
-          <button
-            className="text-btn"
-            disabled={!settings.voice}
-            onClick={() => void speak(`Hello${name ? ` ${name}` : ''}! Can you find the letter B?`)}
-          >
+          {voices.length > 1 && (
+            <label className="field">
+              <span>Voice</span>
+              <select
+                value={voices.includes(settings.voiceName) ? settings.voiceName : ''}
+                onChange={(e) => {
+                  setSetting('voiceName', e.target.value)
+                  testVoice()
+                }}
+                disabled={!settings.voice}
+              >
+                <option value="">Automatic</option>
+                {voices.map((voice) => (
+                  <option key={voice} value={voice}>
+                    {voice}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <button className="text-btn" disabled={!settings.voice} onClick={testVoice}>
             Test the voice
           </button>
           <p className="hint">
-            The voice is the one built into this phone or tablet. If you hear nothing, check the volume, then switch the
-            talking voice off: listening questions will show the answer to match instead.
+            The voice is one built into this phone or tablet{voices.length > 1 ? ': pick the one you like best' : ''}.
+          </p>
+          <p className="hint">
+            Does it sound like a machine? Then the device needs a better voice. On an iPad or iPhone, open Settings ›
+            Accessibility, find Voices under the spoken content settings, and download an Enhanced or Premium English
+            voice. On Android, search Settings for "Text-to-speech", choose Google as the engine and install its English
+            voice. Then come back and test it here.
+          </p>
+          <p className="hint">
+            If you hear nothing, check the volume, then switch the talking voice off: listening questions will show the
+            answer to match instead.
           </p>
           <label className="switch">
             <input type="checkbox" checked={settings.sfx} onChange={(e) => setSetting('sfx', e.target.checked)} />
