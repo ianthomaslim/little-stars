@@ -165,6 +165,8 @@ export function NumberPainter({ onFinish, onHome }: Props) {
       firstTry: clean,
       stars: Math.max(1, clean),
       outcome: outcomeFor(steps.length, clean),
+      // Trying every part until one takes the colour is not painting by numbers: no sticker for that.
+      earned: clean * 2 >= steps.length,
     }
     const fills: (ColorId | null)[] = page.regions.map((_, i) => steps[task.stepOf[i]].colour)
     const blank = document.createElement('canvas')

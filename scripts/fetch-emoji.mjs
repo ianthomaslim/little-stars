@@ -18,8 +18,12 @@ const failed = []
 for (const [id, folder] of Object.entries(sources)) {
   const out = join(outDir, `${id}.svg`)
   if (existsSync(out) && !force) continue
-  const file = `${folder.toLowerCase().replaceAll(' ', '_')}_flat.svg`
-  const url = `${base}/${encodeURIComponent(folder)}/Flat/${encodeURIComponent(file)}`
+  // Pictures of people come in several skin tones, each in its own folder: "Princess/Default".
+  const [name, tone] = folder.split('/')
+  const stem = `${name.toLowerCase().replaceAll(' ', '_')}_flat`
+  const file = tone ? `${stem}_${tone.toLowerCase()}.svg` : `${stem}.svg`
+  const dir = tone ? `${encodeURIComponent(name)}/${tone}` : encodeURIComponent(name)
+  const url = `${base}/${dir}/Flat/${encodeURIComponent(file)}`
   try {
     const svg = execFileSync('curl', ['-fsSL', '--retry', '3', url], { encoding: 'utf8' })
     if (!svg.trimStart().startsWith('<svg') || /<script|onload=|javascript:/i.test(svg)) {

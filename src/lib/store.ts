@@ -219,11 +219,15 @@ export type RoundResult = {
   /** Stars to add to her total. */
   stars: number
   outcome: RoundOutcome
+  /** False when the round was tapped through rather than worked out: it wins no sticker. */
+  earned?: boolean
 }
 
 export type RoundReward = {
   stars: number
-  /** The sticker won, or null once the book is full. */
+  /** False when the round was tapped through rather than worked out. */
+  earned: boolean
+  /** The sticker won, or null when none was earned or the book is full. */
   sticker: EmojiId | null
   levelBefore: number
   levelAfter: number
@@ -242,8 +246,9 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
   const before = state.games[game]
   const step = result.outcome === 'up' ? 1 : result.outcome === 'down' ? -1 : 0
   const levelAfter = clampLevel(game, before.level + step)
+  const earned = result.earned !== false
   const missing = STICKERS.filter((id) => !state.stickers.includes(id))
-  const sticker = missing.length > 0 ? pick(rng, missing) : null
+  const sticker = earned && missing.length > 0 ? pick(rng, missing) : null
   setState((s) => ({
     ...s,
     stars: s.stars + result.stars,
@@ -259,7 +264,7 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
       },
     },
   }))
-  return { stars: result.stars, sticker, levelBefore: before.level, levelAfter }
+  return { stars: result.stars, earned, sticker, levelBefore: before.level, levelAfter }
 }
 
 export type TracingSequence = 'numbers' | 'upper' | 'lower'

@@ -871,6 +871,17 @@ p {
   animation: none;
 }
 
+/* Listen first, then choose: the choices rest while the question is asked and for a moment after a wrong tap. */
+.asleep .choice:not(.wrong) {
+  opacity: 0.5;
+  animation: none;
+}
+
+.asleep .choice:active {
+  transform: none;
+  box-shadow: 0 var(--lift) 0 var(--game-shade);
+}
+
 .choice-hand {
   position: absolute;
   right: 2%;
@@ -1241,6 +1252,15 @@ p {
 .result-stars .star {
   width: var(--star);
   height: var(--star);
+}
+
+/* A round that was tapped through: what to do next time, for a grown-up to read out. */
+.result-note {
+  max-width: 15rem;
+  margin: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
 }
 
 .result-level {
@@ -2262,25 +2282,47 @@ p {
 
 /* ------------------------------------------------------------ paint & draw */
 
+/* More pictures than fit on one screen: the page of them scrolls, and the last row in view is cut short to show it. */
 .paint-picker {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
   display: grid;
   gap: var(--gap);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Each row as tall as its square tiles: left to itself, a full page squeezes the rows to fit. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  padding: 0.2rem 0.2rem 1.6rem;
+  margin: 0 -0.2rem;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4rem), transparent);
+}
+
+.paint-picker::-webkit-scrollbar {
+  display: none;
+}
+
+@media (orientation: portrait) and (min-width: 600px) {
+  .paint-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (orientation: landscape) {
   .paint-picker {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
 .paint-option {
+  aspect-ratio: 1;
   min-width: 0;
   min-height: 0;
   margin-bottom: 0.45rem;
+  touch-action: pan-y;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;

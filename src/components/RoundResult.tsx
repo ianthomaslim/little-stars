@@ -23,6 +23,9 @@ type Props = {
   onHome: () => void
 }
 
+/** Said, and shown for a grown-up, after a round that was tapped through rather than worked out. */
+const NEXT_TIME = 'Look and listen first. Then choose.'
+
 export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) {
   const [shown, setShown] = useState(0)
   const [gate, setGate] = useState(false)
@@ -30,10 +33,16 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
   const levelUp = reward.levelAfter > reward.levelBefore
 
   useEffect(() => {
-    sfx.win()
-    const name = getState().profile.name
-    const sticker = reward.sticker ? ` You won a sticker: ${withArticle(emojiName(reward.sticker))}!` : ''
-    void speak(`${cheer(Math.random)}${name ? ` Well done, ${name}!` : ''}${sticker}`)
+    if (reward.earned) {
+      sfx.win()
+      const name = getState().profile.name
+      const sticker = reward.sticker ? ` You won a sticker: ${withArticle(emojiName(reward.sticker))}!` : ''
+      void speak(`${cheer(Math.random)}${name ? ` Well done, ${name}!` : ''}${sticker}`)
+    } else {
+      // No cheering for a round of guesses: only what will win the sticker next time.
+      sfx.tap()
+      void speak(`Let's play again. ${NEXT_TIME}`)
+    }
     // Pop the stars in one at a time.
     for (let i = 1; i <= reward.stars; i++) {
       later(
@@ -48,12 +57,12 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
 
   return (
     <div className="result" role="dialog" aria-label="Round finished">
-      <Confetti />
+      {reward.earned && <Confetti />}
       <div className={picture ? 'result-card with-picture' : 'result-card'}>
         {picture ? (
           <img className="result-picture" src={picture} alt="Your painting" draggable={false} />
         ) : (
-          <Mascot mood="cheer" className="result-mascot" />
+          <Mascot mood={reward.earned ? 'cheer' : 'think'} className="result-mascot" />
         )}
         <div
           className="result-stars"
@@ -66,6 +75,7 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
           ))}
         </div>
         {levelUp && <p className="result-level">Level {reward.levelAfter}!</p>}
+        {!reward.earned && <p className="result-note">{NEXT_TIME}</p>}
         {reward.sticker && (
           <div className="result-sticker">
             <VisualView visual={{ kind: 'emoji', id: reward.sticker }} />

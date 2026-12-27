@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GAME_IDS, MAX_LEVEL, START_LEVEL } from '../data/games'
-import { defaultSave, normalise } from './store'
+import { defaultSave, finishRound, getState, normalise } from './store'
 
 describe('saved progress', () => {
   it('starts every game on its starting level, within its levels', () => {
@@ -55,5 +55,28 @@ describe('saved progress', () => {
   it('survives a damaged save', () => {
     expect(normalise(null).v).toBe(2)
     expect(normalise('nonsense').games.letters.level).toBe(START_LEVEL.letters)
+  })
+})
+
+describe('the end of a round', () => {
+  const round = { asked: 6, firstTry: 5, stars: 5, outcome: 'same' as const }
+
+  it('adds the stars and a new sticker', () => {
+    const before = getState()
+    const reward = finishRound('numbers', round, () => 0)
+    expect(reward.earned).toBe(true)
+    expect(reward.sticker).not.toBeNull()
+    expect(getState().stickers).toHaveLength(before.stickers.length + 1)
+    expect(getState().stars).toBe(before.stars + 5)
+  })
+
+  it('gives no sticker for a round that was tapped through, but still counts the round', () => {
+    const before = getState()
+    const reward = finishRound('numbers', { ...round, firstTry: 0, stars: 0, earned: false }, () => 0)
+    expect(reward.earned).toBe(false)
+    expect(reward.sticker).toBeNull()
+    expect(getState().stickers).toEqual(before.stickers)
+    expect(getState().stars).toBe(before.stars)
+    expect(getState().games.numbers.rounds).toBe(before.games.numbers.rounds + 1)
   })
 })

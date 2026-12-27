@@ -7,6 +7,11 @@
  * - a wrong tap is explained and followed by a hint on how to work it out;
  * - a second wrong tap, a long wait, or the "show me" button brings the
  *   walk-through back.
+ *
+ * It also makes sure a round cannot simply be tapped through: the choices
+ * sleep while the question is asked and for a moment after a wrong tap, a
+ * question she needed help with comes back once at the end, and the stars
+ * and the sticker are for answers she found by herself.
  */
 import { useRef, useState } from 'react'
 import { Board } from '../components/Board'
@@ -20,6 +25,7 @@ import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
 import { makeRound } from '../games'
 import { describe } from '../games/describe'
 import { tryAgain } from '../games/phrases'
+import { RUSH_MS, movedAbout, roundScore } from '../games/round'
 import type { Question, Stimulus } from '../games/types'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
@@ -40,42 +46,70 @@ const IDLE_MS = [10000, 12000, 14000]
 const REMIND_MS = 9000
 /** The least time each number stays on screen while the game counts aloud. */
 const COUNT_STEP_MS = 480
+/** The choices sleep while the question is asked: at least this long, and no longer than this if the voice is slow. */
+const LISTEN_MS = [700, 3000]
+/** After a wrong tap the choices sleep again, so that guessing is slower than looking; longer after a hurried one. */
+const WRONG_PAUSE_MS = 2000
+const HURRIED_PAUSE_MS = 3400
+const SLOW_DOWN = 'Slow down. Look first.'
+const ONCE_MORE = "Let's try this one again."
+
+/** One question as it is put to her: the first time round, or coming back because she needed help. */
+type Turn = { question: Question; origin: number; again: boolean }
 
 export function QuizGame({ game, onFinish, onHome }: Props) {
   const [round] = useState<Question[]>(() =>
     makeRound(game, getState().games[game].level, { rng: Math.random, voice: voiceOn(), weight: itemWeight }),
   )
-  const [index, setIndex] = useState(0)
-  const [marks, setMarks] = useState<boolean[]>([])
-  const marksRef = useRef<boolean[]>([])
+  const [turns, setTurns] = useState<Turn[]>(() =>
+    round.map((question, origin) => ({ question, origin, again: false })),
+  )
+  const [step, setStep] = useState(0)
+  const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
+  // The same, for the callbacks that run later; plus what the end of the round needs to know.
+  const tally = useRef({ turns, marks, firstTry: 0, hurried: 0 })
 
-  const mark = (firstTry: boolean) => {
-    marksRef.current = [...marksRef.current, firstTry]
-    setMarks(marksRef.current)
+  /** `alone` is true when she tapped the right answer first, with no help. */
+  const mark = (alone: boolean) => {
+    const t = tally.current
+    const turn = t.turns[step]
+    t.marks = t.marks.map((was, i) => (i === turn.origin ? alone : was))
+    setMarks(t.marks)
+    if (turn.again) return
+    if (alone) {
+      t.firstTry++
+    } else {
+      // She needed help: the question comes back once, after the others, to see what stayed.
+      t.turns = [...t.turns, { ...turn, question: movedAbout(turn.question, Math.random), again: true }]
+      setTurns(t.turns)
+    }
   }
 
   const next = () => {
-    if (index + 1 < round.length) {
-      setIndex(index + 1)
+    const t = tally.current
+    if (step + 1 < t.turns.length) {
+      setStep(step + 1)
       return
     }
-    const firstTry = marksRef.current.filter(Boolean).length
+    const alone = t.marks.filter(Boolean).length
     onFinish({
       asked: round.length,
-      firstTry,
-      // Finishing always earns at least one star.
-      stars: Math.max(1, firstTry),
-      outcome: outcomeFor(round.length, firstTry),
+      firstTry: t.firstTry,
+      outcome: outcomeFor(round.length, t.firstTry),
+      ...roundScore(round.length, alone, t.hurried),
     })
   }
 
+  const turn = turns[step]
   return (
     <Asking
-      key={index}
-      question={round[index]}
-      marks={round.map((_, i) => marks[i] ?? null)}
-      current={index}
+      key={step}
+      question={turn.question}
+      again={turn.again}
+      marks={marks}
+      current={turn.origin}
       onMark={mark}
+      onHurry={() => tally.current.hurried++}
       onNext={next}
       onHome={onHome}
     />
@@ -84,17 +118,21 @@ export function QuizGame({ game, onFinish, onHome }: Props) {
 
 type AskingProps = {
   question: Question
+  /** The question has come back for another go. */
+  again: boolean
   marks: (boolean | null)[]
   current: number
   /** Called as soon as the right answer is tapped. */
   onMark: (firstTry: boolean) => void
+  /** Called for a wrong answer tapped without looking first. */
+  onHurry: () => void
   /** Called after the celebration. */
   onNext: () => void
   onHome: () => void
 }
 
 /** One question, from asking it to the right answer. */
-function Asking({ question, marks, current, onMark, onNext, onHome }: AskingProps) {
+function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHome }: AskingProps) {
   const [wrong, setWrong] = useState<number[]>([])
   const [solved, setSolved] = useState(false)
   const [counted, setCounted] = useState<number[]>([])
@@ -106,11 +144,23 @@ function Asking({ question, marks, current, onMark, onNext, onHome }: AskingProp
   /** The hint or explanation being said, shown in the bubble for a grown-up to read along. */
   const [caption, setCaption] = useState<string | null>(null)
   const [nudges, setNudges] = useState(0)
+  /** The choices can be tapped. They sleep while the question is asked and for a moment after a wrong tap. */
+  const [awake, setAwake] = useState(false)
   const later = useLater()
   const alive = useAlive()
 
   // What the callbacks below need to know when they run later, after speech.
-  const now = useRef({ solved: false, helped: false, firstTime: false, counted: [] as number[] })
+  const now = useRef({
+    solved: false,
+    helped: false,
+    firstTime: false,
+    counted: [] as number[],
+    awake: false,
+    /** When the choices last woke up. */
+    wokeAt: 0,
+    /** Counts the times they were put to sleep, so that an old timer cannot wake them early. */
+    sleeps: 0,
+  })
   // Everything said in sequence is a "script". Starting a new one stops the one before.
   const script = useRef(0)
   const voice = useRef(0)
@@ -142,6 +192,23 @@ function Asking({ question, marks, current, onMark, onNext, onHome }: AskingProp
   const rest = () => {
     if (idle.current) clearTimeout(idle.current)
     idle.current = null
+  }
+
+  const wake = () => {
+    if (!alive()) return
+    now.current.awake = true
+    now.current.wokeAt = performance.now()
+    setAwake(true)
+  }
+
+  /** Puts the choices to sleep for a while. */
+  const sleep = (ms: number) => {
+    const mine = ++now.current.sleeps
+    now.current.awake = false
+    setAwake(false)
+    later(() => {
+      if (now.current.sleeps === mine) wake()
+    }, ms)
   }
 
   const mark = (things: number[]) => {
@@ -218,10 +285,15 @@ function Asking({ question, marks, current, onMark, onNext, onHome }: AskingProp
 
   // Ask the question; the first time this kind of question is met, show how it is done.
   useMount(() => {
-    const firstTime = needsGuide(question.kind)
+    const firstTime = !again && needsGuide(question.kind)
     now.current.firstTime = firstTime
     const id = begin()
-    void say(question.say).then(() => {
+    const asked = say(again ? `${ONCE_MORE} ${question.say}` : question.say)
+    // Listen first, then choose: the choices wake up once the question has been asked.
+    void Promise.all([Promise.race([asked, pause(LISTEN_MS[1])]), pause(LISTEN_MS[0])]).then(() => {
+      if (now.current.sleeps === 0) wake()
+    })
+    void asked.then(() => {
       if (!live(id)) return
       if (firstTime) void coach()
       else watch()
@@ -234,7 +306,7 @@ function Asking({ question, marks, current, onMark, onNext, onHome }: AskingProp
 
   const choose = (i: number) => {
     const state = now.current
-    if (state.solved || wrong.includes(i)) return
+    if (state.solved || !state.awake || wrong.includes(i)) return
     const right = i === question.answer
     // While the way is being shown, only the answer responds.
     if (!right && (coaching || pointing)) return
@@ -260,8 +332,12 @@ function Asking({ question, marks, current, onMark, onNext, onHome }: AskingProp
     const nowWrong = [...wrong, i]
     setWrong(nowWrong)
     sfx.wrong()
+    // A wrong answer tapped the moment the choices woke up was a guess, not a look.
+    const hurried = performance.now() - state.wokeAt < RUSH_MS
+    if (hurried) onHurry()
+    sleep(hurried ? HURRIED_PAUSE_MS : WRONG_PAUSE_MS)
     const stuck = nowWrong.length >= 2 || nowWrong.length === question.choices.length - 1
-    const explain = question.choices[i].wrongSay ?? tryAgain(Math.random)
+    const explain = `${hurried ? `${SLOW_DOWN} ` : ''}${question.choices[i].wrongSay ?? tryAgain(Math.random)}`
     void say(stuck ? explain : `${explain} ${question.hint}`, true).then(() => {
       if (!live(id)) return
       if (stuck) {
@@ -344,7 +420,7 @@ function Asking({ question, marks, current, onMark, onNext, onHome }: AskingProp
           </section>
         )}
         <section className={`choices n${question.choices.length} ${question.wide ? 'choices-wide' : ''}`}>
-          <div className={`choices-grid ${nudges > 0 ? `nudge-${nudges % 2}` : ''}`}>
+          <div className={`choices-grid ${nudges > 0 ? `nudge-${nudges % 2}` : ''} ${awake || solved ? '' : 'asleep'}`}>
             {question.choices.map((choice, i) => {
               const isAnswer = i === question.answer
               const isWrong = wrong.includes(i)
@@ -355,7 +431,7 @@ function Asking({ question, marks, current, onMark, onNext, onHome }: AskingProp
                   className={`choice ${state}`}
                   onClick={() => choose(i)}
                   aria-label={describe(choice.visual)}
-                  aria-disabled={isWrong || solved || (shown && !isAnswer)}
+                  aria-disabled={isWrong || solved || !awake || (shown && !isAnswer)}
                 >
                   <VisualView visual={choice.visual} />
                   {shown && isAnswer && <Hand className="choice-hand" />}

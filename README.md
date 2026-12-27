@@ -27,9 +27,9 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 | Letters          | Match letters, find a letter by name, pair capitals with small letters, first letters of words                                                                  | 8      |
 | Trace & Write    | Follow lines, numbers, letters and their own name with a finger                                                                                                 | 4 sets |
 | Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                             | 7      |
-| Paint & Draw     | Paint freely, colour in eight pictures, or paint by numbers: numbers 1 to 3, then 1 to 5, then little sums                                                      | 3      |
+| Paint & Draw     | Paint freely, colour in twenty pictures, or paint by numbers: numbers 1 to 3, then 1 to 5, then little sums                                                     | 3      |
 
-Paint & Draw has three kinds of painting. **My picture** is a blank page with nine colours, a rainbow brush, three brush sizes, an eraser and sticker stamps (the stickers won in the other games). **Colouring pictures**: eight line drawings to colour in freely with a finger; with the paint pot, a tap colours a whole part instead (the tool last used is kept for next time). **By numbers**: every part of a picture carries a number and every number has a colour; on the last level the parts carry little sums instead, so `2 + 1` is painted with the colour for 3. Undo takes back one step at a time, even a cleared page, and an unfinished picture is still there next time.
+Paint & Draw has three kinds of painting. **My picture** is a blank page with nine colours, a rainbow brush, three brush sizes, an eraser and sticker stamps (the stickers won in the other games). **Colouring pictures**: twenty line drawings (a superhero, a princess, a spider, a castle, a snowflake, a crown, a robot, a rainbow and more) to colour in freely with a finger; with the paint pot, a tap colours a whole part instead (the tool last used is kept for next time). **By numbers**: every part of a picture carries a number and every number has a colour; on the last level the parts carry little sums instead, so `2 + 1` is painted with the colour for 3. Undo takes back one step at a time, even a cleared page, and an unfinished picture is still there next time.
 
 A new player starts a little way in (counting to 10, not to 5). The easiest levels stay as a safety net, and any level can be set by hand in the grown-ups' area.
 
@@ -40,6 +40,7 @@ A four-year-old cannot read instructions and will not always catch them the firs
 - **Said aloud, in doing words.** "Count the apples. Then tap the number." Tap the speaker to hear it again.
 - **Shown the first time.** When a new kind of question comes up, the game does one with the child: it counts aloud, numbering each thing, then a hand points to the answer to tap. Only the answer responds while it is being shown.
 - **A hint, then the way.** A wrong tap gets a short explanation and how to work it out ("That is the number 2. Touch each kite to count it."). After a second wrong tap, the game shows the way.
+- **No tapping through.** The choices rest while the question is asked, and again for a moment after a wrong tap, so guessing is slower than looking. A wrong answer tapped the instant the choices wake up is met with "Slow down. Look first." A question she needed help with comes back once at the end of the round, with its choices in a new order.
 - **Never left waiting.** If nothing is tapped for about ten seconds the question is repeated and the choices give a little hop. Wait longer and the hint follows, then the way is shown.
 - **A "show me" button.** The yellow hand at the top shows how to do the question on screen, at any time.
 - **Things can be touched.** Tapping pictures and counters counts them aloud, one by one.
@@ -76,7 +77,7 @@ This mapping was written from general knowledge of the Ministry of Education's p
 
 - **Nothing needs reading.** Every question is spoken aloud by a friendly star called Twinkle.
 - **Nobody loses.** There are no crosses and no scores to fail. A wrong answer leads to help, and every round finishes.
-- **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. Every round ends with stars and a new sticker for the sticker book. Painting has no clock: it ends when the tick is tapped.
+- **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. (Memory and painting by numbers keep their sticker back in the same way when the cards or parts are tried at random.) Painting has no clock: it ends when the tick is tapped.
 - **Pictures can be kept.** A finished painting is shown on the reward card, and a grown-up can save or share it from there. It goes nowhere unless they do.
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one. Numbers, bonds and letters that were tricky come back more often.
 - **Big targets.** Everything is sized for small fingers on a phone or a tablet, upright or sideways.

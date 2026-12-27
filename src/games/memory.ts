@@ -59,6 +59,22 @@ const PICTURES: EmojiId[] = [
   'tree',
   'house',
   'umbrella',
+  'spider',
+  'snowflake',
+  'snowman',
+  'crown',
+  'castle',
+  'princess',
+  'superhero',
+  'fairy',
+  'mermaid',
+  'dragon',
+  'ninja',
+  'polarbear',
+  'deer',
+  'swan',
+  'pumpkin',
+  'popcorn',
 ]
 
 /** Pairs for each level; from level 5 the pairs are matching ideas rather than matching pictures. */

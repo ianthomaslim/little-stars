@@ -109,6 +109,8 @@ export function MemoryGame({ onFinish, onHome }: Props) {
             stars: Math.max(1, pairs - Math.floor(misses / 2)),
             // Moving up needs fewer wrong turns than there are pairs: better than guessing.
             outcome: misses <= pairs ? 'up' : 'same',
+            // Turning cards over without looking takes far more goes than this, and wins no sticker.
+            earned: misses <= pairs * 3,
           })
         }, 1200)
       }
