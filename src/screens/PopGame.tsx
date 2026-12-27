@@ -1,6 +1,8 @@
 /**
  * Bubble Pop: bubbles float up the screen and she pops the ones Twinkle asks
  * for. Three right ones finish each thing asked; five things make a round.
+ * Sum Pop is the same game with sums in the bubbles: she pops every sum that
+ * makes the number asked for, and the bubbles float more slowly.
  *
  * A wrong bubble does not pop: it wobbles, says what it is, and the bubbles
  * go quiet for a moment, so popping everything in sight gets nowhere fast.
@@ -9,13 +11,24 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { TopBar } from '../components/TopBar'
 import { COLORS } from '../data/shapes'
 import { yes } from '../games/phrases'
-import { POPS_EACH, faceKey, faceName, makePopRound, nextFace, type Face, type PopTarget } from '../games/pop'
+import {
+  POPS_EACH,
+  faceName,
+  isRight,
+  makePopRound,
+  makeSumRound,
+  nextFace,
+  wrongSay,
+  type Face,
+  type PopTarget,
+} from '../games/pop'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak, voiceOn } from '../lib/speech'
 import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
 
 type Props = {
+  game: 'pop' | 'sumpop'
   onFinish: (result: RoundResult) => void
   onHome: () => void
 }
@@ -33,16 +46,28 @@ type Bubble = {
   state: 'up' | 'popped' | 'no'
 }
 
-const GUIDE = 'pop'
-/** A new bubble this often, up to this many at once. */
-const SPAWN_MS = 780
-const MOST = 7
+/**
+ * A new bubble this often, up to this many at once, each staying about this
+ * long, in this many lanes. A sum takes longer to read than a number, so
+ * those bubbles are bigger, fewer and slower.
+ */
+const PACE = {
+  pop: { spawnMs: 780, most: 7, secs: 7.5, stillSecs: 5.5, lanes: [14, 32, 50, 68, 86], idleMs: [9000, 9000, 12000] },
+  // A sum takes working out: the reminder and the lit-up answers wait longer.
+  sumpop: {
+    spawnMs: 1250,
+    most: 6,
+    secs: 11,
+    stillSecs: 9,
+    lanes: [16, 38.7, 61.3, 84],
+    idleMs: [14000, 16000, 16000],
+  },
+}
 /** After a wrong pop the bubbles go quiet for this long. */
 const QUIET_MS = 900
 /** This many wrong pops in a round, and it was popping whatever floats by: no stars for that. */
 const WILD = 6
-/** With no right pop: say it again, then light up the ones to pop. */
-const IDLE_MS = [9000, 9000, 12000]
+/** `idleMs`, with no right pop: say it again, then light up the ones to pop. */
 const TINTS = ['#bfe3ff', '#ffd3e4', '#d4f5bf', '#fff0ad', '#e2d5ff', '#c4f3ee']
 /** Where bubbles sit when the device asks for less movement: three rows of three. */
 const PLACES = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ x: 18 + (i % 3) * 32, y: 6 + Math.floor(i / 3) * 31 }))
@@ -84,7 +109,8 @@ const PIPS: Record<number, [number, number][]> = {
 function FaceView({ face }: { face: Face }) {
   if (face.kind === 'colour') return null
   if (face.kind === 'text') {
-    return <span className={`bubble-text ${face.text.length > 1 ? 'long' : ''}`}>{face.text}</span>
+    const size = face.text.length > 5 ? 'sum wide' : face.text.length > 2 ? 'sum' : face.text.length > 1 ? 'long' : ''
+    return <span className={`bubble-text ${size}`}>{face.text}</span>
   }
   return (
     <svg className="bubble-dots" viewBox="0 0 60 60" aria-hidden="true">
@@ -95,8 +121,13 @@ function FaceView({ face }: { face: Face }) {
   )
 }
 
-export function PopGame({ onFinish, onHome }: Props) {
-  const [round] = useState<PopTarget[]>(() => makePopRound(getState().games.pop.level, Math.random, voiceOn()))
+export function PopGame({ game, onFinish, onHome }: Props) {
+  const pace = PACE[game]
+  const [round] = useState<PopTarget[]>(() =>
+    game === 'sumpop'
+      ? makeSumRound(getState().games.sumpop.level, Math.random)
+      : makePopRound(getState().games.pop.level, Math.random, voiceOn()),
+  )
   const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const [index, setIndex] = useState(0)
   const [bubbles, setBubbles] = useState<Bubble[]>([])
@@ -167,7 +198,7 @@ export function PopGame({ onFinish, onHome }: Props) {
         void say(round[s.index].say)
         watch(stage + 1)
       },
-      IDLE_MS[Math.min(stage, IDLE_MS.length - 1)],
+      pace.idleMs[Math.min(stage, pace.idleMs.length - 1)],
     )
   }
 
@@ -209,7 +240,7 @@ export function PopGame({ onFinish, onHome }: Props) {
     s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(game)
       s.firstTime = false
     }
     sfx.correct()
@@ -224,10 +255,10 @@ export function PopGame({ onFinish, onHome }: Props) {
 
   const spawn = () => {
     const s = now.current
-    if (s.done || s.changing || s.bubbles.length >= (still ? 6 : MOST)) return
+    if (s.done || s.changing || s.bubbles.length >= (still ? 6 : pace.most)) return
     const target = round[s.index]
     const face = nextFace(target, s.othersInARow, Math.random)
-    const right = faceKey(face) === faceKey(target.face)
+    const right = isRight(target, face)
     s.othersInARow = right ? 0 : s.othersInARow + 1
     let x: number
     let y = 0
@@ -239,11 +270,11 @@ export function PopGame({ onFinish, onHome }: Props) {
       x = place.x
       y = place.y
     } else {
-      // Five lanes; not one of the two used last, so bubbles do not ride on each other.
-      const lanes = [0, 1, 2, 3, 4].filter((l) => !s.lanes.includes(l))
+      // Not one of the two lanes used last, so bubbles do not ride on each other.
+      const lanes = pace.lanes.map((_, l) => l).filter((l) => !s.lanes.includes(l))
       const lane = lanes[Math.floor(Math.random() * lanes.length)]
       s.lanes = [...s.lanes, lane].slice(-2)
-      x = 14 + lane * 18
+      x = pace.lanes[lane]
     }
     const bubble: Bubble = {
       id: s.nextId++,
@@ -251,7 +282,7 @@ export function PopGame({ onFinish, onHome }: Props) {
       right,
       x,
       y,
-      secs: still ? 5.5 : 7.5 + Math.random() * 2,
+      secs: still ? pace.stillSecs : pace.secs + Math.random() * 2,
       tint: face.kind === 'colour' ? COLORS[face.color] : TINTS[Math.floor(Math.random() * TINTS.length)],
       state: 'up',
     }
@@ -260,9 +291,9 @@ export function PopGame({ onFinish, onHome }: Props) {
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
+    now.current.firstTime = needsGuide(game)
     start(0)
-    const timer = setInterval(spawn, SPAWN_MS)
+    const timer = setInterval(spawn, pace.spawnMs)
     return () => {
       clearInterval(timer)
       rest()
@@ -294,7 +325,7 @@ export function PopGame({ onFinish, onHome }: Props) {
     setQuiet(true)
     later(() => setQuiet(false), QUIET_MS)
     sfx.wrong()
-    void say(`That is ${faceName(bubble.face)}. ${round[s.index].say}`, true)
+    void say(`${wrongSay(bubble.face)} ${round[s.index].say}`, true)
     watch()
   }
 
@@ -316,7 +347,7 @@ export function PopGame({ onFinish, onHome }: Props) {
 
   const target = round[index]
   return (
-    <div className="screen pop">
+    <div className={`screen pop pop-${game}`}>
       <TopBar
         onHome={onHome}
         prompt={target.text}

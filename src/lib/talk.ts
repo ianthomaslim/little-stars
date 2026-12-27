@@ -1,0 +1,67 @@
+/** What the newer games share: saying things aloud, and noticing when nothing has happened for a while. */
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useAlive } from './hooks'
+import { speak, voiceOn } from './speech'
+
+/** With no voice, how long words that are shown stay up before the game goes on: about a reading. */
+const readingMs = (text: string) => Math.min(5000, 1400 + text.length * 40)
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Says things aloud, one at a time. `talking` is true while the voice is
+ * going, and `caption` holds the words when they should also be shown (hints
+ * and explanations, for a grown-up to read along).
+ *
+ * The promise from `say` is true when nothing else has been said since, so
+ * what follows can be skipped once the game has moved on.
+ */
+export function useSay(): {
+  say: (text: string, shown?: boolean) => Promise<boolean>
+  talking: boolean
+  caption: string | null
+} {
+  const [talking, setTalking] = useState(false)
+  const [caption, setCaption] = useState<string | null>(null)
+  const alive = useAlive()
+  const turn = useRef(0)
+  const say = useCallback(
+    (text: string, shown = false) => {
+      const mine = ++turn.current
+      setTalking(true)
+      setCaption(shown ? text : null)
+      // With the voice off `speak` is over at once: words meant to be read still get their moment.
+      const spoken = voiceOn() || !shown ? speak(text) : speak(text).then(() => pause(readingMs(text)))
+      return spoken.then(() => {
+        const current = alive() && turn.current === mine
+        if (current) setTalking(false)
+        return current
+      })
+    },
+    [alive],
+  )
+  return { say, talking, caption }
+}
+
+/**
+ * One timer for "she has stopped": `watch` starts it afresh, `rest` stops
+ * it, and it is cleared when the screen goes away.
+ */
+export function useIdle(): { watch: (fn: () => void, ms: number) => void; rest: () => void } {
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const rest = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = null
+  }, [])
+  const watch = useCallback(
+    (fn: () => void, ms: number) => {
+      rest()
+      timer.current = setTimeout(() => {
+        timer.current = null
+        fn()
+      }, ms)
+    },
+    [rest],
+  )
+  useEffect(() => rest, [rest])
+  return { watch, rest }
+}

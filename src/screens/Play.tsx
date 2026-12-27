@@ -6,14 +6,19 @@ import { goHome } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, type RoundResult as Result, type RoundReward } from '../lib/store'
+import { ClockGame } from './ClockGame'
 import { DotsGame } from './DotsGame'
 import { FeedGame } from './FeedGame'
+import { HopGame } from './HopGame'
 import { MemoryGame } from './MemoryGame'
 import { PaintGame } from './PaintGame'
 import { PopGame } from './PopGame'
 import { PuzzleGame } from './PuzzleGame'
 import { QuizGame } from './QuizGame'
+import { ShareGame } from './ShareGame'
+import { ShopGame } from './ShopGame'
 import { TracingGame } from './TracingGame'
+import { WordsGame } from './WordsGame'
 
 type Props = {
   game: GameId
@@ -58,14 +63,24 @@ export function Play({ game, onBreak }: Props) {
         <MemoryGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'paint' ? (
         <PaintGame key={roundNo} onFinish={finish} onHome={home} />
-      ) : game === 'pop' ? (
-        <PopGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'pop' || game === 'sumpop' ? (
+        <PopGame key={roundNo} game={game} onFinish={finish} onHome={home} />
       ) : game === 'feed' ? (
         <FeedGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'dots' ? (
         <DotsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'puzzle' ? (
         <PuzzleGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'hop' ? (
+        <HopGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'words' ? (
+        <WordsGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'shop' ? (
+        <ShopGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'share' ? (
+        <ShareGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'clock' ? (
+        <ClockGame key={roundNo} onFinish={finish} onHome={home} />
       ) : (
         <TracingGame key={roundNo} onFinish={finish} onHome={home} />
       )}

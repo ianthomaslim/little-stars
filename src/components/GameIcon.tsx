@@ -161,6 +161,118 @@ export function GameIcon({ game }: { game: GameId }) {
           <circle cx={88} cy={52} r={8} fill="none" stroke="#fff" strokeWidth={3} />
         </svg>
       )
+    case 'hop':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M22 60a20 9 0 1 1 28-6l-13 1z" fill="#8FE3A8" />
+          <path d="M70 62a18 8 0 1 1 22-8l-10 2z" fill="#8FE3A8" />
+          <path
+            d="M34 44Q52 4 76 40"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={3.5}
+            strokeLinecap="round"
+            strokeDasharray="0.1 7"
+          />
+          <image href={emojiUrl('frog')} x={12} y={22} width={34} height={34} />
+          <text x={80} y={59} textAnchor="middle" className="game-icon-ink" fontSize={15}>
+            +2
+          </text>
+        </svg>
+      )
+    case 'sumpop':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <circle cx={36} cy={36} r={30} fill="rgba(255,255,255,0.32)" stroke="#fff" strokeWidth={3} />
+          <path d="M16 28a22 22 0 0 1 14-14" fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
+          <text x={36} y={44} textAnchor="middle" className="game-icon-text" fontSize={23}>
+            3+4
+          </text>
+          <circle cx={82} cy={22} r={13} fill="rgba(255,255,255,0.32)" stroke="#fff" strokeWidth={3} />
+          <text x={82} y={28} textAnchor="middle" className="game-icon-text" fontSize={16}>
+            7
+          </text>
+          <circle cx={84} cy={56} r={8} fill="rgba(255,255,255,0.32)" stroke="#fff" strokeWidth={3} />
+        </svg>
+      )
+    case 'words':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          {['c', 'a', 't'].map((letter, i) => (
+            <g key={letter}>
+              <rect x={4 + i * 32} y={12} width={28} height={30} rx={6} fill="#fff" />
+              <text x={18 + i * 32} y={35} textAnchor="middle" className="game-icon-ink" fontSize={24}>
+                {letter}
+              </text>
+              <circle cx={11 + i * 32} cy={48} r={5} fill="#2b2a4c" />
+              <circle cx={25 + i * 32} cy={48} r={5} fill="#2b2a4c" />
+            </g>
+          ))}
+          <path d="M4 58h92" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
+        </svg>
+      )
+    case 'shop':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <image href={emojiUrl('teddy')} x={2} y={10} width={46} height={46} />
+          {[
+            [70, 50, '#F5B921', '#C98F00', '10'],
+            [84, 26, '#C7CED9', '#8D97A6', '5'],
+            [60, 22, '#D9955B', '#A9672F', '1'],
+          ].map(([cx, cy, fill, edge, label]) => (
+            <g key={label}>
+              <circle
+                cx={cx}
+                cy={cy}
+                r={label === '10' ? 15 : label === '5' ? 12 : 10}
+                fill={fill as string}
+                stroke={edge as string}
+                strokeWidth={2.5}
+              />
+              <text
+                x={cx}
+                y={Number(cy) + (label === '10' ? 6 : 5)}
+                textAnchor="middle"
+                className="game-icon-ink"
+                fontSize={label === '10' ? 16 : 14}
+              >
+                {label}
+              </text>
+            </g>
+          ))}
+        </svg>
+      )
+    case 'share':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <image href={emojiUrl('rabbit')} x={8} y={0} width={32} height={32} />
+          <image href={emojiUrl('bear')} x={60} y={0} width={32} height={32} />
+          <ellipse cx={24} cy={52} rx={22} ry={12} fill="#fff" />
+          <ellipse cx={76} cy={52} rx={22} ry={12} fill="#fff" />
+          {[12, 28, 64, 80].map((x) => (
+            <image key={x} href={emojiUrl('apple')} x={x} y={42} width={16} height={16} />
+          ))}
+        </svg>
+      )
+    case 'clock':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <circle cx={50} cy={35} r={31} fill="#fff" stroke="#fff" strokeWidth={2} />
+          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
+            <path
+              key={deg}
+              d="M50 8v5"
+              stroke="#2b2a4c"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              transform={`rotate(${deg} 50 35)`}
+            />
+          ))}
+          <path d="M50 35 50 14" stroke="#2B6FD9" strokeWidth={4} strokeLinecap="round" />
+          <path d="M50 35 64 43" stroke="#E5484D" strokeWidth={5.5} strokeLinecap="round" />
+          <circle cx={50} cy={35} r={3.5} fill="#2b2a4c" />
+        </svg>
+      )
     case 'puzzle':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

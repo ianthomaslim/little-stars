@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest'
+import { GAMES } from '../data/games'
+import { seededRng } from '../lib/random'
+import { SALES, checkPay, countedOn, fewestCoins, makeSales, shopLevel, total, type Coin } from './shop'
+
+describe('Star Shop', () => {
+  const levels = GAMES.shop.levels.map((_, i) => i + 1)
+
+  it.each(levels)('level %i: the purse can pay every price, with coins of the right kinds', (level) => {
+    const { coins, prices } = shopLevel(level)
+    for (let seed = 1; seed <= 80; seed++) {
+      const sales = makeSales(level, seededRng(seed * 17 + level))
+      expect(sales).toHaveLength(SALES)
+      expect(new Set(sales.map((s) => s.item)).size).toBe(SALES)
+      expect(new Set(sales.map((s) => s.price)).size).toBe(SALES)
+      for (const sale of sales) {
+        expect(prices).toContain(sale.price)
+        expect(total(sale.best)).toBe(sale.price)
+        for (const coin of sale.purse) expect(coins).toContain(coin)
+        // The best way to pay is in the purse, with something left over.
+        const left = [...sale.purse]
+        for (const coin of sale.best) {
+          const at = left.indexOf(coin)
+          expect(at).toBeGreaterThanOrEqual(0)
+          left.splice(at, 1)
+        }
+        expect(left.length).toBeGreaterThan(0)
+        expect(sale.purse.length).toBeLessThanOrEqual(14)
+        expect(checkPay(sale, sale.best).ok).toBe(true)
+      }
+    }
+  })
+
+  it('never has enough ones to pay without the bigger coins', () => {
+    for (const level of levels) {
+      for (let seed = 1; seed <= 40; seed++) {
+        for (const sale of makeSales(level, seededRng(seed))) {
+          const ones = sale.purse.filter((c) => c === 1).length
+          expect(ones).toBeLessThan(sale.price)
+          expect(ones).toBeLessThanOrEqual(9)
+        }
+      }
+    }
+  })
+
+  it('pays with the fewest coins, biggest first', () => {
+    expect(fewestCoins(13, [10, 5, 1])).toEqual([10, 1, 1, 1])
+    expect(fewestCoins(87, [50, 20, 10, 5, 1])).toEqual([50, 20, 10, 5, 1, 1])
+    expect(fewestCoins(9, [5, 1])).toEqual([5, 1, 1, 1, 1])
+  })
+
+  it('counts the coins on from the biggest', () => {
+    expect(countedOn([1, 10, 1, 5])).toEqual([10, 15, 16, 17])
+  })
+
+  it('says what is on the tray when it is not the price', () => {
+    const [sale] = makeSales(3, seededRng(4))
+    const over: Coin[] = [10, 10, 5]
+    expect(checkPay(sale, over).ok).toBe(sale.price === 25)
+    expect(checkPay(sale, over).say).toContain('Too much')
+    const under = checkPay(sale, [1])
+    expect(under.ok).toBe(false)
+    expect(under.say).toContain('That is 1.')
+    expect(under.say).toContain(String(sale.price))
+    // Any coins that make the price will do, not only the fewest.
+    const other = makeSales(3, seededRng(9)).find((s) => s.price >= 15 && s.price % 5 === 0)
+    if (other) expect(checkPay(other, other.price === 20 ? [10, 5, 5] : [5, 5, 5]).ok).toBe(true)
+  })
+})

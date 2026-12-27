@@ -1,25 +1,35 @@
 /** The list of games, how they look on the home screen, and what each level practises. */
 
 /**
- * In home-screen order. The top row is play that counts and reads numbers,
- * so the first thing she sees is a game; the question games follow, maths first.
+ * In home-screen order, which is also the order the games open in: winning a
+ * round of one opens the next. Play and questions take turns, the easier
+ * ideas come first, and the kindergarten games lead on to what she will meet
+ * in Primary 1.
  */
 export const GAME_IDS = [
+  // kindergarten
   'pop',
   'feed',
-  'dots',
   'numbers',
-  'bonds',
-  'sums',
-  'compare',
+  'dots',
   'shapes',
+  'memory',
+  'compare',
+  'puzzle',
   'patterns',
-  'oddone',
   'letters',
   'tracing',
-  'puzzle',
-  'memory',
+  'oddone',
+  'bonds',
+  'sums',
   'paint',
+  // the year after
+  'hop',
+  'sumpop',
+  'words',
+  'shop',
+  'share',
+  'clock',
 ] as const
 
 export type GameId = (typeof GAME_IDS)[number]
@@ -33,6 +43,8 @@ export type GameInfo = {
   title: string
   /** Said aloud when the tile is tapped. */
   say: string
+  /** Who it is for: 1 for kindergarten, 2 for the year after (Primary 1). */
+  stage: 1 | 2
   /** Tile colour and its darker edge. */
   color: string
   shade: string
@@ -51,6 +63,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'numbers',
     title: 'Numbers',
     say: 'Numbers',
+    stage: 1,
     color: '#4D96FF',
     shade: '#2F73D6',
     skill: 'Counting carefully, reading numbers, number order, one more and one less, and places in a line.',
@@ -74,6 +87,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'bonds',
     title: 'Number Bonds',
     say: 'Number bonds',
+    stage: 1,
     color: '#00A6C0',
     shade: '#00859B',
     skill: 'Seeing a number as two parts: 5 is 2 and 3. This is the idea adding and taking away are built on.',
@@ -92,6 +106,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'sums',
     title: 'Add & Take Away',
     say: 'Add and take away',
+    stage: 1,
     color: '#EF5350',
     shade: '#C93A38',
     skill: 'Adding and taking away: with pictures first, then as written number sentences with +, − and =.',
@@ -112,6 +127,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'compare',
     title: 'More or Less',
     say: 'More or less',
+    stage: 1,
     color: '#9B5DE5',
     shade: '#7B3FC4',
     skill: 'Comparing sizes, amounts and numbers, and the words biggest, smallest, more, fewer and the same.',
@@ -131,6 +147,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'shapes',
     title: 'Shapes & Colours',
     say: 'Shapes and colours',
+    stage: 1,
     color: '#34B36B',
     shade: '#23924F',
     skill: 'Naming colours and flat shapes, holding two ideas at once (a blue triangle), and counting sides.',
@@ -149,6 +166,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'patterns',
     title: 'Patterns',
     say: 'Patterns',
+    stage: 1,
     color: '#FFB020',
     shade: '#DB8E00',
     skill: 'Spotting what repeats and predicting what comes next: the start of mathematical thinking.',
@@ -167,6 +185,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'oddone',
     title: 'Odd One Out',
     say: 'Odd one out',
+    stage: 1,
     color: '#F15BB5',
     shade: '#CC3B95',
     skill: 'Sorting and grouping: noticing what things have in common and what does not belong.',
@@ -185,6 +204,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'letters',
     title: 'Letters',
     say: 'Letters',
+    stage: 1,
     color: '#FF6B6B',
     shade: '#D94848',
     skill: 'Knowing the alphabet: letter names, capital and small letters, and first sounds in words.',
@@ -204,6 +224,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'tracing',
     title: 'Trace & Write',
     say: 'Trace and write',
+    stage: 1,
     color: '#FF8E3C',
     shade: '#DE6C1B',
     skill: 'Pencil control and letter formation: lines and shapes first, then numbers, letters and their own name.',
@@ -214,6 +235,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'pop',
     title: 'Bubble Pop',
     say: 'Bubble pop',
+    stage: 1,
     color: '#38BDF8',
     shade: '#0E93CF',
     skill: 'Knowing colours, numbers and letters at a glance, and listening for which one to look for.',
@@ -232,6 +254,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'feed',
     title: 'Feed Munch',
     say: 'Feed Munch',
+    stage: 1,
     color: '#7CB518',
     shade: '#5C8A0C',
     skill:
@@ -251,6 +274,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'dots',
     title: 'Dot to Dot',
     say: 'Dot to dot',
+    stage: 1,
     color: '#D6457F',
     shade: '#AE2D63',
     skill: 'Number order and the alphabet, by joining dots to find a hidden picture.',
@@ -270,6 +294,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'puzzle',
     title: 'Puzzles',
     say: 'Puzzles',
+    stage: 1,
     color: '#B7791F',
     shade: '#8C590F',
     skill: 'Matching shapes and sizes, and seeing how parts make a whole picture.',
@@ -285,6 +310,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'memory',
     title: 'Memory',
     say: 'Memory',
+    stage: 1,
     color: '#14B8A6',
     shade: '#0C9485',
     skill: 'Working memory and concentration: remembering where things are.',
@@ -303,6 +329,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     id: 'paint',
     title: 'Paint & Draw',
     say: 'Paint and draw',
+    stage: 1,
     color: '#5C6BC0',
     shade: '#3F4FA3',
     skill:
@@ -314,6 +341,122 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Paint by sums: 2 + 1 is painted as 3',
     ],
   },
+  hop: {
+    id: 'hop',
+    title: 'Frog Hop',
+    say: 'Frog hop',
+    stage: 2,
+    color: '#1F9D63',
+    shade: '#147A4A',
+    skill: 'Number patterns: counting on and back in ones, twos, fives and tens, by hopping a frog across a pond.',
+    primary: 'Number patterns and counting to 100; counting in twos, fives and tens.',
+    start: 1,
+    levels: [
+      'Count on in ones, up to 20',
+      'Count back in ones, from 20',
+      'Count on in twos',
+      'Count on in tens, to 100',
+      'Count on in fives',
+      'Count on in ones past each ten, to 100',
+      'Count back in twos and in tens',
+      'Ten more each time, from any number (7, 17, 27...)',
+    ],
+  },
+  sumpop: {
+    id: 'sumpop',
+    title: 'Sum Pop',
+    say: 'Sum pop',
+    stage: 2,
+    color: '#7C5CFC',
+    shade: '#5B3FD6',
+    skill: 'Quick adding and taking away in the head: popping every sum that makes the number asked for.',
+    primary: 'Addition and subtraction within 20; adding and taking away tens.',
+    start: 1,
+    levels: [
+      'Adding sums that make a number up to 5',
+      'Adding sums that make 6 to 10',
+      'Taking-away sums, within 10',
+      'Adding and taking away, within 10',
+      'Adding sums that make 11 to 20',
+      'Taking-away sums, within 20',
+      'Adding and taking away tens (30 + 20)',
+    ],
+  },
+  words: {
+    id: 'words',
+    title: 'Word Train',
+    say: 'Word train',
+    stage: 2,
+    color: '#F08A24',
+    shade: '#C96A0C',
+    skill: 'Spelling short words by their sounds: each letter goes in its own wagon, in order.',
+    start: 1,
+    levels: [
+      'Three-letter words, with the letters to copy',
+      'Three-letter words',
+      'Three-letter words, with two letters that do not belong',
+      'Four-letter words',
+      'Four-letter words, with two letters that do not belong',
+      'Five-letter words',
+      'Five-letter words, with two letters that do not belong',
+    ],
+  },
+  shop: {
+    id: 'shop',
+    title: 'Star Shop',
+    say: 'Star shop',
+    stage: 2,
+    color: '#E5484D',
+    shade: '#BD2F35',
+    skill:
+      'Paying an exact price with coins worth 1, 5, 10 and more: the same thinking as tens and ones, and as money.',
+    primary: 'Tens and ones; counting money; adding by counting on in tens and fives.',
+    start: 1,
+    levels: [
+      'Prices 5 to 9, with a 5 coin and 1 coins',
+      'Prices 10 to 19, with a 10 coin and 1 coins',
+      'Prices 10 to 20, with 10, 5 and 1 coins',
+      'Prices 20 to 50, with 10 and 1 coins',
+      'Prices 15 to 60, with 20, 10, 5 and 1 coins',
+      'Prices 30 to 100, with 50, 20, 10, 5 and 1 coins',
+    ],
+  },
+  share: {
+    id: 'share',
+    title: 'Fair Shares',
+    say: 'Fair shares',
+    stage: 2,
+    color: '#E0558F',
+    shade: '#B93A70',
+    skill: 'Sharing equally and making equal groups: the ideas behind dividing and multiplying.',
+    primary: 'Multiplication as equal groups; division as sharing equally.',
+    start: 1,
+    levels: [
+      'Share between 2 friends',
+      'Share between 3 friends',
+      'Share between 2, 3 or 4 friends, up to 20 things',
+      'Equal groups: give each friend the same number',
+      'A mix of sharing and equal groups',
+    ],
+  },
+  clock: {
+    id: 'clock',
+    title: 'Tick Tock',
+    say: 'Tick tock',
+    stage: 2,
+    color: '#2B8FD9',
+    shade: '#1B6FB0',
+    skill: 'Telling the time: setting the hands of a clock to the time asked for.',
+    primary: 'Telling the time to the hour and the half hour; later to five minutes.',
+    start: 1,
+    levels: [
+      "Something o'clock",
+      'Half past',
+      'Quarter past and quarter to',
+      'Any five minutes (twenty past, ten to)',
+      'One hour later, or half an hour later',
+    ],
+  },
 }
 
 export const MAX_LEVEL: Record<GameId, number> = Object.fromEntries(
@@ -323,6 +466,28 @@ export const MAX_LEVEL: Record<GameId, number> = Object.fromEntries(
 export const START_LEVEL: Record<GameId, number> = Object.fromEntries(
   GAME_IDS.map((id) => [id, GAMES[id].start]),
 ) as Record<GameId, number>
+
+/** The games for each stage, in order: how the grown-ups' area lists them. */
+export const STAGES: GameId[][] = [1, 2].map((stage) => GAME_IDS.filter((id) => GAMES[id].stage === stage))
+
+/** What a grown-up would call each stage. */
+export const STAGE_NAMES = ['Kindergarten', 'The year after (Primary 1)']
+
+/** Never locked: there is nothing to win first before painting. */
+export const ALWAYS_OPEN: readonly GameId[] = ['paint']
+
+/** The games that open one after another, in order. */
+export const PATH: GameId[] = GAME_IDS.filter((id) => !ALWAYS_OPEN.includes(id))
+
+/**
+ * The home screen shows a few games at a time, so there is never much to
+ * take in: five from the path on each page, and painting on every page.
+ */
+export const HOME_PAGE_SIZE = 5
+export const HOME_PAGES: GameId[][] = Array.from({ length: Math.ceil(PATH.length / HOME_PAGE_SIZE) }, (_, page) => [
+  ...PATH.slice(page * HOME_PAGE_SIZE, (page + 1) * HOME_PAGE_SIZE),
+  ...ALWAYS_OPEN,
+])
 
 /** Questions in one round of a quiz game. Short enough for a four-year-old's attention. */
 export const ROUND_LENGTH = 6

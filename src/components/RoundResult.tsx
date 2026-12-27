@@ -1,6 +1,7 @@
 /** The celebration at the end of every round: stars, a new sticker, and what to do next. */
 import { useEffect, useState } from 'react'
 import { emojiName, withArticle } from '../data/emoji'
+import { GAMES } from '../data/games'
 import { cheer } from '../games/phrases'
 import { useLater } from '../lib/hooks'
 import { sfx } from '../lib/sfx'
@@ -8,6 +9,7 @@ import { speak } from '../lib/speech'
 import { sharePicture } from '../paint/ink'
 import { getState, playerName, type RoundReward } from '../lib/store'
 import { Confetti } from './Confetti'
+import { GameIcon } from './GameIcon'
 import { Icon, Star } from './Icon'
 import { Mascot } from './Mascot'
 import { ParentGate } from './ParentGate'
@@ -37,7 +39,8 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
       sfx.win()
       const name = playerName(getState())
       const sticker = reward.sticker ? ` You won a sticker: ${withArticle(emojiName(reward.sticker))}!` : ''
-      void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}`)
+      const opened = reward.opened ? ` And a new game is open: ${GAMES[reward.opened].say}!` : ''
+      void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}${opened}`)
     } else {
       // No cheering for a round of guesses: only what will win the sticker next time.
       sfx.tap()
@@ -80,6 +83,21 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
           <div className="result-sticker">
             <VisualView visual={{ kind: 'emoji', id: reward.sticker }} />
             <span>New sticker!</span>
+          </div>
+        )}
+        {reward.opened && (
+          <div
+            className="result-opened"
+            style={{
+              ['--game' as string]: GAMES[reward.opened].color,
+              ['--game-shade' as string]: GAMES[reward.opened].shade,
+            }}
+          >
+            <GameIcon game={reward.opened} />
+            <span>
+              New game!
+              <b>{GAMES[reward.opened].title}</b>
+            </span>
           </div>
         )}
         <div className="result-actions">

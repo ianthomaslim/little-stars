@@ -1,15 +1,24 @@
 # Little Stars
 
-Learning games for a four-year-old getting ready for primary school. Fifteen games. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, jigsaw puzzles, memory cards and a paint box. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, comparing, shapes, patterns and sorting, then letters and early writing. The maths follows the way Singapore primary schools teach it.
+Learning games for a child in kindergarten, and for the year after. Twenty-one games: fifteen for getting ready for primary school and six more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, jigsaw puzzles, memory cards and a paint box. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, comparing, shapes, patterns and sorting, then letters and early writing. The later six go on to counting in twos, fives and tens, sums in the head, spelling, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
+
+The games open one after another, and the home screen shows only a few at a time, so there is never much to choose from and always one clear thing to do next.
 
 It is a web app that installs to the home screen of an Android phone or tablet (and iPad or iPhone) straight from a link. No app store, no developer account, no adverts, no sign-in. Once installed it works without the internet, and nothing a child does ever leaves the device.
 
 <p>
-  <img src="docs/home.png" width="150" alt="Home screen with fifteen game tiles" />
+  <img src="docs/home.png" width="150" alt="Home screen: six big tiles, two games open, the next one ringed in gold and two still locked" />
   <img src="docs/pop.png" width="150" alt="Bubble Pop: numbered bubbles float up the screen" />
   <img src="docs/feed.png" width="150" alt="Feed Munch: a purple creature asks for six oranges, and three are on its plate" />
   <img src="docs/dots.png" width="150" alt="Dot to Dot: numbered dots, joined as far as nine" />
   <img src="docs/puzzle.png" width="150" alt="Puzzles: a cat with some of its pieces in place" />
+</p>
+<p>
+  <img src="docs/hop.png" width="150" alt="Frog Hop: a frog counting on in twos across a pond of lily pads" />
+  <img src="docs/words.png" width="150" alt="Word Train: a picture of a cow, and a train with a wagon for each letter" />
+  <img src="docs/shop.png" width="150" alt="Star Shop: a fox sells a drum for 11, and a 10 coin and a 1 coin are on the tray" />
+  <img src="docs/share.png" width="150" alt="Fair Shares: nine oranges being shared between an owl, a cow and a koala" />
+  <img src="docs/clock.png" width="150" alt="Tick Tock: a clock set to half past nine" />
 </p>
 <p>
   <img src="docs/bonds.png" width="150" alt="A number bond being shown: counters counted aloud and a hand pointing at the answer" />
@@ -21,23 +30,36 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 
 ## The games
 
+For kindergarten, in the order they open:
+
 | Game             | What a child does                                                                                                                                               | Levels |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Bubble Pop       | Pop the bubbles that show what Twinkle asks for as they float up: a colour, a number, a number of dots, a letter, the number that comes next                    | 7      |
 | Feed Munch       | Count out exactly what a hungry creature asks for onto its plate, then hand it over: up to 10, two kinds at once, one more or one less, how many more           | 6      |
-| Dot to Dot       | Join the dots in order to find a hidden picture: 1 to 5, up to 1 to 20, then A B C, then counting in twos and in tens                                           | 7      |
 | Numbers          | Count to 10, then 20; find a number by name; what comes next; one more and one less; first, second, third in a line; ten and some more; counting in tens to 100 | 11     |
-| Number Bonds     | See a number as two parts (5 is 2 and 3), find the missing part, make 10                                                                                        | 6      |
-| Add & Take Away  | Add and take away with pictures, then as number sentences (4 + 3 = ?), then adding past 10                                                                      | 8      |
-| More or Less     | Biggest and smallest, more and fewer, most and fewest, the same number, bigger and smaller numbers                                                              | 7      |
+| Dot to Dot       | Join the dots in order to find a hidden picture: 1 to 5, up to 1 to 20, then A B C, then counting in twos and in tens                                           | 7      |
 | Shapes & Colours | Find a colour, a shape, both at once ("the blue triangle"), then shapes by their number of sides                                                                | 6      |
+| Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                             | 7      |
+| More or Less     | Biggest and smallest, more and fewer, most and fewest, the same number, bigger and smaller numbers                                                              | 7      |
+| Puzzles          | Drag the pieces of a picture to their places: twenty jigsaws of 5 to 13 pieces, at first with each place tinted, at last with only the picture's shadow         | 4      |
 | Patterns         | Choose what comes next in a row, or what is missing from the middle                                                                                             | 6      |
-| Odd One Out      | Find the one that does not belong: by kind, by colour or shape, by number                                                                                       | 6      |
 | Letters          | Match letters, find a letter by name, pair capitals with small letters, first letters of words                                                                  | 8      |
 | Trace & Write    | Follow lines, numbers, letters and their own name with a finger                                                                                                 | 4 sets |
-| Puzzles          | Drag the pieces of a picture to their places: twenty jigsaws of 5 to 13 pieces, at first with each place tinted, at last with only the picture's shadow         | 4      |
-| Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                             | 7      |
+| Odd One Out      | Find the one that does not belong: by kind, by colour or shape, by number                                                                                       | 6      |
+| Number Bonds     | See a number as two parts (5 is 2 and 3), find the missing part, make 10                                                                                        | 6      |
+| Add & Take Away  | Add and take away with pictures, then as number sentences (4 + 3 = ?), then adding past 10                                                                      | 8      |
 | Paint & Draw     | Paint freely, colour in twenty pictures, or paint by numbers: numbers 1 to 3, then 1 to 5, then little sums                                                     | 3      |
+
+For the year after (Primary 1):
+
+| Game        | What a child does                                                                                                                    | Levels |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Frog Hop    | Hop a frog across a pond on the lily pads that carry on the count: on and back in ones, then in twos, fives and tens, to 100         | 8      |
+| Sum Pop     | Pop every bubble whose sum makes the number asked for: adding and taking away within 10, then 20, then whole tens                    | 7      |
+| Word Train  | Spell the word for a picture by putting a letter in each wagon: three letters, then four, then five, with letters that do not belong | 7      |
+| Star Shop   | Pay a fox shopkeeper the exact price with coins worth 1, 5, 10, 20 and 50: prices from 5 up to 100                                   | 6      |
+| Fair Shares | Share food so every friend at a picnic gets the same, then make equal groups ("give each friend 3")                                  | 5      |
+| Tick Tock   | Set the hands of a clock: o'clock, half past, quarter past and to, any five minutes, then an hour or half an hour later              | 5      |
 
 Paint & Draw has three kinds of painting. **My picture** is a blank page with nine colours, a rainbow brush, three brush sizes, an eraser and sticker stamps (the stickers won in the other games). **Colouring pictures**: twenty line drawings (a superhero, a princess, a spider, a castle, a snowflake, a crown, a robot, a rainbow and more) to colour in freely with a finger; with the paint pot, a tap colours a whole part instead (the tool last used is kept for next time). **By numbers**: every part of a picture carries a number and every number has a colour; on the last level the parts carry little sums instead, so `2 + 1` is painted with the colour for 3. Undo takes back one step at a time, even a cleared page, and an unfinished picture is still there next time.
 
@@ -48,7 +70,28 @@ Four of the games are there to be played, and the practice is inside the play.
 - **Dot to Dot.** Thirty-four pictures drawn for the app, from a kite with four dots to a robot, a palace and a dinosaur with sixteen to eighteen. Dots are joined by tapping each one or by drawing from one to the next, and each number is said as it is joined. Only the next dot joins.
 - **Puzzles.** The twenty colouring pictures, taken apart. Pieces are dragged from a tray (or tapped, then their place tapped) and are the shapes that show in the picture, so a part that lies behind another has a bite out of it, as on a real jigsaw. A piece only stays where it belongs. Pieces that look the same, such as balloons of one size, fit each other's places.
 
+The six games for the year after are all play, with the sums inside.
+
+- **Frog Hop.** A sign by the pond gives the rule (`+2`), and the frog sits on the number to start from. Each row has three lily pads and only one carries on the count. A wrong pad sinks with a splash and a hint that does not give the answer away ("Count on in twos. What comes after 10?"). Five hops cross a pond; three ponds make a round.
+- **Sum Pop.** Bubble Pop grown up: the bubbles carry sums such as `3 + 4` and `9 − 2`, and she pops the ones that make the number asked for. A wrong one says what it makes ("3 plus 5 makes 8").
+- **Word Train.** A picture and its word, said aloud. Each letter goes in a wagon, in order. A wrong letter is named and the word said again (one slip in a word costs nothing); the last levels mix in letters that do not belong. When the word is spelled the train puffs away. Five words a round, from about a hundred.
+- **Star Shop.** A fox sells toys for star coins (pretend money: only the numbers 1, 5, 10, 20 and 50 matter). She puts coins on the tray, takes back what is too much and taps the green button to pay. The fox counts what she gave, biggest coins first ("10, 15, 16, 17"). Five things to buy a round.
+- **Fair Shares.** Animal friends at a picnic and a pile of food. She gives it out one piece at a time, then taps the green button; plates that are not equal are explained ("The rabbit has 4 and the bear has 2"). Later the game asks for equal groups: "give each friend 3". Five picnics a round.
+- **Tick Tock.** A big clock and a time to make. She drags a hand round, or taps the arrows to wind it on and back, then taps the green button. A wrong time is read back to her ("That says 4 o'clock"). Five clocks a round.
+
 A new player starts a little way in (counting to 10, not to 5). The easiest levels stay as a safety net, and any level can be set by hand in the grown-ups' area.
+
+## One game at a time
+
+A small child shown twenty-one tiles taps whichever is brightest and never comes back to the rest. So the home screen shows six big tiles to a page: five games, and Paint & Draw, which is on every page.
+
+- **A game opens when a round of the one before it is won**: a round good enough for a sticker. The card at the end of that round shows the new game, and the home screen turns to its page.
+- **A locked tile is grey and wears a padlock.** Tapping it says which game to win first, and that game lights up (the home screen turns to its page if it is on another one).
+- **The next game to win has a gold ring** round it.
+- **A new page appears when its first game opens.** Until then there are no arrows and nothing to swipe to. With more than one page, turn with the arrows or by swiping.
+- **Paint & Draw is always open.** So is any game already played before the locks came in.
+- **Play and questions take turns** along the path, and the harder maths comes last: Bubble Pop, Feed Munch, Numbers, Dot to Dot, Shapes & Colours, Memory, More or Less, Puzzles, Patterns, Letters, Trace & Write, Odd One Out, Number Bonds, Add & Take Away, then the six for the year after.
+- **A grown-up can open everything** with one switch in the grown-ups' area, and switch it back.
 
 ## Always clear what to do
 
@@ -86,8 +129,14 @@ Singapore primary schools teach each idea in three steps: with real things, then
 | Addition within 20 by making ten                 | Add & Take Away level 8                                                                    |
 | Comparing: more, fewer, the same, most, fewest   | More or Less levels 2 to 7; Odd One Out level 6                                            |
 | 2D shapes and patterns                           | Shapes & Colours, Patterns                                                                 |
+| Number patterns; counting in twos, fives, tens   | Frog Hop, all levels                                                                       |
+| Addition and subtraction within 20, and of tens  | Sum Pop levels 5 to 7                                                                      |
+| Tens and ones with coins; counting money         | Star Shop, all levels                                                                      |
+| Equal groups and sharing equally                 | Fair Shares, all levels                                                                    |
+| Telling the time                                 | Tick Tock, all levels                                                                      |
+| Spelling short words (English)                   | Word Train, all levels                                                                     |
 
-Not covered yet: money, telling the time, measuring length, picture graphs, 3D shapes, and multiplication and division, which come later in Primary 1 and beyond.
+Not covered yet: real notes and coins (Star Shop uses pretend coins, so the dollars and cents of a country are still to learn), measuring length, picture graphs, 3D shapes, and times tables.
 
 This mapping was written from general knowledge of the Ministry of Education's primary mathematics syllabus and its pre-school numeracy framework. It has not been checked line by line against the official documents, so treat it as a guide and go by the school's own scheme of work.
 
@@ -98,9 +147,9 @@ This mapping was written from general knowledge of the Ministry of Education's p
 - **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. (Memory and painting by numbers keep their sticker back in the same way when the cards or parts are tried at random.) The play games have short rounds of their own: five things to pop or to feed, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped.
 - **Plenty to collect.** The sticker book has 200 stickers, one for each round won, never the same one twice.
 - **Pictures can be kept.** A finished painting is shown on the reward card, and a grown-up can save or share it from there. It goes nowhere unless they do.
-- **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one. Numbers, bonds and letters that were tricky come back more often.
+- **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Numbers, bonds and letters that were tricky come back more often.
 - **Big targets.** Everything is sized for small fingers on a phone or a tablet, upright or sideways.
-- **For grown-ups**, behind a times-table question: the child's name, voice and accent, sound effects, an optional "time for a break" timer, each game's level and progress, what is worth practising together, and a reset.
+- **For grown-ups**, behind a times-table question: the child's name, voice and accent, sound effects, an optional "time for a break" timer, how to install the app on the device in hand, a switch to open every game, each game's level and progress, what is worth practising together, and a reset.
 
 Letter and number shapes use Andika, a typeface designed for early readers, so `a` and `g` look the way children are taught to write them.
 
@@ -108,10 +157,14 @@ Letter and number shapes use Andika, a typeface designed for early readers, so `
 
 The app has to be opened from a web address once. After that it lives on the device.
 
-1. Host it (see [Publishing](#publishing) below) and open the address in Chrome on the device.
-2. Open the Chrome menu and choose **Add to Home screen** (or **Install app**).
-   On iPad or iPhone, use Safari: **Share**, then **Add to Home Screen**.
+1. Host it (see [Publishing](#publishing) below) and open the address on the device.
+2. Add it to the home screen:
+   - **iPad or iPhone:** it must be Safari. Tap **Share** (the square with an arrow), then **Add to Home Screen**. No question ever pops up on these devices, and it does not work from a browser inside another app.
+   - **Android:** in Chrome, open the menu (the three dots) and choose **Add to Home screen** or **Install app**. Chrome sometimes offers it by itself, but not always.
+   - **A computer:** in Chrome or Edge, the install button at the end of the address bar, or the menu, then **Install**.
 3. Open it from the new icon. It runs full screen and works offline.
+
+The same steps, for the device in hand, are in the grown-ups' area under **Install on this device**, with an install button where the browser allows one.
 
 Tip: on Android, switch on **App pinning** (Settings > Security) and pin Little Stars so a child cannot wander into other apps. On iPad or iPhone, use **Guided Access**.
 
@@ -127,7 +180,7 @@ npm run dev        # start it at http://localhost:5173
 Other commands:
 
 ```sh
-npm test           # check the question makers, the play games' rules, saved progress, voice choice, tracing shapes and paint-by-numbers
+npm test           # check the question makers, the play games' rules, the order games open in, saved progress, voice choice, tracing shapes and paint-by-numbers
 npm run lint       # look for mistakes in the code
 npm run build      # make the installable app in dist/
 npm run preview    # serve dist/ to try the built app
@@ -162,13 +215,13 @@ src/
   paint/        the paint box: brush strokes and stickers, the pictures to colour, paint by numbers
   screens/      one file per screen
   components/   shared pieces: pictures, ten frames and number bonds, the pointing hand, the mascot, the reward card
-  lib/          saved progress, speech, sound effects, navigation
+  lib/          saved progress and which games are open, speech, sound effects, navigation, installing
   styles/       one stylesheet
   assets/       pictures and fonts
 scripts/        fetch the pictures, draw the app icon
 ```
 
-The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
+The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order the games open in is the order of `GAME_IDS` there, and `HOME_PAGE_SIZE` is how many share a page of the home screen. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
 
 ## Good to know
 

@@ -3,7 +3,7 @@ import { goHome, resetToHome, useRoute } from './lib/router'
 import { startSession } from './lib/session'
 import { sfx, unlockAudio } from './lib/sfx'
 import { speak } from './lib/speech'
-import { getState, playerName } from './lib/store'
+import { getState, lockedBy, playerName } from './lib/store'
 import { Break } from './screens/Break'
 import { Home } from './screens/Home'
 import { Parents } from './screens/Parents'
@@ -40,6 +40,8 @@ export default function App() {
 
   switch (route.screen) {
     case 'play':
+      // A game that has not opened yet cannot be reached by its address either.
+      if (lockedBy(getState(), route.game)) return <Home />
       return <Play key={route.game} game={route.game} onBreak={() => setOnBreak(true)} />
     case 'stickers':
       return <Stickers />

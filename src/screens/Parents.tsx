@@ -2,13 +2,16 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
 import { ParentGate } from '../components/ParentGate'
-import { GAMES, GAME_IDS, MAX_LEVEL } from '../data/games'
+import { GAMES, GAME_IDS, MAX_LEVEL, PATH, STAGES, STAGE_NAMES } from '../data/games'
 import { STICKERS } from '../data/stickers'
+import { deviceKind, inSafari, install, isInstalled, useCanInstall } from '../lib/install'
 import { needsPractice } from '../lib/practice'
 import { goHome } from '../lib/router'
 import { speak, speechSupported, useVoiceNames } from '../lib/speech'
 import {
   PLAYER_NAME,
+  getState,
+  lockedBy,
   playerName,
   resetProgress,
   setLevel,
@@ -38,6 +41,7 @@ export function Parents() {
   const stars = useStore((s) => s.stars)
   const stickers = useStore((s) => s.stickers)
   const voices = useVoiceNames(settings.lang)
+  const canInstall = useCanInstall()
 
   if (!unlocked) {
     return (
@@ -50,6 +54,8 @@ export function Parents() {
   const practice = needsPractice(items)
   const played = GAME_IDS.reduce((sum, id) => sum + games[id].rounds, 0)
   const testVoice = () => void speak(`Hello ${said}! Can you find the letter B?`)
+  const save = getState()
+  const device = deviceKind()
 
   return (
     <div className="screen parents">
@@ -165,6 +171,58 @@ export function Parents() {
         </section>
 
         <section className="panel">
+          <h2>Install on this device</h2>
+          {isInstalled() ? (
+            <p className="hint">Little Stars is installed: you opened it from the home screen.</p>
+          ) : (
+            <>
+              {canInstall && (
+                <button className="text-btn" onClick={() => void install()}>
+                  Install Little Stars
+                </button>
+              )}
+              {device === 'ios' ? (
+                <p className="hint">
+                  {inSafari()
+                    ? 'On an iPhone or iPad no question pops up. Tap the Share button (the square with an arrow), then "Add to Home Screen".'
+                    : 'On an iPhone or iPad this only works in Safari. Open this page in Safari, tap the Share button (the square with an arrow), then "Add to Home Screen".'}
+                </p>
+              ) : device === 'android' ? (
+                <p className="hint">
+                  {canInstall ? 'Or open' : 'Open'} the browser menu (the three dots) and choose "Add to Home screen" or
+                  "Install app". If it is not there, open this page in Chrome.
+                </p>
+              ) : (
+                <p className="hint">
+                  {canInstall ? 'Or use' : 'In Chrome or Edge, use'} the install button at the end of the address bar,
+                  or the browser menu, then "Install".
+                </p>
+              )}
+              <p className="hint">Once installed it opens full screen and works without the internet.</p>
+            </>
+          )}
+        </section>
+
+        <section className="panel">
+          <h2>Games open one at a time</h2>
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={settings.allOpen}
+              onChange={(e) => setSetting('allOpen', e.target.checked)}
+            />
+            <span>Open every game now</span>
+          </label>
+          <p className="hint">
+            A game wears a lock until a round of the game before it has been won: a round good enough for a sticker. The
+            home screen shows five games and Paint &amp; Draw at a time, and its next page appears when the first game
+            on it opens. The kindergarten games come first and lead on to the ones for the year after. Paint &amp; Draw
+            is always open, and a game already played stays open. Switch this on to open every game and show every page;
+            switch it off again to go back to one at a time.
+          </p>
+        </section>
+
+        <section className="panel">
           <h2>Progress</h2>
           <p className="summary">
             {played} {played === 1 ? 'round' : 'rounds'} played · {stars} {stars === 1 ? 'star' : 'stars'} ·{' '}
@@ -172,53 +230,62 @@ export function Parents() {
           </p>
           <p className="hint">
             Levels move up by themselves after a round with nearly everything right first time, and ease back after a
-            hard round. Every round of questions opens with one easier question as a warm-up. If a game is too easy or
-            too hard, set its level here with + and −.
+            hard round or one that wins no sticker. Every round of questions opens with one easier question as a
+            warm-up. If a game is too easy or too hard, set its level here with + and −.
           </p>
-          <ul className="progress">
-            {GAME_IDS.map((id) => {
-              const info = GAMES[id]
-              const g = games[id]
-              const max = MAX_LEVEL[id]
-              const accuracy = g.asked > 0 ? Math.round((g.firstTry / g.asked) * 100) : null
-              return (
-                <li key={id} style={{ ['--game' as string]: info.color }}>
-                  <div className="progress-head">
-                    <strong>{info.title}</strong>
-                    {max > 1 && (
-                      <span className="stepper">
-                        <button
-                          onClick={() => setLevel(id, g.level - 1)}
-                          disabled={g.level <= 1}
-                          aria-label={`${info.title}: easier`}
-                        >
-                          <Icon name="minus" />
-                        </button>
-                        <span>
-                          Level {g.level} of {max}
-                        </span>
-                        <button
-                          onClick={() => setLevel(id, g.level + 1)}
-                          disabled={g.level >= max}
-                          aria-label={`${info.title}: harder`}
-                        >
-                          <Icon name="plus" />
-                        </button>
-                      </span>
-                    )}
-                  </div>
-                  <p className="progress-now">{info.levels[Math.min(g.level, max) - 1]}</p>
-                  <p className="hint">{info.skill}</p>
-                  {info.primary && <p className="hint primary-link">In Primary 1: {info.primary}</p>}
-                  <p className="progress-stats">
-                    {g.rounds === 0
-                      ? 'Not played yet'
-                      : `${g.rounds} ${g.rounds === 1 ? 'round' : 'rounds'}${accuracy !== null && id !== 'tracing' && id !== 'paint' && id !== 'puzzle' ? ` · ${accuracy}% right first time` : ''}`}
-                  </p>
-                </li>
-              )
-            })}
-          </ul>
+          {STAGES.map((ids, stage) => (
+            <div key={stage} className="progress-page">
+              <h3>{STAGE_NAMES[stage]}</h3>
+              <ul className="progress">
+                {ids.map((id) => {
+                  const info = GAMES[id]
+                  const g = games[id]
+                  const max = MAX_LEVEL[id]
+                  const accuracy = g.asked > 0 ? Math.round((g.firstTry / g.asked) * 100) : null
+                  // What opens it is a win in the game just before it on the path.
+                  const before = lockedBy(save, id) ? PATH[PATH.indexOf(id) - 1] : null
+                  return (
+                    <li key={id} style={{ ['--game' as string]: info.color }}>
+                      <div className="progress-head">
+                        <strong>{info.title}</strong>
+                        {max > 1 && (
+                          <span className="stepper">
+                            <button
+                              onClick={() => setLevel(id, g.level - 1)}
+                              disabled={g.level <= 1}
+                              aria-label={`${info.title}: easier`}
+                            >
+                              <Icon name="minus" />
+                            </button>
+                            <span>
+                              Level {g.level} of {max}
+                            </span>
+                            <button
+                              onClick={() => setLevel(id, g.level + 1)}
+                              disabled={g.level >= max}
+                              aria-label={`${info.title}: harder`}
+                            >
+                              <Icon name="plus" />
+                            </button>
+                          </span>
+                        )}
+                      </div>
+                      <p className="progress-now">{info.levels[Math.min(g.level, max) - 1]}</p>
+                      <p className="hint">{info.skill}</p>
+                      {info.primary && <p className="hint primary-link">In Primary 1: {info.primary}</p>}
+                      <p className="progress-stats">
+                        {before
+                          ? `Locked: opens after a win in ${GAMES[before].title}`
+                          : g.rounds === 0
+                            ? 'Not played yet'
+                            : `${g.rounds} ${g.rounds === 1 ? 'round' : 'rounds'}${accuracy !== null && id !== 'tracing' && id !== 'paint' && id !== 'puzzle' ? ` · ${accuracy}% right first time` : ''}`}
+                      </p>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
         </section>
 
         <section className="panel">
@@ -304,10 +371,6 @@ export function Parents() {
         <section className="panel">
           <h2>Tips</h2>
           <ul className="tips">
-            <li>
-              <strong>Install it.</strong> In Chrome, open the menu and choose "Add to Home screen" (on iPhone or iPad:
-              Share, then "Add to Home Screen"). It then opens full screen and works without the internet.
-            </li>
             <li>
               <strong>Keep them in the app.</strong> On Android, switch on "App pinning" in Settings › Security, then
               pin Little Stars from the recent-apps screen. On iPad or iPhone, use Guided Access.

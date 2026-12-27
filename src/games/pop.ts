@@ -7,8 +7,9 @@ import { LOWER, LOWER_LOOKALIKES, NUMBER_WORDS, UPPER, UPPER_LOOKALIKES } from '
 import type { ColorId } from '../data/shapes'
 import { pick, sample, shuffle, type Rng } from '../lib/random'
 
-/** What a bubble carries. */
-export type Face = { kind: 'colour'; color: ColorId } | { kind: 'text'; text: string } | { kind: 'dots'; count: number }
+/** What a bubble carries. A sum also knows how it is read out: "3 plus 4 makes 7". */
+export type Face =
+  { kind: 'colour'; color: ColorId } | { kind: 'text'; text: string; say?: string } | { kind: 'dots'; count: number }
 
 export type PopTarget = {
   /** Shown on screen. Does not give the answer away while it can be heard. */
@@ -17,6 +18,8 @@ export type PopTarget = {
   say: string
   /** What the bubbles to pop carry. */
   face: Face
+  /** In Sum Pop there is more than one to pop: every sum that makes the number. */
+  rights?: Face[]
   /** What the other bubbles carry: never the same as the face to pop. */
   others: Face[]
 }
@@ -31,7 +34,17 @@ export function faceKey(face: Face): string {
   return face.kind === 'colour' ? `c:${face.color}` : face.kind === 'text' ? `t:${face.text}` : `d:${face.count}`
 }
 
-/** As said when the wrong one is popped: "That is the number 7." */
+/** The faces to pop for this target. */
+export function rightFaces(target: PopTarget): Face[] {
+  return target.rights ?? [target.face]
+}
+
+export function isRight(target: PopTarget, face: Face): boolean {
+  const key = faceKey(face)
+  return rightFaces(target).some((right) => faceKey(right) === key)
+}
+
+/** What a bubble is, in words: "the number 7", "3 plus 4". */
 export function faceName(face: Face): string {
   switch (face.kind) {
     case 'colour':
@@ -39,9 +52,15 @@ export function faceName(face: Face): string {
     case 'dots':
       return `${NUMBER_WORDS[face.count]} ${face.count === 1 ? 'dot' : 'dots'}`
     case 'text':
+      if (face.say) return face.say
       if (/^\d+$/.test(face.text)) return `the number ${face.text}`
       return /[a-z]/.test(face.text) ? `the small letter ${face.text}` : `the letter ${face.text}`
   }
+}
+
+/** Said when the wrong one is popped: "That is the number 7." or, for a sum, what it makes. */
+export function wrongSay(face: Face): string {
+  return face.kind === 'text' && face.say ? `${face.say}.` : `That is ${faceName(face)}.`
 }
 
 const text = (value: string | number): Face => ({ kind: 'text', text: String(value) })
@@ -152,5 +171,85 @@ export function makePopRound(level: number, rng: Rng, voice = true, count = POP_
  * popped, so popping every bubble the moment it appears is no way to win.
  */
 export function nextFace(target: PopTarget, othersInARow: number, rng: Rng): Face {
-  return othersInARow >= 2 || rng() < 0.42 ? target.face : pick(rng, target.others)
+  return othersInARow >= 2 || rng() < 0.42 ? pick(rng, rightFaces(target)) : pick(rng, target.others)
+}
+
+// ------------------------------------------------------------------ Sum Pop
+
+type Sum = { a: number; b: number; plus: boolean }
+
+const made = (sum: Sum): number => (sum.plus ? sum.a + sum.b : sum.a - sum.b)
+
+function sumFace(sum: Sum): Face {
+  return {
+    kind: 'text',
+    text: `${sum.a} ${sum.plus ? '+' : '−'} ${sum.b}`,
+    say: `${sum.a} ${sum.plus ? 'plus' : 'take away'} ${sum.b} makes ${made(sum)}`,
+  }
+}
+
+/** Every sum of the kind a level uses, and the numbers it asks to be made. */
+function sumsFor(level: number): { pool: Sum[]; targets: number[]; near: number } {
+  const range = (from: number, to: number, step = 1) =>
+    Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step)
+  const adds = (parts: number[], most: number): Sum[] =>
+    parts.flatMap((a) => parts.filter((b) => a + b <= most).map((b) => ({ a, b, plus: true })))
+  const takes = (from: number[], away: number[]): Sum[] =>
+    from.flatMap((a) => away.filter((b) => b < a).map((b) => ({ a, b, plus: false })))
+  switch (level) {
+    case 1:
+      return { pool: adds(range(0, 5), 6), targets: range(2, 5), near: 1 }
+    case 2:
+      return { pool: adds(range(0, 10), 11), targets: range(6, 10), near: 1 }
+    case 3:
+      return { pool: takes(range(2, 10), range(1, 9)), targets: range(1, 7), near: 1 }
+    case 4:
+      return {
+        pool: [...adds(range(1, 9), 10), ...takes(range(2, 10), range(1, 9))],
+        targets: range(3, 8),
+        near: 1,
+      }
+    case 5:
+      return { pool: adds(range(2, 10), 20), targets: range(11, 18), near: 2 }
+    case 6:
+      return { pool: takes(range(11, 20), range(2, 10)), targets: range(4, 12), near: 2 }
+    default:
+      return {
+        pool: [...adds(range(10, 90, 10), 100), ...takes(range(20, 90, 10), range(10, 80, 10))],
+        targets: range(20, 80, 10),
+        near: 20,
+      }
+  }
+}
+
+function sumTarget(n: number, pool: Sum[], near: number, rng: Rng): PopTarget {
+  const rights = pool.filter((sum) => made(sum) === n)
+  // The bubbles not to pop are mostly near misses: sums that make one more or one less.
+  const close = shuffle(
+    rng,
+    pool.filter((sum) => made(sum) !== n && Math.abs(made(sum) - n) <= near),
+  )
+  const far = shuffle(
+    rng,
+    pool.filter((sum) => Math.abs(made(sum) - n) > near),
+  )
+  return {
+    text: `Pop the sums that make ${n}`,
+    say: `Pop the sums that make ${n}!`,
+    face: sumFace(rights[0]),
+    rights: rights.map(sumFace),
+    others: [...close.slice(0, 5), ...far.slice(0, 2)].map(sumFace),
+  }
+}
+
+/** Numbers to make in one round of Sum Pop: no number twice running. */
+export function makeSumRound(level: number, rng: Rng, count = POP_TARGETS): PopTarget[] {
+  const { pool, targets, near } = sumsFor(level)
+  const order: number[] = []
+  while (order.length < count) {
+    const more = shuffle(rng, targets)
+    if (order.length > 0 && more[0] === order[order.length - 1]) more.push(more.shift()!)
+    order.push(...more)
+  }
+  return order.slice(0, count).map((n) => sumTarget(n, pool, near, rng))
 }
