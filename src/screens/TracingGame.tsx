@@ -9,11 +9,13 @@ import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
 import { yes } from '../games/phrases'
 import { useAlive, useLater, useMount } from '../lib/hooks'
+import { shakyFirst } from '../lib/adapt'
 import { sample } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import {
   getState,
+  itemWeight,
   playerName,
   recordTraced,
   setTracingPosition,
@@ -55,6 +57,11 @@ const HOW = 'Put your finger on the green dot. Then follow the line.'
 /** The square of the drawing box that is shown: the 100 × 100 box with room for thick lines and tails. */
 const VIEW = { x: -3, y: -2, size: 106 }
 
+/** How the other games track the same numbers and letters: "n:7", "L:B", "l:b". */
+const TRACED_AS: Record<TracingSequence, string> = { numbers: 'n', upper: 'L', lower: 'l' }
+/** The most letters or numbers in one sitting that are there because they are shaky. */
+const SHAKY_TRACED = 2
+
 const SEQUENCES: Record<TracingSequence, string[]> = { numbers: NUMBER_IDS, upper: UPPER_IDS, lower: LOWER_IDS }
 
 /** Chooses what to trace, carrying on through numbers and letters from where she stopped. */
@@ -69,8 +76,13 @@ function pickSet(set: SetId): string[] {
   }
   const ids = SEQUENCES[set]
   const start = state.tracing[set] % ids.length
-  setTracingPosition(set, (start + SET_SIZE) % ids.length)
-  return Array.from({ length: SET_SIZE }, (_, i) => ids[(start + i) % ids.length])
+  // One or two that she finds hard to read in the other games join in; the rest carry on along the row.
+  const hard = shakyFirst(ids, (id) => itemWeight(`${TRACED_AS[set]}:${id}`), SHAKY_TRACED)
+  const row = Array.from({ length: ids.length }, (_, i) => ids[(start + i) % ids.length])
+    .filter((id) => !hard.includes(id))
+    .slice(0, SET_SIZE - hard.length)
+  setTracingPosition(set, (ids.indexOf(row[row.length - 1]) + 1) % ids.length)
+  return [row[0], ...hard, ...row.slice(1)]
 }
 
 export function TracingGame({ onFinish, onHome }: Props) {

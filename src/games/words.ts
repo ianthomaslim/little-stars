@@ -5,9 +5,12 @@
  */
 import { emojiName, type EmojiId } from '../data/emoji'
 import { LOWER, LOWER_LOOKALIKES } from '../data/letters'
-import { sample, shuffle, type Rng } from '../lib/random'
+import { chooseRound, evenly, isShaky, type Weigh } from '../lib/adapt'
+import { shuffle, type Rng } from '../lib/random'
 
 export type Spelling = {
+  /** Tracks the word, so that it comes back while it is shaky. */
+  key: string
   word: string
   picture: EmojiId
   /** The letters to choose from, mixed up: the word's own, and at some levels two that do not belong. */
@@ -183,10 +186,13 @@ function mixed(letters: string[], word: string, rng: Rng): string[] {
   return [...letters].reverse()
 }
 
+const wordKey = (picture: EmojiId) => `word:${emojiName(picture)}`
+
 export function makeSpelling(picture: EmojiId, level: number, rng: Rng, voice = true): Spelling {
   const word = emojiName(picture)
   const { guide, extras } = wordLevel(level)
   return {
+    key: wordKey(picture),
     word,
     picture,
     tiles: mixed([...word.split(''), ...strays(word, extras, rng)], word, rng),
@@ -196,10 +202,22 @@ export function makeSpelling(picture: EmojiId, level: number, rng: Rng, voice = 
   }
 }
 
-/** The words of one round at this level, all different. */
-export function makeWordRound(level: number, rng: Rng, voice = true, count = WORDS_EACH): Spelling[] {
+/**
+ * The words of one round at this level, all different. A shorter word from
+ * an earlier level that is still shaky can come back among them.
+ */
+export function makeWordRound(
+  level: number,
+  rng: Rng,
+  voice = true,
+  weigh: Weigh = evenly,
+  count = WORDS_EACH,
+): Spelling[] {
   const { length } = wordLevel(level)
-  return sample(rng, WORD_PICTURES[length], count).map((picture) => makeSpelling(picture, level, rng, voice))
+  const weight = (picture: EmojiId) => weigh(wordKey(picture))
+  const shorter = ([3, 4] as const).filter((n) => n < length).flatMap((n) => WORD_PICTURES[n])
+  const pool = [...WORD_PICTURES[length], ...shorter.filter((picture) => isShaky(weight(picture)))]
+  return chooseRound(rng, pool, weight, count).map((picture) => makeSpelling(picture, level, rng, voice))
 }
 
 /** "C, A, T spells cat!" */

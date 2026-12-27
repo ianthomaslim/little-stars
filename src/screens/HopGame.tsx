@@ -13,7 +13,7 @@ import { emojiUrl } from '../data/emoji'
 import { HOPS, SLIPS_ALLOWED, crossedSay, makeHopRound, splashHint, type Crossing } from '../games/hop'
 import { useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
-import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 import { useIdle, useSay } from '../lib/talk'
 
 type Props = {
@@ -30,7 +30,7 @@ const WILD = 6
 const SPLASH_MS = 620
 
 export function HopGame({ onFinish, onHome }: Props) {
-  const [round] = useState<Crossing[]>(() => makeHopRound(getState().games.hop.level, Math.random))
+  const [round] = useState<Crossing[]>(() => makeHopRound(getState().games.hop.level, Math.random, itemWeight))
   const [index, setIndex] = useState(0)
   /** Hops made on this pond: 0 on the near bank, HOPS on the last pad, HOPS + 1 on the far bank. */
   const [at, setAt] = useState(0)
@@ -165,7 +165,9 @@ export function HopGame({ onFinish, onHome }: Props) {
     rest()
     s.at = HOPS + 1
     setAt(HOPS + 1)
-    s.marks = s.marks.map((m, i) => (i === s.index ? s.slips <= SLIPS_ALLOWED : m))
+    const crossed = s.slips <= SLIPS_ALLOWED
+    s.marks = s.marks.map((m, i) => (i === s.index ? crossed : m))
+    recordItem(crossing().key, !crossed)
     setMarks(s.marks)
     sfx.correct()
     buzz()

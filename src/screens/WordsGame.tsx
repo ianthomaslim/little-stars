@@ -15,7 +15,7 @@ import { makeWordRound, spelledSay, type Spelling } from '../games/words'
 import { useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { voiceOn } from '../lib/speech'
-import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 import { useIdle, useSay } from '../lib/talk'
 
 type Props = {
@@ -50,7 +50,9 @@ function Engine() {
 }
 
 export function WordsGame({ onFinish, onHome }: Props) {
-  const [round] = useState<Spelling[]>(() => makeWordRound(getState().games.words.level, Math.random, voiceOn()))
+  const [round] = useState<Spelling[]>(() =>
+    makeWordRound(getState().games.words.level, Math.random, voiceOn(), itemWeight),
+  )
   const [index, setIndex] = useState(0)
   /** Which tiles have been loaded, in the order of the wagons. */
   const [loaded, setLoaded] = useState<number[]>([])
@@ -147,6 +149,8 @@ export function WordsGame({ onFinish, onHome }: Props) {
     if (s.firstTime) {
       markGuided(GUIDE)
       s.firstTime = false
+    } else {
+      recordItem(round[s.index].key, !s.clean)
     }
     setGuiding(false)
     setGlow(false)

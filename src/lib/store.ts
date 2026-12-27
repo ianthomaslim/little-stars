@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react'
 import type { EmojiId } from '../data/emoji'
 import { ALWAYS_OPEN, GAME_IDS, HOME_PAGES, MAX_LEVEL, PATH, START_LEVEL, type GameId } from '../data/games'
 import { STICKERS } from '../data/stickers'
+import { afterAnswer, weightOf } from './adapt'
 import { pick, type Rng } from './random'
 
 export type VoiceLang = 'en-US' | 'en-GB' | 'en-AU' | 'en-IN'
@@ -27,7 +28,12 @@ export type GameProgress = {
   last: number
 }
 
-export type ItemStat = { seen: number; missed: number }
+export type ItemStat = {
+  seen: number
+  missed: number
+  /** How shaky it is, 0 to 1, with the latest answers counting most (see adapt.ts). Missing in older saves. */
+  shaky?: number
+}
 
 export type Save = {
   v: 2
@@ -48,7 +54,7 @@ export type Save = {
     homePage: number
   }
   games: Record<GameId, GameProgress>
-  /** Per-letter, per-number, per-shape results, e.g. "L:B" or "n:7". */
+  /** How each letter, number, sum and so on has gone, e.g. "L:B" or "n:7". */
   items: Record<string, ItemStat>
   /** How many times each kind of task has been walked through ("show me how"), e.g. "count" or "memory". */
   guides: Record<string, number>
@@ -102,6 +108,19 @@ function clampLevel(game: GameId, level: unknown): number {
   return Math.min(MAX_LEVEL[game], Math.max(1, n))
 }
 
+/** The results that make sense; anything else in a damaged save is left out. */
+function readItems(raw: unknown): Record<string, ItemStat> {
+  if (!raw || typeof raw !== 'object') return {}
+  const count = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0
+  const items: Record<string, ItemStat> = {}
+  for (const [key, stat] of Object.entries(raw as Record<string, Partial<ItemStat> | null>)) {
+    if (!stat || !count(stat.seen) || !count(stat.missed)) continue
+    items[key] = { seen: stat.seen, missed: Math.min(stat.missed, stat.seen) }
+    if (count(stat.shaky)) items[key].shaky = Math.min(1, stat.shaky)
+  }
+  return items
+}
+
 /** Fills in anything missing so an older or damaged save still loads. */
 export function normalise(raw: unknown): Save {
   const base = defaultSave()
@@ -126,7 +145,7 @@ export function normalise(raw: unknown): Save {
     profile: { ...base.profile, ...r.profile },
     settings: { ...base.settings, ...r.settings },
     games,
-    items: r.items && typeof r.items === 'object' ? { ...r.items } : {},
+    items: readItems(r.items),
     guides: r.guides && typeof r.guides === 'object' ? { ...r.guides } : {},
     stickers: Array.isArray(r.stickers) ? [...new Set(r.stickers.filter(isSticker))] : [],
     stars: typeof r.stars === 'number' && r.stars > 0 ? Math.floor(r.stars) : 0,
@@ -205,15 +224,10 @@ export function setLevel(game: GameId, level: number): void {
   }))
 }
 
-/** Notes whether one letter, number or shape was answered right first time. */
-export function recordItem(key: string, missed: boolean): void {
-  setState((s) => {
-    const prev = s.items[key] ?? { seen: 0, missed: 0 }
-    return {
-      ...s,
-      items: { ...s.items, [key]: { seen: prev.seen + 1, missed: prev.missed + (missed ? 1 : 0) } },
-    }
-  })
+/** Notes whether something was right first time. Things with no key are not followed. */
+export function recordItem(key: string | undefined, missed: boolean): void {
+  if (!key) return
+  setState((s) => ({ ...s, items: { ...s.items, [key]: afterAnswer(s.items[key], missed) } }))
 }
 
 /**
@@ -263,13 +277,11 @@ export function markGuided(kind: string): void {
 }
 
 /**
- * How strongly to favour an item when choosing what to ask next: new items
- * and ones she has found tricky come up more often.
+ * How strongly to favour something when choosing what to ask next: what is
+ * new to her a little, and what has been shaky lately a lot.
  */
 export function itemWeight(key: string): number {
-  const stat = state.items[key]
-  if (!stat || stat.seen === 0) return 1.6
-  return 1 + 3 * (stat.missed / stat.seen)
+  return weightOf(state.items[key])
 }
 
 export type RoundOutcome = 'up' | 'same' | 'down'

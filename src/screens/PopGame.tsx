@@ -25,7 +25,7 @@ import {
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak, voiceOn } from '../lib/speech'
-import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 
 type Props = {
   game: 'pop' | 'sumpop'
@@ -125,8 +125,8 @@ export function PopGame({ game, onFinish, onHome }: Props) {
   const pace = PACE[game]
   const [round] = useState<PopTarget[]>(() =>
     game === 'sumpop'
-      ? makeSumRound(getState().games.sumpop.level, Math.random)
-      : makePopRound(getState().games.pop.level, Math.random, voiceOn()),
+      ? makeSumRound(getState().games.sumpop.level, Math.random, itemWeight)
+      : makePopRound(getState().games.pop.level, Math.random, voiceOn(), itemWeight),
   )
   const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const [index, setIndex] = useState(0)
@@ -242,6 +242,8 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     if (s.firstTime) {
       markGuided(game)
       s.firstTime = false
+    } else {
+      recordItem(round[s.index].key, !s.clean)
     }
     sfx.correct()
     setGlow(false)

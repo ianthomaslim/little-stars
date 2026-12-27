@@ -2,6 +2,7 @@
 import type { EmojiId } from '../data/emoji'
 import { emojiName } from '../data/emoji'
 import { NUMBER_WORDS, UPPER } from '../data/letters'
+import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { sample, shuffle, type Rng } from '../lib/random'
 import { emoji, glyph, shape, type Visual } from './types'
 
@@ -101,7 +102,8 @@ export function pairsFor(level: number): number {
   return PAIRS[Math.max(1, Math.min(PAIRS.length, level)) - 1]
 }
 
-export function buildDeck(level: number, rng: Rng): MemoryCard[] {
+/** The letters and numbers in the deck are chosen for what is shaky in the other games; a card game shows what she remembers, not what she knows. */
+export function buildDeck(level: number, rng: Rng, weigh: Weigh = evenly): MemoryCard[] {
   const pairs = pairsFor(level)
   const kind = kindFor(level)
   let cards: MemoryCard[]
@@ -119,7 +121,12 @@ export function buildDeck(level: number, rng: Rng): MemoryCard[] {
       }))
     })
   } else if (kind === 'letters') {
-    cards = sample(rng, MATCH_LETTERS, pairs).flatMap((l) => {
+    cards = chooseRound(
+      rng,
+      MATCH_LETTERS,
+      (l) => Math.max(weigh(`L:${l}`), weigh(`l:${l.toLowerCase()}`)),
+      pairs,
+    ).flatMap((l) => {
       const matched = `Capital ${l} and small ${l}.`
       return [
         { pair: l, visual: glyph(l), say: `Capital ${l}`, matched },
@@ -127,7 +134,7 @@ export function buildDeck(level: number, rng: Rng): MemoryCard[] {
       ]
     })
   } else if (kind === 'amounts') {
-    cards = sample(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9], pairs).flatMap((n) => [
+    cards = chooseRound(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9], (n) => weigh(`n:${n}`), pairs).flatMap((n) => [
       { pair: String(n), visual: glyph(String(n)), say: NUMBER_WORDS[n] },
       {
         pair: String(n),

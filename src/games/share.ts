@@ -6,9 +6,12 @@
  * This file sets up each picnic and judges the plates; the screen does the giving.
  */
 import { emojiName, emojiPlural, type EmojiId } from '../data/emoji'
-import { pick, randInt, sample, type Rng } from '../lib/random'
+import { chooseRound, evenly, isShaky, type Weigh } from '../lib/adapt'
+import { pick, sample, type Rng } from '../lib/random'
 
 export type Picnic = {
+  /** Tracks the sum inside it, so that it comes back while it is shaky. */
+  key: string
   /** 'share': give out the whole pile equally. 'groups': give each friend a set number; some are left over. */
   kind: 'share' | 'groups'
   friends: EmojiId[]
@@ -61,11 +64,18 @@ const FOODS: EmojiId[] = [
   'lollipop',
 ]
 
+type Plan = { kind: Picnic['kind']; friends: number; each: number }
+
+/** "share:12/3" or "groups:3x4" */
+const planKey = ({ kind, friends, each }: Plan) =>
+  kind === 'share' ? `share:${friends * each}/${friends}` : `groups:${friends}x${each}`
+
 function sharing(friends: EmojiId[], food: EmojiId, each: number): Picnic {
   const n = friends.length
   const pile = n * each
   const things = pile === 1 ? emojiName(food) : emojiPlural(food)
   return {
+    key: planKey({ kind: 'share', friends: n, each }),
     kind: 'share',
     friends,
     food,
@@ -81,6 +91,7 @@ function grouping(friends: EmojiId[], food: EmojiId, each: number, spare: number
   const n = friends.length
   const things = each === 1 ? emojiName(food) : emojiPlural(food)
   return {
+    key: planKey({ kind: 'groups', friends: n, each }),
     kind: 'groups',
     friends,
     food,
@@ -92,45 +103,46 @@ function grouping(friends: EmojiId[], food: EmojiId, each: number, spare: number
   }
 }
 
-/** How many friends come and how much each gets, at each level. */
-function plan(level: number, rng: Rng): { kind: Picnic['kind']; friends: number; each: number } {
+const plans = (kind: Picnic['kind'], friends: number, least: number, most: number): Plan[] =>
+  Array.from({ length: most - least + 1 }, (_, i) => ({ kind, friends, each: least + i }))
+
+/** How many friends come and how much each gets: everything a level can ask. */
+function plansFor(level: number): Plan[] {
   switch (level) {
     case 1:
-      return { kind: 'share', friends: 2, each: randInt(rng, 1, 5) }
+      return plans('share', 2, 1, 5)
     case 2:
-      return { kind: 'share', friends: 3, each: randInt(rng, 1, 4) }
-    case 3: {
-      const friends = randInt(rng, 2, 4)
-      return {
-        kind: 'share',
-        friends,
-        each: randInt(rng, friends === 2 ? 4 : friends === 3 ? 3 : 2, friends === 4 ? 5 : 6),
-      }
-    }
-    case 4: {
-      const friends = randInt(rng, 2, 4)
-      return { kind: 'groups', friends, each: randInt(rng, 2, friends === 4 ? 4 : 5) }
-    }
+      return plans('share', 3, 1, 4)
+    case 3:
+      return [...plans('share', 2, 4, 6), ...plans('share', 3, 3, 6), ...plans('share', 4, 2, 5)]
+    case 4:
+      return [...plans('groups', 2, 2, 5), ...plans('groups', 3, 2, 5), ...plans('groups', 4, 2, 4)]
     default:
-      return plan(rng() < 0.5 ? 3 : 4, rng)
+      return [...plansFor(3), ...plansFor(4)]
   }
 }
 
-/** The picnics of one round at this level: no two the same, and a different food at each. */
-export function makePicnics(level: number, rng: Rng, count = PICNICS): Picnic[] {
+/**
+ * The picnics of one round at this level: no two the same while there are
+ * enough, and a different food at each. One from an earlier level that is
+ * still shaky can come back among them.
+ */
+export function makePicnics(level: number, rng: Rng, weigh: Weigh = evenly, count = PICNICS): Picnic[] {
   const foods = sample(rng, FOODS, count)
-  const seen = new Set<string>()
-  const out: Picnic[] = []
-  for (let tries = 0; out.length < count; tries++) {
-    const p = plan(level, rng)
-    const key = `${p.kind}:${p.friends}:${p.each}`
-    if (seen.has(key) && tries < 60) continue
-    seen.add(key)
-    const friends = sample(rng, FRIENDS, p.friends)
-    const food = foods[out.length]
-    out.push(p.kind === 'share' ? sharing(friends, food, p.each) : grouping(friends, food, p.each, pick(rng, [2, 3])))
-  }
-  return out
+  const weight = (plan: Plan) => weigh(planKey(plan))
+  const here = plansFor(level)
+  const known = new Set(here.map(planKey))
+  const back = Array.from({ length: Math.max(0, level - 1) }, (_, i) => plansFor(i + 1))
+    .flat()
+    .filter((plan) => {
+      if (known.has(planKey(plan)) || !isShaky(weight(plan))) return false
+      known.add(planKey(plan))
+      return true
+    })
+  return chooseRound(rng, [...here, ...back], weight, count).map(({ kind, friends: many, each }, i) => {
+    const friends = sample(rng, FRIENDS, many)
+    return kind === 'share' ? sharing(friends, foods[i], each) : grouping(friends, foods[i], each, pick(rng, [2, 3]))
+  })
 }
 
 /**

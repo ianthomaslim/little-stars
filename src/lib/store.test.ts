@@ -16,11 +16,13 @@ import {
   finishRound,
   getState,
   homePageOf,
+  itemWeight,
   lockedBy,
   nextToWin,
   pagesReached,
   normalise,
   playerName,
+  recordItem,
   resetProgress,
   setLevel,
   setSetting,
@@ -77,9 +79,46 @@ describe('saved progress', () => {
     expect(save.settings.colouring).toBe('brush')
   })
 
+  it('keeps what is known about each letter and number, from any version, and drops what makes no sense', () => {
+    const items = {
+      'L:B': { seen: 4, missed: 3 },
+      'n:7': { seen: 9, missed: 2, shaky: 0.4 },
+      'n:8': { seen: 2, missed: 5, shaky: 7 },
+      'n:9': { seen: 'many', missed: 1 },
+      'c:red': null,
+    }
+    expect(normalise({ ...defaultSave(), items }).items).toEqual({
+      'L:B': { seen: 4, missed: 3 },
+      'n:7': { seen: 9, missed: 2, shaky: 0.4 },
+      'n:8': { seen: 2, missed: 2, shaky: 1 },
+    })
+    expect(normalise({ v: 2, items: 'nonsense' }).items).toEqual({})
+  })
+
   it('survives a damaged save', () => {
     expect(normalise(null).v).toBe(2)
     expect(normalise('nonsense').games.letters.level).toBe(START_LEVEL.letters)
+  })
+})
+
+describe('what she finds hard', () => {
+  it('weighs more after a miss, and settles again once it has been right a few times', () => {
+    resetProgress()
+    const fresh = itemWeight('n:7')
+    recordItem('n:7', false)
+    const steady = itemWeight('n:7')
+    recordItem('n:7', true)
+    expect(itemWeight('n:7')).toBeGreaterThan(fresh)
+    recordItem('n:7', false)
+    recordItem('n:7', false)
+    expect(itemWeight('n:7')).toBe(steady)
+    expect(getState().items['n:7']).toMatchObject({ seen: 4, missed: 1 })
+  })
+
+  it('follows nothing where a task has no single thing to follow', () => {
+    resetProgress()
+    recordItem(undefined, true)
+    expect(getState().items).toEqual({})
   })
 })
 

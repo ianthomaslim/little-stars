@@ -4,9 +4,10 @@
  */
 import { COUNTABLES, countPhrase, emojiName, emojiPlural, type EmojiId } from '../data/emoji'
 import { ORDINAL_WORDS } from '../data/letters'
-import { pick, pickWeighted, randInt, sample, shuffle } from '../lib/random'
+import { pick, randInt, sample, shuffle } from '../lib/random'
+import { choose } from './choose'
 import { numberChoices, range } from './numerals'
-import { freshPool, yes } from './phrases'
+import { yes } from './phrases'
 import { emoji, glyph, type GenContext, type Generator, type Question } from './types'
 
 /** Numerals that are often muddled when read. */
@@ -23,8 +24,10 @@ const CONFUSED: Record<number, number[]> = {
   20: [12],
 }
 
+const keyOf = (n: number) => `n:${n}`
+
 function pickNumber(ctx: GenContext, numbers: number[], topic: (n: number) => string): number {
-  return pickWeighted(ctx.rng, freshPool(numbers, topic, ctx.used, ctx.last), (n) => ctx.weight(`n:${n}`))
+  return choose(ctx, numbers, topic, keyOf)
 }
 
 function countThings(ctx: GenContext, min: number, max: number): Question {
@@ -60,7 +63,7 @@ function countThings(ctx: GenContext, min: number, max: number): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} ${countPhrase(n, item)}.`,
-    itemKey: `n:${n}`,
+    itemKey: keyOf(n),
     topic: topic(n),
   }
 }
@@ -86,7 +89,7 @@ function findNumber(ctx: GenContext, min: number, max: number): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} That is the number ${n}.`,
-    itemKey: `n:${n}`,
+    itemKey: keyOf(n),
     topic: topic(n),
   }
 }
@@ -108,7 +111,7 @@ function nextNumber(ctx: GenContext): Question {
     choices: numbers.map((n) => ({ key: String(n), visual: glyph(String(n)), wrongSay: `That is the number ${n}.` })),
     answer: numbers.indexOf(next),
     correctSay: `${yes(ctx.rng)} ${shown.join(', ')}, ${next}.`,
-    itemKey: `n:${next}`,
+    itemKey: keyOf(next),
     topic: topic(next),
   }
 }
@@ -149,7 +152,7 @@ function missingNumber(ctx: GenContext): Question {
     choices: numbers.map((n) => ({ key: String(n), visual: glyph(String(n)), wrongSay: `That is the number ${n}.` })),
     answer: numbers.indexOf(missing),
     correctSay: `${yes(ctx.rng)} ${row.join(', ')}.`,
-    itemKey: `n:${missing}`,
+    itemKey: keyOf(missing),
     topic: topic(missing),
   }
 }
@@ -157,7 +160,8 @@ function missingNumber(ctx: GenContext): Question {
 function oneMoreOrLess(ctx: GenContext): Question {
   const more = ctx.rng() < 0.5
   const topic = (n: number) => `${more ? 'more' : 'less'}:${n}`
-  const n = pickNumber(ctx, more ? range(1, 9) : range(2, 10), topic)
+  // What she has to find is the number after or before, so that is the one to go by.
+  const n = choose(ctx, more ? range(1, 9) : range(2, 10), topic, (x) => keyOf(more ? x + 1 : x - 1))
   const item = pick(ctx.rng, COUNTABLES)
   const result = more ? n + 1 : n - 1
   const { choices, answer } = numberChoices(ctx.rng, result, 3, 1, 10, [n])
@@ -176,7 +180,7 @@ function oneMoreOrLess(ctx: GenContext): Question {
       choices,
       answer,
       correctSay: `${yes(ctx.rng)} One more than ${n} is ${result}.`,
-      itemKey: `n:${result}`,
+      itemKey: keyOf(result),
       topic: topic(n),
     }
   }
@@ -194,7 +198,7 @@ function oneMoreOrLess(ctx: GenContext): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} One less than ${n} is ${result}.`,
-    itemKey: `n:${result}`,
+    itemKey: keyOf(result),
     topic: topic(n),
   }
 }
@@ -219,14 +223,14 @@ const QUEUE: EmojiId[] = [
 
 /** First, second, third... and last: places in a line. */
 function placeInLine(ctx: GenContext): Question {
-  const size = randInt(ctx.rng, 4, 5)
+  // "last" goes by its own word, wherever the line ends.
+  const words = [...ORDINAL_WORDS.slice(0, 5), 'last']
+  const key = (w: string) => `place:${w}`
+  const word = choose(ctx, words, key, key)
+  const last = word === 'last'
+  const size = word === ORDINAL_WORDS[4] ? 5 : randInt(ctx.rng, 4, 5)
   const line = sample(ctx.rng, QUEUE, size)
-  const places = [
-    ...range(0, size - 1).map((index) => ({ index, word: ORDINAL_WORDS[index] })),
-    { index: size - 1, word: 'last' },
-  ]
-  const topic = (p: { word: string }) => `place:${p.word}`
-  const place = pick(ctx.rng, freshPool(places, topic, ctx.used, ctx.last))
+  const place = { index: last ? size - 1 : words.indexOf(word), word }
   const right = line[place.index]
   const name = emojiName(right)
   const pictures = shuffle(ctx.rng, [
@@ -237,7 +241,6 @@ function placeInLine(ctx: GenContext): Question {
       2,
     ),
   ])
-  const last = place.word === 'last'
   return {
     kind: 'ordinal',
     text: `Who is ${place.word} in line?`,
@@ -261,7 +264,8 @@ function placeInLine(ctx: GenContext): Question {
     })),
     answer: pictures.indexOf(right),
     correctSay: `${yes(ctx.rng)} The ${name} is ${place.word}.`,
-    topic: topic(place),
+    itemKey: key(word),
+    topic: key(word),
   }
 }
 
@@ -286,14 +290,14 @@ function tenAndSome(ctx: GenContext): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} Ten and ${ones} make ${total}.`,
-    itemKey: `n:${total}`,
+    itemKey: keyOf(total),
     topic: topic(total),
   }
 }
 
 function countInTens(ctx: GenContext): Question {
   const topic = (n: number) => `tens:${n}`
-  const next = pick(ctx.rng, freshPool([40, 50, 60, 70, 80, 90, 100], topic, ctx.used, ctx.last))
+  const next = pickNumber(ctx, [40, 50, 60, 70, 80, 90, 100], topic)
   const shown = [next - 30, next - 20, next - 10]
   const wrong = sample(
     ctx.rng,
@@ -311,6 +315,7 @@ function countInTens(ctx: GenContext): Question {
     choices: numbers.map((n) => ({ key: String(n), visual: glyph(String(n)), wrongSay: `That is the number ${n}.` })),
     answer: numbers.indexOf(next),
     correctSay: `${yes(ctx.rng)} ${shown.join(', ')}, ${next}.`,
+    itemKey: keyOf(next),
     topic: topic(next),
   }
 }
@@ -318,7 +323,7 @@ function countInTens(ctx: GenContext): Question {
 function findTens(ctx: GenContext): Question {
   const tens = range(2, 10).map((t) => t * 10)
   const topic = (n: number) => `number:${n}`
-  const n = pick(ctx.rng, freshPool(tens, topic, ctx.used, ctx.last))
+  const n = pickNumber(ctx, tens, topic)
   // "Thirty" and "thirteen" sound alike, so the matching teen is always offered.
   const alike = n === 100 ? 10 : n / 10 + 10
   const others = sample(
@@ -340,6 +345,7 @@ function findTens(ctx: GenContext): Question {
     choices: numbers.map((x) => ({ key: String(x), visual: glyph(String(x)), wrongSay: `That is the number ${x}.` })),
     answer: numbers.indexOf(n),
     correctSay: `${yes(ctx.rng)} That is the number ${n}.`,
+    itemKey: keyOf(n),
     topic: topic(n),
   }
 }

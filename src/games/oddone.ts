@@ -13,6 +13,7 @@ import {
 } from '../data/emoji'
 import { COLOR_IDS, SHAPE_IDS } from '../data/shapes'
 import { pick, randInt, sample, shuffle } from '../lib/random'
+import { choose, chooseWay } from './choose'
 import { yes } from './phrases'
 import { emoji, shape, type Choice, type GenContext, type Generator, type Question, type Visual } from './types'
 
@@ -46,24 +47,23 @@ function threeTheSame(ctx: GenContext, lookalike: boolean): Question {
     stimulus: { kind: 'none' },
     ...build(ctx, [emoji(same), emoji(same), emoji(same)], emoji(odd)),
     correctSay: `${yes(ctx.rng)} The ${emojiName(odd)} is different.`,
+    itemKey: lookalike ? 'sort:alike' : 'sort:picture',
     topic: `same:${same}:${odd}`,
   }
 }
 
 function byKind(ctx: GenContext, near: boolean): Question {
-  let main: Category
-  let other: Category
-  if (near) {
-    const [a, b] = shuffle(ctx.rng, pick(ctx.rng, NEAR_CATEGORY_PAIRS))
-    main = CATEGORY_BY_ID[a]
-    other = CATEGORY_BY_ID[b]
-  } else {
-    main = pick(ctx.rng, CATEGORIES)
-    other = pick(
-      ctx.rng,
-      CATEGORIES.filter((c) => c.family !== main.family),
-    )
-  }
+  // Which kinds may be put together: the three that belong come from the first.
+  const pairs: [Category, Category][] = near
+    ? NEAR_CATEGORY_PAIRS.flatMap(([a, b]): [Category, Category][] => [
+        [CATEGORY_BY_ID[a], CATEGORY_BY_ID[b]],
+        [CATEGORY_BY_ID[b], CATEGORY_BY_ID[a]],
+      ])
+    : CATEGORIES.flatMap((a) =>
+        CATEGORIES.filter((b) => b.family !== a.family).map((b): [Category, Category] => [a, b]),
+      )
+  const key = ([kind]: [Category, Category]) => `kind:${kind.id}`
+  const [main, other] = choose(ctx, pairs, key, key)
   const same = sample(ctx.rng, main.items, 3)
   const odd = pick(ctx.rng, other.items)
   return {
@@ -77,13 +77,15 @@ function byKind(ctx: GenContext, near: boolean): Question {
     stimulus: { kind: 'none' },
     ...build(ctx, same.map(emoji), emoji(odd)),
     correctSay: `${yes(ctx.rng)} The others are all ${main.noun}.`,
-    topic: `kind:${main.id}:${other.id}:${odd}`,
+    itemKey: key([main, other]),
+    topic: key([main, other]),
   }
 }
 
 /** Shapes where either the colour or the shape gives the odd one away, never both. */
 function byColourOrShape(ctx: GenContext): Question {
-  if (ctx.rng() < 0.5) {
+  const by = chooseWay(ctx, ['colour', 'shape'] as const, (way) => `sort:${way}`)
+  if (by === 'colour') {
     const [colour, oddColour] = sample(ctx.rng, COLOR_IDS, 2)
     const shapes = sample(ctx.rng, SHAPE_IDS, 4)
     return {
@@ -99,6 +101,7 @@ function byColourOrShape(ctx: GenContext): Question {
         shape(shapes[3], oddColour),
       ),
       correctSay: `${yes(ctx.rng)} The others are all ${colour}.`,
+      itemKey: 'sort:colour',
       topic: `colour:${colour}:${oddColour}`,
     }
   }
@@ -117,6 +120,7 @@ function byColourOrShape(ctx: GenContext): Question {
       shape(oddShape, colours[3]),
     ),
     correctSay: `${yes(ctx.rng)} The others are all ${same}s.`,
+    itemKey: 'sort:shape',
     topic: `shape:${same}:${oddShape}`,
   }
 }
@@ -139,6 +143,7 @@ function byNumber(ctx: GenContext): Question {
     stimulus: { kind: 'none' },
     ...build(ctx, [group(same), group(same), group(same)], group(odd)),
     correctSay: `${yes(ctx.rng)} That group has ${odd}. The others have ${same}.`,
+    itemKey: 'sort:number',
     topic: `number:${same}:${odd}`,
   }
 }

@@ -17,7 +17,7 @@ import { yes } from '../games/phrases'
 import { useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 import { useIdle, useSay } from '../lib/talk'
 
 type Props = {
@@ -41,7 +41,7 @@ const spot = (degrees: number, radius: number) => ({
 })
 
 export function ClockGame({ onFinish, onHome }: Props) {
-  const [round] = useState<ClockTask[]>(() => makeClockRound(getState().games.clock.level, Math.random))
+  const [round] = useState<ClockTask[]>(() => makeClockRound(getState().games.clock.level, Math.random, itemWeight))
   const [index, setIndex] = useState(0)
   /** Minutes on the clock. It is not kept to one turn of the face, so the hands never spin back the long way. */
   const [time, setTime] = useState(round[0].start)
@@ -164,6 +164,8 @@ export function ClockGame({ onFinish, onHome }: Props) {
     if (s.firstTime) {
       markGuided(GUIDE)
       s.firstTime = false
+    } else {
+      recordItem(round[s.index].key, !s.clean)
     }
     sfx.correct()
     buzz()

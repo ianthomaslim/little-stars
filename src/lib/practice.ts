@@ -1,4 +1,34 @@
+import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
+import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
+
+const SORTING: Record<string, string> = {
+  picture: 'Spotting the different picture',
+  alike: 'Telling look-alike pictures apart',
+  colour: 'Odd one out by colour',
+  shape: 'Odd one out by shape',
+  number: 'Odd one out by number',
+}
+
+const COUNTING: Record<string, string> = {
+  '1': 'Counting on in ones',
+  '-1': 'Counting back in ones',
+  '2': 'Counting on in twos',
+  '-2': 'Counting back in twos',
+  '5': 'Counting on in fives',
+  '10': 'Counting on in tens',
+  '-10': 'Counting back in tens',
+  'past-ten': 'Counting on past a ten (39, 40, 41)',
+  'tens-from-any': 'Counting in tens from any number (13, 23, 33)',
+}
+
+function clockLabel(minutes: number): string {
+  if (minutes === 0) return "Clock: o'clock"
+  if (minutes === 15) return 'Clock: quarter past'
+  if (minutes === 30) return 'Clock: half past'
+  if (minutes === 45) return 'Clock: quarter to'
+  return minutes < 30 ? `Clock: ${minutes} past` : `Clock: ${60 - minutes} to`
+}
 
 /** Turns a tracking key such as "l:b" into words a parent can read. */
 export function itemLabel(key: string): string {
@@ -14,10 +44,48 @@ export function itemLabel(key: string): string {
       return `Colour: ${value}`
     case 's':
       return `Shape: ${value}`
+    case 'sides':
+      return value === '0' ? 'Shapes with no corners' : `Shapes with ${value} sides`
     case 'sound':
       return `Words starting with ${value}`
+    case 'word':
+      return `Spelling: ${value}`
     case 'bond':
       return `Number bonds of ${value}`
+    case 'add':
+      return value.replace('+', ' + ')
+    case 'take':
+      return value.replace('-', ' − ')
+    case 'make':
+      return `Sums that make ${value}`
+    case 'place':
+      return `Places in a line: ${value}`
+    case 'size':
+      return `Sizes: ${value}`
+    case 'amount':
+      return `Amounts: ${value}`
+    case 'number':
+      return `Numbers: ${value}`
+    case 'number100':
+      return `Numbers to 100: ${value}`
+    case 'pattern':
+      return `Patterns like ${value.split('').join(' ')}`
+    case 'sort':
+      return SORTING[value] ?? key
+    case 'kind':
+      return `What belongs together: ${CATEGORY_BY_ID[value as CategoryId]?.noun ?? value}`
+    case 'hop':
+      return COUNTING[value] ?? key
+    case 'pay':
+      return `Paying ${value} with coins`
+    case 'share':
+      return `Sharing ${value.replace('/', ' between ')}`
+    case 'groups':
+      return `${value.replace('x', ' groups of ')}`
+    case 'clock':
+      return clockLabel(Number(value))
+    case 'later':
+      return value === '60' ? 'Clock: one hour later' : 'Clock: half an hour later'
     default:
       return key
   }
@@ -25,11 +93,11 @@ export function itemLabel(key: string): string {
 
 export type PracticeItem = { key: string; label: string; missed: number; seen: number }
 
-/** Items seen at least twice and missed on the first try 40% of the time or more, worst first. */
+/** What is shaky at the moment and was met more than once, shakiest first. One slip alone is not worth a grown-up's time. */
 export function needsPractice(items: Record<string, ItemStat>): PracticeItem[] {
   return Object.entries(items)
-    .filter(([, s]) => s.seen >= 2 && s.missed / s.seen >= 0.4)
-    .sort(([, a], [, b]) => b.missed / b.seen - a.missed / a.seen || b.seen - a.seen)
+    .filter(([, s]) => s.seen >= 2 && shakiness(s) >= SHAKY)
+    .sort(([, a], [, b]) => shakiness(b) - shakiness(a) || b.missed - a.missed)
     .slice(0, 12)
-    .map(([key, s]) => ({ key, label: itemLabel(key), ...s }))
+    .map(([key, s]) => ({ key, label: itemLabel(key), missed: s.missed, seen: s.seen }))
 }

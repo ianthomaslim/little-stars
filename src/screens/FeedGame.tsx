@@ -18,7 +18,7 @@ import { PLATE_SIZE, checkPlate, makeOrders, type Order } from '../games/feed'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -42,7 +42,7 @@ function layOut(order: Order): Item[] {
 }
 
 export function FeedGame({ onFinish, onHome }: Props) {
-  const [round] = useState<Order[]>(() => makeOrders(getState().games.feed.level, Math.random))
+  const [round] = useState<Order[]>(() => makeOrders(getState().games.feed.level, Math.random, itemWeight))
   const [index, setIndex] = useState(0)
   const [items, setItems] = useState<Item[]>(() => layOut(round[0]))
   const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
@@ -181,6 +181,8 @@ export function FeedGame({ onFinish, onHome }: Props) {
     if (s.firstTime) {
       markGuided(GUIDE)
       s.firstTime = false
+    } else {
+      recordItem(round[s.index].key, !s.clean)
     }
     sfx.correct()
     buzz()

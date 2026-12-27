@@ -14,7 +14,7 @@ import { yes } from '../games/phrases'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, markGuided, needsGuide, type RoundResult } from '../lib/store'
+import { getState, itemWeight, markGuided, needsGuide, type RoundResult } from '../lib/store'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -35,7 +35,7 @@ export function MemoryGame({ onFinish, onHome }: Props) {
   const [level] = useState(() => getState().games.memory.level)
   const kind = kindFor(level)
   const guide = `memory-${kind}`
-  const [deck] = useState<MemoryCard[]>(() => buildDeck(level, Math.random))
+  const [deck] = useState<MemoryCard[]>(() => buildDeck(level, Math.random, itemWeight))
   const [open, setOpen] = useState<number[]>([])
   const [matched, setMatched] = useState<string[]>([])
   const [misses, setMisses] = useState(0)

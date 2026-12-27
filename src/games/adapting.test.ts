@@ -1,0 +1,145 @@
+/** Every game follows what she finds hard: checked the same way for all of them. */
+import { describe, expect, it } from 'vitest'
+import { GAMES, QUIZ_GAME_IDS, type GameId } from '../data/games'
+import { evenly, type Weigh } from '../lib/adapt'
+import { itemLabel } from '../lib/practice'
+import { seededRng, type Rng } from '../lib/random'
+import { makeClockRound } from './clock'
+import { makeOrders } from './feed'
+import { makeHopRound } from './hop'
+import { makeRound } from './index'
+import { buildDeck } from './memory'
+import { makePopRound, makeSumRound } from './pop'
+import { makePicnics } from './share'
+import { makeSales } from './shop'
+import { makeWordRound } from './words'
+
+type Keys = (string | undefined)[]
+
+/** What a round of each game asks about, in order. */
+const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => Keys>> = {
+  pop: (level, rng, weigh) => makePopRound(level, rng, true, weigh).map((t) => t.key),
+  sumpop: (level, rng, weigh) => makeSumRound(level, rng, weigh).map((t) => t.key),
+  feed: (level, rng, weigh) => makeOrders(level, rng, weigh).map((t) => t.key),
+  hop: (level, rng, weigh) => makeHopRound(level, rng, weigh).map((t) => t.key),
+  words: (level, rng, weigh) => makeWordRound(level, rng, true, weigh).map((t) => t.key),
+  shop: (level, rng, weigh) => makeSales(level, rng, weigh).map((t) => t.key),
+  share: (level, rng, weigh) => makePicnics(level, rng, weigh).map((t) => t.key),
+  clock: (level, rng, weigh) => makeClockRound(level, rng, weigh).map((t) => t.key),
+}
+for (const game of QUIZ_GAME_IDS) {
+  ROUNDS[game] = (level, rng, weight) => makeRound(game, level, { rng, voice: true, weight }).map((q) => q.itemKey)
+}
+
+const GAMES_CHECKED = Object.keys(ROUNDS) as GameId[]
+const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
+const quiz = (game: GameId) => (QUIZ_GAME_IDS as readonly string[]).includes(game)
+const levelsOf = (game: GameId) => GAMES[game].levels.map((_, i) => i + 1)
+const shakyIn =
+  (keys: readonly string[]): Weigh =>
+  (key) =>
+    keys.includes(key) ? 4 : 1
+
+/** Everything a level asks about when nothing is favoured; in the question games without the warm-up. */
+function keysOf(game: GameId, level: number): string[] {
+  const all = SEEDS.flatMap((seed) => ROUNDS[game]!(level, seededRng(seed), evenly).slice(quiz(game) ? 1 : 0))
+  return [...new Set(all.filter((k): k is string => k !== undefined))]
+}
+
+describe.each(GAMES_CHECKED)('%s', (game) => {
+  it('has words a grown-up can read for everything it follows', () => {
+    for (const level of levelsOf(game)) {
+      for (const key of keysOf(game, level)) {
+        const label = itemLabel(key)
+        expect(label).not.toBe(key)
+        expect(label).not.toMatch(/undefined|NaN|:$/)
+      }
+    }
+  })
+
+  it.each(levelsOf(game))('level %i brings one shaky thing into every round, and not first', (level) => {
+    const keys = keysOf(game, level)
+    // Feed Munch asks for two kinds at once on one level, with nothing single to follow.
+    if (keys.length < 2) return
+    for (const shaky of [keys[0], keys[Math.floor(keys.length / 2)], keys[keys.length - 1]]) {
+      let missing = 0
+      let first = 0
+      for (const seed of SEEDS) {
+        const round = ROUNDS[game]!(level, seededRng(seed), shakyIn([shaky]))
+        if (!round.includes(shaky)) missing++
+        if (round[0] === shaky) first++
+      }
+      // Two kinds of question share the last level of Numbers, so a round there may now and then miss it.
+      expect(missing, shaky).toBeLessThanOrEqual(2)
+      expect(first, shaky).toBe(0)
+    }
+  })
+
+  it('gives what is shaky half of a round at most, however much of it there is', () => {
+    for (const level of levelsOf(game)) {
+      const keys = keysOf(game, level)
+      if (keys.length < 7) continue
+      const shaky = keys.slice(0, keys.length - 4)
+      let hard = 0
+      let asked = 0
+      for (const seed of SEEDS) {
+        const round = ROUNDS[game]!(level, seededRng(seed), shakyIn(shaky))
+        hard += round.filter((k) => k && shaky.includes(k)).length
+        asked += round.length
+      }
+      expect(hard / asked).toBeGreaterThan(0.3)
+      expect(hard / asked).toBeLessThan(0.55)
+    }
+  })
+
+  it('still makes full rounds when everything is shaky', () => {
+    for (const level of levelsOf(game)) {
+      const usual = ROUNDS[game]!(level, seededRng(1), evenly).length
+      for (const seed of SEEDS) expect(ROUNDS[game]!(level, seededRng(seed), () => 6)).toHaveLength(usual)
+    }
+  })
+})
+
+describe('going back for what is still shaky', () => {
+  const inRounds = (game: GameId, level: number, key: string) =>
+    SEEDS.filter((seed) => ROUNDS[game]!(level, seededRng(seed), shakyIn([key])).includes(key)).length
+
+  it('asks about something from an earlier level that this one no longer asks', () => {
+    // Capitals while on small letters, sums with pictures while on counters, colours while on shapes.
+    expect(inRounds('letters', 5, 'L:Q')).toBe(SEEDS.length)
+    expect(inRounds('shapes', 4, 'c:brown')).toBe(SEEDS.length)
+    expect(inRounds('numbers', 9, 'place:last')).toBe(SEEDS.length)
+    expect(inRounds('hop', 5, 'hop:-1')).toBe(SEEDS.length)
+    expect(inRounds('words', 7, 'word:owl')).toBe(SEEDS.length)
+    expect(inRounds('shop', 4, 'pay:13')).toBe(SEEDS.length)
+    expect(inRounds('share', 4, 'share:6/2')).toBe(SEEDS.length)
+    expect(inRounds('clock', 4, 'clock:30')).toBe(SEEDS.length)
+  })
+
+  it('asks about a lone shaky thing twice in a round of questions, with others in between', () => {
+    for (const seed of SEEDS) {
+      const round = ROUNDS.letters!(5, seededRng(seed), shakyIn(['l:g']))
+      expect(round.map((k) => k === 'l:g')).toEqual([false, true, false, false, false, true])
+    }
+  })
+
+  it('never goes ahead to something a later level brings', () => {
+    expect(inRounds('letters', 2, 'l:q')).toBe(0)
+    expect(inRounds('words', 2, 'word:tiger')).toBe(0)
+    expect(inRounds('shop', 1, 'pay:45')).toBe(0)
+    expect(inRounds('hop', 2, 'hop:10')).toBe(0)
+  })
+})
+
+describe('memory', () => {
+  it('deals the letters and numbers that are shaky in the other games', () => {
+    for (const seed of SEEDS) {
+      const pairs = (level: number, key: string) =>
+        buildDeck(level, seededRng(seed), shakyIn([key])).map((card) => card.pair)
+      expect(pairs(5, 'l:g')).toContain('G')
+      expect(pairs(5, 'L:R')).toContain('R')
+      expect(pairs(6, 'n:8')).toContain('8')
+      expect(pairs(6, 'n:8')).toHaveLength(12)
+    }
+  })
+})

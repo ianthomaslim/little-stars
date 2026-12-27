@@ -16,7 +16,7 @@ import { checkPay, makeSales, total, type Coin, type Sale } from '../games/shop'
 import { useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 import { useIdle, useSay } from '../lib/talk'
 
 type Props = {
@@ -46,7 +46,7 @@ export function CoinFace({ coin }: { coin: Coin }) {
 }
 
 export function ShopGame({ onFinish, onHome }: Props) {
-  const [round] = useState<Sale[]>(() => makeSales(getState().games.shop.level, Math.random))
+  const [round] = useState<Sale[]>(() => makeSales(getState().games.shop.level, Math.random, itemWeight))
   const [index, setIndex] = useState(0)
   const [pieces, setPieces] = useState<Piece[]>(() => layOut(round[0]))
   const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
@@ -168,6 +168,8 @@ export function ShopGame({ onFinish, onHome }: Props) {
     if (s.firstTime) {
       markGuided(GUIDE)
       s.firstTime = false
+    } else {
+      recordItem(round[s.index].key, !s.clean)
     }
     sfx.correct()
     buzz()

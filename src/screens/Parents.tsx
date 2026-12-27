@@ -292,8 +292,8 @@ export function Parents() {
           <h2>Worth practising together</h2>
           {practice.length === 0 ? (
             <p className="hint">
-              Nothing stands out yet. Letters, numbers, number bonds, colours and shapes that are often missed will be
-              listed here.
+              Nothing stands out yet. What is often missed, in any of the games, will be listed here: a letter, a
+              number, a sum, a word, a kind of time.
             </p>
           ) : (
             <>
@@ -307,7 +307,10 @@ export function Parents() {
                   </li>
                 ))}
               </ul>
-              <p className="hint">The games already bring these back more often.</p>
+              <p className="hint">
+                The games bring these back by themselves, with easier things in between, until they have been right a
+                few times running. Then they leave this list.
+              </p>
             </>
           )}
         </section>
@@ -322,6 +325,10 @@ export function Parents() {
             <li>
               <strong>A hint, then the way.</strong> A wrong tap is followed by how to work it out. After a second one,
               the game shows the way. Nothing is ever marked with a cross, and the round always carries on.
+            </li>
+            <li>
+              <strong>More of what is hard.</strong> Something missed in one game comes up more often in every game that
+              uses it, up to about half of a round, until it is steady. A hard round still opens with something easier.
             </li>
             <li>
               <strong>If they stop.</strong> After a few seconds the question is said again, then the hint, then the way

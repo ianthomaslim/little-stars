@@ -1,8 +1,9 @@
 /** Shapes and colours: one idea at a time, then both together, then counting sides. */
 import { BASIC_COLORS, BASIC_SHAPES, COLOR_IDS, SHAPE_IDS, type ColorId, type ShapeId } from '../data/shapes'
 import { withArticle } from '../data/emoji'
-import { pick, pickWeighted, sample, shuffle } from '../lib/random'
-import { freshPool, yes } from './phrases'
+import { pick, sample, shuffle } from '../lib/random'
+import { choose, chooseWay } from './choose'
+import { yes } from './phrases'
 import { shape, type GenContext, type Generator, type Question } from './types'
 
 /** Shapes that are easy to mix up, offered as wrong answers on the harder level. */
@@ -31,7 +32,7 @@ const SHAPE_FACTS: Record<ShapeId, string> = {
 
 function findColour(ctx: GenContext, colours: readonly ColorId[], count: number): Question {
   const topic = (c: ColorId) => `colour:${c}`
-  const right = pickWeighted(ctx.rng, freshPool(colours, topic, ctx.used, ctx.last), (c) => ctx.weight(`c:${c}`))
+  const right = choose(ctx, colours, topic, (c) => `c:${c}`)
   const wrong = sample(
     ctx.rng,
     colours.filter((c) => c !== right),
@@ -56,7 +57,7 @@ function findColour(ctx: GenContext, colours: readonly ColorId[], count: number)
 
 function findShape(ctx: GenContext, shapes: readonly ShapeId[], count: number, tricky: boolean): Question {
   const topic = (s: ShapeId) => `shape:${s}`
-  const right = pickWeighted(ctx.rng, freshPool(shapes, topic, ctx.used, ctx.last), (s) => ctx.weight(`s:${s}`))
+  const right = choose(ctx, shapes, topic, (s) => `s:${s}`)
   const alike = tricky ? (SIMILAR[right] ?? []).filter((s) => shapes.includes(s)) : []
   const others = shapes.filter((s) => s !== right && !alike.includes(s))
   const wrong = [...sample(ctx.rng, alike, 1), ...sample(ctx.rng, others, count)].slice(0, count - 1)
@@ -79,7 +80,11 @@ function findShape(ctx: GenContext, shapes: readonly ShapeId[], count: number, t
 
 /** "Find the blue triangle": the wrong answers each share the colour, the shape, or neither. */
 function findBoth(ctx: GenContext): Question {
-  const [rightShape, otherShape] = sample(ctx.rng, SHAPE_IDS, 2)
+  const rightShape = chooseWay(ctx, SHAPE_IDS, (s) => `s:${s}`)
+  const otherShape = pick(
+    ctx.rng,
+    SHAPE_IDS.filter((s) => s !== rightShape),
+  )
   const [rightColour, otherColour] = sample(ctx.rng, COLOR_IDS, 2)
   const topic = `both:${rightColour}-${rightShape}`
   const all = shuffle(ctx.rng, [
@@ -118,7 +123,8 @@ const SIDE_WORDS: Record<number, string> = { 3: 'three', 4: 'four', 6: 'six' }
 /** "Tap the shape with three sides": describing shapes, not just naming them. */
 function countSides(ctx: GenContext): Question {
   const topic = (n: number) => `sides:${n}`
-  const sides = pick(ctx.rng, freshPool([3, 4, 6, 0], topic, ctx.used, ctx.last))
+  const key = (n: number) => `sides:${n}`
+  const sides = choose(ctx, [3, 4, 6, 0], topic, key)
   const right = pick(
     ctx.rng,
     SIDES.filter((x) => x.sides === sides),
@@ -149,7 +155,7 @@ function countSides(ctx: GenContext): Question {
     choices: all.map((s) => ({ key: s, visual: shape(s, colour), wrongSay: `${sentence(describeSides(s))}.` })),
     answer: all.indexOf(right),
     correctSay: `${yes(ctx.rng)} ${sentence(describeSides(right))}.`,
-    itemKey: `s:${right}`,
+    itemKey: key(sides),
     topic: topic(sides),
   }
 }

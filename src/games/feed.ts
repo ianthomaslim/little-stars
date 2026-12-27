@@ -7,11 +7,14 @@
  * screen does the feeding.
  */
 import { countPhrase, emojiPlural, type EmojiId } from '../data/emoji'
+import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { pick, randInt, sample, shuffle, type Rng } from '../lib/random'
 
 export type Want = { food: EmojiId; count: number }
 
 export type Order = {
+  /** What it practises, so that it comes up more often while it is shaky. Two kinds at once has no single thing to follow. */
+  key?: string
   /** What must be on the plate when it is handed over, counting anything already there. */
   want: Want[]
   /** How many of the first food are on the plate to begin with. */
@@ -48,10 +51,17 @@ const FOODS: EmojiId[] = [
   'lollipop',
 ]
 
+const numberKey = (n: number) => `n:${n}`
+/** "Munch has 3. Make it 8" is the number bond of 8. */
+const totalKey = (n: number) => `bond:${n}`
+
+const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i)
+
 const many = (food: EmojiId, count: number): EmojiId[] => Array.from({ length: count }, () => food)
 
 function give(food: EmojiId, count: number, spare: number): Order {
   return {
+    key: numberKey(count),
     want: [{ food, count }],
     have: 0,
     pile: many(food, count + spare),
@@ -81,6 +91,7 @@ function oneOff(food: EmojiId, from: number, more: boolean): Order {
   const count = more ? from + 1 : from - 1
   const words = more ? 'one more than' : 'one less than'
   return {
+    key: numberKey(count),
     want: [{ food, count }],
     have: 0,
     pile: many(food, Math.min(12, Math.max(count, from) + 3)),
@@ -93,6 +104,7 @@ function oneOff(food: EmojiId, from: number, more: boolean): Order {
 
 function topUp(food: EmojiId, have: number, total: number): Order {
   return {
+    key: totalKey(total),
     want: [{ food, count: total }],
     have,
     pile: many(food, total - have + 3),
@@ -103,24 +115,18 @@ function topUp(food: EmojiId, have: number, total: number): Order {
   }
 }
 
-/** Numbers to ask for, each different while there are enough to go round. */
-function numbers(rng: Rng, from: number, to: number, count: number): number[] {
-  const all = Array.from({ length: to - from + 1 }, (_, i) => from + i)
-  const out = sample(rng, all, count)
-  while (out.length < count) out.push(pick(rng, all))
-  return out
-}
-
 /** What Munch asks for in one round at this level. */
-export function makeOrders(level: number, rng: Rng, count = FEED_ORDERS): Order[] {
+export function makeOrders(level: number, rng: Rng, weigh: Weigh = evenly, count = FEED_ORDERS): Order[] {
   const foods = sample(rng, FOODS, count)
+  const ask = <T>(items: readonly T[], keyOf: (item: T) => string) =>
+    chooseRound(rng, items, (item) => weigh(keyOf(item)), count, { again: true })
   switch (level) {
     case 1:
-      return numbers(rng, 1, 3, count).map((n, i) => give(foods[i], n, randInt(rng, 2, 3)))
+      return ask(range(1, 3), numberKey).map((n, i) => give(foods[i], n, randInt(rng, 2, 3)))
     case 2:
-      return numbers(rng, 2, 5, count).map((n, i) => give(foods[i], n, randInt(rng, 2, 3)))
+      return ask(range(2, 5), numberKey).map((n, i) => give(foods[i], n, randInt(rng, 2, 3)))
     case 3:
-      return numbers(rng, 4, 10, count).map((n, i) => give(foods[i], n, n >= 9 ? 2 : 3))
+      return ask(range(4, 10), numberKey).map((n, i) => give(foods[i], n, n >= 9 ? 2 : 3))
     case 4:
       return foods.map((food, i) => {
         const other = foods[(i + 1) % foods.length]
@@ -132,12 +138,16 @@ export function makeOrders(level: number, rng: Rng, count = FEED_ORDERS): Order[
         return twoKinds({ food, count: a }, { food: other, count: b }, rng)
       })
     case 5:
-      return numbers(rng, 2, 8, count).map((from, i) => oneOff(foods[i], from, i % 2 === 0))
-    default:
-      return foods.map((food) => {
-        const have = randInt(rng, 1, 5)
-        return topUp(food, have, have + randInt(rng, 1, Math.min(5, PLATE_SIZE - have)))
+      // One more and one less take turns; what counts is the number she has to end up with.
+      return ask(range(1, 9), numberKey).map((n, i) => {
+        const more = n >= 8 || (n > 2 && i % 2 === 0)
+        return oneOff(foods[i], more ? n - 1 : n + 1, more)
       })
+    default:
+      return ask(
+        range(1, 5).flatMap((have) => range(have + 1, have + 5).map((total) => ({ have, total }))),
+        ({ total }) => totalKey(total),
+      ).map(({ have, total }, i) => topUp(foods[i], have, total))
   }
 }
 

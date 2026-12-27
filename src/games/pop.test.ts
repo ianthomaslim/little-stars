@@ -38,7 +38,7 @@ describe('bubble pop', () => {
       const [heard] = makePopRound(level, seededRng(3), true)
       const [read] = makePopRound(level, seededRng(3), false)
       const answer = heard.face.kind === 'colour' ? heard.face.color : heard.face.kind === 'text' ? heard.face.text : ''
-      expect(heard.text).not.toContain(` ${answer}`)
+      expect(heard.text.split(' ')).not.toContain(answer)
       expect(read.text).toContain(answer)
     }
   })

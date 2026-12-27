@@ -2,9 +2,10 @@
  * Number bonds: a whole number and the two parts that make it ("5 is 2 and 3").
  * Counters come first, in two colours to count; the last level is numbers only.
  */
-import { pickWeighted, sample } from '../lib/random'
+import { sample } from '../lib/random'
+import { choose } from './choose'
 import { numberChoices, range } from './numerals'
-import { freshPool, yes } from './phrases'
+import { yes } from './phrases'
 import type { GenContext, Generator, Question } from './types'
 
 type Options = {
@@ -22,9 +23,7 @@ function bond(ctx: GenContext, o: Options): Question {
     for (const a of range(1, whole - 1)) pairs.push([a, whole - a])
   }
   const topic = ([a, b]: [number, number]) => `bond:${a}+${b}`
-  const [a, b] = pickWeighted(ctx.rng, freshPool(pairs, topic, ctx.used, ctx.last), ([x, y]) =>
-    ctx.weight(`bond:${x + y}`),
-  )
+  const [a, b] = choose(ctx, pairs, topic, ([x, y]) => `bond:${x + y}`)
   const whole = a + b
   const findWhole = o.missing === 'whole' || (o.missing === 'either' && ctx.rng() < 0.4)
   const withCounters = o.counters !== 'none'

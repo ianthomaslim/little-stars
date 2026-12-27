@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EMOJI_IDS, emojiName } from '../data/emoji'
 import { GAMES, QUIZ_GAME_IDS, ROUND_LENGTH } from '../data/games'
 import { LETTER_PICTURES } from '../data/letters'
+import { evenly } from '../lib/adapt'
 import { seededRng } from '../lib/random'
 import { sceneFor } from '../components/scenes'
 import { GENERATORS, makeRound } from './index'
@@ -18,7 +19,7 @@ function rounds(game: (typeof QUIZ_GAME_IDS)[number], level: number, voice = tru
     const used = new Set<string>()
     let last: string | null = null
     return Array.from({ length: ROUND_LENGTH }, () => {
-      const q = GENERATORS[game](level, { rng, voice, weight: () => 1, used, last })
+      const q = GENERATORS[game](level, { rng, voice, weight: evenly, practice: false, used, last })
       used.add(q.topic)
       last = q.topic
       return q

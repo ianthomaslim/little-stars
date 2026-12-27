@@ -1,17 +1,14 @@
 /** Letters: from matching a capital, to hearing letter names, to first sounds in words. */
 import { emojiName, withArticle, type EmojiId } from '../data/emoji'
 import { LETTER_PICTURES, LOWER, LOWER_LOOKALIKES, SAME_SOUND, UPPER, UPPER_LOOKALIKES } from '../data/letters'
-import { pick, pickWeighted, sample, shuffle, type Rng } from '../lib/random'
-import { freshPool, yes } from './phrases'
+import { pick, sample, shuffle, type Rng } from '../lib/random'
+import { choose } from './choose'
+import { yes } from './phrases'
 import { emoji, glyph, type Choice, type GenContext, type Generator, type Question } from './types'
 
-const topicOf = (letter: string) => `letter:${letter.toUpperCase()}`
-
-function target(letters: readonly string[], ctx: GenContext): string {
-  const pool = freshPool(letters, topicOf, ctx.used, ctx.last)
-  // "L:B" tracks the capital, "l:b" the small letter.
-  return pickWeighted(ctx.rng, pool, (l) => ctx.weight(`${l === l.toUpperCase() ? 'L' : 'l'}:${l}`))
-}
+/** "L:B" tracks the capital, "l:b" the small letter. */
+const keyOf = (letter: string) => `${letter === letter.toUpperCase() ? 'L' : 'l'}:${letter}`
+const soundKey = (letter: string) => `sound:${letter}`
 
 /** Wrong answers: look-alikes when `tricky`, otherwise letters that look nothing like the target. */
 function wrongLetters(rng: Rng, letter: string, count: number, tricky: boolean): string[] {
@@ -40,7 +37,7 @@ function findLetter(
   ctx: GenContext,
   opts: { lower: boolean; count: number; tricky: boolean; heard: boolean },
 ): Question {
-  const letter = target(opts.lower ? LOWER : UPPER, ctx)
+  const letter = choose(ctx, opts.lower ? LOWER : UPPER, keyOf, keyOf)
   const name = letter.toUpperCase()
   const { choices, answer } = letterChoices(ctx.rng, letter, wrongLetters(ctx.rng, letter, opts.count - 1, opts.tricky))
   // Without a voice, a "listen and find" question would be impossible: show the letter instead.
@@ -58,14 +55,14 @@ function findLetter(
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} That is the ${what} ${name}.`,
-    itemKey: `${opts.lower ? 'l' : 'L'}:${letter}`,
-    topic: topicOf(letter),
+    itemKey: keyOf(letter),
+    topic: keyOf(letter),
   }
 }
 
 function capitalToSmall(ctx: GenContext): Question {
-  const upper = target(UPPER, ctx)
-  const lower = upper.toLowerCase()
+  const lower = choose(ctx, LOWER, keyOf, keyOf)
+  const upper = lower.toUpperCase()
   const { choices, answer } = letterChoices(ctx.rng, lower, wrongLetters(ctx.rng, lower, 3, true))
   return {
     kind: 'capital-to-small',
@@ -77,17 +74,15 @@ function capitalToSmall(ctx: GenContext): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} Capital ${upper} and small ${upper}.`,
-    itemKey: `l:${lower}`,
-    topic: topicOf(upper),
+    itemKey: keyOf(lower),
+    topic: keyOf(lower),
   }
 }
 
 const PICTURE_LETTERS = UPPER.filter((l) => LETTER_PICTURES[l].length > 0)
 
 function startsWith(ctx: GenContext): Question {
-  const letter = pickWeighted(ctx.rng, freshPool(PICTURE_LETTERS, topicOf, ctx.used, ctx.last), (l) =>
-    ctx.weight(`sound:${l}`),
-  )
+  const letter = choose(ctx, PICTURE_LETTERS, soundKey, soundKey)
   const right = pick(ctx.rng, LETTER_PICTURES[letter])
   const unfair = new Set([letter, ...(SAME_SOUND[letter] ?? [])])
   const otherLetters = sample(
@@ -113,16 +108,14 @@ function startsWith(ctx: GenContext): Question {
     })),
     answer: pictures.findIndex((p) => p.id === right),
     correctSay: `${yes(ctx.rng)} ${letter} is for ${emojiName(right)}.`,
-    itemKey: `sound:${letter}`,
-    topic: topicOf(letter),
+    itemKey: soundKey(letter),
+    topic: soundKey(letter),
   }
 }
 
 /** The other way round: see a picture, say its name, and find the letter it starts with. */
 function firstLetter(ctx: GenContext): Question {
-  const letter = pickWeighted(ctx.rng, freshPool(PICTURE_LETTERS, topicOf, ctx.used, ctx.last), (l) =>
-    ctx.weight(`sound:${l}`),
-  )
+  const letter = choose(ctx, PICTURE_LETTERS, soundKey, soundKey)
   const picture = pick(ctx.rng, LETTER_PICTURES[letter])
   const name = emojiName(picture)
   const unfair = new Set([letter, ...(SAME_SOUND[letter] ?? [])])
@@ -142,8 +135,8 @@ function firstLetter(ctx: GenContext): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} ${letter} is for ${name}.`,
-    itemKey: `sound:${letter}`,
-    topic: topicOf(letter),
+    itemKey: soundKey(letter),
+    topic: soundKey(letter),
   }
 }
 

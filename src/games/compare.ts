@@ -1,17 +1,29 @@
 /** More or less: sizes first, then amounts, then the numbers themselves. */
 import { COUNTABLES, countPhrase, emojiName, emojiPlural } from '../data/emoji'
 import { pick, randInt, sample, shuffle } from '../lib/random'
+import { choose, chooseWay } from './choose'
 import { range } from './numerals'
-import { freshPool, yes } from './phrases'
+import { yes } from './phrases'
 import { emoji, glyph, type GenContext, type Generator, type Question } from './types'
 
 const SCALES = [1, 0.72, 0.46]
+
+/**
+ * Which way round to ask: "bigger" or "smaller". The word is what is hard
+ * here, so it is the word that is tracked, apart for sizes, amounts and numbers.
+ */
+type About = 'size' | 'amount' | 'number' | 'number100'
+const keyOf = (about: About, word: string) => `${about}:${word.replace('the ', '')}`
+
+function wayRound<W extends string>(ctx: GenContext, about: About, words: readonly W[]): W {
+  return chooseWay(ctx, words, (word) => keyOf(about, word))
+}
 
 /** Three of the same picture in three sizes. */
 function sizes(ctx: GenContext): Question {
   const item = pick(ctx.rng, COUNTABLES)
   const name = emojiName(item)
-  const word = ctx.rng() < 0.55 ? 'biggest' : 'smallest'
+  const word = wayRound(ctx, 'size', ['biggest', 'smallest'])
   const scales = shuffle(ctx.rng, SCALES)
   return {
     kind: 'size',
@@ -23,6 +35,7 @@ function sizes(ctx: GenContext): Question {
     choices: scales.map((scale) => ({ key: `size-${scale}`, visual: { kind: 'sized', item: emoji(item), scale } })),
     answer: scales.indexOf(word === 'biggest' ? SCALES[0] : SCALES[2]),
     correctSay: `${yes(ctx.rng)} That one is the ${word}.`,
+    itemKey: keyOf('size', word),
     topic: `size:${item}:${word}`,
   }
 }
@@ -54,6 +67,7 @@ function groups(ctx: GenContext, counts: number[], word: 'more' | 'fewer' | 'the
     })),
     answer: ordered.indexOf(right),
     correctSay: `${yes(ctx.rng)} ${than}`,
+    itemKey: keyOf('amount', word),
     topic: `groups:${[...counts].sort((a, b) => a - b).join('-')}:${word}`,
     wide: true,
   }
@@ -62,7 +76,8 @@ function groups(ctx: GenContext, counts: number[], word: 'more' | 'fewer' | 'the
 /** Count one group, then find another group with just as many. */
 function sameNumber(ctx: GenContext): Question {
   const topic = (n: number) => `same:${n}`
-  const n = pick(ctx.rng, freshPool(range(1, 5), topic, ctx.used, ctx.last))
+  const key = (x: number) => `n:${x}`
+  const n = choose(ctx, range(1, 5), topic, key)
   const [shown, offered] = sample(ctx.rng, COUNTABLES, 2)
   const wrong = sample(
     ctx.rng,
@@ -88,6 +103,7 @@ function sameNumber(ctx: GenContext): Question {
     })),
     answer: counts.indexOf(n),
     correctSay: `${yes(ctx.rng)} ${n} and ${n}. The same.`,
+    itemKey: key(n),
     topic: topic(n),
     wide: true,
   }
@@ -100,7 +116,7 @@ const NUMERAL_HINT = {
 
 function numerals(ctx: GenContext, max: number): Question {
   const [a, b] = sample(ctx.rng, range(1, max), 2)
-  const word = ctx.rng() < 0.6 ? 'bigger' : 'smaller'
+  const word = wayRound(ctx, 'number', ['bigger', 'smaller'])
   const right = word === 'bigger' ? Math.max(a, b) : Math.min(a, b)
   const other = right === a ? b : a
   return {
@@ -113,13 +129,14 @@ function numerals(ctx: GenContext, max: number): Question {
     choices: [a, b].map((n) => ({ key: String(n), visual: glyph(String(n)) })),
     answer: [a, b].indexOf(right),
     correctSay: `${yes(ctx.rng)} ${right} is ${word} than ${other}.`,
+    itemKey: keyOf('number', word),
     topic: `numerals:${Math.min(a, b)}-${Math.max(a, b)}:${word}`,
   }
 }
 
 function threeNumerals(ctx: GenContext, max: number): Question {
   const values = sample(ctx.rng, range(1, max), 3)
-  const word = ctx.rng() < 0.6 ? 'biggest' : 'smallest'
+  const word = wayRound(ctx, 'number', ['biggest', 'smallest'])
   const right = word === 'biggest' ? Math.max(...values) : Math.min(...values)
   return {
     kind: 'numerals-3',
@@ -131,6 +148,7 @@ function threeNumerals(ctx: GenContext, max: number): Question {
     choices: values.map((n) => ({ key: String(n), visual: glyph(String(n)) })),
     answer: values.indexOf(right),
     correctSay: `${yes(ctx.rng)} ${right} is the ${word}.`,
+    itemKey: keyOf('number', word),
     topic: `numerals:${[...values].sort((x, y) => x - y).join('-')}:${word}`,
   }
 }
@@ -141,7 +159,7 @@ function bigNumerals(ctx: GenContext): Question {
   const swapped = ctx.rng() < 0.5
   const a = t1 * 10 + (swapped ? t2 : randInt(ctx.rng, 0, 9))
   const b = t2 * 10 + (swapped ? t1 : randInt(ctx.rng, 0, 9))
-  const word = ctx.rng() < 0.6 ? 'bigger' : 'smaller'
+  const word = wayRound(ctx, 'number100', ['bigger', 'smaller'])
   const right = word === 'bigger' ? Math.max(a, b) : Math.min(a, b)
   const other = right === a ? b : a
   const tens = (n: number) => `${Math.floor(n / 10)} ${n < 20 ? 'ten' : 'tens'}`
@@ -157,6 +175,7 @@ function bigNumerals(ctx: GenContext): Question {
     choices: [a, b].map((n) => ({ key: String(n), visual: glyph(String(n)) })),
     answer: [a, b].indexOf(right),
     correctSay: `${yes(ctx.rng)} ${right} is ${word} than ${other}.`,
+    itemKey: keyOf('number100', word),
     topic: `numerals:${Math.min(a, b)}-${Math.max(a, b)}:${word}`,
   }
 }
@@ -169,11 +188,11 @@ export const compare: Generator = (level, ctx) => {
       // Close enough that counting helps, far enough apart to see.
       const small = randInt(ctx.rng, 1, 7)
       const large = Math.min(10, small + randInt(ctx.rng, 1, 3))
-      return groups(ctx, [small, large], ctx.rng() < 0.5 ? 'more' : 'fewer')
+      return groups(ctx, [small, large], wayRound(ctx, 'amount', ['more', 'fewer']))
     }
     case 3: {
       const counts = sample(ctx.rng, range(1, 10), 3)
-      return groups(ctx, counts, ctx.rng() < 0.5 ? 'the most' : 'the fewest')
+      return groups(ctx, counts, wayRound(ctx, 'amount', ['the most', 'the fewest']))
     }
     case 4:
       return sameNumber(ctx)

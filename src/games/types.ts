@@ -1,6 +1,7 @@
 /** Shared shapes for the question-and-choices games. */
 import type { EmojiId } from '../data/emoji'
 import type { ColorId, ShapeId } from '../data/shapes'
+import type { Weigh } from '../lib/adapt'
 import type { Rng } from '../lib/random'
 
 /** Something to draw: a letter or number, a picture, a coloured shape, or several of one thing. */
@@ -78,8 +79,8 @@ export type Question = {
   answer: number
   /** Said after a right answer, e.g. "Yes! B is for ball." */
   correctSay: string
-  /** For tracking which letters, numbers and shapes need practice. */
-  itemKey?: string
+  /** What the question is about, such as "n:7", so that it comes up more often while it is shaky (see lib/adapt.ts). */
+  itemKey: string
   /** What the round should not repeat, e.g. the target letter. */
   topic: string
   /** Choices are large groups: give them the whole screen. */
@@ -90,8 +91,12 @@ export type GenContext = {
   rng: Rng
   /** False when prompts cannot be heard, so "listen and find" questions must show the target. */
   voice: boolean
-  /** How much to favour an item (new and tricky ones score higher). */
-  weight: (itemKey: string) => number
+  /** How much to favour an item (new and shaky ones score higher). */
+  weight: Weigh
+  /** True when this turn is for something she finds hard, if there is anything. */
+  practice: boolean
+  /** True when something shaky may be asked about a second time this round, if nothing else shaky is left. */
+  again?: boolean
   /** Topics already used this round. */
   used: ReadonlySet<string>
   /** The topic of the question just before this one, so nothing is asked twice in a row. */

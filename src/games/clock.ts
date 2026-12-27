@@ -6,9 +6,12 @@
  * know morning from afternoon.
  */
 import type { EmojiId } from '../data/emoji'
+import { chooseRound, evenly, isShaky, type Weigh } from '../lib/adapt'
 import { pick, randInt, sample, type Rng } from '../lib/random'
 
 export type ClockTask = {
+  /** The kind of time (half past, quarter to), so that it comes back while it is shaky. */
+  key: string
   /** The time to set. */
   target: number
   /** Where the hands are to begin with. */
@@ -81,13 +84,18 @@ function clockLevel(level: number): { step: number; minutes: number[]; digital: 
   }
 }
 
-function setTask(level: number, hour: number, scene: [EmojiId, string], rng: Rng): ClockTask {
-  const { step, minutes, digital } = clockLevel(level)
-  const target = onFace(hour * 60 + pick(rng, minutes))
+/** "clock:30" is half past, whatever the hour. */
+const minutesKey = (minutes: number) => `clock:${minutes}`
+const laterKey = (gap: number) => `later:${gap}`
+
+function setTask(level: number, hour: number, minutes: number, scene: [EmojiId, string], rng: Rng): ClockTask {
+  const { step, digital } = clockLevel(level)
+  const target = onFace(hour * 60 + minutes)
   // The hands begin somewhere else: at least two winds away, either way round.
   const away = randInt(rng, 2, Math.max(3, Math.min(8, 300 / step))) * (rng() < 0.5 ? -1 : 1)
   const words = timeWords(target)
   return {
+    key: minutesKey(minutes),
     target,
     start: onFace(target + away * step),
     step,
@@ -99,11 +107,11 @@ function setTask(level: number, hour: number, scene: [EmojiId, string], rng: Rng
 }
 
 /** "It is 3 o'clock. Make it one hour later." */
-function laterTask(hour: number, scene: [EmojiId, string], rng: Rng): ClockTask {
+function laterTask(hour: number, gap: number, scene: [EmojiId, string], rng: Rng): ClockTask {
   const start = onFace(hour * 60 + pick(rng, [0, 30]))
-  const gap = pick(rng, [60, 30])
   const much = gap === 60 ? 'one hour' : 'half an hour'
   return {
+    key: laterKey(gap),
     target: onFace(start + gap),
     start,
     step: 30,
@@ -114,15 +122,29 @@ function laterTask(hour: number, scene: [EmojiId, string], rng: Rng): ClockTask 
   }
 }
 
-/** The clocks of one round at this level: a different hour and a different picture each time. */
-export function makeClockRound(level: number, rng: Rng, count = CLOCKS): ClockTask[] {
+/**
+ * The clocks of one round at this level: a different hour and a different
+ * picture each time. A kind of time from an earlier level that is still shaky
+ * can come back among them.
+ */
+export function makeClockRound(level: number, rng: Rng, weigh: Weigh = evenly, count = CLOCKS): ClockTask[] {
   const hours = sample(
     rng,
     Array.from({ length: 12 }, (_, i) => i + 1),
     count,
   )
   const scenes = sample(rng, SCENES, count)
-  return hours.map((hour, i) => (level >= 5 ? laterTask(hour, scenes[i], rng) : setTask(level, hour, scenes[i], rng)))
+  if (level >= 5) {
+    const gaps = chooseRound(rng, [60, 30], (gap) => weigh(laterKey(gap)), count, { again: true })
+    return hours.map((hour, i) => laterTask(hour, gaps[i], scenes[i], rng))
+  }
+  const weight = (minutes: number) => weigh(minutesKey(minutes))
+  const here = clockLevel(level).minutes
+  const back = Array.from({ length: level - 1 }, (_, i) => clockLevel(i + 1).minutes)
+    .flat()
+    .filter((minutes) => isShaky(weight(minutes)))
+  const minutes = chooseRound(rng, [...here, ...back], weight, count, { again: true })
+  return hours.map((hour, i) => setTask(level, hour, minutes[i], scenes[i], rng))
 }
 
 /** Where a finger at this angle (degrees clockwise from 12) puts the hands, starting from `time`. */

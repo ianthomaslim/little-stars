@@ -1,5 +1,6 @@
 /** Builds a round of questions for any of the quiz games. */
 import { ROUND_LENGTH, type QuizGameId } from '../data/games'
+import { isShaky, type Weigh } from '../lib/adapt'
 import type { Rng } from '../lib/random'
 import { bonds } from './bonds'
 import { compare } from './compare'
@@ -9,7 +10,7 @@ import { oddone } from './oddone'
 import { patterns } from './patterns'
 import { shapes } from './shapes'
 import { sums } from './sums'
-import type { Generator, Question } from './types'
+import type { GenContext, Generator, Question } from './types'
 
 export const GENERATORS: Record<QuizGameId, Generator> = {
   numbers,
@@ -25,12 +26,42 @@ export const GENERATORS: Record<QuizGameId, Generator> = {
 export type RoundOptions = {
   rng: Rng
   voice: boolean
-  weight: (itemKey: string) => number
+  /** How much to favour each item: this is what makes a round follow what she finds hard. */
+  weight: Weigh
+}
+
+/** Every other question goes to something shaky, if there is anything. */
+const PRACTICE_TURNS = [1, 3, 5]
+/** One of them goes back to an earlier level first, when something there is still shaky. */
+const LOOK_BACK = 3
+/** The last may come back to something shaky from earlier in the round, when there is no other. */
+const AGAIN = 5
+
+/** A question from an earlier level about something that is still shaky, from the nearest level that has one. */
+function lookBack(generate: Generator, level: number, ctx: GenContext): Question | null {
+  for (let from = level - 1; from >= 1; from--) {
+    // A level that asks more than one kind of question may need a few goes to come to the shaky one.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const question = generate(from, ctx)
+      if (isShaky(ctx.weight(question.itemKey)) && !ctx.used.has(question.topic)) return question
+    }
+  }
+  return null
+}
+
+/** An opening question from the level below; from further down when all that level asks about is shaky. */
+function warmUp(generate: Generator, level: number, ctx: GenContext): Question {
+  for (let from = level - 1; from >= 1; from--) {
+    const question = generate(from, ctx)
+    if (!isShaky(ctx.weight(question.itemKey))) return question
+  }
+  return generate(Math.max(1, level - 1), ctx)
 }
 
 /**
- * A round at the given level. The first question steps back one level as a
- * warm-up, so each round opens with something she can already do.
+ * A round at the given level. The first question steps back a level as a
+ * warm-up, so each round opens with something she can already do. After that
+ * what she finds hard takes turns with the rest, so it gets half a round at most.
  */
 export function makeRound(game: QuizGameId, level: number, options: RoundOptions, length = ROUND_LENGTH): Question[] {
   const generate = GENERATORS[game]
@@ -38,11 +69,17 @@ export function makeRound(game: QuizGameId, level: number, options: RoundOptions
   const round: Question[] = []
   let last: string | null = null
   for (let i = 0; i < length; i++) {
-    const questionLevel = i === 0 && level > 1 ? level - 1 : level
-    let question = generate(questionLevel, { ...options, used, last })
+    const practice = PRACTICE_TURNS.includes(i)
+    const ctx: GenContext = { ...options, practice, again: i === AGAIN, used, last }
+    const repeats = (q: Question) =>
+      q.topic === last || (used.has(q.topic) && !(ctx.again && isShaky(options.weight(q.itemKey))))
+    let question =
+      i === 0
+        ? warmUp(generate, level, ctx)
+        : ((i === LOOK_BACK ? lookBack(generate, level, ctx) : null) ?? generate(level, ctx))
     // Generators already avoid repeats where they can; this catches the rest.
-    for (let attempt = 0; attempt < 12 && (used.has(question.topic) || question.topic === last); attempt++) {
-      question = generate(questionLevel, { ...options, used, last })
+    for (let attempt = 0; attempt < 12 && repeats(question); attempt++) {
+      question = generate(level, ctx)
     }
     used.add(question.topic)
     last = question.topic

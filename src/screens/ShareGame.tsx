@@ -18,7 +18,7 @@ import { PLATE_MOST, checkPlates, makePicnics, type Picnic } from '../games/shar
 import { useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 import { useIdle, useSay } from '../lib/talk'
 
 type Props = {
@@ -40,7 +40,7 @@ const empty = (picnic: Picnic): number[] => picnic.friends.map(() => 0)
 const sum = (plates: readonly number[]): number => plates.reduce((a, b) => a + b, 0)
 
 export function ShareGame({ onFinish, onHome }: Props) {
-  const [round] = useState<Picnic[]>(() => makePicnics(getState().games.share.level, Math.random))
+  const [round] = useState<Picnic[]>(() => makePicnics(getState().games.share.level, Math.random, itemWeight))
   const [index, setIndex] = useState(0)
   /** How many pieces each friend has. */
   const [plates, setPlates] = useState<number[]>(() => empty(round[0]))
@@ -163,6 +163,8 @@ export function ShareGame({ onFinish, onHome }: Props) {
     if (s.firstTime) {
       markGuided(GUIDE)
       s.firstTime = false
+    } else {
+      recordItem(round[s.index].key, !s.clean)
     }
     sfx.correct()
     buzz()

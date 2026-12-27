@@ -5,10 +5,15 @@
 import { COUNTABLES, countPhrase } from '../data/emoji'
 import { pick, sample } from '../lib/random'
 import { numberChoices, range } from './numerals'
-import { freshPool, yes } from './phrases'
+import { choose } from './choose'
+import { yes } from './phrases'
 import type { GenContext, Generator, Question } from './types'
 
 type Pair = [number, number]
+
+/** 3 + 4 and 4 + 3 are one fact to know; pictures and number sentences practise the same ones. */
+const addKey = ([a, b]: Pair) => `add:${Math.min(a, b)}+${Math.max(a, b)}`
+const takeKey = ([a, b]: Pair) => `take:${a}-${b}`
 
 function addPictures(ctx: GenContext, maxTotal: number): Question {
   const minTotal = maxTotal > 5 ? 5 : 2
@@ -19,7 +24,7 @@ function addPictures(ctx: GenContext, maxTotal: number): Question {
       if (a + b >= minTotal) pairs.push([a, b])
     }
   }
-  const [a, b] = pick(ctx.rng, freshPool(pairs, topic, ctx.used, ctx.last))
+  const [a, b] = choose(ctx, pairs, topic, addKey)
   const total = a + b
   const item = pick(ctx.rng, COUNTABLES)
   const { choices, answer } = numberChoices(ctx.rng, total, 3, 1, maxTotal + 1)
@@ -37,6 +42,7 @@ function addPictures(ctx: GenContext, maxTotal: number): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} ${a} and ${b} make ${total}.`,
+    itemKey: addKey([a, b]),
     topic: topic([a, b]),
   }
 }
@@ -48,7 +54,7 @@ function takePictures(ctx: GenContext, maxTotal: number): Question {
   for (const total of range(minTotal, maxTotal)) {
     for (const gone of range(1, total - 1)) pairs.push([total, gone])
   }
-  const [total, gone] = pick(ctx.rng, freshPool(pairs, topic, ctx.used, ctx.last))
+  const [total, gone] = choose(ctx, pairs, topic, takeKey)
   const left = total - gone
   const item = pick(ctx.rng, COUNTABLES)
   const tempting = [total, gone].filter((n) => n !== left)
@@ -67,26 +73,31 @@ function takePictures(ctx: GenContext, maxTotal: number): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} ${total} take away ${gone} leaves ${left}.`,
+    itemKey: takeKey([total, gone]),
     topic: topic([total, gone]),
   }
 }
 
+type Fact = { a: number; b: number; op: '+' | '-' }
+
+const factTopic = ({ a, b, op }: Fact) => `sentence:${a}${op}${b}`
+const factKey = ({ a, b, op }: Fact) => (op === '+' ? addKey([a, b]) : takeKey([a, b]))
+
+/** Every number sentence of this kind within 10. */
+function facts(op: '+' | '-'): Fact[] {
+  return op === '+'
+    ? range(1, 9).flatMap((a) =>
+        range(1, 10 - a)
+          .filter((b) => a + b >= 4)
+          .map((b) => ({ a, b, op })),
+      )
+    : range(3, 10).flatMap((a) => range(1, a - 1).map((b) => ({ a, b, op })))
+}
+
 /** A written number sentence within 10: 4 + 3 = ? or 7 − 3 = ? */
-function sentence(ctx: GenContext, op: '+' | '-', counters: boolean): Question {
-  const topic = ([a, b]: Pair) => `sentence:${a}${op}${b}`
-  const pairs: Pair[] = []
-  if (op === '+') {
-    for (const a of range(1, 9)) {
-      for (const b of range(1, 10 - a)) {
-        if (a + b >= 4) pairs.push([a, b])
-      }
-    }
-  } else {
-    for (const a of range(3, 10)) {
-      for (const b of range(1, a - 1)) pairs.push([a, b])
-    }
-  }
-  const [a, b] = pick(ctx.rng, freshPool(pairs, topic, ctx.used, ctx.last))
+function sentence(ctx: GenContext, pool: Fact[], counters: boolean): Question {
+  const fact = choose(ctx, pool, factTopic, factKey)
+  const { a, b, op } = fact
   const result = op === '+' ? a + b : a - b
   const tempting = [a, b].filter((n) => n !== result)
   const { choices, answer } = numberChoices(ctx.rng, result, counters ? 3 : 4, 1, 10, sample(ctx.rng, tempting, 1))
@@ -116,7 +127,8 @@ function sentence(ctx: GenContext, op: '+' | '-', counters: boolean): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} ${spoken} equals ${result}.`,
-    topic: topic([a, b]),
+    itemKey: factKey(fact),
+    topic: factTopic(fact),
   }
 }
 
@@ -129,7 +141,7 @@ function addPastTen(ctx: GenContext): Question {
       if (a + b >= 11 && a + b <= 18) pairs.push([a, b])
     }
   }
-  const [a, b] = pick(ctx.rng, freshPool(pairs, topic, ctx.used, ctx.last))
+  const [a, b] = choose(ctx, pairs, topic, addKey)
   const total = a + b
   const { choices, answer } = numberChoices(ctx.rng, total, 4, 10, 20)
   return {
@@ -147,6 +159,7 @@ function addPastTen(ctx: GenContext): Question {
     choices,
     answer,
     correctSay: `${yes(ctx.rng)} ${a} plus ${b} equals ${total}.`,
+    itemKey: addKey([a, b]),
     topic: topic([a, b]),
   }
 }
@@ -162,11 +175,11 @@ export const sums: Generator = (level, ctx) => {
     case 4:
       return takePictures(ctx, 10)
     case 5:
-      return sentence(ctx, '+', true)
+      return sentence(ctx, facts('+'), true)
     case 6:
-      return sentence(ctx, '-', true)
+      return sentence(ctx, facts('-'), true)
     case 7:
-      return sentence(ctx, ctx.rng() < 0.5 ? '+' : '-', false)
+      return sentence(ctx, [...facts('+'), ...facts('-')], false)
     default:
       return addPastTen(ctx)
   }

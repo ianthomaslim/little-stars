@@ -2,6 +2,7 @@
 import { COUNTABLES, emojiName } from '../data/emoji'
 import { COLOR_IDS, SHAPE_IDS } from '../data/shapes'
 import { pick, randInt, sample, shuffle } from '../lib/random'
+import { chooseWay } from './choose'
 import { yes } from './phrases'
 import { emoji, shape, visualKey, type GenContext, type Generator, type Question, type Visual } from './types'
 
@@ -33,6 +34,9 @@ const UNITS: Record<number, number[][]> = {
     [0, 1, 0, 2],
   ],
 }
+
+/** "pattern:AAB" */
+const keyOf = (unit: number[]) => `pattern:${unit.map((i) => 'ABC'[i]).join('')}`
 
 /** True when the row can be read as something repeating every 2, 3 or 4 places. */
 export function repeats(row: readonly string[]): boolean {
@@ -79,8 +83,12 @@ function twoFeatureTokens(ctx: GenContext): Token[] {
 export const patterns: Generator = (level, ctx): Question => {
   const gapInMiddle = level === 5
   const twoFeatures = level >= 6
-  const unitLevel = gapInMiddle ? randInt(ctx.rng, 1, 4) : twoFeatures ? randInt(ctx.rng, 1, 2) : Math.max(1, level)
-  const unit = pick(ctx.rng, UNITS[Math.min(4, unitLevel)])
+  const unitLevels = gapInMiddle ? [1, 2, 3, 4] : twoFeatures ? [1, 2] : [Math.min(4, Math.max(1, level))]
+  const unit = chooseWay(
+    ctx,
+    unitLevels.flatMap((l) => UNITS[l]),
+    keyOf,
+  )
   const all = twoFeatures ? twoFeatureTokens(ctx) : tokens(ctx, 3)
   const { length, gap } = layout(ctx, unit, gapInMiddle)
   const row = Array.from({ length }, (_, i) => all[unit[i % unit.length]])
@@ -113,6 +121,7 @@ export const patterns: Generator = (level, ctx): Question => {
     choices: choices.map((t) => ({ key: visualKey(t.visual), visual: t.visual })),
     answer: choices.indexOf(right),
     correctSay: atEnd ? `${yes(ctx.rng)} ${right.name} comes next.` : `${yes(ctx.rng)} ${right.name} was missing.`,
+    itemKey: keyOf(unit),
     topic: `pattern:${unit.join('')}:${all.map((t) => t.name).join('-')}`,
   }
 }

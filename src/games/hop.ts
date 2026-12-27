@@ -3,9 +3,12 @@
  * number in a pattern: counting on in twos, back in ones, on in tens.
  * This file decides the pattern and what the pads say; the screen does the hopping.
  */
-import { pick, randInt, shuffle, type Rng } from '../lib/random'
+import { chooseRound, evenly, isShaky, type Weigh } from '../lib/adapt'
+import { pick, pickWeighted, randInt, shuffle, type Rng } from '../lib/random'
 
 export type Crossing = {
+  /** The kind of counting, so that it comes back while it is shaky. */
+  key: string
   /** Shown on screen: "Count on in twos from 4". */
   text: string
   /** Spoken at the start. */
@@ -49,7 +52,7 @@ function decoys(from: number, step: number, rng: Rng): number[] {
   return chosen
 }
 
-export function makeCrossing(start: number, step: number, rng: Rng): Crossing {
+export function makeCrossing(start: number, step: number, rng: Rng, key = `hop:${step}`): Crossing {
   const size = Math.abs(step)
   const rule = `Count ${step > 0 ? 'on' : 'back'} in ${WORDS[size] ?? `${size}s`}`
   const rows: number[][] = []
@@ -64,6 +67,7 @@ export function makeCrossing(start: number, step: number, rng: Rng): Crossing {
     path.push(right)
   }
   return {
+    key,
     text: `${rule} from ${start}`,
     say: `Help the frog across the pond. ${rule} from ${start}.`,
     rule,
@@ -76,40 +80,43 @@ export function makeCrossing(start: number, step: number, rng: Rng): Crossing {
   }
 }
 
-/** Where a crossing at this level starts and how it counts. */
-function pattern(level: number, rng: Rng): { start: number; step: number } {
-  switch (level) {
-    case 1:
-      return { start: randInt(rng, 1, 15), step: 1 }
-    case 2:
-      return { start: randInt(rng, 8, 20), step: -1 }
-    case 3:
-      return { start: 2 * randInt(rng, 0, 5), step: 2 }
-    case 4:
-      return { start: 10 * randInt(rng, 0, 5), step: 10 }
-    case 5:
-      return { start: 5 * randInt(rng, 0, 15), step: 5 }
-    case 6:
-      // Always past a ten: 37, 38, 39, 40, 41.
-      return { start: 10 * randInt(rng, 2, 8) + randInt(rng, 6, 9), step: 1 }
-    case 7:
-      return rng() < 0.5 ? { start: 2 * randInt(rng, 6, 15), step: -2 } : { start: 10 * randInt(rng, 6, 10), step: -10 }
-    default:
-      return { start: 10 * randInt(rng, 0, 4) + randInt(rng, 1, 9), step: 10 }
-  }
-}
+type Counting = { key: string; step: number; from: (rng: Rng) => number }
 
-/** The ponds of one round at this level, each starting somewhere different. */
-export function makeHopRound(level: number, rng: Rng, count = CROSSINGS): Crossing[] {
+const kind = (step: number, from: (rng: Rng) => number, key = `hop:${step}`): Counting => ({ key, step, from })
+
+/** The kinds of counting each level asks for, and where they may start. */
+const COUNTING: Counting[][] = [
+  [kind(1, (rng) => randInt(rng, 1, 15))],
+  [kind(-1, (rng) => randInt(rng, 8, 20))],
+  [kind(2, (rng) => 2 * randInt(rng, 0, 5))],
+  [kind(10, (rng) => 10 * randInt(rng, 0, 5))],
+  [kind(5, (rng) => 5 * randInt(rng, 0, 15))],
+  // Always past a ten: 37, 38, 39, 40, 41.
+  [kind(1, (rng) => 10 * randInt(rng, 2, 8) + randInt(rng, 6, 9), 'hop:past-ten')],
+  [kind(-2, (rng) => 2 * randInt(rng, 6, 15)), kind(-10, (rng) => 10 * randInt(rng, 6, 10))],
+  [kind(10, (rng) => 10 * randInt(rng, 0, 4) + randInt(rng, 1, 9), 'hop:tens-from-any')],
+]
+
+/**
+ * The ponds of one round at this level, each starting somewhere different.
+ * When a kind of counting from an earlier level is still shaky, the middle
+ * pond goes back to it.
+ */
+export function makeHopRound(level: number, rng: Rng, weigh: Weigh = evenly, count = CROSSINGS): Crossing[] {
+  const at = Math.min(Math.max(level, 1), COUNTING.length) - 1
+  const weight = (c: Counting) => weigh(c.key)
+  const kinds = chooseRound(rng, COUNTING[at], weight, count, { again: true })
+  const back = COUNTING.slice(0, at)
+    .flat()
+    .filter((c) => isShaky(weight(c)))
+  if (back.length > 0) kinds[Math.floor(count / 2)] = pickWeighted(rng, back, weight)
   const round: Crossing[] = []
-  for (let tries = 0; round.length < count && tries < 200; tries++) {
-    const { start, step } = pattern(level, rng)
-    if (round.some((c) => c.start === start && c.step === step)) continue
-    round.push(makeCrossing(start, step, rng))
-  }
-  while (round.length < count) {
-    const { start, step } = pattern(level, rng)
-    round.push(makeCrossing(start, step, rng))
+  for (const { key, step, from } of kinds) {
+    let start = from(rng)
+    for (let tries = 0; tries < 60 && round.some((c) => c.start === start && c.step === step); tries++) {
+      start = from(rng)
+    }
+    round.push(makeCrossing(start, step, rng, key))
   }
   return round
 }

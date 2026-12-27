@@ -6,11 +6,14 @@
  * This file sets the prices and fills the purse; the screen is the shop.
  */
 import { emojiName, type EmojiId } from '../data/emoji'
-import { sample, shuffle, type Rng } from '../lib/random'
+import { chooseRound, evenly, isShaky, type Weigh } from '../lib/adapt'
+import { sample, type Rng } from '../lib/random'
 
 export type Coin = 1 | 5 | 10 | 20 | 50
 
 export type Sale = {
+  /** Tracks the price, so that it comes back while it is shaky. */
+  key: string
   item: EmojiId
   price: number
   /** The coins in her purse, biggest first: enough to pay, and some to spare. */
@@ -101,11 +104,14 @@ function fillPurse(best: Coin[], coins: readonly Coin[]): Coin[] {
   return purse
 }
 
+const priceKey = (price: number) => `pay:${price}`
+
 export function makeSale(item: EmojiId, price: number, level: number): Sale {
   const { coins, countAloud } = shopLevel(level)
   const best = fewestCoins(price, coins)
   const name = emojiName(item)
   return {
+    key: priceKey(price),
     item,
     price,
     purse: fillPurse(best, coins),
@@ -116,11 +122,16 @@ export function makeSale(item: EmojiId, price: number, level: number): Sale {
   }
 }
 
-/** What is for sale in one round at this level: different things at different prices. */
-export function makeSales(level: number, rng: Rng, count = SALES): Sale[] {
+/**
+ * What is for sale in one round at this level: different things at different
+ * prices. A price from an earlier level that is still shaky can come back.
+ */
+export function makeSales(level: number, rng: Rng, weigh: Weigh = evenly, count = SALES): Sale[] {
   const { prices } = shopLevel(level)
-  const chosen = sample(rng, prices, count)
-  while (chosen.length < count) chosen.push(...shuffle(rng, prices).slice(0, count - chosen.length))
+  const weight = (price: number) => weigh(priceKey(price))
+  const earlier = new Set(range(1, level - 1).flatMap((l) => shopLevel(l).prices))
+  const back = [...earlier].filter((price) => !prices.includes(price) && isShaky(weight(price)))
+  const chosen = chooseRound(rng, [...prices, ...back], weight, count)
   const items = sample(rng, ITEMS, count)
   return chosen.map((price, i) => makeSale(items[i], price, level))
 }
