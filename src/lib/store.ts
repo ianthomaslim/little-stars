@@ -146,6 +146,14 @@ export function getState(): Save {
   return state
 }
 
+/** Who the app is made for. Another name can be typed in the grown-ups' area. */
+export const PLAYER_NAME = 'Kelly'
+
+/** The name said in greetings and traced in Trace & Write: the one typed in, or else the one the app is made for. */
+export function playerName(save: Save): string {
+  return save.profile.name.trim() || PLAYER_NAME
+}
+
 export function setState(update: (s: Save) => Save): void {
   state = update(state)
   persist()

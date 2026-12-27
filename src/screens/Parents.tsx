@@ -7,7 +7,16 @@ import { STICKERS } from '../data/stickers'
 import { needsPractice } from '../lib/practice'
 import { goHome } from '../lib/router'
 import { speak, speechSupported, useVoiceNames } from '../lib/speech'
-import { resetProgress, setLevel, setName, setSetting, useStore, type VoiceLang } from '../lib/store'
+import {
+  PLAYER_NAME,
+  playerName,
+  resetProgress,
+  setLevel,
+  setName,
+  setSetting,
+  useStore,
+  type VoiceLang,
+} from '../lib/store'
 
 const ACCENTS: { id: VoiceLang; label: string }[] = [
   { id: 'en-GB', label: 'British' },
@@ -22,6 +31,7 @@ export function Parents() {
   const [unlocked, setUnlocked] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const name = useStore((s) => s.profile.name)
+  const said = useStore(playerName)
   const settings = useStore((s) => s.settings)
   const games = useStore((s) => s.games)
   const items = useStore((s) => s.items)
@@ -39,7 +49,7 @@ export function Parents() {
 
   const practice = needsPractice(items)
   const played = GAME_IDS.reduce((sum, id) => sum + games[id].rounds, 0)
-  const testVoice = () => void speak(`Hello${name ? ` ${name}` : ''}! Can you find the letter B?`)
+  const testVoice = () => void speak(`Hello ${said}! Can you find the letter B?`)
 
   return (
     <div className="screen parents">
@@ -58,7 +68,7 @@ export function Parents() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Mia"
+              placeholder={PLAYER_NAME}
               maxLength={20}
               autoComplete="off"
               autoCapitalize="words"
@@ -66,8 +76,8 @@ export function Parents() {
             />
           </label>
           <p className="hint">
-            Used in greetings, and in Trace &amp; Write so they can practise writing their own name. It stays on this
-            device.
+            Used in greetings, and in Trace &amp; Write so they can practise writing their own name. Leave it empty for{' '}
+            {PLAYER_NAME}; a name typed here stays on this device.
           </p>
         </section>
 

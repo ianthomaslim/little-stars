@@ -6,7 +6,7 @@ import { useLater } from '../lib/hooks'
 import { sfx } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { sharePicture } from '../paint/ink'
-import { getState, type RoundReward } from '../lib/store'
+import { getState, playerName, type RoundReward } from '../lib/store'
 import { Confetti } from './Confetti'
 import { Icon, Star } from './Icon'
 import { Mascot } from './Mascot'
@@ -35,9 +35,9 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
   useEffect(() => {
     if (reward.earned) {
       sfx.win()
-      const name = getState().profile.name
+      const name = playerName(getState())
       const sticker = reward.sticker ? ` You won a sticker: ${withArticle(emojiName(reward.sticker))}!` : ''
-      void speak(`${cheer(Math.random)}${name ? ` Well done, ${name}!` : ''}${sticker}`)
+      void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}`)
     } else {
       // No cheering for a round of guesses: only what will win the sticker next time.
       sfx.tap()

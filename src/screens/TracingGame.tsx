@@ -14,6 +14,7 @@ import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import {
   getState,
+  playerName,
   recordTraced,
   setTracingPosition,
   useStore,
@@ -59,7 +60,7 @@ const SEQUENCES: Record<TracingSequence, string[]> = { numbers: NUMBER_IDS, uppe
 /** Chooses what to trace, carrying on through numbers and letters from where she stopped. */
 function pickSet(set: SetId): string[] {
   const state = getState()
-  if (set === 'name') return nameGlyphs(state.profile.name)
+  if (set === 'name') return nameGlyphs(playerName(state))
   if (set === 'lines') {
     // Favour the shapes she has traced least.
     const traced = state.tracing.traced
@@ -73,7 +74,7 @@ function pickSet(set: SetId): string[] {
 }
 
 export function TracingGame({ onFinish, onHome }: Props) {
-  const name = useStore((s) => s.profile.name)
+  const name = useStore(playerName)
   const [ids, setIds] = useState<string[] | null>(null)
   const [index, setIndex] = useState(0)
   /** Goes up each time "show me" is tapped, to bring the guiding hand back. */

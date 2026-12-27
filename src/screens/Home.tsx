@@ -8,10 +8,10 @@ import { STICKERS } from '../data/stickers'
 import { go } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { useStore } from '../lib/store'
+import { playerName, useStore } from '../lib/store'
 
 export function Home() {
-  const name = useStore((s) => s.profile.name)
+  const name = useStore(playerName)
   const stars = useStore((s) => s.stars)
   const stickers = useStore((s) => s.stickers)
   const games = useStore((s) => s.games)
@@ -27,7 +27,7 @@ export function Home() {
     <div className="screen home">
       <header className="home-header">
         <Mascot className="home-mascot" />
-        <h1 className="home-hello">{name ? `Hi, ${name}!` : 'Hi there!'}</h1>
+        <h1 className="home-hello">{`Hi, ${name}!`}</h1>
         <div className="home-stars" role="img" aria-label={`${stars} stars`}>
           <Star />
           <span>{stars}</span>

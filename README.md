@@ -148,7 +148,7 @@ src/
 scripts/        fetch the pictures, draw the app icon
 ```
 
-To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
+The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
 
 ## Good to know
 

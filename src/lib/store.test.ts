@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GAME_IDS, MAX_LEVEL, START_LEVEL } from '../data/games'
-import { defaultSave, finishRound, getState, normalise } from './store'
+import { PLAYER_NAME, defaultSave, finishRound, getState, normalise, playerName } from './store'
 
 describe('saved progress', () => {
   it('starts every game on its starting level, within its levels', () => {
@@ -78,5 +78,13 @@ describe('the end of a round', () => {
     expect(getState().stickers).toEqual(before.stickers)
     expect(getState().stars).toBe(before.stars)
     expect(getState().games.numbers.rounds).toBe(before.games.numbers.rounds + 1)
+  })
+})
+
+describe("the player's name", () => {
+  it('is the one the app is made for until another is typed in', () => {
+    expect(playerName(defaultSave())).toBe(PLAYER_NAME)
+    expect(playerName(normalise({ v: 2, profile: { name: '   ' } }))).toBe(PLAYER_NAME)
+    expect(playerName(normalise({ v: 2, profile: { name: 'Mia' } }))).toBe('Mia')
   })
 })

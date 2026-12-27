@@ -3,7 +3,7 @@ import { goHome, resetToHome, useRoute } from './lib/router'
 import { startSession } from './lib/session'
 import { sfx, unlockAudio } from './lib/sfx'
 import { speak } from './lib/speech'
-import { getState } from './lib/store'
+import { getState, playerName } from './lib/store'
 import { Break } from './screens/Break'
 import { Home } from './screens/Home'
 import { Parents } from './screens/Parents'
@@ -21,8 +21,7 @@ export default function App() {
       // This tap is what allows sound: speak from inside it so phones let the voice through.
       unlockAudio()
       sfx.tap()
-      const name = getState().profile.name
-      void speak(name ? `Hello ${name}! What shall we play?` : 'Hello! What shall we play?')
+      void speak(`Hello ${playerName(getState())}! What shall we play?`)
       startSession()
       resetToHome()
       setStarted(true)

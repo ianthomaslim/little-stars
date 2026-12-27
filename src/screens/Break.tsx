@@ -4,14 +4,13 @@ import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { ParentGate } from '../components/ParentGate'
 import { speak } from '../lib/speech'
-import { getState } from '../lib/store'
+import { getState, playerName } from '../lib/store'
 
 export function Break({ onResume }: { onResume: () => void }) {
   const [gate, setGate] = useState(false)
 
   useEffect(() => {
-    const name = getState().profile.name
-    void speak(`Time for a break${name ? `, ${name}` : ''}! Twinkle is having a rest. See you soon!`)
+    void speak(`Time for a break, ${playerName(getState())}! Twinkle is having a rest. See you soon!`)
   }, [])
 
   return (
