@@ -21,7 +21,7 @@ const server = await createServer({
 })
 const load = (path) => server.ssrLoadModule(path)
 const { said } = await load('/src/said/rounds.ts')
-const { clausesOf, pieceName } = await load('/src/lib/pieces.ts')
+const { aloud, clausesOf, pieceName } = await load('/src/lib/pieces.ts')
 const { EMOJI_IDS, emojiName, emojiPlural } = await load('/src/data/emoji.ts')
 const { PAGES } = await load('/src/paint/pages.ts')
 const { PLACES } = await load('/src/data/places.ts')
@@ -78,7 +78,7 @@ function atomsOf(clauseWords) {
 const clauses = new Map()
 const sentences = new Map()
 for (const [text, times] of texts) {
-  for (const sentence of text.match(/[^.!?]+[.!?]*/g) ?? []) {
+  for (const sentence of aloud(text).match(/[^.!?]+[.!?]*/g) ?? []) {
     if (!/[a-z0-9]/i.test(sentence)) continue
     const keys = clausesOf(sentence.trim()).map(({ words, end }) => {
       const key = `${pieceName(words)}|${end}`

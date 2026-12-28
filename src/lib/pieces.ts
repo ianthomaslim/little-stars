@@ -14,10 +14,18 @@ export type Clause = { words: string[]; end: End; /** Quiet after it, in millise
 const REST = { ',': 130, ';': 200, ':': 230, '.': 330, '!': 330, '?': 380 } as const
 const DIGITS = new Map(NUMBER_WORDS.map((word, n) => [word, String(n)]))
 
+/** Times are written in numbers and said in words: "8:25" is "8 25", "8:05" is "8 oh 5" and "8:00" is "8 o'clock". */
+export const aloud = (text: string): string =>
+  text.replace(/\b(\d{1,2}):(\d)(\d)\b/g, (_, hour: string, ten: string, one: string) =>
+    ten + one === '00' ? `${hour} o'clock` : `${hour} ${ten === '0' ? 'oh ' : ten}${one}`,
+  )
+
 /** "Yes! Three red apples, please." → [Yes!] [3 red apples,] [please.] */
 export function clausesOf(text: string): Clause[] {
   const out: Clause[] = []
-  for (const [, words, marks] of text.replace(/[“”"]/g, '').matchAll(/([^,;:.!?]+)([,;:.!?]*)/g)) {
+  for (const [, words, marks] of aloud(text)
+    .replace(/[“”"]/g, '')
+    .matchAll(/([^,;:.!?]+)([,;:.!?]*)/g)) {
     const list = words.split(/\s+/).filter((word) => /[\p{L}\d]/u.test(word))
     if (list.length === 0) continue
     const mark = (marks.match(/[!?.]/)?.[0] ?? marks[0] ?? '.') as keyof typeof REST

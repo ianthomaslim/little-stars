@@ -5,9 +5,8 @@ import { GAMES, GAME_IDS } from '../data/games'
 import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
 import { PLACES, PLACE_IDS } from '../data/places'
 import { STICKERS } from '../data/stickers'
-import { makeClockRound, timeWords, wrongTimeSay } from '../games/clock'
 import { makeDotRound } from '../games/dots'
-import { crossedSay, makeHopRound, splashHint } from '../games/hop'
+import { crossedSay, makeHopRound, splashHint, togetherSay } from '../games/hop'
 import { buildDeck, MEMORY_SAY } from '../games/memory'
 import { namesOf } from '../games/names'
 import { FOODS, foodName, WISHES } from '../games/party'
@@ -18,8 +17,17 @@ import { makeWordRound, spelledSay } from '../games/words'
 import { pick, seededRng, shuffle, type Rng } from '../lib/random'
 import { PLAYER_NAME } from '../lib/store'
 import { PAGES } from '../paint/pages'
-import { makeTask, PAINT_LEVELS, pagesFor, stepSay, wrongSay as wrongPart } from '../paint/task'
+import {
+  makeTask,
+  PAINT_LEVELS,
+  pagesFor,
+  stepSay,
+  togetherSay as together,
+  wrongSay as wrongPart,
+} from '../paint/task'
 import { GLYPHS } from '../tracing/glyphs'
+import { LITTLE_WORDS, PICTURE_WORDS } from '../tracing/words'
+import { ANSWERS } from './answers'
 
 const upTo = (n: number) => Array.from({ length: n + 1 }, (_, i) => i)
 const levelsOf = (game: keyof typeof GAMES) => GAMES[game].levels.map((_, i) => i + 1)
@@ -38,6 +46,7 @@ const ALWAYS = [
   'Small letters',
   'Chinese',
   'Your name',
+  'Words',
   'Put your finger on the green dot. Then follow the line.',
   'Once more.',
   'None',
@@ -75,6 +84,7 @@ const ALWAYS = [
   'The tray is empty.',
   'This piece goes here.',
   'Look at its shape. Where does it fit?',
+  'Look at the little picture. Where does it go?',
   "Let's do it together. One for each friend in turn: tap the friend the hand shows.",
   'Tap one on a plate to take it back.',
   'That plate is full.',
@@ -83,7 +93,6 @@ const ALWAYS = [
   "It's party time! What shall we eat? Put every friend on the graph.",
   'Party time! Here come the friends. What would they like to eat?',
   'So it is for everybody! Enjoy the party!',
-  "Let's set it together. The short hand shows the hour.",
   'Peekaboo! Listen to the story.',
   'Now find the card that goes with it.',
   'Find the card that goes with this one.',
@@ -135,9 +144,12 @@ export function screens(seeds: number, from = 1): string[] {
       `Let's colour the ${page.name}.`,
       `Let's paint the ${page.name}.`,
       `You painted the ${page.name}!`,
-      `Make the ${page.name}.`,
+      `Let's make the ${page.name}. Look at the little picture.`,
+      `Let's make the ${page.name}. Put each piece in its place.`,
       `You made the ${page.name}!`,
     )
+  for (const { word } of [...PICTURE_WORDS, ...LITTLE_WORDS])
+    add(`Let's write this word: ${word}.`, `You wrote the word ${word}!`)
   for (const glyph of Object.values(GLYPHS)) if (glyph.set !== 'hanzi') add(`Trace ${glyph.name}.`)
   for (const food of Object.keys(FOODS) as (keyof typeof FOODS)[]) {
     const name = foodName(food)
@@ -176,7 +188,7 @@ export function screens(seeds: number, from = 1): string[] {
       }
     for (const level of levelsOf('hop'))
       for (const crossing of makeHopRound(level, rng)) {
-        add(crossedSay(crossing, rng))
+        add(crossedSay(crossing, rng), togetherSay(crossing))
         crossing.path.forEach((n, i) => {
           add(`${crossing.rule}. What comes after ${n}?`)
           if (i > 0)
@@ -186,18 +198,8 @@ export function screens(seeds: number, from = 1): string[] {
             )
         })
       }
-    for (const level of levelsOf('clock'))
-      for (const task of makeClockRound(level, rng)) {
-        add(
-          `${timeWords(task.target)}. Now tap the green button.`,
-          `Tap the arrow the hand shows, up to ${timeWords(task.target)}.`,
-        )
-        for (let t = 0; t < 12; t++) {
-          const time = (task.target + t * task.step) % 720
-          add(`${timeWords(time)}.`)
-          if (time !== task.target) add(wrongTimeSay(task, time))
-        }
-      }
+    for (const [game, answers] of Object.entries(ANSWERS))
+      for (const level of levelsOf(game as keyof typeof ANSWERS)) add(...answers(level, rng))
     for (const level of levelsOf('memory'))
       for (const card of buildDeck(level, rng)) add(`${card.say}. Now find the card that goes with it.`)
     for (const a of upTo(10)) add(`${a} and ${Math.floor(rng() * 11)} make ${a + Math.floor(rng() * 11)}. Not ten.`)
@@ -220,7 +222,7 @@ export function screens(seeds: number, from = 1): string[] {
       task.steps.forEach((_, i) => {
         add(stepSay(task, i))
         task.page.regions.forEach((__, region) => {
-          if (rng() < 0.3) add(wrongPart(task, region, i))
+          if (rng() < 0.3) add(wrongPart(task, region, i), together(task, region))
         })
       })
     }

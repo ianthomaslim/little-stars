@@ -16,6 +16,12 @@ describe('finding a sentence among the recordings', () => {
     ])
   })
 
+  it('says a time as it is read out', () => {
+    const words = (text: string) => clausesOf(text).map((clause) => clause.words.join(' '))
+    expect(words('Music is at 8:25. Set the clock to 8:05.')).toEqual(['Music is at 8 25', 'Set the clock to 8 oh 5'])
+    expect(words("That says 12:00. Let's see: 3, 4.")).toEqual(["That says 12 o'clock", "Let's see", '3', '4'])
+  })
+
   it('says it whole if it can, and otherwise in as few pieces as there are', () => {
     const have = (...ids: string[]) => {
       const all = new Set(ids)

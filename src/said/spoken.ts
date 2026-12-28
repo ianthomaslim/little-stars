@@ -57,6 +57,12 @@ export const NOT_SPOKEN = new Set([
   'game',
   'pinyin',
   'means',
+  'guide',
+  'make',
+  'as',
+  'customer',
+  'pair',
+  'with',
 ])
 
 type Maker = { game: GameId; levels: number; make: (level: number, rng: Rng) => unknown }
