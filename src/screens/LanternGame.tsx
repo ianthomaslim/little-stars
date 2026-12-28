@@ -68,7 +68,7 @@ function LanternBody({ character, tint, lit }: { character: Chinese; tint: strin
         <ellipse cx={50} cy={101} rx={lit ? 20 : 13} ry={lit ? 11 : 7} fill="#FFF3B0" />
         <ellipse cx={50} cy={101} rx={lit ? 11 : 6} ry={lit ? 7 : 4} fill="#FF9F1C" />
       </svg>
-      <b className="lantern-word kai">{character.hanzi}</b>
+      <b className={`lantern-word kai of-${character.hanzi.length}`}>{character.hanzi}</b>
     </>
   )
 }

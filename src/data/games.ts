@@ -321,6 +321,13 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Family and things: mum, dad, book, ball...',
       'Any of these, with six to choose from',
       'Two words together: three cats, a red flower',
+      'My body: eyes, nose, hand...',
+      'Eating and drinking: noodles, soup, water, grapes...',
+      'At school: teacher, chair, pencil, scissors...',
+      'Things we do: run, swim, sleep, sing...',
+      'Where it is: inside, on top, underneath, beside',
+      'Short sentences: the cat is inside (猫在里面)',
+      'Short sentences: the cat eats fish (猫吃鱼)',
     ],
   },
   lanterns: {
@@ -331,7 +338,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#3D4AA8',
     shade: '#28327A',
     skill:
-      'Her first forty Chinese characters: hear the word, and tap the lantern that carries its character. Each new character is shown with a picture first.',
+      'Her first sixty-five Chinese characters: hear the word, and tap the lantern that carries its character. Each new character is shown with a picture first.',
     start: 1,
     levels: [
       '一 二 三 四 五 (1 to 5)',
@@ -343,6 +350,13 @@ export const GAMES: Record<GameId, GameInfo> = {
       '爸 妈 花 车 书 (dad, mum, flower, car, book)',
       '红 黄 蓝 绿 白 (red, yellow, blue, green, white)',
       'All forty, with ones that look alike side by side',
+      '目 耳 牙 脚 心 (eye, ear, tooth, foot, heart)',
+      '天 地 田 草 石 (sky, ground, field, grass, stone)',
+      '门 灯 笔 伞 果 (door, light, pen, umbrella, fruit)',
+      '左 中 右 多 少 (left, middle, right, many, few)',
+      '吃 喝 看 走 飞 (eat, drink, look, walk, fly)',
+      'All sixty-five, with ones that look alike side by side',
+      'Words of two characters: 火车 train, 水果 fruit',
     ],
   },
   dragon: {
@@ -353,7 +367,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#C07A00',
     shade: '#8F5A00',
     skill:
-      'Reading the same forty characters without hearing them: which picture does this one mean? Later two together, such as 大鱼, a big fish.',
+      'Reading the same characters without hearing them: which picture does this one mean? Later two together, such as 大鱼, a big fish, and 火车, a train.',
     start: 1,
     levels: [
       '一 二 三 四 五 (1 to 5)',
@@ -366,6 +380,13 @@ export const GAMES: Record<GameId, GameInfo> = {
       '红 黄 蓝 绿 白 (red, yellow, blue, green, white)',
       'Any of the forty',
       'Two characters together: 大鱼 big fish, 红花 red flower',
+      '目 耳 牙 脚 心 (eye, ear, tooth, foot, heart)',
+      '天 地 田 草 石 (sky, ground, field, grass, stone)',
+      '门 灯 笔 伞 果 (door, light, pen, umbrella, fruit)',
+      '左 中 右 多 少 (left, middle, right, many, few)',
+      '吃 喝 看 走 飞 (eat, drink, look, walk, fly)',
+      'Any of the sixty-five',
+      'Words of two characters: 火车 train, 水果 fruit',
     ],
   },
   angklung: {

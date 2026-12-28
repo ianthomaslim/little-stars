@@ -6320,6 +6320,11 @@ p {
   color: #6b1d12;
 }
 
+.lantern-word.of-2 {
+  font-size: calc(var(--f) * 0.37);
+  white-space: nowrap;
+}
+
 .lantern.no {
   animation: shake 0.4s;
 }
