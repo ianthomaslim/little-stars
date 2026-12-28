@@ -753,7 +753,8 @@ p {
   fill: var(--ink);
 }
 
-.board-word .lit {
+.board-word .lit,
+.piece-text .lit {
   fill: #d9480f;
 }
 

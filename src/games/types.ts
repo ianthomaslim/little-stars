@@ -2,6 +2,7 @@
 import type { EmojiId } from '../data/emoji'
 import type { AnyShape, ColorId } from '../data/shapes'
 import type { Weigh } from '../lib/adapt'
+import type { Line } from '../lib/clips'
 import type { Rng } from '../lib/random'
 
 /** Something to draw: a letter or number, a picture, a coloured shape, or several of one thing. */
@@ -31,8 +32,11 @@ export type Part = {
   flip?: boolean
   /** Only an outline: the place where something goes. */
   dashed?: boolean
-  /** With the shape 'text': what is written, as high as its box. */
+  /** With the shape 'text': what is written, as high as its box. The letters from `mark[0]` up to `mark[1]` are lit up. */
   text?: string
+  mark?: [number, number]
+  /** With the shape 'picture': which one. */
+  picture?: EmojiId
 }
 
 /** 'bar' is a rectangle with sharp corners and 'pill' one with round ends; 'corner' is a triangle that is half a square. */
@@ -48,6 +52,7 @@ export type PartShape =
   | 'bar'
   | 'pill'
   | 'text'
+  | 'picture'
 
 /** What sits above the choices. */
 export type Stimulus =
@@ -94,6 +99,8 @@ export type Stimulus =
   | { kind: 'bar'; n: number; change: number }
   /** A picture made of shapes. Those in `count` can be counted; when `lit`, the others step back. */
   | { kind: 'picture'; width: number; height: number; parts: Part[]; count: number[]; lit?: boolean }
+  /** A picture with its name under it, a letter in each box, one of them missing. */
+  | { kind: 'spelled'; picture: EmojiId; letters: string[]; gap: number }
   /** A word to read. The letters from `mark[0]` up to `mark[1]` are lit up. */
   | { kind: 'word'; text: string; mark?: [number, number] }
 
@@ -159,6 +166,8 @@ export type Question = {
    * thing with something to see under it. When there is one, the coach counts what is in this one.
    */
   aid?: Stimulus
+  /** Recordings to hear after the words: the sounds of a word one by one, after the hint and before the answer is shown. */
+  sounds?: Line
   choices: Choice[]
   /** Index of the right choice. */
   answer: number

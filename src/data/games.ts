@@ -252,7 +252,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#FF6B6B',
     shade: '#D94848',
-    skill: 'Knowing the alphabet: letter names, capital and small letters, and first sounds in words.',
+    skill:
+      'Knowing the alphabet: letter names, capital and small letters, the order of the alphabet, the letters in short words, and rhymes.',
     start: 2,
     levels: [
       'Match a capital letter to the same letter',
@@ -263,6 +264,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Match a capital letter to its small letter',
       'Find the picture that starts with a letter',
       'See a picture and find the letter it starts with',
+      'Which letter comes next in the alphabet?',
+      'Find the last letter of a short word',
+      'Find the letter in the middle of a word (c_t)',
+      'Which picture rhymes with cat?',
     ],
   },
   ispy: {

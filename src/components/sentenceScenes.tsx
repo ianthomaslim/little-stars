@@ -4,6 +4,7 @@
  * for a number that is written as a word.
  */
 import type { ReactNode } from 'react'
+import { emojiUrl } from '../data/emoji'
 import { COLORS } from '../data/shapes'
 import { blocksOf } from '../games/blocks'
 import type { Counters, Stimulus, Under } from '../games/types'
@@ -310,6 +311,39 @@ export function wordScene({ text, mark = [0, 0] }: Extract<Stimulus, { kind: 'wo
         <tspan className="lit">{text.slice(from, to)}</tspan>
         {text.slice(to)}
       </text>
+    ),
+  }
+}
+
+/** A picture, and its name in boxes under it. The missing letter goes in the box with the question mark. */
+export function spelledScene(s: Extract<Stimulus, { kind: 'spelled' }>, solved: boolean): Scene {
+  const box = 62
+  const step = box + 8
+  const width = Math.max(300, s.letters.length * step + 12)
+  const left = (width - s.letters.length * step + 8) / 2
+  const top = 166
+  return {
+    width,
+    height: top + box + 10,
+    things: [],
+    back: (
+      <g className="board-row">
+        <image href={emojiUrl(s.picture)} x={width / 2 - 76} y={4} width={152} height={152} />
+        {s.letters.map((letter, i) => (
+          <g key={i} className={i === s.gap ? `board-answer ${solved ? 'solved' : ''}` : 'board-box'}>
+            <rect x={left + i * step} y={top} width={box} height={box} rx={14} />
+            <text
+              x={left + i * step + box / 2}
+              y={top + box / 2}
+              fontSize={42}
+              textAnchor="middle"
+              dominantBaseline="central"
+            >
+              {i === s.gap && !solved ? '?' : letter}
+            </text>
+          </g>
+        ))}
+      </g>
     ),
   }
 }

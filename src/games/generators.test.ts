@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { EMOJI_IDS, emojiName } from '../data/emoji'
+import { EMOJI_IDS, emojiName, type EmojiId } from '../data/emoji'
 import { GAMES, QUIZ_GAME_IDS, ROUND_LENGTH } from '../data/games'
 import { LETTER_PICTURES, numberWord } from '../data/letters'
 import { JOINED, PICTURE, SHAPE_PICTURES, SHAPE_THINGS, countedAs } from '../data/shapeThings'
+import { BY_LETTERS, soundAlike } from '../data/sounds'
 import { evenly } from '../lib/adapt'
+import { hasClip } from '../lib/clips'
 import { seededRng } from '../lib/random'
 import { countOf, sceneFor } from '../components/scenes'
 import { GENERATORS, makeRound } from './index'
 import { buildDeck } from './memory'
+import { RHYMES, nearlyRhyme } from './moreletters'
 import { repeats } from './patterns'
 import { visualKey, type Question, type Visual } from './types'
 
@@ -720,6 +723,60 @@ describe('patterns', () => {
           expect(repeats(items.map((v) => visualKey(v ?? c.visual)))).toBe(false)
         })
       }
+    }
+  })
+})
+
+describe('letters at work', () => {
+  it('asks for the next letter, and shows more of the alphabet when she needs help', () => {
+    for (const q of rounds('letters', 9)) {
+      const right = q.choices[q.answer].key
+      for (const row of [q.stimulus, q.aid]) {
+        if (row?.kind !== 'sequence') throw new Error('expected a row')
+        const letters = row.items.map((v) => (v?.kind === 'glyph' ? v.text : right)).join('')
+        expect('abcdefghijklmnopqrstuvwxyz').toContain(letters)
+      }
+    }
+  })
+
+  it('has short words with every sound recorded, and one letter that fits', () => {
+    for (const level of [10, 11]) {
+      for (const q of rounds('letters', level)) {
+        const word = level === 10 ? q.aid : q.stimulus
+        if (word?.kind !== 'spelled') throw new Error('expected a word')
+        const name = emojiName(word.picture)
+        expect(word.letters.join('')).toBe(name)
+        expect(q.choices[q.answer].key).toBe(name[word.gap])
+        for (const part of q.sounds ?? []) if (typeof part === 'string') expect(hasClip(part), part).toBe(true)
+        expect(q.sounds?.length).toBeGreaterThan(4)
+        if (level === 10) {
+          expect(word.gap).toBe(name.length - 1)
+          // No other letter could be heard at the end.
+          const sound = (l: string) => BY_LETTERS[l]?.sound ?? l
+          q.choices.forEach(
+            (c, i) => i !== q.answer && expect(soundAlike(sound(c.key), sound(name.at(-1)!))).toBe(false),
+          )
+        } else {
+          expect('aeiou').toContain(name[word.gap])
+          expect([...name].filter((l) => 'aeiou'.includes(l))).toHaveLength(1)
+        }
+      }
+    }
+  })
+
+  it('has one picture that rhymes, and none that nearly does', () => {
+    const endOf = (id: string) => RHYMES.find((f) => (f.words as string[]).includes(id))!.end
+    for (const { end, words } of RHYMES) for (const id of words) expect(emojiName(id).endsWith(end), id).toBe(true)
+    for (const q of rounds('letters', 12)) {
+      if (q.stimulus.kind !== 'visual' || q.stimulus.visual.kind !== 'emoji') throw new Error('expected a picture')
+      const end = endOf(q.stimulus.visual.id)
+      expect(q.choices.map((c) => c.key)).not.toContain(q.stimulus.visual.id)
+      q.choices.forEach((c, i) => {
+        expect(endOf(c.key) === end).toBe(i === q.answer)
+        if (i !== q.answer) expect(nearlyRhyme(endOf(c.key), end)).toBe(false)
+        // Every name is said, so nothing hangs on what a picture is called.
+        expect(q.say).toContain(emojiName(c.key as EmojiId))
+      })
     }
   })
 })

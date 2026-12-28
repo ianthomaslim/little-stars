@@ -13,6 +13,7 @@ import {
   familyScene,
   hundredScene,
   sentenceScene,
+  spelledScene,
   tensThings,
   wordScene,
 } from './sentenceScenes'
@@ -313,6 +314,8 @@ export function sceneFor(stimulus: Stimulus, solved: boolean): Scene | null {
       return familyScene(stimulus, solved)
     case 'hundred':
       return hundredScene(stimulus, solved)
+    case 'spelled':
+      return spelledScene(stimulus, solved)
     case 'word':
       return wordScene(stimulus)
     case 'picture':

@@ -27,6 +27,7 @@ import { describe } from '../games/describe'
 import { tryAgain } from '../games/phrases'
 import { RUSH_MS, movedAbout, roundScore } from '../games/round'
 import type { Question, Stimulus } from '../games/types'
+import { loadLines, playLine, stopClips, type Line } from '../lib/clips'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak, voiceOn } from '../lib/speech'
@@ -180,6 +181,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   const scene = sceneFor(stimulus, solved)
 
   const begin = (keepCoaching = false) => {
+    stopClips()
     if (!keepCoaching) setCoaching(false)
     return ++script.current
   }
@@ -188,14 +190,16 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
 
   /**
    * Says something. Help and explanations are also shown as words (`shown`),
-   * and with the voice off they stay up long enough to be read aloud.
+   * and with the voice off they stay up long enough to be read aloud. The
+   * recordings in `line` are heard after the words.
    */
-  const say = (text: string, shown = false) => {
+  const say = (text: string, shown = false, line?: Line) => {
     const mine = ++voice.current
     setTalking(true)
     setCaption(shown ? text : null)
     const read = shown && !voiceOn() ? pause(Math.min(4500, 1000 + text.length * 45)) : Promise.resolve()
-    return Promise.all([speak(text), read]).then(() => {
+    const heard = speak(text).then(() => (line && alive() && voice.current === mine ? playLine(line) : undefined))
+    return Promise.all([heard, read]).then(() => {
       if (alive() && voice.current === mine) setTalking(false)
     })
   }
@@ -250,7 +254,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
         const id = begin()
         setNudges((n) => n + 1)
         if (stage > 0) explain()
-        void (stage === 0 ? say(question.say) : say(question.hint, true)).then(() => {
+        void (stage === 0 ? say(question.say) : say(question.hint, true, question.sounds)).then(() => {
           if (live(id)) watch(stage + 1)
         })
       },
@@ -280,7 +284,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     const steps = question.coach
     const picture = sceneFor(question.aid ?? question.stimulus, false)
     if (steps.intro) {
-      await say(steps.intro, true)
+      await say(steps.intro, true, question.sounds)
       if (!live(id)) return
     }
     if (steps.count) {
@@ -306,6 +310,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
 
   // Ask the question; the first time this kind of question is met, show how it is done.
   useMount(() => {
+    if (question.sounds) loadLines([question.sounds])
     const firstTime = !again && needsGuide(question.kind)
     now.current.firstTime = firstTime
     const id = begin()
@@ -321,6 +326,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     })
     return () => {
       script.current++
+      stopClips()
       rest()
     }
   })
@@ -360,7 +366,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     const stuck = nowWrong.length >= 2 || nowWrong.length === question.choices.length - 1
     explain()
     const why = `${hurried ? `${SLOW_DOWN} ` : ''}${question.choices[i].wrongSay ?? tryAgain(Math.random)}`
-    void say(stuck ? why : `${why} ${question.hint}`, true).then(() => {
+    void say(stuck ? why : `${why} ${question.hint}`, true, stuck ? undefined : question.sounds).then(() => {
       if (!live(id)) return
       if (stuck) {
         state.helped = true

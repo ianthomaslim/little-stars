@@ -1,8 +1,9 @@
-/** Letters: from matching a capital, to hearing letter names, to first sounds in words. */
+/** Letters: from matching a capital, to hearing letter names, to first sounds in words. The rest is in moreletters.ts. */
 import { emojiName, thisIs, type EmojiId } from '../data/emoji'
 import { LETTER_PICTURES, LOWER, LOWER_LOOKALIKES, SAME_SOUND, UPPER, UPPER_LOOKALIKES } from '../data/letters'
 import { pick, sample, shuffle, type Rng } from '../lib/random'
 import { choose } from './choose'
+import { lastLetter, middleVowel, nextLetter, rhyming } from './moreletters'
 import { yes } from './phrases'
 import { emoji, glyph, type Choice, type GenContext, type Generator, type Question } from './types'
 
@@ -156,7 +157,15 @@ export const letters: Generator = (level, ctx) => {
       return capitalToSmall(ctx)
     case 7:
       return startsWith(ctx)
-    default:
+    case 8:
       return firstLetter(ctx)
+    case 9:
+      return nextLetter(ctx)
+    case 10:
+      return lastLetter(ctx)
+    case 11:
+      return middleVowel(ctx)
+    default:
+      return rhyming(ctx)
   }
 }

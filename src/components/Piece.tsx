@@ -1,4 +1,5 @@
 /** One piece of a drawing that is put together out of plain shapes. */
+import { emojiUrl } from '../data/emoji'
 import { COLORS, SHAPE_PATHS, type ColorId } from '../data/shapes'
 import type { Part } from '../games/types'
 
@@ -34,6 +35,7 @@ export function Piece({ part }: { part: Part }) {
       ? `rotate(${turn} ${x + w / 2} ${y + h / 2})`
       : ''
   if (shape === 'text') {
+    const [from, to] = part.mark ?? [0, 0]
     return (
       <text
         className="piece-text"
@@ -44,9 +46,14 @@ export function Piece({ part }: { part: Part }) {
         textAnchor="middle"
         dominantBaseline="central"
       >
-        {part.text}
+        {part.text?.slice(0, from)}
+        <tspan className="lit">{part.text?.slice(from, to)}</tspan>
+        {part.text?.slice(to)}
       </text>
     )
+  }
+  if (shape === 'picture') {
+    return part.picture ? <image href={emojiUrl(part.picture)} x={x} y={y} width={w} height={h} /> : null
   }
   if (shape === 'pill') {
     return <rect {...look} x={x} y={y} width={w} height={h} rx={Math.min(w, h) / 2} transform={turned || undefined} />

@@ -117,6 +117,12 @@ export function itemLabel(key: string): string {
       return `Words starting with ${value}`
     case 'says':
       return `The sound of ${value}`
+    case 'after':
+      return `The alphabet: what comes after ${value}`
+    case 'vowel':
+      return `The letter in the middle of a word: ${value}`
+    case 'rhyme':
+      return `Rhymes: words that end with -${value}`
     case 'first':
       return `Hearing ${value === 'k' ? 'c or k' : value} at the start of a word`
     case 'last':
