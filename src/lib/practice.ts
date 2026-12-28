@@ -138,7 +138,7 @@ export function itemLabel(key: string): string {
       return PLANNING[value] ?? `Which way: ${value}`
     case 'bag':
       return PACKING[value] ?? key
-    case 'day':
+    case 'week':
       return `Days of the week: ${value}`
     case 'sen':
       return SENTENCES[value] ?? `Sentences: the word "${value}"`

@@ -11,6 +11,7 @@ import { makePopRound, makeSumRound } from '../games/pop'
 import { makePicnics } from '../games/share'
 import { makeSales } from '../games/shop'
 import { makeWordRound } from '../games/words'
+import { bagSays, bridgeSays, gardenSays, puppetsSay } from './play'
 import { evenly } from '../lib/adapt'
 import type { Rng } from '../lib/random'
 
@@ -75,5 +76,9 @@ export const ALL_GAMES_SPOKEN: Maker[] = [
   maker('shop', (level, rng) => makeSales(level, rng, evenly)),
   maker('share', (level, rng) => makePicnics(level, rng, evenly)),
   maker('clock', (level, rng) => makeClockRound(level, rng, evenly)),
+  maker('puppets', puppetsSay),
+  maker('bridge', bridgeSays),
+  maker('bag', bagSays),
+  maker('ladybird', gardenSays),
   maker('memory', (level, rng) => buildDeck(level, rng, evenly)),
 ]

@@ -225,7 +225,7 @@ function makeBag(level: number, about: string, rng: Rng, used: Set<EmojiId>, day
       const list = days[need]
       return {
         ...plain,
-        key: `day:${about}`,
+        key: `week:${about}`,
         list,
         table: among(
           list,
@@ -260,7 +260,7 @@ function topics(level: number): readonly string[] {
 
 export function makeBagRound(level: number, rng: Rng, weigh: Weigh = evenly): Bag[] {
   const { kind } = bagLevel(level)
-  const prefix = kind === 'read' ? 'read' : kind === 'today' || kind === 'tomorrow' ? 'day' : 'bag'
+  const prefix = kind === 'read' ? 'read' : kind === 'today' || kind === 'tomorrow' ? 'week' : 'bag'
   const used = new Set<EmojiId>()
   const days = makeTimetable(rng)
   return chooseRound(rng, topics(level), (one) => weigh(`${prefix}:${one}`), BAGS).map((about) =>
