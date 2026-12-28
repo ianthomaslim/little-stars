@@ -18,8 +18,10 @@ export default function App() {
   const route = useRoute()
   const playing = route.screen === 'play'
 
-  // A new version waits until it does not interrupt anything.
-  useEffect(() => nowAt(!started ? 'start' : playing && !onBreak ? 'playing' : 'between'), [started, playing, onBreak])
+  // A new version waits until it does not interrupt anything. In the grown-ups' area the app can be out of
+  // sight because a file is being chosen, so that counts as being busy too.
+  const busy = (playing && !onBreak) || route.screen === 'parents'
+  useEffect(() => nowAt(!started ? 'start' : busy ? 'playing' : 'between'), [started, busy])
 
   if (!started) {
     const start = () => {

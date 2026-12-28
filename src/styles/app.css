@@ -963,6 +963,23 @@ p {
   color: var(--ink-soft);
 }
 
+/* A dot, for the grown-up who looks for it: time to save a copy. */
+.home-parents.due {
+  position: relative;
+}
+
+.home-parents.due::after {
+  content: '';
+  position: absolute;
+  top: -0.1rem;
+  right: -0.1rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 0.12rem solid #fff;
+  border-radius: 50%;
+  background: #e8590c;
+}
+
 /* Narrow phones: make room for the name. */
 @media (max-width: 27rem) {
   .home-header {
@@ -2204,6 +2221,83 @@ p {
 
 .confirm p {
   flex-basis: 100%;
+}
+
+/* Keeping a copy of the progress. */
+.text-btn.strong {
+  background: var(--gold);
+  box-shadow: 0 0.18rem 0 var(--gold-shade);
+}
+
+.keep-copy .summary.due {
+  color: #a4511a;
+}
+
+.keep-copy .copy-told {
+  font-weight: 600;
+  color: #1c7a45;
+  overflow-wrap: anywhere;
+}
+
+.copy-chosen {
+  padding: 0.8rem;
+  border: 0.14rem solid var(--gold);
+  border-radius: 0.9rem;
+}
+
+.copy-chosen dl {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.copy-chosen dt {
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.copy-chosen dd {
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+}
+
+.put-aside {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.put-aside li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.put-aside .text-btn {
+  flex: none;
+}
+
+/* The file box itself is hidden, but can still be reached with a keyboard. */
+.file-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.file-btn input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-btn:focus-within {
+  outline: 0.16rem solid var(--ink);
+  outline-offset: 0.12rem;
 }
 
 .progress {

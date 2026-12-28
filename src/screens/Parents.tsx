@@ -1,27 +1,31 @@
 /** The grown-ups' area: settings, progress, and what could do with more practice. */
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
+import { KeepCopy } from '../components/KeepCopy'
 import { ParentGate } from '../components/ParentGate'
 import { KataText } from '../components/Suku'
 import { KATA_SETS, SUKU_SETS, written } from '../data/bahasa'
 import { CHARACTER_SETS, WORD_SETS } from '../data/chinese'
 import { emojiName } from '../data/emoji'
-import { GAMES, GAME_IDS, MAX_LEVEL, PATH, STAGES, STAGE_NAMES } from '../data/games'
+import { GAMES, MAX_LEVEL, PATH, STAGES, STAGE_NAMES } from '../data/games'
 import { SOUND_SETS, soundClip, wordClip } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
 import { sukuTwice } from '../games/angklung'
 import { said as wordLine, saidTwice } from '../games/chinese'
 import { spelledOut } from '../games/sate'
+import { setAside } from '../lib/backup'
 import { deviceKind, inSafari, install, isInstalled, useCanInstall } from '../lib/install'
 import { needsPractice } from '../lib/practice'
 import { goHome } from '../lib/router'
 import { speak, speechSupported, useVoiceNames } from '../lib/speech'
 import {
   PLAYER_NAME,
+  copyDue,
   getState,
   lockedBy,
   playerName,
   resetProgress,
+  roundsPlayed,
   setLevel,
   setName,
   setSetting,
@@ -42,6 +46,10 @@ const BREAKS = [0, 10, 15, 20, 30]
 export function Parents() {
   const [unlocked, setUnlocked] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  /** Counts the times the progress was cleared: what was put aside is then shown afresh. */
+  const [cleared, setCleared] = useState(0)
+  // Decided once, so that the panel does not jump away as soon as a copy is saved.
+  const [copyFirst] = useState(() => copyDue(getState()))
   const name = useStore((s) => s.profile.name)
   const said = useStore(playerName)
   const settings = useStore((s) => s.settings)
@@ -62,7 +70,7 @@ export function Parents() {
   }
 
   const practice = needsPractice(items)
-  const played = GAME_IDS.reduce((sum, id) => sum + games[id].rounds, 0)
+  const played = roundsPlayed(getState())
   const testVoice = () => void speak(`Hello ${said}! Can you find the letter B?`)
   const save = getState()
   const device = deviceKind()
@@ -76,6 +84,7 @@ export function Parents() {
         <h1>For grown-ups</h1>
       </header>
       <main className="parents-body">
+        {copyFirst && <KeepCopy key={cleared} />}
         <section className="panel">
           <h2>Your child</h2>
           <label className="field">
@@ -93,7 +102,7 @@ export function Parents() {
           </label>
           <p className="hint">
             Used in greetings, and in Trace &amp; Write so they can practise writing their own name. Leave it empty for{' '}
-            {PLAYER_NAME}; a name typed here stays on this device.
+            {PLAYER_NAME}; a name typed here stays on this device, and in any copy you save.
           </p>
         </section>
 
@@ -214,6 +223,8 @@ export function Parents() {
             </>
           )}
         </section>
+
+        {!copyFirst && <KeepCopy key={cleared} />}
 
         <section className="panel">
           <h2>Games open one at a time</h2>
@@ -509,11 +520,16 @@ export function Parents() {
           <h2>Start again</h2>
           {confirmReset ? (
             <div className="confirm">
-              <p>Clear all levels, stars and stickers? The name and settings are kept.</p>
+              <p>
+                Clear all levels, stars and stickers? The name and settings are kept. If it was a mistake, "Keep a copy"
+                can change it back.
+              </p>
               <button
                 className="text-btn danger"
                 onClick={() => {
+                  setAside(Date.now())
                   resetProgress()
+                  setCleared((n) => n + 1)
                   setConfirmReset(false)
                 }}
               >
@@ -531,7 +547,10 @@ export function Parents() {
         </section>
 
         <footer className="about">
-          <p>Little Stars {__APP_VERSION__}. No adverts, no accounts, no tracking: everything stays on this device.</p>
+          <p>
+            Little Stars {__APP_VERSION__}. No adverts, no accounts, no tracking: everything stays on this device,
+            unless you save a copy.
+          </p>
           <p>
             Pictures: Fluent Emoji by Microsoft (
             <a href="licenses/fluent-emoji-MIT.txt" target="_blank" rel="noreferrer">

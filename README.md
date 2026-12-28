@@ -231,7 +231,7 @@ The voice is made by a speech model, because few devices have an Indonesian one.
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Letters, numbers and words have to be learned one by one, so a level that teaches them is not left behind until most of them have come up, and the rest come back a question at a time.
 - **More of what is hard.** Whatever is missed (a letter, a number, a sum, a word, half past) comes up more often, in every game that uses it: a 7 missed in Bubble Pop also turns up in Numbers. It gets up to half of a round, with steadier things in between and one of those first, and takes two to four right answers running to clear. Something still shaky from an earlier level comes back too. Memory deals the shaky letters and numbers, and Trace & Write adds them to the set. Dot to Dot, Puzzles and Paint & Draw do not follow single things; there only the level moves.
 - **Big targets.** Everything is sized for small fingers on a phone or a tablet, upright or sideways.
-- **For grown-ups**, behind a times-table question: the child's name, voice and accent, sound effects, an optional "time for a break" timer, how to install the app on the device in hand, a switch to open every game, each game's level and progress, what is worth practising together, and a reset.
+- **For grown-ups**, behind a times-table question: the child's name, voice and accent, sound effects, an optional "time for a break" timer, how to install the app on the device in hand, a copy of the progress to keep, a switch to open every game, each game's level and progress, what is worth practising together, and a reset.
 
 Letter and number shapes use Andika, a typeface designed for early readers, so `a` and `g` look the way children are taught to write them. Chinese characters are in LXGW WenKai, which has the shapes of brush and pencil writing, as in a first reader.
 
@@ -249,6 +249,17 @@ The app has to be opened from a web address once. After that it lives on the dev
 The same steps, for the device in hand, are in the grown-ups' area under **Install on this device**, with an install button where the browser allows one.
 
 Tip: on Android, switch on **App pinning** (Settings > Security) and pin Little Stars so a child cannot wander into other apps. On iPad or iPhone, use **Guided Access**.
+
+## Keep a copy of the progress
+
+There is no account and no server, so levels, stars and stickers live on one device. The grown-ups' area has **Keep a copy** for the day that device is lost, broken or replaced.
+
+- **Save a copy** makes a small text file, `little-stars-2026-12-28.txt`. On a phone or tablet it goes to the share sheet, to send to your own email, a chat with yourself or a cloud drive; on a computer it is a download. Nothing is sent unless you do it.
+- **Bring back a copy** reads such a file, on the same device or a new one. It shows what is in the copy and what is on the device before anything changes. What was there is put aside (the last three times), and **Change back** returns to it. The same goes for progress cleared with **Start again**.
+- **A dot on the padlock** of the home screen says it is time for a copy: after the first twenty rounds, then after every sixty.
+- **On an iPhone or iPad**, the app on the home screen and the page in Safari each keep their own progress. To move it across, save a copy in one and bring it back in the other.
+
+The copy holds a name typed in the grown-ups' area, if there is one, and the settings, but no painting that is still being made.
 
 ## Run it on a computer
 
@@ -312,7 +323,7 @@ The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one 
 - **The voice is the device's own**, except in the sound games and the games in Chinese and Bahasa Indonesia (see above). Questions are read by the text-to-speech voice built into the phone or tablet, so how it sounds depends on the device. The app picks the most natural voice it can tell apart by name, leaves its pitch alone, and otherwise uses the voice set up in the device's own settings. Choose the accent, and on devices that name their voices the voice itself, in the grown-ups' area. If it sounds like a machine, install a better voice on the device: on an iPad or iPhone, an Enhanced or Premium English voice under Settings › Accessibility (Voices, in the spoken content settings); on Android, Google's English voice under Settings › Text-to-speech. If a device has no voice, listening questions show the answer to match instead.
 - **The sounds are British**, and were made by a speech model, not recorded by a teacher. Listen through the list in the grown-ups' area once; if one does not sound right to you, it can be replaced by your own voice.
 - **The app speaks English**, with British spellings and words by default. Chinese and Bahasa Indonesia have games of their own; there are no menus in either.
-- **Progress stays on the device.** It is not backed up or shared between devices, and clearing the browser's data for the site clears it. The same goes for a painting in progress.
+- **Progress stays on the device**, and clearing the browser's data for the site clears it. So [save a copy](#keep-a-copy-of-the-progress) now and then. A painting in progress is not part of the copy.
 
 ## Credits
 

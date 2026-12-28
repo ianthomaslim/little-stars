@@ -1,7 +1,7 @@
 /**
  * Everything the app remembers: the child's name, settings, progress and
  * stickers. It all lives on this device (localStorage); nothing is sent
- * anywhere.
+ * anywhere. A grown-up can save a copy as a file (see backup.ts).
  */
 import { useSyncExternalStore } from 'react'
 import type { EmojiId } from '../data/emoji'
@@ -70,6 +70,8 @@ export type Save = {
     /** How many times each shape or letter has been traced. */
     traced: Record<string, number>
   }
+  /** The last copy a grown-up saved: when (ms since epoch, 0 for never), and how many rounds had been played by then. */
+  copied: { at: number; rounds: number }
 }
 
 /** The storage key has kept its first name so that earlier saves still load; `v` inside says which layout it is. */
@@ -101,7 +103,28 @@ export function defaultSave(): Save {
     stickers: [],
     stars: 0,
     tracing: { numbers: 0, upper: 0, lower: 0, hanzi: 0, traced: {} },
+    copied: { at: 0, rounds: 0 },
   }
+}
+
+const isCount = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0
+
+/** What was stored, where it is the kind of thing it should be; the starting value for the rest. */
+function readLike<T extends object>(base: T, raw: unknown): T {
+  const out = { ...base }
+  if (!raw || typeof raw !== 'object') return out
+  for (const key of Object.keys(base) as (keyof T & string)[]) {
+    const value = (raw as Record<string, unknown>)[key]
+    if (typeof base[key] === 'number' ? isCount(value) : typeof value === typeof base[key])
+      out[key] = value as T[typeof key]
+  }
+  return out
+}
+
+/** How often each thing happened; anything that is not a number is left out. */
+function readCounts(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object') return {}
+  return Object.fromEntries(Object.entries(raw).filter((entry): entry is [string, number] => isCount(entry[1])))
 }
 
 function clampLevel(game: GameId, level: unknown): number {
@@ -112,12 +135,11 @@ function clampLevel(game: GameId, level: unknown): number {
 /** The results that make sense; anything else in a damaged save is left out. */
 function readItems(raw: unknown): Record<string, ItemStat> {
   if (!raw || typeof raw !== 'object') return {}
-  const count = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0
   const items: Record<string, ItemStat> = {}
   for (const [key, stat] of Object.entries(raw as Record<string, Partial<ItemStat> | null>)) {
-    if (!stat || !count(stat.seen) || !count(stat.missed)) continue
+    if (!stat || !isCount(stat.seen) || !isCount(stat.missed)) continue
     items[key] = { seen: stat.seen, missed: Math.min(stat.missed, stat.seen) }
-    if (count(stat.shaky)) items[key].shaky = Math.min(1, stat.shaky)
+    if (isCount(stat.shaky)) items[key].shaky = Math.min(1, stat.shaky)
   }
   return items
 }
@@ -134,7 +156,7 @@ export function normalise(raw: unknown): Save {
   for (const id of GAME_IDS) {
     const g = r.games?.[id]
     if (g && typeof g === 'object') {
-      games[id] = { ...games[id], ...g, level: sameLevels ? clampLevel(id, g.level) : START_LEVEL[id] }
+      games[id] = { ...readLike(games[id], g), level: sameLevels ? clampLevel(id, g.level) : START_LEVEL[id] }
       // Wins were not counted at first: a game she has played counts as won, so nothing she had is locked away.
       if (typeof g.wins !== 'number') games[id].wins = games[id].rounds > 0 ? 1 : 0
     }
@@ -143,18 +165,15 @@ export function normalise(raw: unknown): Save {
   const isSticker = (s: unknown): s is EmojiId => typeof s === 'string' && known.has(s)
   return {
     v: 2,
-    profile: { ...base.profile, ...r.profile },
-    settings: { ...base.settings, ...r.settings },
+    profile: readLike(base.profile, r.profile),
+    settings: readLike(base.settings, r.settings),
     games,
     items: readItems(r.items),
-    guides: r.guides && typeof r.guides === 'object' ? { ...r.guides } : {},
+    guides: readCounts(r.guides),
     stickers: Array.isArray(r.stickers) ? [...new Set(r.stickers.filter(isSticker))] : [],
     stars: typeof r.stars === 'number' && r.stars > 0 ? Math.floor(r.stars) : 0,
-    tracing: {
-      ...base.tracing,
-      ...r.tracing,
-      traced: { ...r.tracing?.traced },
-    },
+    tracing: { ...readLike(base.tracing, r.tracing), traced: readCounts(r.tracing?.traced) },
+    copied: readLike(base.copied, r.copied),
   }
 }
 
@@ -365,6 +384,25 @@ export function recordTraced(glyph: string): void {
 
 export function setTracingPosition(sequence: TracingSequence, position: number): void {
   setState((s) => ({ ...s, tracing: { ...s.tracing, [sequence]: position } }))
+}
+
+/** Rounds played in all the games together. */
+export function roundsPlayed(save: Save): number {
+  return GAME_IDS.reduce((sum, id) => sum + save.games[id].rounds, 0)
+}
+
+/** Rounds that only this device knows about: played since the last copy was saved. */
+export function roundsAtRisk(save: Save): number {
+  return Math.max(0, roundsPlayed(save) - save.copied.rounds)
+}
+
+/** This many rounds since the last copy (a week or two of play), and the grown-ups' button wears a dot. */
+export const COPY_AFTER = 60
+/** The first copy is asked for sooner. */
+export const FIRST_COPY_AFTER = 20
+
+export function copyDue(save: Save): boolean {
+  return roundsAtRisk(save) >= (save.copied.at > 0 ? COPY_AFTER : FIRST_COPY_AFTER)
 }
 
 /** Clears progress, stickers and stars. The name and settings stay. */

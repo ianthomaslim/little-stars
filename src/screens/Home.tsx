@@ -18,7 +18,17 @@ import { useLater } from '../lib/hooks'
 import { go } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, homePageOf, lockedBy, nextToWin, pagesReached, playerName, setSetting, useStore } from '../lib/store'
+import {
+  copyDue,
+  getState,
+  homePageOf,
+  lockedBy,
+  nextToWin,
+  pagesReached,
+  playerName,
+  setSetting,
+  useStore,
+} from '../lib/store'
 
 /** A sideways stroke at least this long (px) turns the page. */
 const SWIPE = 56
@@ -101,7 +111,11 @@ export function Home() {
             <span className="of">/{STICKERS.length}</span>
           </span>
         </button>
-        <button className="round-btn home-parents" onClick={() => go('/parents')} aria-label="For grown-ups">
+        <button
+          className={`round-btn home-parents ${copyDue(save) ? 'due' : ''}`}
+          onClick={() => go('/parents')}
+          aria-label={copyDue(save) ? 'For grown-ups: time to save a copy' : 'For grown-ups'}
+        >
           <Icon name="lock" />
         </button>
       </header>
