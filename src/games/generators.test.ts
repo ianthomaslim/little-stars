@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { EMOJI_IDS, emojiName } from '../data/emoji'
 import { GAMES, QUIZ_GAME_IDS, ROUND_LENGTH } from '../data/games'
-import { LETTER_PICTURES } from '../data/letters'
+import { LETTER_PICTURES, numberWord } from '../data/letters'
 import { evenly } from '../lib/adapt'
 import { seededRng } from '../lib/random'
-import { sceneFor } from '../components/scenes'
+import { countOf, sceneFor } from '../components/scenes'
 import { GENERATORS, makeRound } from './index'
 import { buildDeck } from './memory'
 import { repeats } from './patterns'
@@ -25,6 +25,18 @@ function rounds(game: (typeof QUIZ_GAME_IDS)[number], level: number, voice = tru
       return q
     })
   })
+}
+
+/** The levels these games had before the ones that are checked for the length of what they say. */
+const OLD_LEVELS: Record<(typeof QUIZ_GAME_IDS)[number], number> = {
+  numbers: 11,
+  bonds: 6,
+  sums: 8,
+  compare: 7,
+  shapes: 6,
+  patterns: 6,
+  oddone: 6,
+  letters: 8,
 }
 
 function groupSize(v: Visual): number {
@@ -53,7 +65,7 @@ describe.each(QUIZ_GAME_IDS)('%s', (game) => {
       expect(q.say).toMatch(/tap/i)
       expect(q.coach.reveal).toMatch(/tap/i)
       // Anything counted aloud is really in the picture, is counted once, and has not been crossed out.
-      const things = sceneFor(q.stimulus, false)?.things ?? []
+      const things = sceneFor(q.aid ?? q.stimulus, false)?.things ?? []
       const counted = [...(q.coach.given ?? []), ...(q.coach.count ?? [])]
       expect(new Set(counted).size).toBe(counted.length)
       for (const i of counted) {
@@ -72,6 +84,26 @@ describe.each(QUIZ_GAME_IDS)('%s', (game) => {
       const round = makeRound(game, level, { rng: seededRng(seed), voice: true, weight: () => 1 })
       // Skip the warm-up: it comes from the level below and may share a topic.
       for (let i = 2; i < round.length; i++) expect(round[i].topic).not.toBe(round[i - 1].topic)
+    }
+  })
+})
+
+/** On a small phone the bubble holds about this much in its three lines. */
+const BUBBLE = 112
+
+describe('words that are shown', () => {
+  it.each(QUIZ_GAME_IDS)('fit in the bubble: %s', (game) => {
+    const old = OLD_LEVELS[game]
+    for (let level = old + 1; level <= GAMES[game].levels.length; level++) {
+      for (const q of rounds(game, level)) {
+        for (const shown of [q.text, q.coach.intro ?? '', q.coach.reveal, q.correctSay]) {
+          expect(shown.length, shown).toBeLessThanOrEqual(BUBBLE)
+        }
+        for (const c of q.choices) {
+          const why = `${c.wrongSay ?? 'Not quite. Try again.'} ${q.hint}`
+          expect(why.length, why).toBeLessThanOrEqual(BUBBLE)
+        }
+      }
     }
   })
 })
@@ -234,6 +266,90 @@ describe('numbers', () => {
         for (const c of q.choices) expect(shown).not.toContain(Number(c.key))
       }
     }
+  })
+})
+
+/** What the coach's counting comes to: a stick of ten counts for ten. */
+function countedTo(q: Question): string {
+  return countOf(sceneFor(q.aid ?? q.stimulus, false), [...(q.coach.given ?? []), ...(q.coach.count ?? [])])
+}
+
+const answerOf = (q: Question) => Number(q.choices[q.answer].key)
+
+describe('numbers to 100', () => {
+  it('shows a number as tens and ones, and counts them to the answer', () => {
+    for (const q of rounds('numbers', 12)) {
+      if (q.stimulus.kind !== 'blocks') throw new Error('expected sticks and cubes')
+      const { n } = q.stimulus
+      expect(n).toBeGreaterThan(20)
+      expect(n).toBeLessThan(50)
+      expect(answerOf(q)).toBe(n)
+      expect(countedTo(q)).toBe(String(n))
+      expect(q.choices).toHaveLength(4)
+    }
+  })
+
+  it('hides a number to 100 when it is heard, and offers the digits the other way round', () => {
+    for (const q of rounds('numbers', 13)) {
+      const n = answerOf(q)
+      expect(q.stimulus.kind).toBe('listen')
+      expect(q.text).not.toMatch(/\d/)
+      expect(q.say).toContain(` ${n}.`)
+      if (n % 10 !== Math.floor(n / 10)) {
+        expect(q.choices.map((c) => Number(c.key))).toContain((n % 10) * 10 + Math.floor(n / 10))
+      }
+    }
+    for (const q of rounds('numbers', 13, false)) expect(q.stimulus.kind).toBe('visual')
+  })
+
+  it('leaves one gap in a row of numbers to 100, and counts along the hundred square', () => {
+    const past = new Set<string>()
+    for (const q of rounds('numbers', 15)) {
+      if (q.stimulus.kind !== 'hundred') throw new Error('expected a row')
+      const { row, missing } = q.stimulus
+      const step = row[1] - row[0]
+      expect(Math.abs(step)).toBe(1)
+      row.forEach((n, i) => expect(n).toBe(row[0] + i * step))
+      expect(Math.min(...row)).toBeGreaterThan(20)
+      expect(Math.max(...row)).toBeLessThanOrEqual(100)
+      expect(answerOf(q)).toBe(missing)
+      q.choices.forEach((c, i) => {
+        if (i !== q.answer) expect(row).not.toContain(Number(c.key))
+      })
+      const things = sceneFor(q.aid!, false)!.things
+      expect(q.coach.count!.map((i) => Number(things[i].says))).toEqual(row)
+      past.add(q.itemKey)
+    }
+    expect([...past].sort()).toEqual(['hop:-1', 'hop:1', 'hop:back-past-ten', 'hop:past-ten'])
+  })
+
+  it('works out ten or one more and less', () => {
+    for (const q of rounds('numbers', 16)) {
+      const [, size, word, n] = /What is (10|1) (more|less) than (\d+)\?/.exec(q.say)!
+      const result = Number(n) + Number(size) * (word === 'more' ? 1 : -1)
+      expect(answerOf(q)).toBe(result)
+      expect(countedTo(q)).toBe(String(result))
+      expect(result).toBeGreaterThanOrEqual(10)
+      expect(result).toBeLessThanOrEqual(100)
+    }
+  })
+
+  it('reads number words, and does not say the word before it is found', () => {
+    const met = new Set<number>()
+    for (const level of [14, 17]) {
+      for (const q of rounds('numbers', level)) {
+        if (q.stimulus.kind !== 'word') throw new Error('expected a word')
+        const n = answerOf(q)
+        met.add(n)
+        expect(numberWord(n)).toBe(q.stimulus.text)
+        expect(level === 14 ? n <= 10 : n > 10).toBe(true)
+        for (const spoken of [q.text, q.say, q.hint]) {
+          expect(spoken.toLowerCase()).not.toMatch(new RegExp(`\\b(${q.stimulus.text}|${n})\\b`))
+        }
+        expect(q.choices).toHaveLength(4)
+      }
+    }
+    expect(met.size).toBe(28)
   })
 })
 

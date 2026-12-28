@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { COLORS } from '../data/shapes'
 import type { Stimulus } from '../games/types'
+import { blocksScene, hundredScene, sentenceScene, wordScene } from './sentenceScenes'
 
 export type Thing = {
   x: number
@@ -17,6 +18,17 @@ export type Thing = {
   empty?: boolean
   /** Crossed out: it has gone away, so it is not counted. */
   gone?: boolean
+  /** Its width and height when it is not square. */
+  w?: number
+  h?: number
+  /** A cube of this colour, or a stick of ten of them. */
+  block?: string
+  /** A square of the hundred square, with this written in it. */
+  cell?: string
+  /** How many it counts for, when that is more than one. */
+  worth?: number
+  /** What is said when it is counted, when that is not how many there are so far: "forty" in the hundred square. */
+  says?: string
 }
 
 export type Scene = {
@@ -31,6 +43,12 @@ export type Scene = {
 
 const RED = COLORS.red
 const BLUE = COLORS.blue
+
+/** How far she has counted when these things are counted, in this order: a stick of ten counts for ten. */
+export function countOf(scene: Scene | null, counted: readonly number[]): string {
+  const last = scene?.things[counted[counted.length - 1]]
+  return last?.says ?? String(counted.reduce((sum, i) => sum + (scene?.things[i]?.worth ?? 1), 0))
+}
 
 /** Up to three in a row; four or more go in two rows. */
 function groupCols(n: number): number {
@@ -231,6 +249,14 @@ export function sceneFor(stimulus: Stimulus, solved: boolean): Scene | null {
       return equation(stimulus, solved)
     case 'queue':
       return queue(stimulus.items)
+    case 'blocks':
+      return blocksScene(stimulus)
+    case 'sentence':
+      return sentenceScene(stimulus, solved)
+    case 'hundred':
+      return hundredScene(stimulus, solved)
+    case 'word':
+      return wordScene(stimulus)
     default:
       return null
   }

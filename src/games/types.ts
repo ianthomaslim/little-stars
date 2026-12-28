@@ -37,6 +37,24 @@ export type Stimulus =
   | { kind: 'equation'; a: number; b: number; op: '+' | '-'; counters: boolean }
   /** Animals in a line, the first one nearest the bus. */
   | { kind: 'queue'; items: EmojiId[] }
+  /** Only heard: a big button to hear it again, in the place where a picture comes when she needs help. */
+  | { kind: 'listen' }
+  /** A number in sticks of ten and single cubes. */
+  | { kind: 'blocks'; n: number }
+  /**
+   * A number sentence with one number missing, anywhere in it: 4 + ? = 9.
+   * `gap` is its place in the row. What helps to work it out can be drawn under it.
+   */
+  | { kind: 'sentence'; tokens: string[]; gap: number; under?: Under }
+  /** Four numbers in a row up to 100, one of them missing; the part of the hundred square they come from can be drawn under it. */
+  | { kind: 'hundred'; row: number[]; missing: number; square: boolean }
+  /** A word to read. The letters from `mark[0]` up to `mark[1]` are lit up. */
+  | { kind: 'word'; text: string; mark?: [number, number] }
+
+/** What can be drawn under a number sentence to work it out. */
+export type Under =
+  /** Sticks of ten and cubes: the first number, and what is added to it or taken away from it. */
+  { kind: 'blocks'; n: number; change: number }
 
 export type Choice = {
   visual: Visual
@@ -44,6 +62,8 @@ export type Choice = {
   key: string
   /** Said when this choice is tapped and is wrong, e.g. "That is the letter D." */
   wrongSay?: string
+  /** Drawn in its place once she needs help: the same choice with something to see on it. */
+  aid?: Visual
 }
 
 /**
@@ -74,6 +94,11 @@ export type Question = {
   hint: string
   coach: Coach
   stimulus: Stimulus
+  /**
+   * Takes the place of the picture once she needs help (with the first hint, and when the way is shown): the same
+   * thing with something to see under it. When there is one, the coach counts what is in this one.
+   */
+  aid?: Stimulus
   choices: Choice[]
   /** Index of the right choice. */
   answer: number

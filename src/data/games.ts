@@ -77,7 +77,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#4D96FF',
     shade: '#2F73D6',
-    skill: 'Counting carefully, reading numbers, number order, one more and one less, and places in a line.',
+    skill:
+      'Counting carefully, reading numbers, number order, one more and one less, and places in a line. Then numbers to 100 as tens and ones.',
     primary: 'Numbers to 10, 20 and 100; ordinal numbers; number patterns.',
     start: 2,
     levels: [
@@ -92,6 +93,12 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Find the missing number, counting on and counting back (to 20)',
       'Ten and some more: 10 and 4 make 14',
       'Counting in tens to 100',
+      'Tens and ones to 50: sticks of ten and single cubes',
+      'Hear a number and find it (to 100), with look-alikes such as 34 and 43',
+      'Read number words: one to ten',
+      'Find the missing number in a row, counting on and back (to 100)',
+      '10 more and 10 less, 1 more and 1 less (to 100)',
+      'Read number words: eleven to twenty, then thirty, forty... one hundred',
     ],
   },
   bonds: {

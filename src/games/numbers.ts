@@ -1,11 +1,13 @@
 /**
  * Numbers: counting, reading numerals, number order, one more and one less,
- * places in a line, then the teens and counting in tens.
+ * places in a line, then the teens and counting in tens. The levels with
+ * numbers to 100 are in hundred.ts.
  */
 import { COUNTABLES, countPhrase, emojiName, emojiPlural, type EmojiId } from '../data/emoji'
 import { ORDINAL_WORDS } from '../data/letters'
 import { pick, randInt, sample, shuffle } from '../lib/random'
 import { choose } from './choose'
+import { findToHundred, missingToHundred, moreOrLess, numberWords, tensAndCubes } from './hundred'
 import { numberChoices, range } from './numerals'
 import { yes } from './phrases'
 import { emoji, glyph, type GenContext, type Generator, type Question } from './types'
@@ -372,7 +374,19 @@ export const numbers: Generator = (level, ctx) => {
       return missingNumber(ctx)
     case 10:
       return tenAndSome(ctx)
-    default:
+    case 11:
       return ctx.rng() < 0.5 ? countInTens(ctx) : findTens(ctx)
+    case 12:
+      return tensAndCubes(ctx)
+    case 13:
+      return findToHundred(ctx)
+    case 14:
+      return numberWords(ctx, false)
+    case 15:
+      return missingToHundred(ctx)
+    case 16:
+      return moreOrLess(ctx)
+    default:
+      return numberWords(ctx, true)
   }
 }

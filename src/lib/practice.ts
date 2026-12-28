@@ -1,6 +1,7 @@
 import { SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
+import { numberWord } from '../data/letters'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
 
@@ -49,7 +50,15 @@ const COUNTING: Record<string, string> = {
   '10': 'Counting on in tens',
   '-10': 'Counting back in tens',
   'past-ten': 'Counting on past a ten (39, 40, 41)',
+  'back-past-ten': 'Counting back past a ten (41, 40, 39)',
   'tens-from-any': 'Counting in tens from any number (13, 23, 33)',
+}
+
+const STEPS: Record<string, string> = {
+  '10': '10 more than a number (34, 44)',
+  '-10': '10 less than a number (34, 24)',
+  '1': '1 more than a number, to 100 (39, 40)',
+  '-1': '1 less than a number, to 100 (40, 39)',
 }
 
 function clockLabel(minutes: number): string {
@@ -70,6 +79,12 @@ export function itemLabel(key: string): string {
       return `Small ${value}`
     case 'n':
       return `Number ${value}`
+    case 'nword':
+      return `Reading the word "${numberWord(Number(value))}"`
+    case 'tens':
+      return `Tens and ones: numbers from ${value} to ${Number(value) + 9}`
+    case 'step':
+      return STEPS[value] ?? key
     case 'c':
       return `Colour: ${value}`
     case 's':

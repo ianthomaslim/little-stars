@@ -606,6 +606,80 @@ p {
   fill: var(--ink);
 }
 
+/* Sticks of ten and single cubes. */
+.thing-block rect {
+  stroke: rgba(20, 20, 50, 0.28);
+  stroke-width: 1.5;
+}
+
+.thing-block line {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.4;
+}
+
+.thing.gone .thing-block {
+  opacity: 0.28;
+}
+
+/* A number sentence with the missing number anywhere in it, and a row of numbers in boxes. */
+.board-line text,
+.board-row text {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.board-line .board-answer:not(.solved) text,
+.board-row .board-answer:not(.solved) text {
+  fill: var(--game);
+}
+
+.board-box rect {
+  fill: var(--card);
+  stroke: var(--edge);
+  stroke-width: 3;
+}
+
+/* Squares of the hundred square. */
+.thing-cell rect {
+  fill: #fff;
+  stroke: #cfc8b8;
+  stroke-width: 2;
+}
+
+.thing-cell text {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+
+.thing-cell.missing rect {
+  fill: #eef5ff;
+}
+
+.thing-cell.missing text {
+  fill: var(--game);
+}
+
+.thing.counted .thing-cell rect {
+  fill: var(--gold);
+}
+
+.thing.counted .thing-cell text {
+  fill: var(--ink);
+}
+
+/* A word to read. The letters to look at are lit up when she needs help. */
+.board-word {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.board-word .lit {
+  fill: #d9480f;
+}
+
 /* A number bond: the whole on top, its two parts below, in the colours of the counters. */
 .bond line {
   stroke: #b9b3a3;

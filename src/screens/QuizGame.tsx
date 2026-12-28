@@ -17,7 +17,7 @@ import { useRef, useState } from 'react'
 import { Board } from '../components/Board'
 import { Hand } from '../components/Hand'
 import { Icon } from '../components/Icon'
-import { sceneFor } from '../components/scenes'
+import { countOf, sceneFor, type Scene } from '../components/scenes'
 import { TopBar } from '../components/TopBar'
 import { VisualView } from '../components/Visual'
 import type { QuizGameId } from '../data/games'
@@ -53,6 +53,13 @@ const WRONG_PAUSE_MS = 2000
 const HURRIED_PAUSE_MS = 3400
 const SLOW_DOWN = 'Slow down. Look first.'
 const ONCE_MORE = "Let's try this one again."
+
+/** What is said when these things have been counted: "first, second" in a line, "ten, twenty" for sticks of ten. */
+function countAloud(scene: Scene | null, counted: number[], ordinal = false): string {
+  if (ordinal) return ORDINAL_WORDS[counted[counted.length - 1]]
+  const word = countOf(scene, counted)
+  return NUMBER_WORDS[Number(word)] ?? word
+}
 
 /** One question as it is put to her: the first time round, or coming back because she needed help. */
 type Turn = { question: Question; origin: number; again: boolean }
@@ -136,6 +143,8 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   const [wrong, setWrong] = useState<number[]>([])
   const [solved, setSolved] = useState(false)
   const [counted, setCounted] = useState<number[]>([])
+  /** She has needed help: the picture that explains is there, if this question has one. */
+  const [aided, setAided] = useState(false)
   /** A hand is pointing at the answer. */
   const [pointing, setPointing] = useState(false)
   /** The game is counting or explaining: taps on wrong answers wait. */
@@ -153,6 +162,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   const now = useRef({
     solved: false,
     helped: false,
+    aided: false,
     firstTime: false,
     counted: [] as number[],
     awake: false,
@@ -166,7 +176,8 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   const voice = useRef(0)
   const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const scene = sceneFor(question.stimulus, solved)
+  const stimulus = (aided && question.aid) || question.stimulus
+  const scene = sceneFor(stimulus, solved)
 
   const begin = (keepCoaching = false) => {
     if (!keepCoaching) setCoaching(false)
@@ -216,6 +227,14 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     setCounted(things)
   }
 
+  /** Brings the picture that explains. What she had counted in the other one is counted afresh. */
+  const explain = () => {
+    if (now.current.aided) return
+    now.current.aided = true
+    setAided(true)
+    if (question.aid) mark([])
+  }
+
   /** Waits for a tap. Each time the wait runs out she gets a little more help. */
   const watch = (stage = 0) => {
     rest()
@@ -230,6 +249,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
         }
         const id = begin()
         setNudges((n) => n + 1)
+        if (stage > 0) explain()
         void (stage === 0 ? say(question.say) : say(question.hint, true)).then(() => {
           if (live(id)) watch(stage + 1)
         })
@@ -256,7 +276,9 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     const id = begin(true)
     rest()
     setCoaching(true)
+    explain()
     const steps = question.coach
+    const picture = sceneFor(question.aid ?? question.stimulus, false)
     if (steps.intro) {
       await say(steps.intro, true)
       if (!live(id)) return
@@ -270,9 +292,8 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
         things = [...things, thing]
         mark(things)
         sfx.pop()
-        const word = steps.ordinal ? ORDINAL_WORDS[thing] : (NUMBER_WORDS[things.length] ?? String(things.length))
         // The counting words are only said: the words on screen stay as they are.
-        await Promise.all([speak(word), pause(COUNT_STEP_MS)])
+        await Promise.all([speak(countAloud(picture, things, steps.ordinal)), pause(COUNT_STEP_MS)])
       }
       if (!live(id)) return
     }
@@ -337,8 +358,9 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     if (hurried) onHurry()
     sleep(hurried ? HURRIED_PAUSE_MS : WRONG_PAUSE_MS)
     const stuck = nowWrong.length >= 2 || nowWrong.length === question.choices.length - 1
-    const explain = `${hurried ? `${SLOW_DOWN} ` : ''}${question.choices[i].wrongSay ?? tryAgain(Math.random)}`
-    void say(stuck ? explain : `${explain} ${question.hint}`, true).then(() => {
+    explain()
+    const why = `${hurried ? `${SLOW_DOWN} ` : ''}${question.choices[i].wrongSay ?? tryAgain(Math.random)}`
+    void say(stuck ? why : `${why} ${question.hint}`, true).then(() => {
       if (!live(id)) return
       if (stuck) {
         state.helped = true
@@ -358,7 +380,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     mark(things)
     sfx.pop()
     begin()
-    void speak(scene?.places ? ORDINAL_WORDS[thing] : (NUMBER_WORDS[things.length] ?? String(things.length)))
+    void speak(countAloud(scene, things, scene?.places))
     if (pointing) remind()
     else watch()
   }
@@ -386,8 +408,12 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   const listen = !split && !question.wide
   const layout = split ? 'quiz-split' : listen ? 'quiz-listen' : 'quiz-full'
   const shown = pointing && !solved
+  const hearAgain = (
+    <button className={`listen ${talking ? 'talking' : ''}`} onClick={replay} aria-label="Hear it again">
+      <Icon name="speaker" />
+    </button>
+  )
   // A long, low picture (a line of animals, a bare number sentence) gets the full width, above the choices.
-  const stimulus = question.stimulus
   const row = stimulus.kind === 'queue' || (stimulus.kind === 'equation' && !stimulus.counters)
 
   return (
@@ -407,18 +433,14 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
           <section className={row ? 'stimulus stimulus-row' : 'stimulus'}>
             {scene ? (
               <Board scene={scene} counted={counted} onCount={count} label={question.text} />
+            ) : stimulus.kind === 'listen' ? (
+              hearAgain
             ) : (
-              <StimulusView stimulus={question.stimulus} question={question} solved={solved} />
+              <StimulusView stimulus={stimulus} question={question} solved={solved} />
             )}
           </section>
         )}
-        {listen && (
-          <section className="listen-strip">
-            <button className={`listen ${talking ? 'talking' : ''}`} onClick={replay} aria-label="Hear it again">
-              <Icon name="speaker" />
-            </button>
-          </section>
-        )}
+        {listen && <section className="listen-strip">{hearAgain}</section>}
         <section className={`choices n${question.choices.length} ${question.wide ? 'choices-wide' : ''}`}>
           <div className={`choices-grid ${nudges > 0 ? `nudge-${nudges % 2}` : ''} ${awake || solved ? '' : 'asleep'}`}>
             {question.choices.map((choice, i) => {
@@ -433,7 +455,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
                   aria-label={describe(choice.visual)}
                   aria-disabled={isWrong || solved || !awake || (shown && !isAnswer)}
                 >
-                  <VisualView visual={choice.visual} />
+                  <VisualView visual={(aided && choice.aid) || choice.visual} />
                   {shown && isAnswer && <Hand className="choice-hand" />}
                 </button>
               )

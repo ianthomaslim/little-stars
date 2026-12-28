@@ -177,6 +177,13 @@ export const NUMBER_WORDS = [
   'twenty',
 ]
 
+const TENS_WORDS = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'one hundred']
+
+/** A number as a word to read: "seven", "fourteen", "thirty". Up to 20, and then the tens to 100. */
+export function numberWord(n: number): string {
+  return NUMBER_WORDS[n] ?? TENS_WORDS[n / 10 - 2]
+}
+
 /** "first" is ORDINAL_WORDS[0]. */
 export const ORDINAL_WORDS = [
   'first',
