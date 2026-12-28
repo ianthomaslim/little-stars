@@ -64,6 +64,9 @@ const COLOURS: Record<PlaceId, [string, string]> = {
   sea: ['#2f86c9', '#1f67a0'],
   castle: ['#b277dd', '#9055bf'],
   space: ['#6a63c9', '#4d47a6'],
+  snow: ['#5b9fdc', '#3f7fb9'],
+  jungle: ['#3f9a53', '#2c783d'],
+  fair: ['#ff7b7b', '#d95757'],
 }
 /** These go up when they are ridden. */
 const GOES_UP: readonly EmojiId[] = ['rocket', 'airplane', 'helicopter', 'balloon']

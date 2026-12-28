@@ -5,7 +5,7 @@
  * A position in a place is a fraction of its width and height, so a scene
  * looks right on any screen, upright or sideways.
  */
-export const PLACE_IDS = ['farm', 'beach', 'city', 'sea', 'castle', 'space'] as const
+export const PLACE_IDS = ['farm', 'beach', 'city', 'sea', 'castle', 'space', 'snow', 'jungle', 'fair'] as const
 export type PlaceId = (typeof PLACE_IDS)[number]
 
 type Band = [from: number, to: number]
@@ -30,6 +30,9 @@ export const PLACES: Record<PlaceId, Place> = {
   sea: { name: 'sea', where: 'under the sea', opens: 25, ground: [0.2, 0.86], air: [0.12, 0.4] },
   castle: { name: 'castle', where: 'at the castle', opens: 45, ground: [0.68, 0.9], air: [0.1, 0.3] },
   space: { name: 'moon', where: 'up in space', opens: 70, ground: [0.24, 0.88], air: [0.12, 0.6] },
+  snow: { name: 'snowy mountain', where: 'in the snow', opens: 100, ground: [0.62, 0.9], air: [0.08, 0.26] },
+  jungle: { name: 'jungle', where: 'in the jungle', opens: 130, ground: [0.64, 0.9], air: [0.12, 0.34] },
+  fair: { name: 'fair', where: 'at the fair', opens: 165, ground: [0.68, 0.9], air: [0.08, 0.26] },
 }
 
 export const isPlace = (id: unknown): id is PlaceId => (PLACE_IDS as readonly unknown[]).includes(id)

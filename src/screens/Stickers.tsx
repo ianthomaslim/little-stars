@@ -13,10 +13,16 @@ import { useStore } from '../lib/store'
 
 export function Stickers() {
   const won = useStore((s) => s.stickers)
+  const golden = useStore((s) => s.golden)
   const scenes = useStore((s) => s.scenes)
   const allOpen = useStore((s) => s.settings.allOpen)
   const [bounce, setBounce] = useState<string | null>(null)
-  const prompt = won.length === 0 ? 'Play a game to win a sticker!' : `${won.length} of ${STICKERS.length} stickers`
+  const prompt =
+    won.length === 0
+      ? 'Play a game to win a sticker!'
+      : golden.length > 0
+        ? `${golden.length} golden ${golden.length === 1 ? 'sticker' : 'stickers'}`
+        : `${won.length} of ${STICKERS.length} stickers`
 
   useEffect(() => {
     void speak(
@@ -88,9 +94,9 @@ export function Stickers() {
           return (
             <button
               key={id}
-              className={`sticker ${has ? 'won' : 'missing'} ${bounce === id ? 'bounce' : ''}`}
+              className={`sticker ${has ? 'won' : 'missing'} ${golden.includes(id) ? 'golden' : ''} ${bounce === id ? 'bounce' : ''}`}
               onClick={() => tap(id)}
-              aria-label={has ? emojiName(id) : 'Not won yet'}
+              aria-label={has ? (golden.includes(id) ? `Golden ${emojiName(id)}` : emojiName(id)) : 'Not won yet'}
             >
               <img src={emojiUrl(id)} alt="" draggable={false} />
             </button>

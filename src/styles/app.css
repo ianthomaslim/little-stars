@@ -1972,6 +1972,14 @@ p {
   opacity: 0.12;
 }
 
+.sticker.golden,
+.result-sticker.golden .visual {
+  background: linear-gradient(135deg, #fff0b3, #ffcf3f 45%, #ffe88f 60%, #f7b500);
+  box-shadow:
+    0 0.22rem 0 #d99a00,
+    inset 0 0 0 0.16rem #fff6cf;
+}
+
 .sticker.bounce img {
   animation: cheer 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -8243,6 +8251,15 @@ p {
 }
 .scenery-castle {
   background: linear-gradient(#cdbcff, #ffe2f0 55%);
+}
+.scenery-snow {
+  background: linear-gradient(#8fb9ec, #dcecff 52%);
+}
+.scenery-jungle {
+  background: linear-gradient(#bfeee0, #eafbe0 50%);
+}
+.scenery-fair {
+  background: linear-gradient(#ffc9a3, #ffe6ef 55%);
 }
 .scenery-space {
   background:

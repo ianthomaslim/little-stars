@@ -69,6 +69,8 @@ export type Save = {
   guides: Record<string, number>
   /** Sticker ids, in the order they were won. */
   stickers: EmojiId[]
+  /** The ones that were won again and turned to gold, once the book was full. */
+  golden: EmojiId[]
   /** What she has made with them. */
   scenes: Scenes
   stars: number
@@ -115,6 +117,7 @@ export function defaultSave(): Save {
     items: {},
     guides: {},
     stickers: [],
+    golden: [],
     scenes: {},
     stars: 0,
     tracing: { numbers: 0, upper: 0, lower: 0, hanzi: 0, traced: {} },
@@ -186,7 +189,8 @@ export function normalise(raw: unknown): Save {
   }
   const known = new Set<string>(STICKERS)
   const isSticker = (s: unknown): s is EmojiId => typeof s === 'string' && known.has(s)
-  const stickers = Array.isArray(r.stickers) ? [...new Set(r.stickers.filter(isSticker))] : []
+  const readStickers = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter(isSticker))] : [])
+  const stickers = readStickers(r.stickers)
   return {
     v: 2,
     profile: readLike(base.profile, r.profile),
@@ -196,6 +200,7 @@ export function normalise(raw: unknown): Save {
     items: readItems(r.items),
     guides: readCounts(r.guides),
     stickers,
+    golden: readStickers(r.golden).filter((id) => stickers.includes(id)),
     scenes: readScenes(r.scenes, stickers),
     stars: typeof r.stars === 'number' && r.stars > 0 ? Math.floor(r.stars) : 0,
     tracing: { ...readLike(base.tracing, r.tracing), traced: readCounts(r.tracing?.traced) },
@@ -321,8 +326,10 @@ export type RoundReward = {
   stars: number
   /** False when the round was tapped through rather than worked out. */
   earned: boolean
-  /** The sticker won, or null when none was earned or the book is full. */
+  /** The sticker won, or null when none was earned or every one of them is gold. */
   sticker: EmojiId | null
+  /** The book was full, so one that she had turned to gold. */
+  golden: boolean
   levelBefore: number
   levelAfter: number
 }
@@ -344,11 +351,14 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
   const step = !earned || result.outcome === 'down' ? -1 : result.outcome === 'up' ? 1 : 0
   const levelAfter = clampLevel(game, before.level + step)
   const missing = STICKERS.filter((id) => !state.stickers.includes(id))
-  const sticker = earned && missing.length > 0 ? pick(rng, missing) : null
+  const golden = missing.length === 0
+  const toWin = golden ? STICKERS.filter((id) => !state.golden.includes(id)) : missing
+  const sticker = earned && toWin.length > 0 ? pick(rng, toWin) : null
   setState((s) => ({
     ...s,
     stars: s.stars + result.stars,
-    stickers: sticker ? [...s.stickers, sticker] : s.stickers,
+    stickers: sticker && !golden ? [...s.stickers, sticker] : s.stickers,
+    golden: sticker && golden ? [...s.golden, sticker] : s.golden,
     games: {
       ...s.games,
       [game]: {
@@ -364,7 +374,14 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
     },
     journey: ALWAYS_THERE.includes(game) ? s.journey : travelled(s.journey, game, before.rounds === 0),
   }))
-  return { stars: result.stars, earned, sticker, levelBefore: before.level, levelAfter }
+  return {
+    stars: result.stars,
+    earned,
+    sticker,
+    golden: sticker !== null && golden,
+    levelBefore: before.level,
+    levelAfter,
+  }
 }
 
 export type TracingSequence = 'numbers' | 'upper' | 'lower' | 'hanzi'

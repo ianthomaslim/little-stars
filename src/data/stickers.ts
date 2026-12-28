@@ -1,4 +1,4 @@
-/** The sticker book: one new sticker for every round won, until all are found. */
+/** The sticker book: one new sticker for every round won, until all are found. After that they turn to gold, one by one. */
 import type { EmojiId } from './emoji'
 
 export const STICKERS: EmojiId[] = [

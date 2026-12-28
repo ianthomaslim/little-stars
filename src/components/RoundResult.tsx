@@ -38,13 +38,15 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
   const [gate, setGate] = useState(false)
   const later = useLater()
   const levelUp = reward.levelAfter > reward.levelBefore
-  const [place] = useState(() => (reward.sticker ? placeJustOpened(getState()) : null))
+  const [place] = useState(() => (reward.sticker && !reward.golden ? placeJustOpened(getState()) : null))
 
   useEffect(() => {
     if (reward.earned) {
       sfx.win()
       const name = playerName(getState())
-      const sticker = reward.sticker ? ` You won a sticker: ${oneOf(reward.sticker)}!` : ''
+      const sticker = reward.sticker
+        ? ` You won a ${reward.golden ? 'golden sticker' : 'sticker'}: ${oneOf(reward.sticker)}!`
+        : ''
       const somewhere = place ? ` You can play with your stickers ${PLACES[place].where} now!` : ''
       const after = next === game ? '' : fresh ? ` A new game: ${GAMES[next].say}!` : ` Next: ${GAMES[next].say}!`
       void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}${somewhere}${after} Shall we keep going?`)
@@ -87,10 +89,10 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
         {levelUp && <p className="result-level">Level {reward.levelAfter}!</p>}
         {!reward.earned && <p className="result-note">{NEXT_TIME}</p>}
         {reward.sticker && (
-          <div className="result-sticker">
+          <div className={reward.golden ? 'result-sticker golden' : 'result-sticker'}>
             <VisualView visual={{ kind: 'emoji', id: reward.sticker }} />
             <span>
-              New sticker!
+              {reward.golden ? 'Golden sticker!' : 'New sticker!'}
               {place && <small>{`Play ${PLACES[place].where}: see your sticker book`}</small>}
             </span>
           </div>

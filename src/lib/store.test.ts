@@ -14,6 +14,7 @@ import {
   recordItem,
   resetProgress,
   setLevel,
+  setState,
   setScene,
   type Save,
 } from './store'
@@ -149,6 +150,28 @@ describe('the end of a round', () => {
     expect(
       finishRound('shop', { asked: 5, firstTry: 2, stars: 2, outcome: 'same', earned: false }, () => 0).levelAfter,
     ).toBe(1)
+  })
+})
+
+describe('golden stickers', () => {
+  const win = () => finishRound('paint', { asked: 1, firstTry: 1, stars: 1, outcome: 'same' }, () => 0)
+
+  it('come once the book is full, one for each round, until all of it is gold', () => {
+    resetProgress()
+    setState((s) => ({ ...s, stickers: STICKERS.slice(1) }))
+    expect(win()).toMatchObject({ sticker: STICKERS[0], golden: false })
+    expect(getState().golden).toEqual([])
+    expect(win()).toMatchObject({ sticker: STICKERS[0], golden: true })
+    expect(win()).toMatchObject({ sticker: STICKERS[1], golden: true })
+    expect(getState().golden).toEqual(STICKERS.slice(0, 2))
+    expect(getState().stickers).toHaveLength(STICKERS.length)
+    setState((s) => ({ ...s, golden: STICKERS }))
+    expect(win()).toMatchObject({ sticker: null, golden: false })
+    resetProgress()
+  })
+
+  it('are only ever stickers that she has', () => {
+    expect(normalise({ v: 2, stickers: ['dog'], golden: ['dog', 'dog', 'cat', 5] }).golden).toEqual(['dog'])
   })
 })
 

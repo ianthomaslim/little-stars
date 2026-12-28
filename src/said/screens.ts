@@ -107,14 +107,22 @@ export function screens(seeds: number, from = 1): string[] {
     add(`${say}!`, `A new game: ${say}!`, `Next: ${say}!`, `Hello ${PLAYER_NAME}! Let's play ${say}!`)
   }
   for (const id of STICKERS)
-    add(`You won a sticker: ${oneOf(id)}!`, oneOf(id), ...namesOf(id).flatMap((n) => n.say ?? []))
+    add(
+      `You won a sticker: ${oneOf(id)}!`,
+      `You won a golden sticker: ${oneOf(id)}!`,
+      oneOf(id),
+      ...namesOf(id).flatMap((n) => n.say ?? []),
+    )
   for (const n of upTo(STICKERS.length)) {
     const count = n === 1 ? 'one more sticker' : `${n} more stickers`
     add(
       `You have ${n === 1 ? 'one sticker' : `${n} stickers`}! Tap a picture to play with them.`,
       `You have ${n} stickers!`,
     )
-    add(`Win ${count} to fill your sticker book!`)
+    add(
+      `Win ${count} to fill your sticker book!`,
+      `Win ${count.replace(' sticker', ' golden sticker')}, and your whole book is gold!`,
+    )
     for (const place of PLACE_IDS) add(`Win ${count} to open the ${PLACES[place].name}!`)
   }
   for (const place of PLACE_IDS) {

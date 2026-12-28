@@ -22,6 +22,7 @@ export function Home() {
   const name = useStore(playerName)
   const stars = useStore((s) => s.stars)
   const stickers = useStore((s) => s.stickers)
+  const golden = useStore((s) => s.golden)
   const allOpen = useStore((s) => s.settings.allOpen)
   // Everything else is worked out from the whole save, which does not change while this screen is up.
   const save = getState()
@@ -72,7 +73,7 @@ export function Home() {
             <Icon name="play" filled />
           </span>
         </button>
-        <Prize won={stickers.length} allOpen={allOpen} />
+        <Prize won={stickers.length} golden={golden.length} allOpen={allOpen} />
         <button className="tile tile-paint" onClick={() => open('/play/paint', GAMES.paint.say)}>
           <GameIcon game="paint" />
           <span className="tile-title">{GAMES.paint.title}</span>
@@ -86,23 +87,27 @@ export function Home() {
   )
 }
 
-/** What she is playing towards: the next place for her stickers, and after the last of them a full sticker book. */
-function Prize({ won, allOpen }: { won: number; allOpen: boolean }) {
+/** What she is playing towards: the next place for her stickers, then a full sticker book, and then a golden one. */
+function Prize({ won, golden, allOpen }: { won: number; golden: number; allOpen: boolean }) {
   const place = PLACE_IDS.find((id) => stickersToOpen(id, won, allOpen) > 0)
+  const full = won >= STICKERS.length
+  const have = full ? golden : won
   const goal = place ? won + stickersToOpen(place, won, allOpen) : STICKERS.length
-  const more = goal - won
+  const more = goal - have
   if (more <= 0) return null
   const from = place ? Math.max(0, ...PLACE_IDS.map((id) => PLACES[id].opens).filter((n) => n <= won)) : 0
-  const count = more === 1 ? 'one more sticker' : `${more} more stickers`
+  const kind = full ? 'golden sticker' : 'sticker'
+  const count = more === 1 ? `one more ${kind}` : `${more} more ${kind}s`
   const tell = () => {
     unlockAudio()
     sfx.pop()
-    void speak(place ? `Win ${count} to open the ${PLACES[place].name}!` : `Win ${count} to fill your sticker book!`)
+    if (place) void speak(`Win ${count} to open the ${PLACES[place].name}!`)
+    else void speak(full ? `Win ${count}, and your whole book is gold!` : `Win ${count} to fill your sticker book!`)
   }
   return (
     <button className="home-prize" onClick={tell} aria-label={`${count} to go`}>
       <span className="prize-road">
-        <i style={{ width: `${Math.round(((won - from) / (goal - from)) * 100)}%` }}>
+        <i style={{ width: `${Math.round(((have - from) / (goal - from)) * 100)}%` }}>
           <Star />
         </i>
       </span>
