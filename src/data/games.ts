@@ -649,7 +649,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     shade: '#BD2F35',
     skill:
       'Paying an exact price with coins worth 1, 5, 10 and more: the same thinking as tens and ones, and as money.',
-    primary: 'Tens and ones; counting money; adding by counting on in tens and fives.',
+    primary: 'Tens and ones; counting and comparing amounts of money; adding within 30; taking away from 10.',
     start: 1,
     levels: [
       'Prices 5 to 9, with a 5 coin and 1 coins',
@@ -658,6 +658,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Prices 20 to 50, with 10 and 1 coins',
       'Prices 15 to 60, with 20, 10, 5 and 1 coins',
       'Prices 30 to 100, with 50, 20, 10, 5 and 1 coins',
+      'Two things together: 12 and 5',
+      'How much money is it? Count the coins a customer pays with',
+      'Is it enough? Find what the customer can buy',
+      'Change from 10: it costs 7, so give back 3',
     ],
   },
   share: {

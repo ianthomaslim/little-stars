@@ -141,6 +141,14 @@ export function itemLabel(key: string): string {
       return COUNTING[value] ?? key
     case 'pay':
       return `Paying ${value} with coins`
+    case 'both':
+      return `Paying for two things: ${value.replace('+', ' + ')}`
+    case 'coins':
+      return `Counting coins: ${value}`
+    case 'enough':
+      return `What ${value} is enough to buy`
+    case 'change':
+      return `Change from 10 when it costs ${value}`
     case 'share':
       return `Sharing ${value.replace('/', ' between ')}`
     case 'friends':

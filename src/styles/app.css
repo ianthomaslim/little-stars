@@ -4350,6 +4350,145 @@ p {
   box-sizing: border-box;
 }
 
+/* Two things to buy at once. */
+.shop-counter.of-2 {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.shop-counter.of-2 .shop-item {
+  height: auto;
+  width: 94%;
+  max-width: 12rem;
+}
+
+.shop-counter.of-2 .shop-price {
+  right: 0;
+  font-size: 1.8rem;
+}
+
+.shop-who {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+
+/* What the customer pays with. */
+.shop-paid {
+  --c: clamp(3rem, 14vmin, 4.6rem);
+  position: absolute;
+  right: 0;
+  bottom: 0.3rem;
+  width: var(--c);
+  height: var(--c);
+  display: grid;
+  place-items: center;
+}
+
+.shop-sum {
+  width: 100%;
+  font-family: var(--learn);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Ten places, five and five: those crossed out are gone for the price. */
+.shop-ten {
+  width: 100%;
+  max-width: 11rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.18rem;
+}
+
+.shop-ten i {
+  height: 1.05rem;
+  border-radius: 0.35rem;
+  border: 0.14rem solid var(--go);
+  background: #dff5e6;
+  box-sizing: border-box;
+}
+
+.shop-ten i.gone {
+  border-color: #d9cfc0;
+  background: #d9cfc0;
+}
+
+/* The shopkeeper counts: the coins on the tray, and the answers under them. */
+.shop-body.counting .shop-tray {
+  --c: clamp(3rem, 14.5vmin, 5rem);
+  justify-self: center;
+  min-height: calc(var(--c) * 2 + 1.5rem);
+}
+
+.shop-body.counting .coin-btn {
+  animation: none;
+}
+
+.coin-so-far {
+  position: absolute;
+  right: -0.35rem;
+  bottom: -0.35rem;
+  min-width: 1.5em;
+  padding: 0 0.25em;
+  border-radius: 1em;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.shop-answers {
+  justify-self: center;
+  width: 100%;
+  max-width: 34rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  transition: opacity 0.25s;
+}
+
+.shop-answers.of-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shop-answers.asleep:not(.solved) {
+  opacity: 0.45;
+}
+
+.shop-answers.solved .numkey:not(.right) {
+  opacity: 0.35;
+}
+
+.shop-answers .numkey {
+  height: clamp(3.4rem, 17vmin, 6rem);
+  font-size: clamp(1.7rem, 9vmin, 3.2rem);
+}
+
+.shop-answers .numkey.with-toy {
+  height: clamp(5.4rem, 27vmin, 11rem);
+  padding: 0.35rem;
+}
+
+.shop-answers .numkey.with-toy img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shop-answers .shop-price {
+  top: 2%;
+  right: 2%;
+  font-size: clamp(1.4rem, 7vmin, 2.4rem);
+}
+
 .shop-keeper {
   min-height: 0;
   height: 74%;
@@ -4567,12 +4706,20 @@ p {
   .shop-purse {
     align-self: start;
   }
+  .shop-body.counting .shop-tray {
+    align-self: end;
+    justify-self: stretch;
+    max-width: none;
+  }
+  .shop-body.counting .shop-answers {
+    align-self: start;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 480px) {
   .shop-tray,
   .shop-purse {
-    --c: 2.4rem;
+    --c: 2.95rem;
     padding: 0.35rem;
   }
   .shop-price {
