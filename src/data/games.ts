@@ -668,7 +668,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#E0558F',
     shade: '#B93A70',
     skill: 'Sharing equally and making equal groups: the ideas behind dividing and multiplying.',
-    primary: 'Multiplication as equal groups; division as sharing equally.',
+    primary:
+      'Multiplication as equal groups, with the sign ×, within 40; division as sharing equally and as making groups, within 20.',
     start: 1,
     levels: [
       'Share between 2 friends',
@@ -676,6 +677,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Share between 2, 3 or 4 friends, up to 20 things',
       'Equal groups: give each friend the same number',
       'A mix of sharing and equal groups',
+      'Share up to 20 things between 4 or 5 friends',
+      '12 apples, 3 for each: how many friends can come?',
+      'The sign ×: build 3 × 4 as 3 groups of 4, and say how many that makes (up to 20)',
+      'A mix, written with ×, up to 40',
     ],
   },
   clock: {

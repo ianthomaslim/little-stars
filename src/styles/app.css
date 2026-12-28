@@ -4747,6 +4747,291 @@ p {
   }
 }
 
+/* Five friends: three and two on an upright screen. */
+@media (orientation: portrait) {
+  .share-friends.of-5 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .share-friends.of-5 .share-friend {
+    grid-column: span 2;
+  }
+  .share-friends.of-5 .share-friend:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+}
+
+/* Places at the picnic: for friends to be asked, and for groups to be put down. */
+.share-friends.share-seats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.6rem;
+  background: linear-gradient(#cdebb4, #b5e09a);
+}
+
+.share-place {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.35rem;
+  border-radius: 1.1rem;
+  border: 0.2rem dashed rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.3);
+  box-sizing: border-box;
+}
+
+.share-place.here,
+.share-place.full {
+  border-style: solid;
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.share-place.unused {
+  opacity: 0.35;
+}
+
+.share-ask {
+  width: min(62cqw, 62cqh, 4.6rem);
+  aspect-ratio: 1;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--game);
+}
+
+.share-ask .icon {
+  width: 62%;
+  height: 62%;
+}
+
+.share-place .share-face img {
+  width: min(92cqw, 100cqh, 7.5rem);
+  height: min(92cqw, 100cqh, 7.5rem);
+}
+
+/* What a friend who comes will get: a place for each piece. */
+.share-row {
+  --of: 3;
+  width: 100%;
+  max-width: calc(var(--of) * 2.6rem);
+  display: grid;
+  grid-template-columns: repeat(var(--of), minmax(0, 1fr));
+  gap: 0.1rem;
+}
+
+.share-row i {
+  aspect-ratio: 1;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.share-place.here .share-row i {
+  background: #f1e9da;
+}
+
+.share-row img,
+.share-pack img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.share-row img {
+  animation: pop 0.28s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* The pile, loose or laid out in groups. */
+.share-loose {
+  display: contents;
+}
+
+.share-pile.in-groups {
+  --f: clamp(1.45rem, 6.6vmin, 2.3rem);
+  gap: 0.35rem;
+}
+
+.share-ring {
+  display: flex;
+  padding: 0.12rem 0.25rem;
+  border-radius: 1.2rem;
+  border: 0.18rem solid var(--game);
+  background: #fff;
+}
+
+/* 3 × 4 */
+.share-sentence {
+  margin: 0;
+  padding: 0.05rem 1rem 0.1rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 9vmin, 3.4rem);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.share-sentence i {
+  font-style: normal;
+  color: var(--game);
+}
+
+.share-body.times .share-table {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.share-body.times .share-sentence {
+  grid-column: 1 / -1;
+}
+
+/* Food in rows of five at most, so that ten is seen as five and five. */
+.share-pack {
+  --in-row: 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--in-row), minmax(0, 1fr));
+  align-content: center;
+  gap: 4%;
+  pointer-events: none;
+}
+
+.share-pack.of-5,
+.share-pack.of-6 {
+  --in-row: 3;
+}
+
+.share-pack.of-10 {
+  --in-row: 5;
+}
+
+.share-pack img {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.share-boxes {
+  width: 100%;
+  max-width: 30rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.share-box {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: 6.5rem;
+  padding: 0.3rem;
+  border-radius: 1rem;
+  background: #fff;
+  border: 0.22rem solid #d8a25e;
+  box-shadow: 0 0.3rem 0 #b98244;
+  box-sizing: border-box;
+}
+
+.share-box:active {
+  transform: translateY(0.2rem);
+}
+
+.share-box.lit {
+  animation: lit-up 1s ease-in-out infinite;
+}
+
+.share-box .words-hand {
+  right: -8%;
+  bottom: -12%;
+  width: 62%;
+}
+
+.share-place.full {
+  display: grid;
+  place-items: center;
+}
+
+.share-place.full .share-pack {
+  max-width: 7rem;
+}
+
+.share-place.full .share-pack.of-10 {
+  max-width: 13rem;
+  gap: 2%;
+}
+
+.share-place.counted {
+  border-color: var(--game);
+}
+
+.share-place.full.happy {
+  animation: cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 2;
+}
+
+/* The total so far, counting on from group to group. */
+.share-so-far {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border-radius: 1em;
+  background: var(--game);
+  color: #fff;
+  font-size: clamp(1rem, 5vmin, 1.6rem);
+  line-height: 1.6;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.share-totals {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 30rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  transition: opacity 0.25s;
+}
+
+.share-totals.asleep:not(.solved) {
+  opacity: 0.45;
+}
+
+.share-totals.solved .numkey:not(.right) {
+  opacity: 0.35;
+}
+
+.share-totals .numkey {
+  height: clamp(3.4rem, 17vmin, 6rem);
+  font-size: clamp(1.7rem, 9vmin, 3.2rem);
+}
+
+@media (orientation: landscape) {
+  .share-body.times {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .share-body.times .share-table {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-content: space-evenly;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .share-boxes {
+    gap: 0.4rem;
+  }
+  .share-body.times .share-table {
+    gap: 0.5rem;
+  }
+}
+
 /* ------------------------------------------------------------ tick tock */
 
 .clock-body {

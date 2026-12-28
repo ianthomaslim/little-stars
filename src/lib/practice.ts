@@ -143,6 +143,10 @@ export function itemLabel(key: string): string {
       return `Paying ${value} with coins`
     case 'share':
       return `Sharing ${value.replace('/', ' between ')}`
+    case 'friends':
+      return `How many friends can have ${value.split('/')[1]} each, out of ${value.split('/')[0]}`
+    case 'times':
+      return value.replace('x', ' × ')
     case 'groups':
       return `${value.replace('x', ' groups of ')}`
     case 'clock':
