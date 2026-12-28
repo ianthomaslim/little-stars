@@ -7,8 +7,9 @@ import { countOf, type Scene, type Thing } from './scenes'
 
 const PLACES = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th']
 
-/** One cube, or a stick of ten of them with a line between each. */
+/** One cube, or a stick of ten of them with a line between each; or the empty place where one would go. */
 function Block({ thing, w, h }: { thing: Thing; w: number; h: number }) {
+  if (thing.empty) return <rect className="thing-empty" x={thing.x} y={thing.y} width={w} height={h} rx={4} />
   return (
     <g className="thing-block">
       <rect x={thing.x} y={thing.y} width={w} height={h} rx={3} fill={thing.block} />
@@ -88,7 +89,7 @@ export function Board({ scene, counted, onCount, label }: Props) {
                 </text>
               </g>
             )}
-            {t.empty && <circle className="thing-empty" cx={cx} cy={cy} r={t.size * 0.33} />}
+            {t.empty && !t.block && <circle className="thing-empty" cx={cx} cy={cy} r={t.size * 0.33} />}
             {t.gone && (
               <path
                 className="thing-cross"

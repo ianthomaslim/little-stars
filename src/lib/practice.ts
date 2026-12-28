@@ -142,6 +142,8 @@ export function itemLabel(key: string): string {
       return STORIES[value] ?? key
     case 'graph':
       return GRAPHS[value] ?? key
+    case 'family':
+      return value === 'add' ? 'Fact families: 3 + 4 = 7, so 4 + 3 = 7' : 'Fact families: 3 + 4 = 7, so 7 − 4 = 3'
     case 'bond':
       return `Number bonds of ${value}`
     case 'add':

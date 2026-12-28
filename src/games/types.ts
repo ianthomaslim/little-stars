@@ -30,9 +30,12 @@ export type Stimulus =
   /**
    * A number bond: a whole and its two parts, with one of the three missing.
    * Counters above it show the same numbers as things to count: both parts in
-   * two colours, or only the first part with empty places for the rest.
+   * two colours, or only the part that is known with empty places for the rest.
+   * Numbers of tens are shown as sticks, with empty places for the missing ones.
    */
-  | { kind: 'bond'; a: number; b: number; missing: 'whole' | 'a' | 'b'; counters: 'both' | 'first' | 'none' }
+  | { kind: 'bond'; a: number; b: number; missing: 'whole' | 'a' | 'b'; counters: 'both' | 'first' | 'none' | 'tens' }
+  /** A whole number bond, and a sentence with the same three numbers. The counters under it show what goes away. */
+  | { kind: 'family'; a: number; b: number; tokens: string[]; gap: number; under?: Under }
   /** A number sentence such as 4 + 3 = ?, with or without counters in ten frames to count. */
   | { kind: 'equation'; a: number; b: number; op: '+' | '-'; counters: boolean }
   /** Animals in a line, the first one nearest the bus. */
@@ -61,7 +64,7 @@ export type Under =
   | { kind: 'pairs'; a: number; b: number }
 
 /** Counters of one colour, or empty places to count. `token` is the number in the sentence they stand for. */
-export type Counters = { count: number; look: 'red' | 'blue' | 'green' | 'empty'; token?: number }
+export type Counters = { count: number; look: 'red' | 'blue' | 'green' | 'empty'; token?: number; gone?: boolean }
 
 export type Choice = {
   visual: Visual

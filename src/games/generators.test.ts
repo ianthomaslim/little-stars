@@ -382,6 +382,50 @@ describe('number bonds', () => {
       expect(q.stimulus.counters).toBe('none')
     }
   })
+
+  it('goes on to 20 with two ten frames, no part above ten', () => {
+    for (const level of [7, 8]) {
+      for (const q of rounds('bonds', level)) {
+        if (q.stimulus.kind !== 'bond') throw new Error('expected a number bond')
+        const { a, b, missing } = q.stimulus
+        expect(a + b).toBeGreaterThan(10)
+        expect(a + b).toBeLessThanOrEqual(20)
+        expect(Math.max(a, b)).toBeLessThanOrEqual(10)
+        expect(answerOf(q)).toBe(missing === 'whole' ? a + b : missing === 'a' ? a : b)
+        // Counting what the walk-through counts gives the answer.
+        expect(Number(countedTo(q))).toBe(answerOf(q))
+        expect(q.stimulus.counters).toBe(level === 7 ? 'both' : 'none')
+        expect(Boolean(q.aid)).toBe(level === 8)
+      }
+    }
+  })
+
+  it('has bonds of tens, those of 100 most of all', () => {
+    const wholes = rounds('bonds', 9).map((q) => {
+      if (q.stimulus.kind !== 'bond' || q.stimulus.missing === 'whole') throw new Error('expected a missing part')
+      const { a, b, missing } = q.stimulus
+      for (const n of [a, b]) expect(n % 10).toBe(0)
+      expect(answerOf(q)).toBe(missing === 'a' ? a : b)
+      expect(Number(countedTo(q))).toBe(answerOf(q))
+      for (const c of q.choices) expect(Number(c.key) % 10).toBe(0)
+      return a + b
+    })
+    expect(Math.max(...wholes)).toBe(100)
+    expect(wholes.filter((w) => w === 100).length).toBeGreaterThan(wholes.length / 4)
+  })
+
+  it('makes adding and taking away out of one bond', () => {
+    for (const q of rounds('bonds', 10)) {
+      if (q.stimulus.kind !== 'family') throw new Error('expected a family of facts')
+      const { a, b, tokens } = q.stimulus
+      expect(a).not.toBe(b)
+      expect(holds(tokens)).toBe(true)
+      expect([a, b, a + b].map(String)).toContain(String(answerOf(q)))
+      expect(Number(countedTo(q))).toBe(answerOf(q))
+      // The other numbers of the bond are there to choose from.
+      for (const n of [a, b, a + b]) expect(q.choices.map((c) => c.key)).toContain(String(n))
+    }
+  })
 })
 
 describe('add and take away', () => {

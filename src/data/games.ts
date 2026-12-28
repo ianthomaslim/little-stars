@@ -109,7 +109,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#00A6C0',
     shade: '#00859B',
     skill: 'Seeing a number as two parts: 5 is 2 and 3. This is the idea adding and taking away are built on.',
-    primary: 'Number bonds within 10, the heart of mental sums in Primary 1.',
+    primary:
+      'Number bonds within 10 and 20, the heart of mental sums in Primary 1; adding and taking away as one family.',
     start: 1,
     levels: [
       'Two parts make a whole, up to 5, with counters',
@@ -118,6 +119,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Find the missing part, 6 to 10, with counters',
       'Make 10: how many more to fill the ten frame?',
       'Number bonds to 10 with numbers only',
+      'Number bonds of 11 to 20, with two ten frames',
+      'Number bonds of 11 to 20 with numbers only',
+      'Number bonds of tens: 100 is 30 and 70',
+      'Fact families: 3 and 4 make 7, so 7 take away 4 is 3',
     ],
   },
   sums: {

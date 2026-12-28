@@ -113,22 +113,28 @@ export function blocksScene({ n }: Extract<Stimulus, { kind: 'blocks' }>): Scene
 const LOOKS = { red: RED, blue: BLUE, green: COLORS.green }
 
 /** Counters in rows of five: up to ten in one group, eleven to twenty in two groups side by side. */
-function counterThings(groups: Counters[], frames: boolean): { things: Thing[]; back: ReactNode } {
-  const looks = groups.flatMap((g) => Array.from({ length: g.count }, () => g.look))
+export function counterThings(
+  groups: Counters[],
+  frames: boolean,
+  middle = UNDER_TOP + UNDER_HEIGHT / 2,
+  most = 58,
+): { things: Thing[]; back: ReactNode } {
+  const looks = groups.flatMap((g) => Array.from({ length: g.count }, () => g))
   const total = looks.length
   const two = total > 10
-  const cell = two ? 38 : 58
+  const cell = two ? 38 : most
   const starts = two ? [6, WIDTH - 6 - cell * 5] : [(WIDTH - cell * 5) / 2]
-  const top = UNDER_TOP + (UNDER_HEIGHT - cell * 2) / 2
+  const top = middle - cell
   const place = (i: number) => ({
     x: starts[Math.floor(i / 10)] + (i % 5) * cell,
     y: top + Math.floor((i % 10) / 5) * cell,
   })
   const places = frames ? starts.length * 10 : total
   return {
-    things: looks.map((look, i) => ({
+    things: looks.map(({ look, gone }, i) => ({
       ...place(i),
       size: cell,
+      gone,
       ...(look === 'empty' ? { empty: true } : { dot: LOOKS[look] }),
     })),
     back: (
@@ -185,6 +191,61 @@ export function sentenceScene(s: Extract<Stimulus, { kind: 'sentence' }>, solved
       <>
         {under.back}
         {sentenceLine(s.tokens, s.gap, solved, s.under ? 48 : height / 2, coloursOf(s.under))}
+      </>
+    ),
+  }
+}
+
+// ------------------------------------------------------------- number bonds
+
+/** The two parts of a number of tens, as sticks. The missing part is empty places the size of a stick. */
+export function tensThings(known: number, missing: number, y: number, h: number): Thing[] {
+  const count = (known + missing) / 10
+  const step = 34
+  const w = h / 6
+  const left = (WIDTH - count * step) / 2
+  return Array.from({ length: count }, (_, i) => ({
+    x: left + i * step + (step - w) / 2,
+    y,
+    size: w,
+    w,
+    h,
+    worth: 10,
+    block: RED,
+    empty: i >= known / 10,
+  }))
+}
+
+/** A bond with all three of its numbers, and under it a sentence with one of them missing. */
+export function familyScene(s: Extract<Stimulus, { kind: 'family' }>, solved: boolean): Scene {
+  const under =
+    s.under?.kind === 'counters' ? counterThings(s.under.groups, s.under.frames, 302, 38) : { things: [], back: null }
+  const r = 33
+  const circles = [
+    { id: 'whole', cx: 200, cy: 38, value: s.a + s.b },
+    { id: 'a', cx: 116, cy: 116, value: s.a },
+    { id: 'b', cx: 284, cy: 116, value: s.b },
+  ]
+  return {
+    width: WIDTH,
+    height: 344,
+    things: under.things,
+    back: (
+      <>
+        <g className="bond">
+          <line x1={200} y1={38} x2={116} y2={116} />
+          <line x1={200} y1={38} x2={284} y2={116} />
+          {circles.map((c) => (
+            <g key={c.id} className={`bond-${c.id}`}>
+              <circle cx={c.cx} cy={c.cy} r={r} />
+              <text x={c.cx} y={c.cy} style={{ fontSize: 36 }} textAnchor="middle" dominantBaseline="central">
+                {c.value}
+              </text>
+            </g>
+          ))}
+        </g>
+        {under.back}
+        {sentenceLine(s.tokens, s.gap, solved, s.under ? 206 : 244, {})}
       </>
     ),
   }

@@ -5,8 +5,16 @@
 import type { ReactNode } from 'react'
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { COLORS } from '../data/shapes'
-import type { Stimulus } from '../games/types'
-import { blocksScene, hundredScene, sentenceScene, wordScene } from './sentenceScenes'
+import type { Counters, Stimulus } from '../games/types'
+import {
+  blocksScene,
+  counterThings,
+  familyScene,
+  hundredScene,
+  sentenceScene,
+  tensThings,
+  wordScene,
+} from './sentenceScenes'
 
 export type Thing = {
   x: number
@@ -133,7 +141,26 @@ function bond(s: Extract<Stimulus, { kind: 'bond' }>, solved: boolean): Scene {
   const things: Thing[] = []
   const back: ReactNode[] = []
   let top = 0
-  if (withCounters) {
+  if (s.counters === 'tens') {
+    const known = s.missing === 'a' ? s.b : s.a
+    things.push(...tensThings(known, whole - known, 4, 92))
+    top = 108
+  } else if (withCounters && whole > 10) {
+    const [a, b]: Counters[] = [
+      { count: s.a, look: 'red' },
+      { count: s.b, look: 'blue' },
+    ]
+    const groups =
+      s.counters === 'both'
+        ? [a, b]
+        : s.missing === 'a'
+          ? [b, { ...a, look: 'empty' as const }]
+          : [a, { ...b, look: 'empty' as const }]
+    const drawn = counterThings(groups, s.counters === 'both', 44)
+    things.push(...drawn.things)
+    back.push(drawn.back)
+    top = 98
+  } else if (withCounters) {
     const cell = 46
     const rows = whole > 5 ? 2 : 1
     const x0 = 200 - cell * 2.5
@@ -255,6 +282,8 @@ export function sceneFor(stimulus: Stimulus, solved: boolean): Scene | null {
       return blocksScene(stimulus)
     case 'sentence':
       return sentenceScene(stimulus, solved)
+    case 'family':
+      return familyScene(stimulus, solved)
     case 'hundred':
       return hundredScene(stimulus, solved)
     case 'word':
