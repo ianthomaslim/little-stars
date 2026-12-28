@@ -60,6 +60,18 @@ function clockLabel(minutes: number): string {
   return minutes < 30 ? `Clock: ${minutes} past` : `Clock: ${60 - minutes} to`
 }
 
+const LENGTHS: Record<string, string> = {
+  fit: 'Length: finding what fits, by eye',
+  longest: 'Length: the longest',
+  shortest: 'Length: the shortest',
+  blocks: 'Length: counting blocks',
+  count: 'Length: how many blocks long',
+  ruler: 'Reading a ruler to 10 cm',
+  ruler20: 'Reading a ruler to 20 cm',
+  from: 'Measuring from another number than 0',
+  three: 'Three lengths together, to 20 cm',
+}
+
 const SENTENCES: Record<string, string> = {
   who: 'Sentences: who it is about',
   one: 'Sentences: one frog',
@@ -98,6 +110,8 @@ export function itemLabel(key: string): string {
       return `Reading: ${value}`
     case 'word':
       return `Spelling: ${value}`
+    case 'len':
+      return LENGTHS[value] ?? key
     case 'sen':
       return SENTENCES[value] ?? `Sentences: the word "${value}"`
     case 'zh': {
