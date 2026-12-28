@@ -426,7 +426,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     shade: '#942B5B',
     skill:
       'Picture graphs: friends say what they would like to eat, she puts each vote on the graph, and then reads it to find out what the party gets.',
-    primary: 'Making and reading picture graphs: the most, the fewest, how many more and how many fewer.',
+    primary:
+      'Making and reading picture graphs and tables: the most, the fewest, how many more and how many fewer, and one picture for 2 things.',
     start: 1,
     levels: [
       'Three foods: which has the most or the fewest, and how many like one?',
@@ -435,6 +436,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'How many more friends like apples than pears?',
       'A graph on its side: how many more, how many fewer',
       'A star for each friend, up to 18 friends: two foods together, more and fewer',
+      'Bigger graphs: how many friends altogether, up to 18?',
+      'She makes the graph from what she hears: 3 friends like pizza',
+      'She makes the graph from a table of numbers',
+      'One star stands for 2 friends: count in twos',
     ],
   },
   peekaboo: {

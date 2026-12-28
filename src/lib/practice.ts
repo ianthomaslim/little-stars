@@ -44,6 +44,8 @@ const GRAPHS: Record<string, string> = {
   more: 'Picture graphs: how many more?',
   fewer: 'Picture graphs: how many fewer?',
   both: 'Picture graphs: two things together',
+  said: 'Picture graphs: making one from what is said',
+  table: 'Picture graphs: making one from a table',
 }
 
 const COUNTING: Record<string, string> = {

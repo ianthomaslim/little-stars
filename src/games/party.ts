@@ -31,12 +31,23 @@ export type GraphQuestion = {
   hint: string
 }
 
+/** How she makes the graph on the later levels: from what is said, or from a table of numbers. */
+export type Making = 'said' | 'table'
+export const makeKey = (make: Making): string => `graph:${make}`
+
 export type Party = {
   foods: EmojiId[]
   /** Everyone at the party with the food they want, in the order they come. */
-  friends: { face: EmojiId; wants: number }[]
+  friends: { face: EmojiId; wants: number; /** Two come together, and share a star. */ with?: EmojiId }[]
+  /** Nobody comes to the door: she is told how many there are, and makes the lines herself. */
+  make?: Making
+  /** How many friends one star on the graph stands for. */
+  each: number
+  /** The number pad goes this far. */
+  pad: number
   /** How many of them have voted before she arrives. */
   early: number
+  /** How long each line is, in faces or stars. */
   votes: number[]
   questions: GraphQuestion[]
   /** Room for this many on every bar, so that the empty places give nothing away. */
@@ -105,6 +116,11 @@ export const WISHES: ((food: string) => string)[] = [
   (food) => `${food[0].toUpperCase()}${food.slice(1)}, please!`,
   (food) => `I would like ${food}!`,
 ]
+/** What two friends say together. */
+export const WISHES_OF_TWO: ((food: string) => string)[] = [
+  (food) => `We like ${food}!`,
+  (food) => `We would like ${food}!`,
+]
 
 // ------------------------------------------------------------------- levels
 
@@ -120,6 +136,10 @@ type Level = {
   sideways?: boolean
   stars?: boolean
   words?: boolean
+  make?: Making
+  each?: number
+  /** The number pad goes this far: 10 when nothing is said. */
+  pad?: number
 }
 
 export function partyLevel(level: number): Level {
@@ -149,7 +169,7 @@ export function partyLevel(level: number): Level {
         sideways: true,
         words: true,
       }
-    default:
+    case 6:
       return {
         foods: 4,
         friends: [14, 18],
@@ -158,6 +178,49 @@ export function partyLevel(level: number): Level {
         kinds: { both: 2, more: 2, fewer: 1, which: 1, fewest: 1 },
         stars: true,
         words: true,
+      }
+    case 7:
+      return {
+        foods: 4,
+        friends: [13, 18],
+        tall: 7,
+        coming: 4,
+        kinds: { total: 1, both: 2, more: 1, fewer: 1, which: 1 },
+        words: true,
+        pad: 20,
+      }
+    case 8:
+      return {
+        foods: 3,
+        friends: [8, 11],
+        tall: 5,
+        coming: 0,
+        kinds: { total: 1, more: 2, fewer: 1, both: 1, which: 1 },
+        stars: true,
+        make: 'said',
+        pad: 20,
+      }
+    case 9:
+      return {
+        foods: 4,
+        friends: [12, 16],
+        tall: 6,
+        coming: 0,
+        kinds: { total: 1, more: 1, fewer: 2, both: 1, which: 1 },
+        stars: true,
+        make: 'table',
+        pad: 20,
+      }
+    default:
+      return {
+        foods: 3,
+        friends: [7, 9],
+        tall: 4,
+        coming: 3,
+        kinds: { count: 2, which: 1, more: 2, total: 1 },
+        stars: true,
+        each: 2,
+        pad: 20,
       }
   }
 }
@@ -174,10 +237,19 @@ function count(rng: Rng, { foods, friends, tall }: Level): number[] {
   }
 }
 
-const friendsLike = (n: number, food: string) => `${n} ${n === 1 ? 'friend likes' : 'friends like'} ${food}.`
+/** "3 friends like pizza." */
+export const friendsLike = (n: number, food: string) => `${n} ${n === 1 ? 'friend likes' : 'friends like'} ${food}.`
 
 /** Everything of one kind that can be asked about a graph. */
-export function questionsOf(kind: GraphKind, foods: readonly EmojiId[], votes: readonly number[]): GraphQuestion[] {
+export function questionsOf(
+  kind: GraphKind,
+  foods: readonly EmojiId[],
+  lines: readonly number[],
+  { each = 1, pad = 10 } = {},
+): GraphQuestion[] {
+  // How many friends there are to a line; the lines themselves are counted in stars.
+  const votes = lines.map((n) => n * each)
+  const two = each === 2
   const name = (i: number) => foodName(foods[i])
   const all = foods.map((_, i) => i)
   const key = graphKey(kind)
@@ -223,7 +295,7 @@ export function questionsOf(kind: GraphKind, foods: readonly EmojiId[], votes: r
         look: [food],
         count: [whole(food)],
         done: `Yes! ${friendsLike(votes[food], name(food))}`,
-        hint: `Count the friends who like ${name(food)}.`,
+        hint: two ? 'Each star is 2 friends. Count in twos.' : `Count the friends who like ${name(food)}.`,
       }))
     case 'which':
       return all
@@ -236,7 +308,9 @@ export function questionsOf(kind: GraphKind, foods: readonly EmojiId[], votes: r
           look: all,
           count: [whole(food)],
           done: `Yes, ${name(food)}! ${friendsLike(votes[food], name(food))}`,
-          hint: `Count each line. Which one has ${votes[food]}?`,
+          hint: two
+            ? `Each star is 2 friends. Which line makes ${votes[food]}?`
+            : `Count each line. Which one has ${votes[food]}?`,
         }))
     case 'total': {
       const sum = votes.reduce((a, b) => a + b, 0)
@@ -249,7 +323,7 @@ export function questionsOf(kind: GraphKind, foods: readonly EmojiId[], votes: r
           look: all,
           count: all.map(whole),
           done: `${votes.join(' and ')} make ${sum}. ${sum} friends altogether!`,
-          hint: 'Count every friend on the graph.',
+          hint: two ? 'Each star is 2 friends. Count them all in twos.' : 'Count every friend on the graph.',
         },
       ]
     }
@@ -262,9 +336,11 @@ export function questionsOf(kind: GraphKind, foods: readonly EmojiId[], votes: r
           ask: `How many more friends like ${name(a)} than ${name(b)}?`,
           answer: { number: votes[a] - votes[b] },
           look: [a, b],
-          count: [{ food: a, from: votes[b] }],
+          count: [{ food: a, from: lines[b] }],
           done: `${votes[a]} is ${votes[a] - votes[b]} more than ${votes[b]}.`,
-          hint: `Match them up. Count the ${name(a)} friends who have no partner.`,
+          hint: two
+            ? 'Match the stars up. Each star left over is 2 friends.'
+            : `Match them up. Count the ${name(a)} friends who have no partner.`,
         }))
     case 'fewer':
       return pairs
@@ -275,13 +351,13 @@ export function questionsOf(kind: GraphKind, foods: readonly EmojiId[], votes: r
           ask: `How many fewer friends like ${name(a)} than ${name(b)}?`,
           answer: { number: votes[b] - votes[a] },
           look: [a, b],
-          count: [{ food: b, from: votes[a] }],
+          count: [{ food: b, from: lines[a] }],
           done: `${votes[a]} is ${votes[b] - votes[a]} fewer than ${votes[b]}.`,
           hint: `Match them up. Count the ${name(b)} friends who have no partner.`,
         }))
     case 'both':
       return pairs
-        .filter(([a, b]) => a < b && votes[a] + votes[b] <= 10)
+        .filter(([a, b]) => a < b && votes[a] + votes[b] <= pad)
         .map(([a, b]) => ({
           key,
           kind,
@@ -299,20 +375,25 @@ export function makeParty(level: number, rng: Rng, weigh: Weigh = evenly): Party
   const rules = partyLevel(level)
   const kinds = Object.entries(rules.kinds) as [GraphKind, number][]
   const foods = sample(rng, FOOD_IDS, rules.foods)
+  const { each = 1, pad = 10 } = rules
+  const asked = (kind: GraphKind, votes: number[]) => questionsOf(kind, foods, votes, { each, pad })
   // A graph of which every kind of question can be asked.
   let votes = count(rng, rules)
-  while (kinds.some(([kind]) => questionsOf(kind, foods, votes).length === 0)) votes = count(rng, rules)
-  const pool = kinds.flatMap(([kind, most]) => sample(rng, questionsOf(kind, foods, votes), most))
+  while (kinds.some(([kind]) => asked(kind, votes).length === 0)) votes = count(rng, rules)
+  const pool = kinds.flatMap(([kind, most]) => sample(rng, asked(kind, votes), most))
   const questions = chooseRound(rng, pool, (question) => weigh(question.key), QUESTIONS)
   const faces = shuffle(rng, FACES)
   const friends = shuffle(
     rng,
     votes.flatMap((n, wants) => Array.from({ length: n }, () => wants)),
-  ).map((wants, i) => ({ face: faces[i], wants }))
+  ).map((wants, i, all) => ({ face: faces[i], wants, ...(each === 2 && { with: faces[all.length + i] }) }))
   return {
     foods,
     friends,
-    early: Math.max(0, friends.length - rules.coming),
+    make: rules.make,
+    each,
+    pad,
+    early: rules.make ? 0 : Math.max(0, friends.length - rules.coming),
     votes,
     questions,
     tall: rules.tall,
@@ -324,4 +405,5 @@ export function makeParty(level: number, rng: Rng, weigh: Weigh = evenly): Party
 }
 
 /** "Grapes, please!" */
-export const wishOf = (rng: Rng, food: EmojiId): string => pick(rng, WISHES)(foodName(food))
+export const wishOf = (rng: Rng, food: EmojiId, together = false): string =>
+  pick(rng, together ? WISHES_OF_TWO : WISHES)(foodName(food))

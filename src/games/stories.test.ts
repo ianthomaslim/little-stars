@@ -3,8 +3,20 @@ import { describe, expect, it } from 'vitest'
 import { emojiPlural, emojiUrl } from '../data/emoji'
 import { GAMES } from '../data/games'
 import { NUMBER_WORDS } from '../data/letters'
+import { itemLabel } from '../lib/practice'
 import { seededRng } from '../lib/random'
-import { FOODS, GRAPH_KINDS, WISHES, foodName, makeParty, partyLevel, questionsOf, wishOf, type Party } from './party'
+import {
+  FOODS,
+  GRAPH_KINDS,
+  WISHES,
+  foodName,
+  makeKey,
+  makeParty,
+  partyLevel,
+  questionsOf,
+  wishOf,
+  type Party,
+} from './party'
 import {
   PLACES,
   STORIES,
@@ -177,13 +189,14 @@ describe('story sums', () => {
   })
 })
 
-const LEVELS = [1, 2, 3, 4, 5, 6]
+const LEVELS = GAMES.party.levels.map((_, i) => i + 1)
 const parties = (check: (party: Party, level: number) => void) => {
   for (const level of LEVELS) for (const seed of SEEDS) check(makeParty(level, seededRng(seed)), level)
 }
 
 /** Reads the answer to a question off the graph. */
-function fromGraph(ask: string, { foods, votes }: Party): number | string {
+function fromGraph(ask: string, { foods, votes: lines, each }: Party): number | string {
+  const votes = lines.map((n) => n * each)
   const names = foods.map(foodName)
   const of = (name: string) => votes[names.indexOf(name)]
   const only = (n: number) => {
@@ -218,7 +231,8 @@ describe('picture graphs', () => {
       for (const { answer } of party.questions)
         if ('number' in answer) {
           expect(answer.number).toBeGreaterThanOrEqual(1)
-          expect(answer.number).toBeLessThanOrEqual(10)
+          expect(answer.number).toBeLessThanOrEqual(party.pad)
+          expect(NUMBER_WORDS[answer.number]).toBeTruthy()
         }
     })
   })
@@ -228,7 +242,8 @@ describe('picture graphs', () => {
       party.votes.forEach((n, food) => expect(party.friends.filter((f) => f.wants === food)).toHaveLength(n))
       expect(Math.max(...party.votes)).toBeLessThanOrEqual(party.tall)
       expect(Math.min(...party.votes)).toBeGreaterThanOrEqual(1)
-      expect(new Set(party.friends.map((f) => f.face)).size).toBe(party.friends.length)
+      const faces = party.friends.flatMap((f) => (f.with ? [f.face, f.with] : [f.face]))
+      expect(new Set(faces).size).toBe(party.friends.length * party.each)
       expect(party.votes[party.winner]).toBe(Math.max(...party.votes))
     })
   })
@@ -236,23 +251,24 @@ describe('picture graphs', () => {
   it('lets her put friends on the graph herself, never too many', () => {
     parties((party) => {
       const mine = party.friends.length - party.early
-      expect(mine).toBeGreaterThanOrEqual(4)
-      expect(mine).toBeLessThanOrEqual(10)
+      expect(mine).toBeGreaterThanOrEqual(party.each === 2 ? 3 : 4)
+      expect(mine).toBeLessThanOrEqual(party.make ? 16 : 10)
     })
   })
 
   it('counts what the answer is made of when she needs help', () => {
-    parties(({ votes, questions }) => {
+    parties(({ votes, questions, each }) => {
       for (const { answer, count } of questions) {
         const counted = count.reduce((sum, { food, from }) => sum + votes[food] - from, 0)
-        expect(counted).toBe('food' in answer ? votes[answer.food] : answer.number)
+        expect(counted * each).toBe('food' in answer ? votes[answer.food] * each : answer.number)
       }
     })
   })
 
   it('never says the answer in the hint', () => {
     parties(({ questions }) => {
-      for (const { ask, hint } of questions) for (const n of hint.match(/\d+/g) ?? []) expect(ask).toContain(n)
+      for (const { ask, hint } of questions)
+        for (const n of hint.replace('is 2 friends', '').match(/\d+/g) ?? []) expect(ask).toContain(n)
     })
   })
 
@@ -266,6 +282,17 @@ describe('picture graphs', () => {
       expect([...seen].sort()).toEqual(Object.keys(partyLevel(level).kinds).sort())
     }
     expect(new Set(LEVELS.flatMap((level) => Object.keys(partyLevel(level).kinds))).size).toBe(GRAPH_KINDS.length)
+  })
+
+  it('says what a star stands for in every hint, where it stands for two', () => {
+    for (const seed of SEEDS)
+      for (const { hint, kind } of makeParty(10, seededRng(seed)).questions) expect(hint, kind).toContain('2 friends')
+  })
+
+  it('has a name for the graphs she makes herself', () => {
+    expect(makeParty(8, seededRng(1)).make).toBe('said')
+    expect(makeParty(9, seededRng(1)).make).toBe('table')
+    for (const make of ['said', 'table'] as const) expect(itemLabel(makeKey(make))).toMatch(/making one/)
   })
 
   it('reads well with one friend and with many', () => {
