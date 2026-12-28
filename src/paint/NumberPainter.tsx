@@ -20,11 +20,12 @@ import { speak, voiceOn } from '../lib/speech'
 import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
 import { exportPicture, regionAt } from './ink'
 import { PageArt } from './PageArt'
-import { makeTask, pagesFor, stepSay, stepText, wrongSay, type PaintTask } from './task'
+import { makeTask, pagesFor, stepSay, stepText, togetherSay, wrongSay, type PaintTask } from './task'
 
 /** How long she can go without a tap before the instruction is said again, and then before the hand shows a part. */
 const IDLE_MS = [10000, 12000]
-const GUIDE = 'paint-numbers'
+/** After a wrong tap the part shows for a moment what its sum makes. */
+const TOLD_MS = 2600
 
 /** The picture painted last, so that the next one is different. */
 let lastPage = ''
@@ -53,6 +54,7 @@ export function NumberPainter({ onFinish, onHome }: Props) {
   /** The part the hand is pointing at. */
   const [shown, setShown] = useState<number | null>(null)
   const [shake, setShake] = useState<number | null>(null)
+  const [told, setTold] = useState<number | null>(null)
   const [caption, setCaption] = useState<string | null>(null)
   const [talking, setTalking] = useState(false)
 
@@ -113,6 +115,7 @@ export function NumberPainter({ onFinish, onHome }: Props) {
     const open = steps[now.current.step].regions.filter((r) => !now.current.painted[r])
     const best = open.reduce<number | null>((a, b) => (a === null || hides(b) < hides(a) ? b : a), null)
     setShown(best)
+    return best
   }
 
   /** Waits for a tap: first the instruction again, then the hand. */
@@ -141,13 +144,23 @@ export function NumberPainter({ onFinish, onHome }: Props) {
     rest()
     void say(`${lead}${stepSay(task, index)}`).then(() => {
       if (!current(id)) return
-      if (now.current.firstTime) point(false)
-      watch()
+      if (!now.current.firstTime) {
+        watch()
+        return
+      }
+      const region = point(false)
+      if (!task.sums || region === null) {
+        watch()
+        return
+      }
+      void say(togetherSay(task, region), true).then(() => {
+        if (current(id)) watch()
+      })
     })
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
+    now.current.firstTime = needsGuide(task.guide)
     start(0, `Let's paint the ${page.name}. `)
     return () => {
       script.current++
@@ -187,6 +200,10 @@ export function NumberPainter({ onFinish, onHome }: Props) {
       sfx.wrong()
       setShake(region)
       later(() => setShake(null), 500)
+      if (task.sums) {
+        setTold(region)
+        later(() => setTold((now) => (now === region ? null : now)), TOLD_MS)
+      }
       const id = begin()
       void say(wrongSay(task, region, state.step), true).then(() => {
         if (current(id)) watch()
@@ -200,7 +217,7 @@ export function NumberPainter({ onFinish, onHome }: Props) {
     sfx.pop()
     if (state.firstTime) {
       state.firstTime = false
-      markGuided(GUIDE)
+      markGuided(task.guide)
     }
     if (waiting(state.step) !== null) {
       begin()
@@ -256,6 +273,8 @@ export function NumberPainter({ onFinish, onHome }: Props) {
   }
 
   const fills = page.regions.map((_, i) => (painted[i] ? steps[task.stepOf[i]].colour : null))
+  const labels =
+    told === null ? task.labels : task.labels.map((l, i) => (i === told ? `= ${steps[task.stepOf[i]].number}` : l))
   const spot = shown === null ? null : page.regions[shown].at
 
   return (
@@ -280,7 +299,7 @@ export function NumberPainter({ onFinish, onHome }: Props) {
             aria-label={`A picture of ${page.name} to paint by numbers`}
           >
             <div className="paint-clip">
-              <PageArt page={page} fills={fills} labels={task.labels} shake={shake} />
+              <PageArt page={page} fills={fills} labels={labels} longSize={task.longSize} shake={shake} />
             </div>
             {spot && (
               // The fingertip rests just under the number, so that the number can still be read.

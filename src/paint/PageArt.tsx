@@ -9,6 +9,8 @@ type ArtProps = {
   fills?: (ColorId | null)[]
   /** What is written on each part; nothing is written on a part that has been painted. */
   labels?: string[]
+  /** How big a label of more than three signs is, in page units. */
+  longSize?: number
   /** A part to shake gently: "not that one". */
   shake?: number | null
   className?: string
@@ -40,7 +42,7 @@ function Extras({ page }: { page: Page }) {
 }
 
 /** The whole picture in one drawing. Each part hides what lies behind it. */
-export function PageArt({ page, fills, labels, shake, className }: ArtProps) {
+export function PageArt({ page, fills, labels, longSize = 5, shake, className }: ArtProps) {
   return (
     <svg className={`page-art ${className ?? ''}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       <Behind page={page} />
@@ -63,7 +65,7 @@ export function PageArt({ page, fills, labels, shake, className }: ArtProps) {
               className={`page-label ${shake === i ? 'shake' : ''}`}
               x={region.at[0]}
               y={region.at[1]}
-              fontSize={labels[i].length > 1 ? 5.8 : 9}
+              fontSize={labels[i].length > 3 ? longSize : labels[i].length > 1 ? 5.8 : 9}
               textAnchor="middle"
               dominantBaseline="central"
             >

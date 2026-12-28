@@ -1747,19 +1747,19 @@ p {
   grid-auto-rows: minmax(0, 1fr);
 }
 
-.trace-picker.count-5 .trace-option:last-child {
+.trace-picker.count-7 .trace-option:last-child {
   grid-column: 1 / -1;
 }
 
 @media (orientation: landscape) {
   .trace-picker {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .trace-option {
+  .trace-picker.count-7 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .trace-picker.count-7 .trace-option:last-child {
     grid-column: span 2;
-  }
-  .trace-picker.count-5 .trace-option:last-child {
-    grid-column: span 4;
   }
 }
 
@@ -1844,6 +1844,91 @@ p {
   /* The finger draws here: it must never scroll or zoom the page. */
   touch-action: none;
   cursor: crosshair;
+}
+
+/* The word being written stands over the board, or beside it on a wide screen. */
+.trace-stage.with-word {
+  --strip: clamp(4rem, 100cqh - 100cqw - 1rem, 6.5rem);
+  align-content: center;
+  gap: 0.5rem;
+}
+
+.with-word .trace-cell {
+  width: min(100cqw, 100cqh - var(--strip) - 0.95rem);
+  height: min(100cqw, 100cqh - var(--strip) - 0.95rem);
+}
+
+.trace-word {
+  height: var(--strip);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 0 1.2rem;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+
+.trace-word img {
+  width: calc(var(--strip) * 0.66);
+  height: calc(var(--strip) * 0.66);
+}
+
+.trace-word-number,
+.trace-word-letters {
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: calc(var(--strip) * 0.56);
+  line-height: 1.3;
+}
+
+.trace-word-number {
+  color: var(--ink);
+}
+
+.trace-word-letters {
+  display: flex;
+  gap: 0.04em;
+  color: #cfc4ae;
+}
+
+.trace-word-letters span {
+  padding: 0 0.06em;
+  border-radius: 0.2em;
+}
+
+.trace-word-letters .done {
+  color: var(--go);
+}
+
+.trace-word-letters .now {
+  color: var(--game-shade);
+  background: color-mix(in srgb, var(--game) 22%, #fff);
+}
+
+@media (orientation: landscape) {
+  .trace-stage.with-word {
+    --strip: clamp(6.5rem, 20cqw, 11rem);
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .with-word .trace-cell {
+    width: min(100cqw - var(--strip) - 1rem, 100cqh - 0.45rem);
+    height: min(100cqw - var(--strip) - 1rem, 100cqh - 0.45rem);
+  }
+  .trace-word {
+    width: var(--strip);
+    height: auto;
+    flex-direction: column;
+    padding: 0.9rem 0.6rem;
+  }
+  .trace-word-number,
+  .trace-word-letters {
+    font-size: calc(var(--strip) * 0.38);
+  }
 }
 
 .trace-rules line {
@@ -2728,6 +2813,7 @@ p {
 }
 
 .bubble {
+  position: relative;
   width: 100%;
   height: 100%;
   display: grid;
@@ -2788,6 +2874,83 @@ p {
 
 .bubble-text.sum.wide {
   font-size: calc(var(--b) * 0.205);
+}
+
+.bubble-text.sum.longest {
+  font-size: calc(var(--b) * 0.172);
+}
+
+/* The longest sums need the biggest bubbles. */
+.pop-long .pop-field {
+  --b: clamp(6.4rem, 28vmin, 10.5rem);
+}
+
+.pop-calm .pop-field {
+  --b: clamp(4.8rem, 21vmin, 8rem);
+}
+
+.bubble-text.word {
+  font-size: calc(var(--b) * 0.29);
+}
+
+.bubble-blocks {
+  width: 86%;
+  height: 86%;
+}
+
+.bubble-blocks .rod {
+  fill: #3f7fe0;
+  stroke: #fff;
+  stroke-width: 0.7;
+}
+
+.bubble-blocks .cube {
+  fill: #f08a24;
+}
+
+/* What a bubble that was popped by mistake is worth. */
+.bubble-told {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 0.4em;
+  border-radius: 1em;
+  background: var(--ink);
+  color: #fff;
+  font-size: max(0.95rem, calc(var(--b) * 0.17));
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* The numbers in a row, with the one to find missing. */
+.pop-strip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.6rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+}
+
+.pop-strip b {
+  min-width: 2.1rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 0.6rem;
+  background: #eaf4ff;
+  font-family: var(--learn);
+  font-size: 1.35rem;
+  line-height: 1.4;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.pop-strip b.gap {
+  background: var(--gold);
 }
 
 .bubble-dots {
@@ -2985,6 +3148,41 @@ p {
   animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
+/* A box with ten in it: two rows of five, and the number. */
+.feed-box {
+  width: 94%;
+  height: 94%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  padding: 5%;
+  border-radius: 0.6rem;
+  background: #f3c98b;
+  border: 0.14rem solid #b97f3b;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.feed-box img {
+  width: 100%;
+  height: auto;
+}
+
+.feed-box b {
+  grid-column: 1 / -1;
+  justify-self: center;
+  font-family: var(--learn);
+  font-size: 1.05rem;
+  line-height: 0.9;
+  color: #5b3a12;
+}
+
+.feed-item:active .feed-box img {
+  transform: none;
+}
+
 /* Food that was on the plate to begin with stays there. */
 .feed-item.locked {
   background: #efe6d2;
@@ -3053,10 +3251,10 @@ p {
 
 @media (orientation: landscape) and (max-height: 480px) {
   .feed-plate {
-    max-width: 15rem;
+    max-width: 17.5rem;
   }
   .feed-pile {
-    max-width: 18rem;
+    max-width: 21rem;
   }
   .feed-give {
     width: 3.6rem;
@@ -3233,6 +3431,7 @@ p {
 }
 
 .puzzle-stage {
+  position: relative;
   min-width: 0;
   min-height: 0;
   display: grid;
@@ -3265,6 +3464,49 @@ p {
 
 .puzzle-cell.finished .puzzle-board {
   animation: cheer 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* The finished picture in small, for the levels with an empty board. */
+.puzzle-stage.with-model {
+  /* As big as the room over the board allows. */
+  --model: clamp(4.6rem, max(18cqh, 100cqh - 100cqw - 1.4rem), 11rem);
+}
+
+.with-model .puzzle-model {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: var(--model);
+  height: var(--model);
+  border: 0.2rem solid var(--game);
+  border-radius: 0.8rem;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.with-model .puzzle-cell {
+  width: min(100cqw, 100cqh - var(--model) - 0.95rem);
+  height: min(100cqw, 100cqh - var(--model) - 0.95rem);
+  margin-top: calc(var(--model) + 0.5rem);
+}
+
+/* Where a square goes, and the lines between the squares that are in. */
+.puzzle-gap {
+  fill: #f3eee4;
+  stroke: #cfc4ae;
+  stroke-width: 0.7;
+  stroke-dasharray: 2 1.6;
+}
+
+.puzzle-seam {
+  fill: none;
+  stroke: rgba(43, 42, 76, 0.45);
+  stroke-width: 0.6;
+}
+
+.puzzle-seam.done {
+  stroke: rgba(43, 42, 76, 0.16);
 }
 
 .puzzle-extras.faint {
@@ -3402,6 +3644,20 @@ p {
   }
   .puzzle-stage {
     align-self: stretch;
+  }
+  .puzzle-stage.with-model {
+    --model: clamp(5rem, 17cqw, 11rem);
+  }
+  .with-model .puzzle-model {
+    top: 0;
+    left: 0;
+    translate: none;
+  }
+  .with-model .puzzle-cell {
+    width: min(100cqw - var(--model) - 0.6rem, 100cqh - 0.45rem);
+    height: min(100cqw - var(--model) - 0.6rem, 100cqh - 0.45rem);
+    margin-top: 0;
+    margin-left: calc(var(--model) + 0.6rem);
   }
   .puzzle-tray {
     width: min(30vw, 44vh);
@@ -4390,6 +4646,145 @@ p {
   box-sizing: border-box;
 }
 
+/* Two things to buy at once. */
+.shop-counter.of-2 {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.shop-counter.of-2 .shop-item {
+  height: auto;
+  width: 94%;
+  max-width: 12rem;
+}
+
+.shop-counter.of-2 .shop-price {
+  right: 0;
+  font-size: 1.8rem;
+}
+
+.shop-who {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+
+/* What the customer pays with. */
+.shop-paid {
+  --c: clamp(3rem, 14vmin, 4.6rem);
+  position: absolute;
+  right: 0;
+  bottom: 0.3rem;
+  width: var(--c);
+  height: var(--c);
+  display: grid;
+  place-items: center;
+}
+
+.shop-sum {
+  width: 100%;
+  font-family: var(--learn);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Ten places, five and five: those crossed out are gone for the price. */
+.shop-ten {
+  width: 100%;
+  max-width: 11rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.18rem;
+}
+
+.shop-ten i {
+  height: 1.05rem;
+  border-radius: 0.35rem;
+  border: 0.14rem solid var(--go);
+  background: #dff5e6;
+  box-sizing: border-box;
+}
+
+.shop-ten i.gone {
+  border-color: #d9cfc0;
+  background: #d9cfc0;
+}
+
+/* The shopkeeper counts: the coins on the tray, and the answers under them. */
+.shop-body.counting .shop-tray {
+  --c: clamp(3rem, 14.5vmin, 5rem);
+  justify-self: center;
+  min-height: calc(var(--c) * 2 + 1.5rem);
+}
+
+.shop-body.counting .coin-btn {
+  animation: none;
+}
+
+.coin-so-far {
+  position: absolute;
+  right: -0.35rem;
+  bottom: -0.35rem;
+  min-width: 1.5em;
+  padding: 0 0.25em;
+  border-radius: 1em;
+  background: var(--ink);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.shop-answers {
+  justify-self: center;
+  width: 100%;
+  max-width: 34rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  transition: opacity 0.25s;
+}
+
+.shop-answers.of-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shop-answers.asleep:not(.solved) {
+  opacity: 0.45;
+}
+
+.shop-answers.solved .numkey:not(.right) {
+  opacity: 0.35;
+}
+
+.shop-answers .numkey {
+  height: clamp(3.4rem, 17vmin, 6rem);
+  font-size: clamp(1.7rem, 9vmin, 3.2rem);
+}
+
+.shop-answers .numkey.with-toy {
+  height: clamp(5.4rem, 27vmin, 11rem);
+  padding: 0.35rem;
+}
+
+.shop-answers .numkey.with-toy img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.shop-answers .shop-price {
+  top: 2%;
+  right: 2%;
+  font-size: clamp(1.4rem, 7vmin, 2.4rem);
+}
+
 .shop-keeper {
   min-height: 0;
   height: 74%;
@@ -4607,12 +5002,20 @@ p {
   .shop-purse {
     align-self: start;
   }
+  .shop-body.counting .shop-tray {
+    align-self: end;
+    justify-self: stretch;
+    max-width: none;
+  }
+  .shop-body.counting .shop-answers {
+    align-self: start;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 480px) {
   .shop-tray,
   .shop-purse {
-    --c: 2.4rem;
+    --c: 2.95rem;
     padding: 0.35rem;
   }
   .shop-price {
@@ -4787,6 +5190,291 @@ p {
   }
 }
 
+/* Five friends: three and two on an upright screen. */
+@media (orientation: portrait) {
+  .share-friends.of-5 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .share-friends.of-5 .share-friend {
+    grid-column: span 2;
+  }
+  .share-friends.of-5 .share-friend:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+}
+
+/* Places at the picnic: for friends to be asked, and for groups to be put down. */
+.share-friends.share-seats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0.6rem;
+  background: linear-gradient(#cdebb4, #b5e09a);
+}
+
+.share-place {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.35rem;
+  border-radius: 1.1rem;
+  border: 0.2rem dashed rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.3);
+  box-sizing: border-box;
+}
+
+.share-place.here,
+.share-place.full {
+  border-style: solid;
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.share-place.unused {
+  opacity: 0.35;
+}
+
+.share-ask {
+  width: min(62cqw, 62cqh, 4.6rem);
+  aspect-ratio: 1;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--game);
+}
+
+.share-ask .icon {
+  width: 62%;
+  height: 62%;
+}
+
+.share-place .share-face img {
+  width: min(92cqw, 100cqh, 7.5rem);
+  height: min(92cqw, 100cqh, 7.5rem);
+}
+
+/* What a friend who comes will get: a place for each piece. */
+.share-row {
+  --of: 3;
+  width: 100%;
+  max-width: calc(var(--of) * 2.6rem);
+  display: grid;
+  grid-template-columns: repeat(var(--of), minmax(0, 1fr));
+  gap: 0.1rem;
+}
+
+.share-row i {
+  aspect-ratio: 1;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.share-place.here .share-row i {
+  background: #f1e9da;
+}
+
+.share-row img,
+.share-pack img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.share-row img {
+  animation: pop 0.28s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* The pile, loose or laid out in groups. */
+.share-loose {
+  display: contents;
+}
+
+.share-pile.in-groups {
+  --f: clamp(1.45rem, 6.6vmin, 2.3rem);
+  gap: 0.35rem;
+}
+
+.share-ring {
+  display: flex;
+  padding: 0.12rem 0.25rem;
+  border-radius: 1.2rem;
+  border: 0.18rem solid var(--game);
+  background: #fff;
+}
+
+/* 3 × 4 */
+.share-sentence {
+  margin: 0;
+  padding: 0.05rem 1rem 0.1rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 9vmin, 3.4rem);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.share-sentence i {
+  font-style: normal;
+  color: var(--game);
+}
+
+.share-body.times .share-table {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.share-body.times .share-sentence {
+  grid-column: 1 / -1;
+}
+
+/* Food in rows of five at most, so that ten is seen as five and five. */
+.share-pack {
+  --in-row: 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--in-row), minmax(0, 1fr));
+  align-content: center;
+  gap: 4%;
+  pointer-events: none;
+}
+
+.share-pack.of-5,
+.share-pack.of-6 {
+  --in-row: 3;
+}
+
+.share-pack.of-10 {
+  --in-row: 5;
+}
+
+.share-pack img {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.share-boxes {
+  width: 100%;
+  max-width: 30rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.share-box {
+  position: relative;
+  aspect-ratio: 1;
+  max-height: 6.5rem;
+  padding: 0.3rem;
+  border-radius: 1rem;
+  background: #fff;
+  border: 0.22rem solid #d8a25e;
+  box-shadow: 0 0.3rem 0 #b98244;
+  box-sizing: border-box;
+}
+
+.share-box:active {
+  transform: translateY(0.2rem);
+}
+
+.share-box.lit {
+  animation: lit-up 1s ease-in-out infinite;
+}
+
+.share-box .words-hand {
+  right: -8%;
+  bottom: -12%;
+  width: 62%;
+}
+
+.share-place.full {
+  display: grid;
+  place-items: center;
+}
+
+.share-place.full .share-pack {
+  max-width: 7rem;
+}
+
+.share-place.full .share-pack.of-10 {
+  max-width: 13rem;
+  gap: 2%;
+}
+
+.share-place.counted {
+  border-color: var(--game);
+}
+
+.share-place.full.happy {
+  animation: cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 2;
+}
+
+/* The total so far, counting on from group to group. */
+.share-so-far {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.15rem;
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border-radius: 1em;
+  background: var(--game);
+  color: #fff;
+  font-size: clamp(1rem, 5vmin, 1.6rem);
+  line-height: 1.6;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.share-totals {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 30rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  transition: opacity 0.25s;
+}
+
+.share-totals.asleep:not(.solved) {
+  opacity: 0.45;
+}
+
+.share-totals.solved .numkey:not(.right) {
+  opacity: 0.35;
+}
+
+.share-totals .numkey {
+  height: clamp(3.4rem, 17vmin, 6rem);
+  font-size: clamp(1.7rem, 9vmin, 3.2rem);
+}
+
+@media (orientation: landscape) {
+  .share-body.times {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .share-body.times .share-table {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-content: space-evenly;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .share-boxes {
+    gap: 0.4rem;
+  }
+  .share-body.times .share-table {
+    gap: 0.5rem;
+  }
+}
+
 /* ------------------------------------------------------------ tick tock */
 
 .clock-body {
@@ -4955,6 +5643,253 @@ p {
   }
   .clock-scene b {
     font-size: 1.5rem;
+  }
+}
+
+.clock-minutes {
+  font-family: var(--learn);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #2b6fd9;
+}
+
+/* Where the hands began. */
+.clock-hand.ghost {
+  opacity: 0.22;
+}
+
+.clock-half {
+  font-family: var(--learn);
+  font-size: 17px;
+  font-weight: 700;
+  fill: #6b6a85;
+}
+
+/* The sky behind the clock, where the sun and the moon go by. */
+.clock-stage.day {
+  position: relative;
+}
+
+.clock-stage.day .clock-face {
+  position: relative;
+  width: min(80cqw, 76cqh);
+  height: min(80cqw, 76cqh);
+}
+
+.clock-sky {
+  isolation: isolate;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(#8fd3ff, #dff3ff);
+  transition: background-color 0.4s;
+}
+
+.clock-sky.dawn {
+  background: linear-gradient(#9fc4ee, #ffd9b0);
+}
+
+.clock-sky.dusk {
+  background: linear-gradient(#6f6bb8, #ffab84);
+}
+
+.clock-sky.night {
+  background: linear-gradient(#1c2352, #3b4691);
+}
+
+/* The ground, behind which they set. */
+.clock-sky i {
+  position: absolute;
+  inset: 78% 0 0;
+  z-index: 1;
+  background: #8ccf74;
+}
+
+.clock-sky.dusk i,
+.clock-sky.dawn i {
+  background: #79b36c;
+}
+
+.clock-sky.night i {
+  background: #3f6b52;
+}
+
+.clock-sky img {
+  position: absolute;
+  width: min(17cqw, 17cqh);
+  height: min(17cqw, 17cqh);
+  translate: -50% -50%;
+  transition:
+    left 0.35s,
+    top 0.35s;
+}
+
+.clock-scene b span + span {
+  margin-left: 0.3em;
+}
+
+/* Two clocks, and how long it is from the one to the other. */
+.clock-body.long {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.clock-pair {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.clock-small {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.clock-small .clock-face {
+  cursor: default;
+}
+
+.clock-small .clock-hand {
+  transition: none;
+}
+
+.clock-between {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  color: var(--game);
+}
+
+.clock-between img {
+  width: clamp(2.6rem, 15vmin, 5.5rem);
+  height: clamp(2.6rem, 15vmin, 5.5rem);
+}
+
+.clock-between .icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.clock-slice circle,
+.clock-slice path {
+  fill: var(--gold);
+  fill-opacity: 0.55;
+}
+
+.clock-longs {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  transition: opacity 0.25s;
+}
+
+.clock-longs.asleep:not(.solved) {
+  opacity: 0.45;
+}
+
+.clock-long {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.25rem 0.55rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+
+.clock-long b {
+  font-size: clamp(0.95rem, 4.4vmin, 1.5rem);
+}
+
+.clock-long.shake {
+  animation: shake 0.45s;
+  background: #ffe3e3;
+}
+
+.clock-long.lit {
+  animation: lit-up 1s ease-in-out infinite;
+}
+
+.clock-long.right {
+  background: #dff5e6;
+  box-shadow:
+    0 0.3rem 0 var(--go-shade),
+    inset 0 0 0 0.22rem var(--go);
+}
+
+.clock-longs.solved .clock-long:not(.right) {
+  opacity: 0.35;
+}
+
+.clock-long .words-hand {
+  right: 2%;
+  bottom: -6%;
+  width: 3rem;
+}
+
+.clock-pies {
+  height: clamp(3rem, 15vmin, 6rem);
+  display: flex;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.clock-pies svg {
+  flex: 0 1 auto;
+  height: 100%;
+  min-width: 0;
+  max-width: 48%;
+}
+
+.clock-pies svg:only-child {
+  max-width: 100%;
+}
+
+/* On an upright screen the end is below the start. */
+@media (orientation: portrait) {
+  .clock-pair {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .clock-small {
+    width: 100%;
+  }
+  .clock-between {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .clock-between .icon {
+    rotate: 90deg;
+  }
+}
+
+.clock-pies .pie-rim {
+  fill: #fbf7ee;
+  stroke: var(--game);
+  stroke-width: 10;
+}
+
+.clock-pies .clock-slice circle,
+.clock-pies .clock-slice path {
+  fill-opacity: 1;
+}
+
+@media (orientation: portrait) and (max-width: 26rem) {
+  .clock-scene b.of-day span {
+    display: block;
+    margin: 0;
   }
 }
 
@@ -7707,6 +8642,10 @@ p {
   animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
+.peek-sum.long {
+  font-size: min(15cqh, 7.6cqw, 3.4rem);
+}
+
 .peek-sum b {
   display: grid;
   place-items: center;
@@ -7865,6 +8804,47 @@ p {
   display: grid;
   grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr);
   gap: var(--gap);
+}
+
+/* With numbers to 20 the pad needs more room. */
+.party-body.deep {
+  grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+/* The graph, with what a star stands for above it. */
+.party-paper {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.party-paper.keyed {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+.party-key {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.9rem;
+  border-radius: 99rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+
+.party-key .star,
+.party-key img {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.party-key b {
+  font-family: var(--learn);
+  font-size: 1.7rem;
+  line-height: 1;
 }
 
 /* Lines of friends, each above the food they want. */
@@ -8041,6 +9021,105 @@ p {
   animation: customer-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
+.party-guest.two {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+
+.party-guest.two img {
+  width: 100%;
+  max-height: 86cqh;
+}
+
+/* She makes the lines herself: what is said, or a table, with the buttons beside it. */
+.party-make {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.party-order {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.party-make .party-wish .icon {
+  width: min(12cqw, 34cqh, 4rem);
+  height: min(12cqw, 34cqh, 4rem);
+  color: var(--game);
+}
+
+.party-make .party-wish b {
+  font-size: min(16cqw, 44cqh, 5rem);
+  line-height: 1;
+}
+
+.party-make .party-wish::before {
+  display: none;
+}
+
+.party-undo {
+  width: 3.4rem;
+  height: 3.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--game);
+  box-shadow: 0 0.25rem 0 var(--edge);
+}
+
+.party-undo:disabled {
+  opacity: 0.4;
+}
+
+.party-table {
+  --foods: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--foods), minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #fff;
+  border: 0.18rem solid color-mix(in srgb, var(--game) 45%, #fff);
+}
+
+.party-table span {
+  display: grid;
+  justify-items: center;
+}
+
+.party-table span + span {
+  border-left: 0.14rem solid color-mix(in srgb, var(--game) 30%, #fff);
+}
+
+.party-table img {
+  width: min(80%, 34cqh, 4.4rem);
+  aspect-ratio: 1;
+  padding: 0.3rem 0;
+}
+
+.party-table b {
+  width: 100%;
+  padding: 0.25rem 0;
+  border-top: 0.14rem solid color-mix(in srgb, var(--game) 30%, #fff);
+  font-family: var(--learn);
+  font-size: min(11cqw, 30cqh, 3rem);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.party-table .made b {
+  background: #dff5e4;
+  color: var(--go-shade);
+}
+
 .party-wish {
   position: relative;
   display: grid;
@@ -8179,7 +9258,8 @@ p {
 }
 
 @media (orientation: landscape) {
-  .party-body {
+  .party-body,
+  .party-body.deep {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     grid-template-rows: none;
   }

@@ -3,7 +3,7 @@
  * part that another lies over shows only what is left, and that is the shape
  * of its puzzle piece.
  */
-import type { Piece } from '../games/puzzle'
+import type { Piece, Tile } from '../games/puzzle'
 import type { Page } from './pages'
 
 /** Pixels to a page unit, and page units of spare room round the page. */
@@ -49,6 +49,35 @@ function alike(a: Seen, b: Seen): boolean {
   let same = 0
   for (let i = 0; i < a.shape.length; i++) if (a.shape[i] === b.shape[i]) same++
   return same >= a.shape.length * 0.93
+}
+
+/**
+ * The squares of a cut-up picture as pieces. Two squares with nothing on them
+ * and the same knobs and hollows look alike, so each may go in the other's place.
+ */
+export function measureTiles(page: Page, tiles: Tile[]): Piece[] {
+  const empty = emptyTiles(page, tiles)
+  const twin = (i: number) =>
+    tiles.findIndex((other, j) => empty[j] && other.edges.every((edge, k) => edge === tiles[i].edges[k]))
+  return tiles.map(({ x, y, w, h }, i) => ({ x, y, w, h, kind: empty[i] ? twin(i) : i }))
+}
+
+/** Which squares have nothing drawn on them. */
+export function emptyTiles(page: Page, tiles: Tile[]): boolean[] {
+  const canvas = document.createElement('canvas')
+  canvas.width = 100 * SCALE
+  canvas.height = 100 * SCALE
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return tiles.map(() => false)
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0)
+  for (const d of [...page.regions.map((region) => region.d), ...(page.solids ?? [])]) ctx.fill(new Path2D(d))
+  for (const d of [...(page.back ?? []), ...(page.lines ?? [])]) ctx.stroke(new Path2D(d))
+  return tiles.map(({ x, y, w, h }) => {
+    const { data } = ctx.getImageData(x * SCALE, y * SCALE, w * SCALE, h * SCALE)
+    let seen = 0
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 60) seen++
+    return seen < 30
+  })
 }
 
 export function measurePieces(page: Page): Piece[] {

@@ -4,13 +4,29 @@
  * stays where it belongs; anywhere else it goes back to the tray.
  *
  * Pieces are the parts of the picture as they are seen: a part that lies
- * behind another is the shape that shows, as on a real jigsaw.
+ * behind another is the shape that shows, as on a real jigsaw. On the last
+ * levels the whole picture is cut into squares with knobs and hollows, with
+ * the finished picture in small beside the board to look at.
  */
 import { Fragment, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Hand } from '../components/Hand'
 import { TopBar } from '../components/TopBar'
 import { COLORS } from '../data/shapes'
-import { SHADOW_LEVEL, TINT_LEVEL, findPlace, nextPuzzle, puzzleStars, wildAt, type Piece } from '../games/puzzle'
+import {
+  MODEL_LEVEL,
+  SHADOW_LEVEL,
+  SNAP,
+  SNAP_FREE,
+  TINT_LEVEL,
+  cutFor,
+  cutTiles,
+  findPlace,
+  nextPuzzle,
+  puzzleStars,
+  wildAt,
+  type Piece,
+  type Tile,
+} from '../games/puzzle'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { shuffle } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
@@ -18,7 +34,7 @@ import { speak } from '../lib/speech'
 import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
 import { LINE, LINE_WIDTH, regionAt } from '../paint/ink'
 import type { Page } from '../paint/pages'
-import { measurePieces } from '../paint/pieces'
+import { measurePieces, measureTiles } from '../paint/pieces'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -38,7 +54,9 @@ type Drag = {
   moved: boolean
 }
 
-const GUIDE = 'puzzle'
+/** The first piece of each sort of puzzle is shown on its way. */
+const guideOf = (level: number): string =>
+  cutFor(level) ? 'puzzle-squares' : level >= MODEL_LEVEL ? 'puzzle-model' : 'puzzle'
 /** Pieces waiting in the tray at once; the rest come as places empty. */
 const TRAY = 4
 const LIFT = 40
@@ -46,6 +64,8 @@ const LIFT = 40
 const FULL = 46
 /** Room round a piece for its outline. */
 const ROOM = 5
+/** And round a square, for its knobs. */
+const KNOBS = 20
 /** Further than this from where it was picked up, it is being dragged, not tapped. */
 const DRAGGED = 10
 /** With nothing put in: the words again, then one piece is shown its place. */
@@ -54,6 +74,8 @@ const IDLE_MS = [14000, 14000, 18000]
 const ADMIRE_MS = 2600
 const EMPTY = '#f3eee4'
 const SHADOW = '#e1d9ca'
+/** Behind a picture that is cut into squares. */
+const SKY = '#d9efff'
 /** A finished puzzle is scored out of three stars. */
 const STARS = 3
 
@@ -85,6 +107,53 @@ function Cutters({ page }: { page: Page }) {
   )
 }
 
+/** The whole picture, finished. */
+function Picture({ page }: { page: Page }) {
+  return (
+    <>
+      {page.back?.map((d, i) => (
+        <path key={`b${i}`} d={d} fill="none" stroke={LINE} strokeWidth={LINE_WIDTH} strokeLinecap="round" />
+      ))}
+      {page.regions.map((region, i) => (
+        <path key={i} d={region.d} fill={COLORS[page.slots[region.slot]]} />
+      ))}
+      {page.regions.map((region, i) => (
+        <path
+          key={`o${i}`}
+          d={region.d}
+          fill="none"
+          stroke={LINE}
+          strokeWidth={LINE_WIDTH}
+          strokeLinejoin="round"
+          mask={over(page, i)}
+        />
+      ))}
+      {page.lines?.map((d, i) => (
+        <path key={`l${i}`} d={d} fill="none" stroke={LINE} strokeWidth={LINE_WIDTH} strokeLinecap="round" />
+      ))}
+      {page.solids?.map((d, i) => (
+        <path key={`s${i}`} d={d} fill={LINE} />
+      ))}
+    </>
+  )
+}
+
+/** One square of the picture, with its knobs and hollows. */
+function TileArt({ page, tile, id }: { page: Page; tile: Tile; id: string }) {
+  return (
+    <g>
+      <clipPath id={id}>
+        <path d={tile.d} />
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        <path d={tile.d} fill={SKY} />
+        <Picture page={page} />
+      </g>
+      <path d={tile.d} fill="none" stroke={LINE} strokeWidth={0.9} strokeLinejoin="round" />
+    </g>
+  )
+}
+
 /** One piece, in page units: its colour, its own edge, and the edge where another part cuts into it. */
 function PieceArt({ page, index }: { page: Page; index: number }) {
   const region = page.regions[index]
@@ -105,10 +174,10 @@ function PieceArt({ page, index }: { page: Page; index: number }) {
  * A square view of a piece. In the tray (`full` given) a big piece fills its square and a small one is
  * shown smaller, but not as small as it really is, so that it can still be seen and picked up.
  */
-function viewOf(piece: Piece, full: number): { box: string; side: number } {
+function viewOf(piece: Piece, full: number, room = full ? ROOM * 2 : ROOM): { box: string; side: number } {
   const size = Math.max(piece.w, piece.h)
   // In the tray there is a little more room round it, so that a wide piece does not touch the edges.
-  const side = Math.max(size, Math.sqrt(size * full)) + (full ? ROOM * 2 : ROOM)
+  const side = Math.max(size, Math.sqrt(size * full)) + room
   return { box: `${piece.x + piece.w / 2 - side / 2} ${piece.y + piece.h / 2 - side / 2} ${side} ${side}`, side }
 }
 
@@ -116,22 +185,31 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
   const [setup] = useState(() => {
     const level = getState().games.puzzle.level
     const page = nextPuzzle(level, Math.random, made)
+    const cut = cutFor(level)
+    const tiles = cut && cutTiles(cut, Math.random)
+    const pieces = tiles ? measureTiles(page, tiles) : measurePieces(page)
     return {
       level,
       page,
-      pieces: measurePieces(page),
+      tiles,
+      pieces,
       order: shuffle(
         Math.random,
-        page.regions.map((_, i) => i),
+        pieces.map((_, i) => i),
       ),
     }
   })
-  const { level, page, pieces, order } = setup
+  const { level, page, tiles, pieces, order } = setup
+  const guide = guideOf(level)
   const shadow = level >= SHADOW_LEVEL
+  const model = level >= MODEL_LEVEL
+  /** How a piece is looked at: a square needs room for its knobs. */
+  const view = (piece: number, full: number) =>
+    tiles ? viewOf(pieces[piece], 0, KNOBS * (pieces[piece].w / 33)) : viewOf(pieces[piece], full)
   const [tray, setTray] = useState<(number | null)[]>(() =>
     Array.from({ length: TRAY }, (_, i) => (i < order.length ? order[i] : null)),
   )
-  const [placed, setPlaced] = useState<(number | null)[]>(() => page.regions.map(() => null))
+  const [placed, setPlaced] = useState<(number | null)[]>(() => pieces.map(() => null))
   /** The piece in her hand: which, where from, and how it is drawn while carried. */
   const [held, setHeld] = useState<{ piece: number; slot: number; box: string; size: number } | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
@@ -163,7 +241,9 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
   const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const text = `Make the ${page.name}`
-  const opening = `Let's make the ${page.name}. Put each piece in its place.`
+  const opening = model
+    ? `Let's make the ${page.name}. Look at the little picture.`
+    : `Let's make the ${page.name}. Put each piece in its place.`
 
   const say = (words: string, shown = false) => {
     const mine = ++voice.current
@@ -232,7 +312,7 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
 
   const finish = () => {
     const s = now.current
-    const count = page.regions.length
+    const count = pieces.length
     const stars = s.wrong >= wildAt(count) ? 0 : puzzleStars(count, s.wrong + s.helped)
     onFinish({
       asked: STARS,
@@ -257,7 +337,7 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     sfx.pop()
     buzz()
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(guide)
       s.firstTime = false
     }
     if (s.placed.every((p) => p !== null)) {
@@ -279,13 +359,14 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     setShaking(slot)
     later(() => setShaking(null), 450)
     sfx.wrong()
-    if (s.wrong % 3 === 1) void say('Look at its shape. Where does it fit?', true)
+    if (s.wrong % 3 === 1)
+      void say(model ? 'Look at the little picture. Where does it go?' : 'Look at its shape. Where does it fit?', true)
     watch()
   }
 
   useMount(() => {
     const s = now.current
-    s.firstTime = needsGuide(GUIDE)
+    s.firstTime = needsGuide(guide)
     void say(opening)
     // A first-time player is shown one piece on its way, once the screen has settled.
     if (s.firstTime) later(() => show(true), 900)
@@ -311,8 +392,8 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
       lift,
       moved: false,
     }
-    const view = viewOf(pieces[piece], 0)
-    setHeld({ piece, slot, box: view.box, size: (view.side * box.width) / 100 })
+    const { box: seen, side } = view(piece, 0)
+    setHeld({ piece, slot, box: seen, size: (side * box.width) / 100 })
     setWay(null)
     sfx.tap()
   }
@@ -352,7 +433,7 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     const at: [number, number] = [((d.x - box.left) / box.width) * 100, ((d.y - box.top) / box.height) * 100]
     // Let go away from the picture: it just goes back.
     if (at[0] < -4 || at[0] > 104 || at[1] < -4 || at[1] > 104) return
-    const place = findPlace(pieces, s.placed, d.piece, at)
+    const place = findPlace(pieces, s.placed, d.piece, at, model && !tiles ? SNAP_FREE : SNAP)
     if (place >= 0) put(d.piece, d.slot, place)
     else refuse(d.slot)
   }
@@ -371,7 +452,17 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     if (piece === null) return
     unlockAudio()
     const box = e.currentTarget.getBoundingClientRect()
-    const place = regionAt(page, ((e.clientX - box.left) / box.width) * 100, ((e.clientY - box.top) / box.height) * 100)
+    const x = ((e.clientX - box.left) / box.width) * 100
+    const y = ((e.clientY - box.top) / box.height) * 100
+    const place = tiles
+      ? tiles.findIndex((tile) => x >= tile.x && x < tile.x + tile.w && y >= tile.y && y < tile.y + tile.h)
+      : model
+        ? findPlace(pieces, s.placed, piece, [x, y], SNAP_FREE)
+        : regionAt(page, x, y)
+    if (model && !tiles && place < 0) {
+      refuse(slot)
+      return
+    }
     if (place < 0 || s.placed[place] !== null) return
     if (pieces[place].kind === pieces[piece].kind) put(piece, slot, place)
     else refuse(slot)
@@ -397,7 +488,13 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
       <TopBar onHome={onHome} prompt={text} caption={caption} onReplay={replay} talking={talking} onShowMe={showMe} />
       <Cutters page={page} />
       <main className="puzzle-body">
-        <div className="puzzle-stage">
+        <div className={`puzzle-stage ${model ? 'with-model' : ''}`}>
+          {model && (
+            <svg className="puzzle-model" viewBox="0 0 100 100" role="img" aria-label={`The finished ${page.name}`}>
+              <rect width={100} height={100} fill={tiles ? SKY : '#fff'} />
+              <Picture page={page} />
+            </svg>
+          )}
           <div className={`puzzle-cell ${finished ? 'finished' : ''}`}>
             <svg
               ref={board}
@@ -407,38 +504,65 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
               role="img"
               aria-label={`${page.name}: ${placed.filter((p) => p !== null).length} of ${placed.length} pieces in`}
             >
-              {(finished || !shadow) &&
+              {tiles && (
+                <>
+                  <clipPath id="pz-made">
+                    {tiles.map((tile, i) => (placed[i] !== null ? <path key={i} d={tile.d} /> : null))}
+                  </clipPath>
+                  {tiles.map((tile, i) =>
+                    placed[i] === null ? <path key={i} className="puzzle-gap" data-place={i} d={tile.d} /> : null,
+                  )}
+                  <g clipPath="url(#pz-made)">
+                    <rect width={100} height={100} fill={SKY} />
+                    <Picture page={page} />
+                  </g>
+                  {tiles.map((tile, i) =>
+                    placed[i] !== null ? (
+                      <path key={i} className={`puzzle-seam ${finished ? 'done' : ''}`} d={tile.d} />
+                    ) : null,
+                  )}
+                  {hint && <path className="puzzle-hint" d={tiles[hint.place].d} />}
+                </>
+              )}
+              {!tiles &&
+                (finished || !shadow) &&
                 page.back?.map((d, i) => (
                   <path key={`b${i}`} d={d} fill="none" stroke={LINE} strokeWidth={LINE_WIDTH} strokeLinecap="round" />
                 ))}
-              {page.regions.map((region, i) => {
-                const by = placed[i]
-                const tint = level <= TINT_LEVEL ? `color-mix(in srgb, ${colourOf(i)} 24%, #fff)` : EMPTY
-                return (
-                  <path
-                    key={i}
-                    className={by !== null ? 'puzzle-in' : 'puzzle-place'}
-                    data-place={i}
-                    d={region.d}
-                    fill={by !== null ? colourOf(by) : shadow ? SHADOW : tint}
-                  />
-                )
-              })}
-              {page.regions.map((region, i) =>
-                !shadow || finished || placed[i] !== null ? (
-                  <path
-                    key={`o${i}`}
-                    d={region.d}
-                    fill="none"
-                    stroke={LINE}
-                    strokeWidth={LINE_WIDTH}
-                    strokeLinejoin="round"
-                    mask={over(page, i)}
-                  />
-                ) : null,
+              {!tiles &&
+                page.regions.map((region, i) => {
+                  const by = placed[i]
+                  // On an empty board the places are not shown at all.
+                  if (by === null && model) return null
+                  const tint = level <= TINT_LEVEL ? `color-mix(in srgb, ${colourOf(i)} 24%, #fff)` : EMPTY
+                  return (
+                    <path
+                      key={i}
+                      className={by !== null ? 'puzzle-in' : 'puzzle-place'}
+                      data-place={i}
+                      d={region.d}
+                      fill={by !== null ? colourOf(by) : shadow ? SHADOW : tint}
+                    />
+                  )
+                })}
+              {!tiles &&
+                page.regions.map((region, i) =>
+                  !shadow || finished || placed[i] !== null ? (
+                    <path
+                      key={`o${i}`}
+                      d={region.d}
+                      fill="none"
+                      stroke={LINE}
+                      strokeWidth={LINE_WIDTH}
+                      strokeLinejoin="round"
+                      mask={over(page, i)}
+                    />
+                  ) : null,
+                )}
+              {!tiles && hint && (
+                <path className="puzzle-hint" d={page.regions[hint.place].d} mask={over(page, hint.place)} />
               )}
-              {hint && <path className="puzzle-hint" d={page.regions[hint.place].d} mask={over(page, hint.place)} />}
-              {(finished || !shadow) && (
+              {!tiles && (finished || !shadow) && (
                 <g className={finished ? 'puzzle-extras' : 'puzzle-extras faint'}>
                   {page.lines?.map((d, i) => (
                     <path
@@ -477,8 +601,12 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
               aria-label={piece === null ? 'No piece' : 'A piece of the puzzle'}
             >
               {piece !== null && held?.slot !== slot && (
-                <svg viewBox={viewOf(pieces[piece], FULL).box} aria-hidden="true" focusable="false">
-                  <PieceArt page={page} index={piece} />
+                <svg viewBox={view(piece, FULL).box} aria-hidden="true" focusable="false">
+                  {tiles ? (
+                    <TileArt page={page} tile={tiles[piece]} id={`pz-tray-${slot}`} />
+                  ) : (
+                    <PieceArt page={page} index={piece} />
+                  )}
                 </svg>
               )}
             </button>
@@ -494,7 +622,11 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
           aria-hidden="true"
           focusable="false"
         >
-          <PieceArt page={page} index={held.piece} />
+          {tiles ? (
+            <TileArt page={page} tile={tiles[held.piece]} id="pz-held" />
+          ) : (
+            <PieceArt page={page} index={held.piece} />
+          )}
         </svg>
       )}
       {way && !held && (

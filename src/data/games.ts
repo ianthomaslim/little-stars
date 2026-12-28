@@ -453,7 +453,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     shade: '#942B5B',
     skill:
       'Picture graphs: friends say what they would like to eat, she puts each vote on the graph, and then reads it to find out what the party gets.',
-    primary: 'Making and reading picture graphs: the most, the fewest, how many more and how many fewer.',
+    primary:
+      'Making and reading picture graphs and tables: the most, the fewest, how many more and how many fewer, and one picture for 2 things.',
     start: 1,
     levels: [
       'Three foods: which has the most or the fewest, and how many like one?',
@@ -462,6 +463,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'How many more friends like apples than pears?',
       'A graph on its side: how many more, how many fewer',
       'A star for each friend, up to 18 friends: two foods together, more and fewer',
+      'Bigger graphs: how many friends altogether, up to 18?',
+      'She makes the graph from what she hears: 3 friends like pizza',
+      'She makes the graph from a table of numbers',
+      'One star stands for 2 friends: count in twos',
     ],
   },
   peekaboo: {
@@ -473,7 +478,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     shade: '#593795',
     skill:
       'Story sums: animals hop into a hat, some hop out again, and she works out from the story how many are hiding. Then they pop up to be counted.',
-    primary: 'Word problems in one step: altogether, how many are left, how many more came, more than and fewer than.',
+    primary:
+      'Word problems in one step and in two: altogether, how many are left, how many more came, how many at first, more than and fewer than.',
     start: 1,
     levels: [
       'Some come, up to 5: 3 rabbits, then 2 more',
@@ -484,6 +490,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'How many more came? How many went away?',
       'More than and fewer than: the dog has 2 more than the cat',
       'Every kind of story, up to 20',
+      'Three kinds together: 3 frogs, 2 mice and 4 rabbits',
+      'Two things happen: some come, and then some go away',
+      'How many were there at first?',
+      'Stories past ten: 8 and 5, 13 take away 5',
     ],
   },
   tracing: {
@@ -493,9 +503,10 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#FF8E3C',
     shade: '#DE6C1B',
-    skill: 'Pencil control and letter formation: lines and shapes first, then numbers, letters and their own name.',
+    skill:
+      'Pencil control and letter formation: lines and shapes first, then numbers, letters, short words and their own name.',
     start: 1,
-    levels: ['Choose lines, numbers, capital letters, small letters, Chinese characters or their name'],
+    levels: ['Choose lines, numbers, capital letters, small letters, short words, Chinese characters or their name'],
   },
   pop: {
     id: 'pop',
@@ -505,6 +516,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#38BDF8',
     shade: '#0E93CF',
     skill: 'Knowing colours, numbers and letters at a glance, and listening for which one to look for.',
+    primary: 'Reading numbers to 100 in figures and in words; tens and ones; 10 more and 10 less.',
     start: 1,
     levels: [
       'Pop the colour you hear',
@@ -514,6 +526,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Pop the capital letter you hear',
       'Pop the small letter you hear',
       'Pop the number that comes next (to 20)',
+      'Pop the number you hear, to 100: 34 or 43?',
+      'Tens and ones: pop the rods and cubes that show 23',
+      'Pop the number word: one to ten',
+      'Pop the number between two others, to 100',
+      'Pop the number that is 10 more or 10 less',
     ],
   },
   feed: {
@@ -525,7 +542,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     shade: '#5C8A0C',
     skill:
       'Counting out an exact number of things and knowing when to stop, which is harder than counting what is there.',
-    primary: 'Counting out to 10; one more and one less; how many more make a number.',
+    primary: 'Counting out to 10; one more and one less; how many more make a number; doubles; tens and ones.',
     start: 1,
     levels: [
       'Give Munch 1 to 3 things',
@@ -534,6 +551,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Two kinds of food at once',
       'One more or one less than a number',
       'Some are on the plate already: how many more?',
+      'Three kinds of food at once',
+      'Twice as many: double 3',
+      '7 altogether: 3 apples, and the rest bananas',
+      'Tens and ones: 14 is a box of ten and 4 more',
     ],
   },
   dots: {
@@ -544,7 +565,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#D6457F',
     shade: '#AE2D63',
     skill: 'Number order and the alphabet, by joining dots to find a hidden picture.',
-    primary: 'Number order to 20; counting in twos and tens.',
+    primary: 'Number order to 40, and back from 20; counting in twos, fives and tens.',
     start: 1,
     levels: [
       'Join 1 to 5',
@@ -554,6 +575,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Join the letters in order: A, B, C...',
       'Count in twos: 2, 4, 6...',
       'Count in tens: 10, 20, 30...',
+      'Count in fives: 5, 10, 15...',
+      'Count in twos, on to 30',
+      'Count back from 20: 20, 19, 18...',
+      'Join from 21 on, to 40',
     ],
   },
   puzzle: {
@@ -570,6 +595,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       '7 or 8 pieces',
       '8 pieces or more',
       'Any picture, with only its shadow to go by',
+      'An empty board, and the finished picture in small to look at',
+      'A picture cut into 9 squares',
+      'A picture cut into 16 squares',
     ],
   },
   memory: {
@@ -589,6 +617,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       '6 pairs: match each capital letter to its small letter',
       '6 pairs: match each number to the same amount',
       '6 pairs: match two numbers that make 10',
+      '6 pairs: match each number to its word',
+      '6 pairs: match each sum to its answer, up to 10',
+      '6 pairs: match two numbers that make 20',
+      "6 pairs: match each clock to its time in numbers (o'clock and half past)",
     ],
   },
   paint: {
@@ -605,6 +637,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Paint by numbers with three colours (1 to 3)',
       'Paint by numbers with four or five colours (1 to 5)',
       'Paint by sums: 2 + 1 is painted as 3',
+      'Paint by bigger sums, to 10: 4 + 5 is painted as 9',
+      'Paint by taking away: 7 − 3 is painted as 4',
+      'Paint by tens and ones: 20 + 3 is painted as 23, and not as 32',
     ],
   },
   hop: {
@@ -615,7 +650,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#1F9D63',
     shade: '#147A4A',
     skill: 'Number patterns: counting on and back in ones, twos, fives and tens, by hopping a frog across a pond.',
-    primary: 'Number patterns and counting to 100; counting in twos, fives and tens.',
+    primary: 'Number patterns and counting to 100 and a little beyond; counting on and back in twos, fives and tens.',
     start: 1,
     levels: [
       'Count on in ones, up to 20',
@@ -626,6 +661,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Count on in ones past each ten, to 100',
       'Count back in twos and in tens',
       'Ten more each time, from any number (7, 17, 27...)',
+      'Count on in twos from an odd number (7, 9, 11...)',
+      'Count back in ones past each ten (32, 31, 30, 29...)',
+      'Count back in fives, and in tens from any number (97, 87, 77...)',
+      'Over a hundred, to 120: in ones, fives and tens',
     ],
   },
   sumpop: {
@@ -636,7 +675,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#7C5CFC',
     shade: '#5B3FD6',
     skill: 'Quick adding and taking away in the head: popping every sum that makes the number asked for.',
-    primary: 'Addition and subtraction within 20; adding and taking away tens.',
+    primary:
+      'Addition and subtraction within 20 and within 100: three numbers, a missing number, doubles, ones and tens.',
     start: 1,
     levels: [
       'Adding sums that make a number up to 5',
@@ -646,6 +686,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Adding sums that make 11 to 20',
       'Taking-away sums, within 20',
       'Adding and taking away tens (30 + 20)',
+      'Doubles and nearly doubles: 6 + 6, 6 + 7',
+      'Three numbers together: 2 + 3 + 4',
+      'The missing number: ? + 4 = 9',
+      'Bigger numbers with ones: 23 + 4, 29 − 2',
+      'Bigger numbers with tens: 23 + 40, 93 − 30',
     ],
   },
   words: {
@@ -746,7 +791,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     shade: '#BD2F35',
     skill:
       'Paying an exact price with coins worth 1, 5, 10 and more: the same thinking as tens and ones, and as money.',
-    primary: 'Tens and ones; counting money; adding by counting on in tens and fives.',
+    primary: 'Tens and ones; counting and comparing amounts of money; adding within 30; taking away from 10.',
     start: 1,
     levels: [
       'Prices 5 to 9, with a 5 coin and 1 coins',
@@ -755,6 +800,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Prices 20 to 50, with 10 and 1 coins',
       'Prices 15 to 60, with 20, 10, 5 and 1 coins',
       'Prices 30 to 100, with 50, 20, 10, 5 and 1 coins',
+      'Two things together: 12 and 5',
+      'How much money is it? Count the coins a customer pays with',
+      'Is it enough? Find what the customer can buy',
+      'Change from 10: it costs 7, so give back 3',
     ],
   },
   share: {
@@ -765,7 +814,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#E0558F',
     shade: '#B93A70',
     skill: 'Sharing equally and making equal groups: the ideas behind dividing and multiplying.',
-    primary: 'Multiplication as equal groups; division as sharing equally.',
+    primary:
+      'Multiplication as equal groups, with the sign ×, within 40; division as sharing equally and as making groups, within 20.',
     start: 1,
     levels: [
       'Share between 2 friends',
@@ -773,6 +823,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Share between 2, 3 or 4 friends, up to 20 things',
       'Equal groups: give each friend the same number',
       'A mix of sharing and equal groups',
+      'Share up to 20 things between 4 or 5 friends',
+      '12 apples, 3 for each: how many friends can come?',
+      'The sign ×: build 3 × 4 as 3 groups of 4, and say how many that makes (up to 20)',
+      'A mix, written with ×, up to 40',
     ],
   },
   clock: {
@@ -783,7 +837,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#2B8FD9',
     shade: '#1B6FB0',
     skill: 'Telling the time: setting the hands of a clock to the time asked for.',
-    primary: 'Telling the time to the half hour, then to five minutes; one hour and half an hour later.',
+    primary:
+      'Telling the time to the half hour, then to five minutes; a.m. and p.m.; lasting one hour or half an hour.',
     start: 1,
     levels: [
       "Something o'clock",
@@ -791,6 +846,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Quarter past and quarter to',
       'Any five minutes (twenty past, ten to)',
       'One hour later, or half an hour later',
+      'One hour or half an hour before',
+      'The time in numbers: set the hands to 4:35',
+      'Morning or evening: a.m. and p.m., with the sky to go by',
+      'How long is it? Half an hour, one hour or two hours, from start to end',
     ],
   },
 }

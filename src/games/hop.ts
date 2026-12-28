@@ -9,6 +9,8 @@ import { pick, pickWeighted, randInt, shuffle, type Rng } from '../lib/random'
 export type Crossing = {
   /** The kind of counting, so that it comes back while it is shaky. */
   key: string
+  /** The first hop of a new kind of counting is made together. */
+  guide: string
   /** Shown on screen: "Count on in twos from 4". */
   text: string
   /** Spoken at the start. */
@@ -52,7 +54,7 @@ function decoys(from: number, step: number, rng: Rng): number[] {
   return chosen
 }
 
-export function makeCrossing(start: number, step: number, rng: Rng, key = `hop:${step}`): Crossing {
+export function makeCrossing(start: number, step: number, rng: Rng, key = `hop:${step}`, guide = 'hop'): Crossing {
   const size = Math.abs(step)
   const rule = `Count ${step > 0 ? 'on' : 'back'} in ${WORDS[size] ?? `${size}s`}`
   const rows: number[][] = []
@@ -68,6 +70,7 @@ export function makeCrossing(start: number, step: number, rng: Rng, key = `hop:$
   }
   return {
     key,
+    guide,
     text: `${rule} from ${start}`,
     say: `Help the frog across the pond. ${rule} from ${start}.`,
     rule,
@@ -80,9 +83,14 @@ export function makeCrossing(start: number, step: number, rng: Rng, key = `hop:$
   }
 }
 
-type Counting = { key: string; step: number; from: (rng: Rng) => number }
+type Counting = { key: string; step: number; from: (rng: Rng) => number; guide?: string }
 
-const kind = (step: number, from: (rng: Rng) => number, key = `hop:${step}`): Counting => ({ key, step, from })
+const kind = (step: number, from: (rng: Rng) => number, key = `hop:${step}`, guide?: string): Counting => ({
+  key,
+  step,
+  from,
+  guide,
+})
 
 /** The kinds of counting each level asks for, and where they may start. */
 const COUNTING: Counting[][] = [
@@ -95,6 +103,20 @@ const COUNTING: Counting[][] = [
   [kind(1, (rng) => 10 * randInt(rng, 2, 8) + randInt(rng, 6, 9), 'hop:past-ten')],
   [kind(-2, (rng) => 2 * randInt(rng, 6, 15)), kind(-10, (rng) => 10 * randInt(rng, 6, 10))],
   [kind(10, (rng) => 10 * randInt(rng, 0, 4) + randInt(rng, 1, 9), 'hop:tens-from-any')],
+  [kind(2, (rng) => 2 * randInt(rng, 0, 14) + 1, 'hop:odd-twos', 'hop-odd')],
+  // Always back past a ten: 32, 31, 30, 29, 28.
+  [kind(-1, (rng) => 10 * randInt(rng, 2, 9) + randInt(rng, 1, 4), 'hop:back-past-ten', 'hop-back')],
+  [
+    kind(-5, (rng) => 5 * randInt(rng, 6, 20), 'hop:-5', 'hop-back-fives'),
+    kind(-10, (rng) => 10 * randInt(rng, 6, 9) + randInt(rng, 1, 9), 'hop:tens-back-from-any', 'hop-back-tens'),
+  ],
+  // Always over the hundred, and no further than 120.
+  [
+    kind(1, (rng) => randInt(rng, 96, 99), 'hop:hundred', 'hop-hundred'),
+    kind(1, (rng) => randInt(rng, 105, 109), 'hop:hundred-ten', 'hop-hundred'),
+    kind(5, (rng) => 5 * randInt(rng, 16, 19), 'hop:hundred-fives', 'hop-hundred'),
+    kind(10, (rng) => 10 * randInt(rng, 6, 7), 'hop:hundred-tens', 'hop-hundred'),
+  ],
 ]
 
 /**
@@ -111,14 +133,19 @@ export function makeHopRound(level: number, rng: Rng, weigh: Weigh = evenly, cou
     .filter((c) => isShaky(weight(c)))
   if (back.length > 0) kinds[Math.floor(count / 2)] = pickWeighted(rng, back, weight)
   const round: Crossing[] = []
-  for (const { key, step, from } of kinds) {
+  for (const { key, step, from, guide } of kinds) {
     let start = from(rng)
     for (let tries = 0; tries < 60 && round.some((c) => c.start === start && c.step === step); tries++) {
       start = from(rng)
     }
-    round.push(makeCrossing(start, step, rng, key))
+    round.push(makeCrossing(start, step, rng, key, guide))
   }
   return round
+}
+
+/** Said at a pond with a new kind of counting: the first hop is shown. */
+export function togetherSay({ rule, path }: Crossing): string {
+  return `Help the frog across the pond. ${rule}: ${path[0]}, then ${path[1]}.`
 }
 
 /** Said after a splash: the rule again and where she is, but not the answer. */

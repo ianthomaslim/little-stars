@@ -14,7 +14,16 @@ import { Munch, type MunchMood } from '../components/Munch'
 import { TopBar } from '../components/TopBar'
 import { countPhrase, emojiUrl, type EmojiId } from '../data/emoji'
 import { NUMBER_WORDS } from '../data/letters'
-import { PLATE_SIZE, checkPlate, makeOrders, type Order } from '../games/feed'
+import {
+  PLATE_SIZE,
+  amountOf,
+  checkPlate,
+  courseOf,
+  makeOrders,
+  nextPlace,
+  type Order,
+  type Piece,
+} from '../games/feed'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
@@ -25,10 +34,11 @@ type Props = {
   onHome: () => void
 }
 
-/** One piece of food: in the pile, or on the plate (`at` is its place there). */
-type Item = { id: number; food: EmojiId; at: number | null; locked: boolean }
+/** One piece of food, or a box of ten: in the pile, or on the plate (`at` is its place there). */
+type Item = Piece & { id: number; at: number | null; locked: boolean }
 
-const GUIDE = 'feed'
+const same = (a: Piece, b: Piece) => a.food === b.food && Boolean(a.ten) === Boolean(b.ten)
+
 /** With nothing done: the order again, then counting together. */
 const IDLE_MS = [12000, 14000]
 /** This many plates handed over wrong in a round, and it was guessing: no stars for that. */
@@ -38,7 +48,34 @@ function layOut(order: Order): Item[] {
   const food = order.want[0].food
   const plate: Item[] = Array.from({ length: order.have }, (_, i) => ({ id: i, food, at: i, locked: true }))
   const pile: Item[] = order.pile.map((f, i) => ({ id: order.have + i, food: f, at: null, locked: false }))
-  return [...plate, ...pile]
+  const boxes: Item[] = Array.from({ length: order.boxes ?? 0 }, (_, i) => ({
+    id: 100 + i,
+    food,
+    ten: true,
+    at: null,
+    locked: false,
+  }))
+  return [...plate, ...boxes, ...pile]
+}
+
+/** The first thing that is still missing from the plate, boxes of ten before the pieces. */
+function missingFrom(order: Order, items: Item[]): Piece | null {
+  return (
+    courseOf(order).find((part) => items.filter((it) => it.at !== null && same(it, part)).length < part.count) ?? null
+  )
+}
+
+/** A piece of food, or a box with ten of them in two rows. */
+function Food({ of: { food, ten } }: { of: Piece }) {
+  if (!ten) return <img src={emojiUrl(food)} alt="" draggable={false} />
+  return (
+    <span className="feed-box">
+      {Array.from({ length: 10 }, (_, i) => (
+        <img key={i} src={emojiUrl(food)} alt="" draggable={false} />
+      ))}
+      <b>10</b>
+    </span>
+  )
 }
 
 export function FeedGame({ onFinish, onHome }: Props) {
@@ -84,13 +121,20 @@ export function FeedGame({ onFinish, onHome }: Props) {
     setItems(next)
   }
   const order = () => round[now.current.index]
-  const onPlate = (food?: EmojiId) =>
-    now.current.items.filter((it) => it.at !== null && (food === undefined || it.food === food))
+  const onPlate = () => now.current.items.filter((it) => it.at !== null)
 
   /** What counting together still needs: the next food to put on the plate, or nothing when it is ready. */
-  const needed = (): EmojiId | null => {
-    for (const want of order().want) if (onPlate(want.food).length < want.count) return want.food
-    return null
+  const needed = (): Piece | null => missingFrom(order(), now.current.items)
+
+  /** Said as something is put on the plate or taken back: how many there are now. */
+  const countSay = (food: EmojiId): string => {
+    const { want, whole } = order()
+    const count = amountOf(onPlate(), food)
+    // Towards a number altogether she counts on: "three apples" and then "four, five".
+    const said = whole && food !== want[0].food ? onPlate().length : count
+    if (count === 0) return 'None'
+    if (want.length === 1 || said !== count) return NUMBER_WORDS[said] ?? String(said)
+    return countPhrase(count, food)
   }
 
   const rest = () => {
@@ -126,7 +170,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
     setCoaching(true)
     setMood('wait')
     keep(s.items.map((it) => (it.locked ? it : { ...it, at: null })))
-    void say("Let's count together. Tap the food the hand shows.", true)
+    void say(order().how ?? "Let's count together. Tap the food the hand shows.", true)
   }
 
   const start = (i: number) => {
@@ -136,6 +180,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
     s.tries = 0
     s.busy = false
     s.coaching = false
+    s.firstTime = needsGuide(round[i].guide)
     setIndex(i)
     setCoaching(false)
     setMood('wait')
@@ -149,7 +194,6 @@ export function FeedGame({ onFinish, onHome }: Props) {
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
     start(0)
     return rest
   })
@@ -179,7 +223,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
     s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(order().guide)
       s.firstTime = false
     } else {
       recordItem(round[s.index].key, !s.clean)
@@ -211,17 +255,15 @@ export function FeedGame({ onFinish, onHome }: Props) {
     const s = now.current
     if (s.done || s.busy || item.at !== null) return
     unlockAudio()
-    if (s.coaching && needed() !== item.food) return
-    const taken = new Set(onPlate().map((it) => it.at))
-    const place = Array.from({ length: PLATE_SIZE }, (_, i) => i).find((i) => !taken.has(i))
-    if (place === undefined) {
+    const next = needed()
+    if (s.coaching && !(next && same(next, item))) return
+    const place = nextPlace(order(), new Set(onPlate().map((it) => it.at ?? -1)))
+    if (place === null) {
       void say('The plate is full.', true)
       return
     }
     keep(s.items.map((it) => (it.id === item.id ? { ...it, at: place } : it)))
     sfx.pop()
-    const count = onPlate(item.food).length
-    const single = order().want.length === 1
     if (s.coaching && needed() === null) {
       const all = order()
         .want.map((w) => countPhrase(w.count, w.food))
@@ -229,7 +271,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
       void say(`${all}. Now tap the green button to feed Munch.`, true)
       return
     }
-    void speak(single ? (NUMBER_WORDS[count] ?? String(count)) : countPhrase(count, item.food))
+    void speak(countSay(item.food))
     if (!s.coaching) watch()
   }
 
@@ -239,8 +281,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
     unlockAudio()
     keep(s.items.map((it) => (it.id === item.id ? { ...it, at: null } : it)))
     sfx.tap()
-    const count = onPlate(item.food).length
-    void speak(count === 0 ? 'None' : order().want.length === 1 ? NUMBER_WORDS[count] : countPhrase(count, item.food))
+    void speak(countSay(item.food))
     watch()
   }
 
@@ -254,10 +295,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
       watch()
       return
     }
-    const result = checkPlate(
-      order(),
-      onPlate().map((it) => it.food),
-    )
+    const result = checkPlate(order(), onPlate())
     if (result.ok) {
       eat()
       return
@@ -293,10 +331,8 @@ export function FeedGame({ onFinish, onHome }: Props) {
   const plate = Array.from({ length: PLATE_SIZE }, (_, i) => items.find((it) => it.at === i) ?? null)
   const pile = items.filter((it) => !it.locked && it.at === null)
   // While counting together the hand rests on the next thing to tap.
-  const want = coaching
-    ? (current.want.find((w) => items.filter((it) => it.at !== null && it.food === w.food).length < w.count) ?? null)
-    : null
-  const pointed = coaching && want ? (pile.find((it) => it.food === want.food)?.id ?? null) : null
+  const want = coaching ? missingFrom(current, items) : null
+  const pointed = want ? (pile.find((it) => same(it, want))?.id ?? null) : null
   const pointGive = coaching && !want
   // Every piece keeps its own place in the pile, so the others do not jump about when one is taken.
   const places = items.filter((it) => !it.locked)
@@ -318,11 +354,11 @@ export function FeedGame({ onFinish, onHome }: Props) {
           <button className="feed-creature" onClick={hand} aria-label="Feed Munch">
             <Munch mood={mood} />
           </button>
-          <div className="feed-bubble" role="img" aria-label={current.text}>
+          <div className={`feed-bubble of-${current.bubble.length}`} role="img" aria-label={current.text}>
             {current.bubble.map((b) => (
-              <span className="feed-chip" key={b.food}>
+              <span className="feed-chip" key={b.food ?? b.label}>
                 <b>{b.label}</b>
-                <img src={emojiUrl(b.food)} alt="" draggable={false} />
+                {b.food && <img src={emojiUrl(b.food)} alt="" draggable={false} />}
                 {b.step && <i>{b.step}</i>}
               </span>
             ))}
@@ -336,10 +372,10 @@ export function FeedGame({ onFinish, onHome }: Props) {
                   key={it.id}
                   className={`feed-item on-plate ${it.locked ? 'locked' : ''}`}
                   onClick={() => takeBack(it)}
-                  aria-label={`Take back the ${it.food}`}
+                  aria-label={`Take back the ${it.ten ? 'box of ten' : it.food}`}
                   aria-disabled={it.locked}
                 >
-                  <img src={emojiUrl(it.food)} alt="" draggable={false} />
+                  <Food of={it} />
                 </button>
               ) : (
                 <span key={`gap-${i}`} className="feed-gap" />
@@ -354,8 +390,13 @@ export function FeedGame({ onFinish, onHome }: Props) {
         <section className="feed-pile" role="group" aria-label="Food to give">
           {places.map((it) =>
             it.at === null ? (
-              <button key={it.id} className="feed-item" onClick={() => add(it)} aria-label={`Give ${it.food}`}>
-                <img src={emojiUrl(it.food)} alt="" draggable={false} />
+              <button
+                key={it.id}
+                className="feed-item"
+                onClick={() => add(it)}
+                aria-label={it.ten ? 'Give a box of ten' : `Give ${it.food}`}
+              >
+                <Food of={it} />
                 {pointed === it.id && <Hand className="feed-hand" />}
               </button>
             ) : (

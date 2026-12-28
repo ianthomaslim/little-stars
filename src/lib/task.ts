@@ -1,0 +1,192 @@
+/**
+ * What the games made of five little jobs share (Fair Shares, Tick Tock):
+ * the stars along the top, asking, waiting, doing a new kind of job together,
+ * and what follows when it is right or wrong.
+ *
+ * Each job is a component of its own, put on screen afresh with a new `key`,
+ * so that nothing of the last one is left behind.
+ */
+import { useRef, useState } from 'react'
+import { useAlive, useLater, useMount } from './hooks'
+import { buzz, sfx, unlockAudio } from './sfx'
+import { markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from './store'
+import { useIdle, useSay } from './talk'
+
+/** With nothing done: what to do again, then doing it together. */
+const IDLE_MS = [13000, 15000]
+/** This many wrong ones in a round, and it was guessing: no stars for that. */
+const WILD = 6
+/** The first time, if the opening words were cut short: how soon the hand comes anyway. */
+const FIRST_SHOW_MS = 5000
+
+export type Say = ReturnType<typeof useSay>['say']
+
+/** How a job tells the round what happened. */
+export type JobProps = {
+  index: number
+  marks: (boolean | null)[]
+  onHome: () => void
+  /** Handed over wrong. */
+  onWrong: () => void
+  /** It is right: `alone` when she needed no help. */
+  onRight: (alone: boolean) => void
+  /** The cheering is over: the next one, or the end of the round. */
+  onNext: () => void
+}
+
+/** The round: which job is on, and the stars so far. */
+export function useJobs(count: number, onHome: () => void, onFinish: (result: RoundResult) => void): JobProps {
+  const [index, setIndex] = useState(0)
+  const [marks, setMarks] = useState<(boolean | null)[]>(() => Array.from({ length: count }, () => null))
+  const now = useRef({ marks, wrong: 0 })
+
+  const finish = () => {
+    const clean = now.current.marks.filter(Boolean).length
+    const wild = now.current.wrong >= WILD
+    onFinish({
+      asked: count,
+      firstTry: clean,
+      stars: wild ? 0 : clean,
+      outcome: outcomeFor(count, clean),
+      earned: !wild && clean * 5 >= count * 3,
+    })
+  }
+
+  return {
+    index,
+    marks,
+    onHome,
+    onWrong: () => now.current.wrong++,
+    onRight: (alone) => {
+      now.current.marks = now.current.marks.map((m, i) => (i === index ? alone : m))
+      setMarks(now.current.marks)
+    },
+    onNext: () => (index + 1 < count ? setIndex(index + 1) : finish()),
+  }
+}
+
+type Job = {
+  /** Tracks what it is about, so that it comes back while it is shaky. */
+  key: string
+  /** Said to begin with, and again when nothing happens. */
+  say: string
+  /** The first job with this mark is done together. */
+  guide: string
+  /** What follows when it has been asked, unless it is done together: waking the answers, for one. */
+  asked?: (say: Say) => void
+}
+
+/** One job: `coach` sets it up to be done together. */
+export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps, coach: (say: Say) => void) {
+  const [mood, setMood] = useState<'wait' | 'happy' | 'no'>('wait')
+  /** Doing it together: a hand shows what to tap, and nothing else answers. */
+  const [coaching, setCoaching] = useState(false)
+  const talk = useSay()
+  const { say } = talk
+  const { watch, rest } = useIdle()
+  const later = useLater()
+  const alive = useAlive()
+  const now = useRef({ clean: true, firstTime: false, coaching: false, busy: false, tries: 0, ask: opening })
+
+  const wait = (stage = 0, ms = IDLE_MS[Math.min(stage, IDLE_MS.length - 1)]) => {
+    watch(() => {
+      const s = now.current
+      if (s.busy || s.coaching) return
+      if (stage >= 1) {
+        together()
+        return
+      }
+      void say(s.ask)
+      wait(stage + 1)
+    }, ms)
+  }
+
+  function together() {
+    const s = now.current
+    if (s.busy) return
+    rest()
+    if (!s.firstTime) s.clean = false
+    s.coaching = true
+    setCoaching(true)
+    setMood('wait')
+    coach(say)
+  }
+
+  useMount(() => {
+    const s = now.current
+    s.firstTime = needsGuide(guide)
+    void say(opening).then((current) => {
+      if (!alive() || s.coaching) return
+      if (!s.firstTime) asked?.(say)
+      else if (current) together()
+      // The opening words were cut short (the speaker was tapped): it is still shown, a little later.
+      else wait(1, FIRST_SHOW_MS)
+    })
+    if (!s.firstTime) wait()
+  })
+
+  /** It is right: a cheer, and the words for it. */
+  const enjoy = (words: string, ms = 2600) => {
+    const s = now.current
+    s.busy = true
+    rest()
+    s.coaching = false
+    setCoaching(false)
+    setMood('happy')
+    round.onRight(s.clean || s.firstTime)
+    if (s.firstTime) markGuided(guide)
+    else recordItem(key, !s.clean)
+    sfx.correct()
+    buzz()
+    const pause = new Promise<void>((resolve) => later(resolve, ms))
+    void Promise.all([say(words, true), pause]).then(() => later(round.onNext, 500))
+  }
+
+  /** It is wrong: she hears why, and after the second time they do it together. */
+  const slip = (why: string) => {
+    const s = now.current
+    if (!s.firstTime) s.clean = false
+    s.tries++
+    round.onWrong()
+    setMood('no')
+    sfx.wrong()
+    later(() => {
+      if (!now.current.busy) setMood('wait')
+    }, 1600)
+    const stuck = s.tries >= 2
+    if (!stuck) wait()
+    return say(why, true).then((current) => {
+      if (stuck && alive() && !now.current.busy) {
+        if (current) together()
+        else if (!now.current.coaching) wait(1)
+      }
+      return current
+    })
+  }
+
+  /** The second half of the same job: another question, with its own two tries. */
+  const goOn = (ask: string) => {
+    rest()
+    now.current.tries = 0
+    now.current.ask = ask
+  }
+
+  /** For the bar at the top. */
+  const bar = {
+    marks: round.marks,
+    current: round.index,
+    onHome: round.onHome,
+    caption: talk.caption,
+    talking: talk.talking,
+    onReplay: () => {
+      if (now.current.busy) return
+      unlockAudio()
+      void say(now.current.ask)
+    },
+    onShowMe: () => {
+      unlockAudio()
+      together()
+    },
+  }
+  return { now, mood, coaching, say, wait, rest, later, alive, enjoy, slip, goOn, bar }
+}

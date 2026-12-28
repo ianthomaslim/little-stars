@@ -3,7 +3,8 @@
  * outlines drawn here, in a 100 × 100 box, one dot at each corner.
  *
  * The level decides how many dots there are and what is written on them:
- * 1, 2, 3; then A, B, C; then counting in twos and in tens.
+ * 1, 2, 3; then A, B, C; then counting in twos, in tens and in fives, back
+ * from 20, and on from 21.
  */
 import { UPPER } from '../data/letters'
 import type { ColorId } from '../data/shapes'
@@ -28,6 +29,8 @@ export type DotPicture = {
 
 export type DotPuzzle = {
   picture: DotPicture
+  /** The first picture of a new kind of counting is begun together. */
+  guide: string
   /** What is written on each dot, and how each is said. */
   labels: string[]
   says: string[]
@@ -584,7 +587,101 @@ export const DOT_PICTURE_LIST: DotPicture[] = [
     ],
     lines: ['M22 58H78', 'M38 58 40 94', 'M50 58V94', 'M62 58 60 94'],
   },
+  {
+    id: 'submarine',
+    name: 'a submarine',
+    color: 'yellow',
+    points: [
+      [5, 62],
+      [16, 46],
+      [35, 42],
+      [39, 26],
+      [59, 26],
+      [63, 42],
+      [81, 49],
+      [95, 34],
+      [95, 88],
+      [81, 75],
+      [60, 84],
+      [36, 84],
+      [16, 78],
+    ],
+    patches: [
+      { d: ellipse(26, 62, 6.5), color: 'blue' },
+      { d: ellipse(46, 62, 6.5), color: 'blue' },
+      { d: ellipse(66, 62, 6.5), color: 'blue' },
+    ],
+    lines: ['M49 26V8H62', 'M35 42H63', 'M81 49V75'],
+  },
   // ---- 16 to 20 dots
+  {
+    id: 'snowman',
+    name: 'a snowman',
+    color: 'black',
+    points: [
+      [40, 4],
+      [60, 4],
+      [60, 17],
+      [73, 17],
+      [71, 33],
+      [62, 45],
+      [82, 56],
+      [90, 74],
+      [80, 91],
+      [62, 97],
+      [38, 97],
+      [20, 91],
+      [10, 74],
+      [18, 56],
+      [38, 45],
+      [29, 33],
+      [27, 17],
+      [40, 17],
+    ],
+    patches: [
+      { d: 'M27.4 20.5H72.6L71 33 62 45H38L29 33Z', color: 'white' },
+      { d: 'M38 45H62L82 56 90 74 80 91 62 97H38L20 91 10 74 18 56Z', color: 'white' },
+      { d: 'M40 11H60V17H40Z', color: 'red' },
+      { d: 'M50 31 66 35 50 37.5Z', color: 'orange' },
+      { d: 'M35 42H65L63.5 50H36.5Z', color: 'red' },
+      { d: 'M56 50 66 50 69 66 58 66Z', color: 'red' },
+    ],
+    solids: [
+      ellipse(43, 28, 2.2),
+      ellipse(57, 28, 2.2),
+      ellipse(47, 62, 2.6),
+      ellipse(47, 74, 2.6),
+      ellipse(47, 86, 2.6),
+    ],
+  },
+  {
+    id: 'turtle',
+    name: 'a turtle',
+    color: 'green',
+    points: [
+      [4, 70],
+      [18, 62],
+      [22, 42],
+      [36, 27],
+      [55, 23],
+      [71, 34],
+      [77, 51],
+      [86, 38],
+      [97, 50],
+      [92, 64],
+      [78, 71],
+      [78, 91],
+      [64, 91],
+      [60, 78],
+      [40, 78],
+      [36, 91],
+      [22, 91],
+      [18, 76],
+    ],
+    patches: [{ d: 'M17 65 22 42 36 27 55 23 71 34 78 65Z', color: 'brown' }],
+    lines: ['M36 27 40 46 31 65', 'M71 34 58 46 40 46', 'M58 46 63 65', 'M22 42 40 46'],
+    solids: [ellipse(89, 48, 2.4)],
+  },
   {
     id: 'sun',
     name: 'the sun',
@@ -752,10 +849,26 @@ const DOT_RANGE: [number, number][] = [
   [7, 15],
   [5, 10],
   [5, 10],
+  [6, 10],
+  [11, 15],
+  [11, 18],
+  [16, 20],
 ]
 
-type Style = 'numbers' | 'letters' | 'twos' | 'tens'
-const STYLES: Style[] = ['numbers', 'numbers', 'numbers', 'numbers', 'letters', 'twos', 'tens']
+type Style = 'numbers' | 'letters' | 'twos' | 'tens' | 'fives' | 'back' | 'after20'
+const STYLES: Style[] = [
+  'numbers',
+  'numbers',
+  'numbers',
+  'numbers',
+  'letters',
+  'twos',
+  'tens',
+  'fives',
+  'twos',
+  'back',
+  'after20',
+]
 
 /** The pictures a level draws from. */
 export function picturesFor(level: number): DotPicture[] {
@@ -763,37 +876,48 @@ export function picturesFor(level: number): DotPicture[] {
   return DOT_PICTURE_LIST.filter((p) => p.points.length >= least && p.points.length <= most)
 }
 
-function labelsFor(style: Style, count: number): string[] {
-  return Array.from({ length: count }, (_, i) =>
-    style === 'letters' ? UPPER[i] : String(style === 'twos' ? (i + 1) * 2 : style === 'tens' ? (i + 1) * 10 : i + 1),
-  )
+const LABELS: Record<Style, (i: number) => string> = {
+  numbers: (i) => String(i + 1),
+  letters: (i) => UPPER[i],
+  twos: (i) => String((i + 1) * 2),
+  tens: (i) => String((i + 1) * 10),
+  fives: (i) => String((i + 1) * 5),
+  back: (i) => String(20 - i),
+  after20: (i) => String(21 + i),
 }
+
+/** What to do, as shown and as said. */
+function askFor(style: Style, labels: string[]): { text: string; say: string } {
+  const [first, second, third] = labels
+  const last = labels[labels.length - 1]
+  switch (style) {
+    case 'numbers':
+    case 'after20':
+      return { text: `Join the dots from ${first} to ${last}`, say: `Join the dots. Start at ${first}.` }
+    case 'letters':
+      return { text: `Join the letters from ${first} to ${last}`, say: `Join the letters in order. Start at ${first}.` }
+    case 'back':
+      return {
+        text: `Count back: ${first}, ${second}, ${third}...`,
+        say: `Count back. Start at ${first}, then ${second}.`,
+      }
+    default:
+      return {
+        text: `Count in ${style}: ${first}, ${second}, ${third}...`,
+        say: `Count in ${style}. Start at ${first}, then ${second}.`,
+      }
+  }
+}
+
+const GUIDES: Partial<Record<Style, string>> = { fives: 'dots-fives', back: 'dots-back', after20: 'dots-after20' }
 
 export function makeDotRound(level: number, rng: Rng): DotPuzzle[] {
   const style = STYLES[Math.min(Math.max(level, 1), STYLES.length) - 1]
   return shuffle(rng, picturesFor(level))
     .slice(0, DOT_PICTURES)
     .map((picture) => {
-      const labels = labelsFor(style, picture.points.length)
-      const first = labels[0]
-      const last = labels[labels.length - 1]
-      const text =
-        style === 'numbers'
-          ? `Join the dots from ${first} to ${last}`
-          : style === 'letters'
-            ? `Join the letters from ${first} to ${last}`
-            : style === 'twos'
-              ? `Count in twos: ${labels.slice(0, 3).join(', ')}...`
-              : `Count in tens: ${labels.slice(0, 3).join(', ')}...`
-      const say =
-        style === 'numbers'
-          ? `Join the dots. Start at ${first}.`
-          : style === 'letters'
-            ? `Join the letters in order. Start at ${first}.`
-            : style === 'twos'
-              ? `Count in twos. Start at ${first}, then ${labels[1]}.`
-              : `Count in tens. Start at ${first}, then ${labels[1]}.`
-      return { picture, labels, says: labels, text, say }
+      const labels = picture.points.map((_, i) => LABELS[style](i))
+      return { picture, guide: GUIDES[style] ?? 'dots', labels, says: labels, ...askFor(style, labels) }
     })
 }
 

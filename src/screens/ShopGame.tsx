@@ -4,20 +4,25 @@
  * take it back, and taps the green button when the tray is ready. Only then
  * does the fox count it: the game never stops her at the right amount.
  *
- * A tray that is not right is explained ("That is 12. The kite costs 13.")
- * and can be put right. After two tries, or with "show me", they pay together.
+ * On the later levels she is the shopkeeper: she counts what a customer pays,
+ * finds what the money is enough for, and gives change.
+ *
+ * What is not right is explained ("That is 12. The kite costs 13.") and can
+ * be put right. After two tries, or with "show me", they do it together.
  */
 import { useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
-import { emojiUrl } from '../data/emoji'
-import { checkPay, makeSales, total, type Coin, type Sale } from '../games/shop'
-import { useLater, useMount } from '../lib/hooks'
-import { buzz, sfx, unlockAudio } from '../lib/sfx'
+import { emojiName, emojiUrl, type EmojiId } from '../data/emoji'
+import { checkPay, countedOn, makeSales, total, type Coin, type Sale } from '../games/shop'
+import { yes } from '../games/phrases'
+import { useAlive } from '../lib/hooks'
+import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
-import { useIdle, useSay } from '../lib/talk'
+import { getState, itemWeight, type RoundResult } from '../lib/store'
+import { useNap } from '../lib/talk'
+import { useJob, useJobs, type JobProps, type Say } from '../lib/task'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -27,15 +32,14 @@ type Props = {
 /** One coin: in the purse, or on the tray (`on` is when it was put there). */
 type Piece = { id: number; coin: Coin; on: number | null }
 
-const GUIDE = 'shop'
-/** With nothing done: the price again, then paying together. */
-const IDLE_MS = [13000, 15000]
-/** This many trays handed over wrong in a round, and it was guessing: no stars for that. */
-const WILD = 6
-/** The first time, if the opening words were cut short: how soon the hand comes anyway. */
-const FIRST_SHOW_MS = 5000
-
-const layOut = (sale: Sale): Piece[] => sale.purse.map((coin, id) => ({ id, coin, on: null }))
+/** Each kind of job in the shop is done together the first time. */
+const GUIDES: Record<Sale['kind'], string> = {
+  pay: 'shop',
+  both: 'shop-both',
+  count: 'shop-count',
+  enough: 'shop-enough',
+  change: 'shop-change',
+}
 
 export function CoinFace({ coin }: { coin: Coin }) {
   return (
@@ -47,256 +51,147 @@ export function CoinFace({ coin }: { coin: Coin }) {
 
 export function ShopGame({ onFinish, onHome }: Props) {
   const [round] = useState<Sale[]>(() => makeSales(getState().games.shop.level, Math.random, itemWeight))
-  const [index, setIndex] = useState(0)
-  const [pieces, setPieces] = useState<Piece[]>(() => layOut(round[0]))
-  const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
-  const [mood, setMood] = useState<'wait' | 'happy' | 'no'>('wait')
-  /** Paying together: a hand shows the coin to tap, and nothing else answers. */
-  const [coaching, setCoaching] = useState(false)
-  const [bought, setBought] = useState(0)
-  const { say, talking, caption } = useSay()
-  const { watch, rest } = useIdle()
-  const later = useLater()
+  const jobs = useJobs(round.length, onHome, onFinish)
+  const sale = round[jobs.index]
+  const Counter = sale.kind === 'count' || sale.kind === 'enough' ? CountMoney : PayMoney
+  return <Counter key={jobs.index} sale={sale} round={round} {...jobs} />
+}
 
-  const now = useRef({
-    index: 0,
-    pieces,
-    marks: round.map(() => null) as (boolean | null)[],
-    clean: true,
-    firstTime: false,
-    coaching: false,
-    /** The toy is being handed over, or the next one is on its way. */
-    busy: false,
-    done: false,
-    tries: 0,
-    wrong: 0,
-    puts: 0,
-  })
+type SaleProps = JobProps & { sale: Sale; round: Sale[] }
+
+/** What has been bought, or sold, so far. */
+function Bag({ round, count }: { round: Sale[]; count: number }) {
+  return (
+    <div className="shop-bag" role="img" aria-label={`${count} of ${round.length}`}>
+      {round.map((s, i) => (
+        <span key={i} className={i < count ? 'in' : ''}>
+          {i < count && <img src={emojiUrl(s.item)} alt="" draggable={false} />}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+/** Ten places, some of them gone for the price: what is left of 10 is the change. */
+function TenFrame({ gone }: { gone: number }) {
+  return (
+    <span className="shop-ten" role="img" aria-label={`${gone} of 10`}>
+      {Array.from({ length: 10 }, (_, i) => (
+        <i key={i} className={i < gone ? 'gone' : ''} />
+      ))}
+    </span>
+  )
+}
+
+/** Putting coins on the tray: the price, two prices together, or the change. */
+function PayMoney({ sale, round, ...jobs }: SaleProps) {
+  const [pieces, setPieces] = useState<Piece[]>(() => sale.purse.map((coin, id) => ({ id, coin, on: null })))
+  /** After a wrong try there is more to see: the two prices as a sum, or what is left of ten. */
+  const [helped, setHelped] = useState(false)
+  const at = useRef({ pieces, puts: 0 })
 
   const keep = (next: Piece[]) => {
-    now.current.pieces = next
+    at.current.pieces = next
     setPieces(next)
   }
-  const sale = () => round[now.current.index]
-  const onTray = () => now.current.pieces.filter((p) => p.on !== null)
+  const onTray = () => at.current.pieces.filter((p) => p.on !== null)
 
   /** What paying together still needs: the next coin of the shortest way to pay, or nothing when it is all there. */
-  const neededCoin = (): Coin | null => {
-    const left = [...sale().best]
-    for (const piece of onTray()) {
-      const at = left.indexOf(piece.coin)
-      if (at >= 0) left.splice(at, 1)
+  const needed = (on: Piece[]): Coin | null => {
+    const left = [...sale.best]
+    for (const piece of on) {
+      const i = left.indexOf(piece.coin)
+      if (i >= 0) left.splice(i, 1)
     }
     return left[0] ?? null
   }
 
-  const wait = (stage = 0, ms = IDLE_MS[Math.min(stage, IDLE_MS.length - 1)]) => {
-    watch(() => {
-      const s = now.current
-      if (s.done || s.busy || s.coaching) return
-      if (stage >= 1) {
-        coach()
-        return
-      }
-      void say(sale().say)
-      wait(stage + 1)
-    }, ms)
-  }
-
-  /** Pays with her: the tray is cleared, a hand shows each coin to tap, then the button. */
-  function coach() {
-    const s = now.current
-    if (s.done || s.busy) return
-    rest()
-    if (!s.firstTime) s.clean = false
-    s.coaching = true
-    setCoaching(true)
-    setMood('wait')
-    keep(s.pieces.map((p) => ({ ...p, on: null })))
-    void say("Let's pay together. Biggest coins first: tap the coin the hand shows.", true)
-  }
-
-  const start = (i: number) => {
-    const s = now.current
-    s.index = i
-    s.clean = true
-    s.tries = 0
-    s.busy = false
-    s.coaching = false
-    setIndex(i)
-    setCoaching(false)
-    setMood('wait')
-    keep(layOut(round[i]))
-    void say(round[i].say).then((current) => {
-      if (s.done || !s.firstTime || s.index !== i || s.coaching) return
-      if (current) coach()
-      // The opening words were cut short (the speaker was tapped): it is still shown, a little later.
-      else wait(1, FIRST_SHOW_MS)
-    })
-    if (!s.firstTime) wait()
-  }
-
-  useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
-    start(0)
-  })
-
-  const finish = () => {
-    const s = now.current
-    s.done = true
-    const clean = s.marks.filter(Boolean).length
-    const wild = s.wrong >= WILD
-    onFinish({
-      asked: round.length,
-      firstTry: clean,
-      stars: wild ? 0 : clean,
-      outcome: outcomeFor(round.length, clean),
-      earned: !wild && clean * 5 >= round.length * 3,
-    })
-  }
-
-  /** The price is paid: the fox counts the coins, and the toy goes in her bag. */
-  const sold = (thanks: string) => {
-    const s = now.current
-    s.busy = true
-    rest()
-    s.coaching = false
-    setCoaching(false)
-    setMood('happy')
-    s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
-    setMarks(s.marks)
-    if (s.firstTime) {
-      markGuided(GUIDE)
-      s.firstTime = false
-    } else {
-      recordItem(round[s.index].key, !s.clean)
-    }
-    sfx.correct()
-    buzz()
-    const leave = new Promise<void>((resolve) => later(resolve, 2400))
-    void Promise.all([say(thanks, true), leave]).then(() => {
-      if (s.done) return
-      setBought(s.index + 1)
-      later(() => {
-        if (s.index + 1 < round.length) start(s.index + 1)
-        else finish()
-      }, 700)
-    })
-  }
+  const { now, mood, coaching, say, wait, enjoy, slip, bar } = useJob(
+    { ...sale, guide: GUIDES[sale.kind] },
+    jobs,
+    (say) => {
+      setHelped(true)
+      keep(at.current.pieces.map((p) => ({ ...p, on: null })))
+      void say(sale.together, true)
+    },
+  )
 
   const put = (piece: Piece) => {
     const s = now.current
-    if (s.done || s.busy || piece.on !== null) return
+    if (s.busy || piece.on !== null) return
     unlockAudio()
-    if (s.coaching && neededCoin() !== piece.coin) return
-    keep(s.pieces.map((p) => (p.id === piece.id ? { ...p, on: ++s.puts } : p)))
+    if (s.coaching && needed(onTray()) !== piece.coin) return
+    keep(at.current.pieces.map((p) => (p.id === piece.id ? { ...p, on: ++at.current.puts } : p)))
     sfx.pop()
     const sum = total(onTray().map((p) => p.coin))
-    if (s.coaching && neededCoin() === null) {
-      void say(`${sum}. Now tap the green button to pay.`, true)
+    if (s.coaching && needed(onTray()) === null) {
+      void say(`${sum}. Now tap the green button${sale.kind === 'change' ? '' : ' to pay'}.`, true)
       return
     }
     // The smaller prices are counted on aloud; later only the coin is named, and the adding is hers.
-    void speak(String(s.coaching || sale().countAloud ? sum : piece.coin))
+    void speak(String(s.coaching || sale.countAloud ? sum : piece.coin))
     if (!s.coaching) wait()
   }
 
   const takeBack = (piece: Piece) => {
     const s = now.current
-    if (s.done || s.busy || s.coaching || piece.on === null) return
+    if (s.busy || s.coaching || piece.on === null) return
     unlockAudio()
-    keep(s.pieces.map((p) => (p.id === piece.id ? { ...p, on: null } : p)))
+    keep(at.current.pieces.map((p) => (p.id === piece.id ? { ...p, on: null } : p)))
     sfx.tap()
-    if (sale().countAloud) void speak(String(total(onTray().map((p) => p.coin))))
+    if (sale.countAloud) void speak(String(total(onTray().map((p) => p.coin))))
     wait()
   }
 
   const pay = () => {
     const s = now.current
-    if (s.done || s.busy) return
+    if (s.busy) return
     unlockAudio()
-    if (s.coaching && neededCoin() !== null) return
+    if (s.coaching && needed(onTray()) !== null) return
     const tray = onTray().map((p) => p.coin)
     if (tray.length === 0) {
-      void say(`The tray is empty. ${sale().say}`, true)
+      void say(`The tray is empty. ${sale.say}`, true)
       wait()
       return
     }
-    const result = checkPay(sale(), tray)
+    const result = checkPay(sale, tray)
     if (result.ok) {
-      sold(result.say)
+      setHelped(true)
+      enjoy(result.say, 2400)
       return
     }
-    if (!s.firstTime) s.clean = false
-    s.tries++
-    s.wrong++
-    setMood('no')
-    sfx.wrong()
-    later(() => {
-      if (!now.current.busy) setMood('wait')
-    }, 1600)
-    const stuck = s.tries >= 2
-    void say(result.say, true).then((current) => {
-      if (current && stuck && !now.current.busy) coach()
-    })
-    if (!stuck) wait()
+    setHelped(true)
+    void slip(result.say)
   }
 
-  const replay = () => {
-    if (now.current.done || now.current.busy) return
-    unlockAudio()
-    void say(sale().say)
-  }
-
-  const showMe = () => {
-    unlockAudio()
-    coach()
-  }
-
-  const current = round[index]
   const tray = pieces.filter((p) => p.on !== null).sort((a, b) => b.coin - a.coin || (a.on ?? 0) - (b.on ?? 0))
   // While paying together the hand rests on the next coin to tap.
-  const left = [...current.best]
-  for (const piece of tray) {
-    const at = left.indexOf(piece.coin)
-    if (at >= 0) left.splice(at, 1)
-  }
-  const want = coaching ? (left[0] ?? null) : null
+  const want = coaching ? needed(tray) : null
   const pointed = want === null ? null : (pieces.find((p) => p.on === null && p.coin === want)?.id ?? null)
   const pointPay = coaching && want === null
+  const happy = mood === 'happy'
+  const prices = sale.tags.map((tag) => tag.price)
 
   return (
     <div className="screen shop">
-      <TopBar
-        onHome={onHome}
-        prompt={current.text}
-        caption={caption}
-        onReplay={replay}
-        talking={talking}
-        onShowMe={showMe}
-        marks={marks}
-        current={index}
-      />
+      <TopBar prompt={sale.text} {...bar} />
       <main className="shop-body">
-        <section className="shop-counter">
-          <img className={`shop-keeper ${mood}`} src={emojiUrl('fox')} alt="" draggable={false} />
-          <button className="shop-item" onClick={replay} aria-label={current.text}>
-            <img
-              key={index}
-              className={mood === 'happy' ? 'sold' : ''}
-              src={emojiUrl(current.item)}
-              alt=""
-              draggable={false}
-            />
-            <span className="shop-price">{current.price}</span>
-          </button>
-          <div className="shop-bag" role="img" aria-label={`${bought} bought`}>
-            {round.map((s, i) => (
-              <span key={i} className={i < bought ? 'in' : ''}>
-                {i < bought && <img src={emojiUrl(s.item)} alt="" draggable={false} />}
+        <section className={`shop-counter of-${sale.tags.length}`}>
+          <div className="shop-who">
+            <img className={`shop-keeper ${mood}`} src={emojiUrl(sale.customer ?? 'fox')} alt="" draggable={false} />
+            {sale.paid && (
+              <span className="shop-paid">
+                <CoinFace coin={sale.paid} />
               </span>
-            ))}
+            )}
           </div>
+          {sale.tags.map((tag, i) => (
+            <button key={i} className="shop-item" onClick={bar.onReplay} aria-label={sale.text}>
+              <img className={happy ? 'sold' : ''} src={emojiUrl(tag.item)} alt="" draggable={false} />
+              <span className="shop-price">{tag.price}</span>
+            </button>
+          ))}
+          <Bag round={round} count={jobs.index + (happy ? 1 : 0)} />
         </section>
         <section className="shop-pay">
           <div className="shop-tray" role="group" aria-label="The tray">
@@ -311,6 +206,12 @@ export function ShopGame({ onFinish, onHome }: Props) {
                 <CoinFace coin={piece.coin} />
               </button>
             ))}
+            {helped && sale.kind === 'both' && (
+              <b className="shop-sum">
+                {prices.join(' + ')} = {happy || coaching ? sale.price : '?'}
+              </b>
+            )}
+            {helped && sale.kind === 'change' && <TenFrame gone={prices[0]} />}
           </div>
           <button className={`feed-give ${pointPay ? 'pointed' : ''}`} onClick={pay} aria-label="Pay">
             <Icon name="check" />
@@ -333,6 +234,141 @@ export function ShopGame({ onFinish, onHome }: Props) {
               <span key={piece.id} className="coin-btn gap" />
             ),
           )}
+        </section>
+      </main>
+    </div>
+  )
+}
+
+/** A customer's money is on the tray: how much is it, or what is it enough for? */
+function CountMoney({ sale, round, ...jobs }: SaleProps) {
+  const toys = sale.kind === 'enough'
+  /** The coins laid out from the biggest, which is how to count them. */
+  const [sorted, setSorted] = useState(false)
+  /** How many coins have been counted, with the total so far on each. */
+  const [counted, setCounted] = useState(0)
+  /** The answer lights up, with a hand on it. */
+  const [shown, setShown] = useState(false)
+  const [shaken, setShaken] = useState<{ at: number; k: number } | null>(null)
+  const { asleep, dozing, sleep, wake } = useNap()
+  const alive = useAlive()
+  const counting = useRef(0)
+  const who = emojiName(sale.customer!)
+  const sums = countedOn(sale.best)
+  const answers: { price: number; item?: EmojiId }[] = toys ? sale.tags : sale.numbers.map((price) => ({ price }))
+  const right = answers.findIndex((a) => (toys ? a.price <= sale.price : a.price === sale.price))
+
+  /** Counts on from the biggest coin, then points at the answer. */
+  const countUp = (say: Say) => {
+    const mine = ++counting.current
+    // Tapping the speaker cuts a number short, but the counting goes on; tapping "show me" starts it afresh.
+    const going = () => alive() && counting.current === mine
+    const next = (n: number) => {
+      setCounted(n)
+      sfx.tap()
+      void say(String(sums[n - 1]), true).then(() => {
+        if (!going()) return
+        if (n < sums.length) {
+          next(n + 1)
+          return
+        }
+        setShown(true)
+        wake()
+        const answer = answers[right]
+        void say(
+          toys
+            ? `The ${emojiName(answer.item!)} costs ${answer.price}. ${sale.price} is enough: tap the ${emojiName(answer.item!)}.`
+            : `That makes ${sale.price}. Tap ${sale.price}.`,
+          true,
+        )
+      })
+    }
+    next(1)
+  }
+
+  const { now, mood, enjoy, slip, bar } = useJob(
+    { ...sale, guide: GUIDES[sale.kind], asked: () => wake() },
+    jobs,
+    (say) => {
+      sleep(Infinity)
+      setShown(false)
+      setSorted(true)
+      setCounted(0)
+      const mine = ++counting.current
+      void say(sale.together, true).then(() => alive() && counting.current === mine && countUp(say))
+    },
+  )
+
+  const choose = (i: number) => {
+    const s = now.current
+    if (s.busy || dozing()) return
+    unlockAudio()
+    if (i === right) {
+      setShown(false)
+      setSorted(true)
+      setCounted(sums.length)
+      const thing = answers[i].item
+      enjoy(
+        toys
+          ? `${yes(Math.random)} ${sale.price} is enough for the ${emojiName(thing!)}.`
+          : `${yes(Math.random)} ${sums.join(', ')}.`,
+      )
+      return
+    }
+    if (s.coaching) return
+    setShaken({ at: i, k: Date.now() })
+    sleep(2600)
+    setSorted(true)
+    if (toys) {
+      // The money is counted for her: what is left is to compare.
+      setCounted(sums.length)
+      void slip(
+        `The ${emojiName(answers[i].item!)} costs ${answers[i].price}. The ${who} has ${sale.price}: not enough.`,
+      )
+    } else {
+      setCounted(2)
+      void slip(`Not ${answers[i].price}. Biggest coins first: ${sums[0]}, ${sums[1]}, and go on.`)
+    }
+  }
+
+  const coins = sorted ? sale.best : sale.coins
+  const happy = mood === 'happy'
+  return (
+    <div className="screen shop">
+      <TopBar prompt={sale.text} {...bar} />
+      <main className="shop-body counting">
+        <section className="shop-counter of-1">
+          <div className="shop-who">
+            <img className={`shop-keeper ${mood}`} src={emojiUrl(sale.customer!)} alt="" draggable={false} />
+          </div>
+          {!toys && (
+            <span className="shop-item">
+              <img className={happy ? 'sold' : ''} src={emojiUrl(sale.item)} alt="" draggable={false} />
+            </span>
+          )}
+          <Bag round={round} count={jobs.index + (happy ? 1 : 0)} />
+        </section>
+        <section className="shop-tray" role="img" aria-label={`Coins: ${coins.join(', ')}`}>
+          {coins.map((coin, i) => (
+            <span key={`${sorted}-${i}`} className={`coin-btn on-tray ${i < counted ? 'counted' : ''}`}>
+              <CoinFace coin={coin} />
+              {i < counted && <b className="coin-so-far">{sums[i]}</b>}
+            </span>
+          ))}
+        </section>
+        <section className={`shop-answers of-${answers.length} ${asleep ? 'asleep' : ''} ${happy ? 'solved' : ''}`}>
+          {answers.map(({ price, item }, i) => (
+            <button
+              key={shaken?.at === i ? `${i}-${shaken.k}` : i}
+              className={`numkey ${item ? 'with-toy' : ''} ${shaken?.at === i ? 'shake' : ''} ${shown && i === right ? 'lit' : ''} ${happy && i === right ? 'right' : ''}`}
+              onClick={() => choose(i)}
+              aria-label={item ? `The ${emojiName(item)}, ${price}` : String(price)}
+            >
+              {item && <img src={emojiUrl(item)} alt="" draggable={false} />}
+              {item ? <span className="shop-price">{price}</span> : price}
+              {shown && i === right && <Hand className="words-hand" />}
+            </button>
+          ))}
         </section>
       </main>
     </div>

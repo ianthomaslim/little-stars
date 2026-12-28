@@ -1,6 +1,7 @@
 import { SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
+import { NUMBER_WORDS } from '../data/letters'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
 
@@ -27,6 +28,11 @@ const STORIES: Record<string, string> = {
   went: 'Story sums: how many went away?',
   morethan: 'Story sums: 2 more than someone else',
   fewerthan: 'Story sums: 2 fewer than someone else',
+  three: 'Story sums: three kinds altogether',
+  inout: 'Story sums: some come, then some go away',
+  outin: 'Story sums: some go away, then some come',
+  firstin: 'Story sums: how many at first, before more came?',
+  firstout: 'Story sums: how many at first, before some went away?',
 }
 
 const GRAPHS: Record<string, string> = {
@@ -38,6 +44,8 @@ const GRAPHS: Record<string, string> = {
   more: 'Picture graphs: how many more?',
   fewer: 'Picture graphs: how many fewer?',
   both: 'Picture graphs: two things together',
+  said: 'Picture graphs: making one from what is said',
+  table: 'Picture graphs: making one from a table',
 }
 
 const COUNTING: Record<string, string> = {
@@ -50,6 +58,14 @@ const COUNTING: Record<string, string> = {
   '-10': 'Counting back in tens',
   'past-ten': 'Counting on past a ten (39, 40, 41)',
   'tens-from-any': 'Counting in tens from any number (13, 23, 33)',
+  'odd-twos': 'Counting on in twos from an odd number (7, 9, 11)',
+  'back-past-ten': 'Counting back past a ten (31, 30, 29)',
+  '-5': 'Counting back in fives',
+  'tens-back-from-any': 'Counting back in tens from any number (97, 87, 77)',
+  hundred: 'Counting on past a hundred (99, 100, 101)',
+  'hundred-ten': 'Counting on past a hundred and ten (109, 110, 111)',
+  'hundred-fives': 'Counting in fives past a hundred',
+  'hundred-tens': 'Counting in tens past a hundred',
 }
 
 function clockLabel(minutes: number): string {
@@ -171,6 +187,34 @@ export function itemLabel(key: string): string {
       return value.replace('+', ' + ')
     case 'take':
       return value.replace('-', ' − ')
+    case 'double':
+      return `Doubles and nearly doubles that make ${value}`
+    case 'three':
+      return `Three numbers that make ${value}`
+    case 'missing':
+      return `The missing number ${value} (? + 2 = ${Number(value) + 2})`
+    case 'num':
+      return `Hearing and reading ${value}`
+    case 'blocks':
+      return `Tens and ones: ${value}`
+    case 'numword':
+      return `Reading the word ${NUMBER_WORDS[Number(value)]}`
+    case 'between':
+      return value === '20'
+        ? 'The number between, to 20'
+        : value === 'ten'
+          ? 'The number between, past a ten (39, 40, 41)'
+          : 'The number between, to 100'
+    case 'kinds':
+      return 'Counting out three kinds of food at once'
+    case 'twice':
+      return `Double ${value}`
+    case 'rest':
+      return `Two kinds that make ${value}: 3 of one, and the rest?`
+    case 'tens':
+      return `Counting out ${value} in tens and ones`
+    case 'tenmore':
+      return value === 'more' ? '10 more than a number' : '10 less than a number'
     case 'make':
       return `Sums that make ${value}`
     case 'place':
@@ -193,12 +237,32 @@ export function itemLabel(key: string): string {
       return COUNTING[value] ?? key
     case 'pay':
       return `Paying ${value} with coins`
+    case 'both':
+      return `Paying for two things: ${value.replace('+', ' + ')}`
+    case 'coins':
+      return `Counting coins: ${value}`
+    case 'enough':
+      return `What ${value} is enough to buy`
+    case 'change':
+      return `Change from 10 when it costs ${value}`
     case 'share':
       return `Sharing ${value.replace('/', ' between ')}`
+    case 'friends':
+      return `How many friends can have ${value.split('/')[1]} each, out of ${value.split('/')[0]}`
+    case 'times':
+      return value.replace('x', ' × ')
     case 'groups':
       return `${value.replace('x', ' groups of ')}`
     case 'clock':
       return clockLabel(Number(value))
+    case 'before':
+      return value === '60' ? 'Clock: one hour before' : 'Clock: half an hour before'
+    case 'digital':
+      return `Clock in numbers: 7:${value.padStart(2, '0')}`
+    case 'day':
+      return value === 'am' ? 'Clock: in the morning (a.m.)' : 'Clock: afternoon and evening (p.m.)'
+    case 'long':
+      return value === '30' ? 'How long: half an hour' : value === '60' ? 'How long: one hour' : 'How long: two hours'
     case 'later':
       return value === '60' ? 'Clock: one hour later' : 'Clock: half an hour later'
     default:

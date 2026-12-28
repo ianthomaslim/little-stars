@@ -3,8 +3,13 @@ import { GAMES, MAX_LEVEL } from '../data/games'
 import { seededRng } from '../lib/random'
 import { PAGES } from '../paint/pages'
 import {
+  MODEL_LEVEL,
+  SHADOW_LEVEL,
   SNAP,
+  SNAP_FREE,
   SNAP_LOOSE,
+  cutFor,
+  cutTiles,
   findPlace,
   nextPuzzle,
   puzzlePages,
@@ -85,5 +90,58 @@ describe('puzzles', () => {
     expect(wildAt(5)).toBe(10)
     expect(wildAt(13)).toBe(26)
     expect(wildAt(3)).toBe(8)
+  })
+
+  it('takes the shadow away after the shadow level, and then cuts the picture in squares', () => {
+    expect(MODEL_LEVEL).toBe(SHADOW_LEVEL + 1)
+    expect([1, 4, 5].map(cutFor)).toEqual([null, null, null])
+    expect(cutFor(6)).toEqual([3, 3])
+    expect(cutFor(MAX_LEVEL.puzzle)).toEqual([4, 4])
+    expect(puzzlePages(MODEL_LEVEL)).toHaveLength(PAGES.length)
+  })
+
+  it('cuts squares that lock together: a knob always meets a hollow, and the outside is straight', () => {
+    for (const cut of [cutFor(6)!, cutFor(7)!]) {
+      const [cols, rows] = cut
+      for (let seed = 1; seed <= 20; seed++) {
+        const tiles = cutTiles(cut, seededRng(seed))
+        expect(tiles).toHaveLength(cols * rows)
+        tiles.forEach(({ edges: [top, right, bottom, left], d, x, y }, i) => {
+          const col = i % cols
+          const row = Math.floor(i / cols)
+          expect([x, y]).toEqual([(col * 100) / cols, (row * 100) / rows])
+          expect(top === 0).toBe(row === 0)
+          expect(left === 0).toBe(col === 0)
+          expect(right === 0).toBe(col === cols - 1)
+          expect(bottom === 0).toBe(row === rows - 1)
+          if (right) expect(right + tiles[i + 1].edges[3]).toBe(0)
+          if (bottom) expect(bottom + tiles[i + cols].edges[0]).toBe(0)
+          expect(d).not.toMatch(/NaN|undefined/)
+          expect(d.match(/A/g)).toHaveLength([top, right, bottom, left].filter(Boolean).length)
+        })
+      }
+    }
+  })
+
+  it('takes a square let go in the middle of its own place, and never one let go on another', () => {
+    for (const cut of [cutFor(6)!, cutFor(7)!]) {
+      const pieces = cutTiles(cut, seededRng(3)).map(({ x, y, w, h }, i) => ({ x, y, w, h, kind: i }))
+      const none = pieces.map(() => null)
+      pieces.forEach((_, i) =>
+        pieces.forEach((place, j) => {
+          const at: [number, number] = [place.x + place.w / 2, place.y + place.h / 2]
+          expect(findPlace(pieces, none, i, at)).toBe(i === j ? i : -1)
+        }),
+      )
+    }
+  })
+
+  it('is less strict on an empty board, where there is no line to aim at', () => {
+    const pieces = [box(30, 30, 0, 30), box(44, 30, 1, 30)]
+    const at: [number, number] = [30 - SNAP_FREE + 1, 30]
+    expect(findPlace(pieces, [null, null], 0, at, SNAP_FREE)).toBe(0)
+    // Nearer to the other place, but still close to its own.
+    expect(findPlace(pieces, [null, null], 0, [44, 32])).toBe(-1)
+    expect(findPlace(pieces, [null, null], 0, [44, 32], SNAP_FREE)).toBe(0)
   })
 })
