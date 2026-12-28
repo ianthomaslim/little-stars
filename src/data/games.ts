@@ -478,6 +478,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#38BDF8',
     shade: '#0E93CF',
     skill: 'Knowing colours, numbers and letters at a glance, and listening for which one to look for.',
+    primary: 'Reading numbers to 100 in figures and in words; tens and ones; 10 more and 10 less.',
     start: 1,
     levels: [
       'Pop the colour you hear',
@@ -487,6 +488,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Pop the capital letter you hear',
       'Pop the small letter you hear',
       'Pop the number that comes next (to 20)',
+      'Pop the number you hear, to 100: 34 or 43?',
+      'Tens and ones: pop the rods and cubes that show 23',
+      'Pop the number word: one to ten',
+      'Pop the number between two others, to 100',
+      'Pop the number that is 10 more or 10 less',
     ],
   },
   feed: {
@@ -609,7 +615,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#7C5CFC',
     shade: '#5B3FD6',
     skill: 'Quick adding and taking away in the head: popping every sum that makes the number asked for.',
-    primary: 'Addition and subtraction within 20; adding and taking away tens.',
+    primary:
+      'Addition and subtraction within 20 and within 100: three numbers, a missing number, doubles, ones and tens.',
     start: 1,
     levels: [
       'Adding sums that make a number up to 5',
@@ -619,6 +626,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Adding sums that make 11 to 20',
       'Taking-away sums, within 20',
       'Adding and taking away tens (30 + 20)',
+      'Doubles and nearly doubles: 6 + 6, 6 + 7',
+      'Three numbers together: 2 + 3 + 4',
+      'The missing number: ? + 4 = 9',
+      'Bigger numbers with ones: 23 + 4, 29 − 2',
+      'Bigger numbers with tens: 23 + 40, 93 − 30',
     ],
   },
   words: {

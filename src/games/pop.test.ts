@@ -34,7 +34,7 @@ describe('bubble pop', () => {
   })
 
   it('does not show what is meant to be heard, unless nothing can be heard', () => {
-    for (const level of [1, 2, 3, 5, 6]) {
+    for (const level of [1, 2, 3, 5, 6, 8]) {
       const [heard] = makePopRound(level, seededRng(3), true)
       const [read] = makePopRound(level, seededRng(3), false)
       const answer = heard.face.kind === 'colour' ? heard.face.color : heard.face.kind === 'text' ? heard.face.text : ''
@@ -43,10 +43,62 @@ describe('bubble pop', () => {
     }
   })
 
-  it('counts on by one at the last level', () => {
-    for (const target of makePopRound(MAX_LEVEL.pop, seededRng(5))) {
+  it('counts on by one at level 7', () => {
+    for (const target of makePopRound(7, seededRng(5))) {
       const after = Number(/after (\d+)/.exec(target.say)?.[1])
       expect(target.face).toEqual({ kind: 'text', text: String(after + 1) })
+    }
+  })
+
+  const many = (level: number) => Array.from({ length: 60 }, (_, i) => makePopRound(level, seededRng(i + 1))).flat()
+  const numbers = (faces: Face[]) =>
+    faces.map((f) => (f.kind === 'text' ? Number(f.text) : f.kind === 'blocks' ? f.count : 0))
+
+  it('floats the number with its digits turned round, at levels 8 and 9', () => {
+    for (const target of many(8)) {
+      const [n] = numbers([target.face])
+      const others = numbers(target.others)
+      expect(Math.min(...others)).toBeGreaterThanOrEqual(10)
+      expect(Math.max(...others)).toBeLessThanOrEqual(99)
+      if (n > 20 && n % 10 !== 0) expect(others).toContain((n % 10) * 10 + Math.floor(n / 10))
+    }
+    expect(numbers(many(8).find((t) => t.key === 'num:13')!.others)).toContain(30)
+    for (const target of many(9)) {
+      for (const n of numbers([target.face, ...target.others])) {
+        expect(Math.floor(n / 10)).toBeLessThanOrEqual(4)
+        expect(n % 10).toBeLessThanOrEqual(5)
+        expect(n % 10).toBeGreaterThanOrEqual(1)
+      }
+      expect(target.say).toContain(String(numbers([target.face])[0]))
+    }
+  })
+
+  it('asks for a number word by its sound, or by the number when nothing can be heard', () => {
+    for (const target of many(10)) {
+      expect(target.face.kind === 'text' && target.say.includes(target.face.text)).toBe(true)
+      expect(target.others.every((f) => f.kind === 'text' && /^[a-z]+$/.test(f.text))).toBe(true)
+    }
+    const [read] = makePopRound(10, seededRng(2), false)
+    expect(read.text).toBe(`Pop the word for ${read.key.split(':')[1]}`)
+  })
+
+  it('has one number between two others, and one that is 10 more or less', () => {
+    for (const target of many(11)) {
+      const [low, high] = target.say.match(/\d+/g)!.map(Number)
+      expect(high - low).toBe(2)
+      expect(numbers([target.face])).toEqual([low + 1])
+      expect(numbers(target.others).some((n) => n > low && n < high)).toBe(false)
+      expect(target.strip).toContain('?')
+      expect(target.strip).not.toContain(String(low + 1))
+      expect(target.strip!.indexOf('?')).toBe(target.strip!.indexOf(String(low)) + 1)
+      if (target.key === 'between:ten') expect((low + 1) % 10).toBe(0)
+    }
+    for (const target of many(12)) {
+      const n = Number(/than (\d+)/.exec(target.say)![1])
+      const by = target.say.includes('more') ? 10 : -10
+      expect(numbers([target.face])).toEqual([n + by])
+      expect(numbers(target.others)).toContain(n - by)
+      expect(target.strip!.slice(-2)).toEqual([String(n), '?'])
     }
   })
 
@@ -64,8 +116,12 @@ describe('bubble pop', () => {
 describe('sum pop', () => {
   /** Works out a sum as written on a bubble: "3 + 4", "9 − 2". */
   const worth = (text: string): number => {
-    const [a, sign, b] = text.split(' ')
-    return sign === '+' ? Number(a) + Number(b) : Number(a) - Number(b)
+    if (text.includes('?')) {
+      const [other, whole] = text.match(/\d+/g)!.map(Number)
+      return whole - other
+    }
+    const [a, sign, b, , c = 0] = text.split(' ')
+    return sign === '+' ? Number(a) + Number(b) + Number(c) : Number(a) - Number(b)
   }
   const written = (face: Face): string => (face.kind === 'text' ? face.text : '')
 
@@ -87,13 +143,15 @@ describe('sum pop', () => {
             expect(worth(written(face))).not.toBe(n)
             expect(isRight(target, face)).toBe(false)
             // A wrong pop is told what that sum does make.
-            expect(wrongSay(face)).toContain(`makes ${worth(written(face))}`)
+            expect(wrongSay(face)).toContain(`${level === 10 ? 'missing' : 'makes'} ${worth(written(face))}`)
+            expect(face.kind === 'text' && face.told).toContain(String(worth(written(face))))
           }
           // Most of the others are near misses.
-          const span = level >= 7 ? 20 : level >= 5 ? 2 : 1
+          const span = level >= 11 ? 10 : level === 7 ? 20 : level === 5 || level === 6 || level === 8 ? 2 : 1
           expect(target.others.filter((f) => Math.abs(worth(written(f)) - n) <= span).length).toBeGreaterThanOrEqual(2)
           // The writing fits a bubble, and no number is asked for twice running.
-          for (const face of [...rights, ...target.others]) expect(written(face).length).toBeLessThanOrEqual(7)
+          for (const face of [...rights, ...target.others])
+            expect(written(face).length).toBeLessThanOrEqual(level === 9 ? 9 : level === 10 ? 10 : 7)
           if (i > 0) expect(target.text).not.toBe(round[i - 1].text)
         })
       }
@@ -111,6 +169,8 @@ describe('sum pop', () => {
     expect(signs(1)).toEqual(['+'])
     expect(signs(3)).toEqual(['−'])
     expect(signs(4)).toEqual(['+', '−'])
+    expect(signs(8)).toEqual(['+'])
+    expect(signs(11)).toEqual(['+', '−'])
     const biggest = Math.max(
       ...makeSumRound(2, seededRng(2)).flatMap((t) => rightFaces(t).map((f) => worth(written(f)))),
     )
@@ -124,5 +184,26 @@ describe('sum pop', () => {
     for (let i = 0; i < 400; i++) if (isRight(target, nextFace(target, 0, rng))) right++
     expect(right).toBeGreaterThan(120)
     expect(right).toBeLessThan(220)
+  })
+
+  it('keeps the bigger sums inside the same ten, or changes only the tens', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const [level, step] of [
+        [11, 1],
+        [12, 10],
+      ]) {
+        for (const target of makeSumRound(level, seededRng(seed))) {
+          for (const face of [...rightFaces(target), ...target.others]) {
+            const [a, , b] = written(face).split(' ').map(Number)
+            const made = worth(written(face))
+            expect(b % step).toBe(0)
+            expect(made).toBeGreaterThan(0)
+            expect(Math.max(a, made)).toBeLessThan(100)
+            if (step === 1) expect(Math.floor(a / 10)).toBe(Math.floor(made / 10))
+            else expect(a % 10).toBe(made % 10)
+          }
+        }
+      }
+    }
   })
 })

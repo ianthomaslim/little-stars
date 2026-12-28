@@ -2688,6 +2688,7 @@ p {
 }
 
 .bubble {
+  position: relative;
   width: 100%;
   height: 100%;
   display: grid;
@@ -2748,6 +2749,83 @@ p {
 
 .bubble-text.sum.wide {
   font-size: calc(var(--b) * 0.205);
+}
+
+.bubble-text.sum.longest {
+  font-size: calc(var(--b) * 0.172);
+}
+
+/* The longest sums need the biggest bubbles. */
+.pop-long .pop-field {
+  --b: clamp(6.4rem, 28vmin, 10.5rem);
+}
+
+.pop-calm .pop-field {
+  --b: clamp(4.8rem, 21vmin, 8rem);
+}
+
+.bubble-text.word {
+  font-size: calc(var(--b) * 0.29);
+}
+
+.bubble-blocks {
+  width: 86%;
+  height: 86%;
+}
+
+.bubble-blocks .rod {
+  fill: #3f7fe0;
+  stroke: #fff;
+  stroke-width: 0.7;
+}
+
+.bubble-blocks .cube {
+  fill: #f08a24;
+}
+
+/* What a bubble that was popped by mistake is worth. */
+.bubble-told {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 0.4em;
+  border-radius: 1em;
+  background: var(--ink);
+  color: #fff;
+  font-size: max(0.95rem, calc(var(--b) * 0.17));
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* The numbers in a row, with the one to find missing. */
+.pop-strip {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.6rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+}
+
+.pop-strip b {
+  min-width: 2.1rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 0.6rem;
+  background: #eaf4ff;
+  font-family: var(--learn);
+  font-size: 1.35rem;
+  line-height: 1.4;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.pop-strip b.gap {
+  background: var(--gold);
 }
 
 .bubble-dots {

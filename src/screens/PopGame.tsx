@@ -6,6 +6,8 @@
  *
  * A wrong bubble does not pop: it wobbles, says what it is, and the bubbles
  * go quiet for a moment, so popping everything in sight gets nowhere fast.
+ * What it is worth stays written on it, and where the numbers stand in a row
+ * that row is shown, with the one to find missing.
  */
 import { useRef, useState, type CSSProperties } from 'react'
 import { TopBar } from '../components/TopBar'
@@ -44,6 +46,8 @@ type Bubble = {
   secs: number
   tint: string
   state: 'up' | 'popped' | 'no'
+  /** It was popped by mistake, and now says what it is worth. */
+  told?: boolean
 }
 
 /**
@@ -62,7 +66,11 @@ const PACE = {
     lanes: [16, 38.7, 61.3, 84],
     idleMs: [14000, 16000, 16000],
   },
+  // The longest sums (2 + 3 + 4), and rods to count, go in the biggest bubbles, with more time.
+  long: { spawnMs: 1500, most: 5, secs: 13, stillSecs: 11, lanes: [20, 50, 80], idleMs: [16000, 18000, 18000] },
 }
+/** Bubble Pop from this level on takes working out too. */
+const CALM_FROM = 8
 /** After a wrong pop the bubbles go quiet for this long. */
 const QUIET_MS = 900
 /** This many wrong pops in a round, and it was popping whatever floats by: no stars for that. */
@@ -71,6 +79,8 @@ const WILD = 6
 const TINTS = ['#bfe3ff', '#ffd3e4', '#d4f5bf', '#fff0ad', '#e2d5ff', '#c4f3ee']
 /** Where bubbles sit when the device asks for less movement: three rows of three. */
 const PLACES = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ x: 18 + (i % 3) * 32, y: 6 + Math.floor(i / 3) * 31 }))
+/** The biggest ones, on a phone lying down: two rows of four. */
+const LOW_PLACES = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: 14 + (i % 4) * 24, y: 12 + Math.floor(i / 4) * 46 }))
 /** Dots as on a dice, in a 60 × 60 box. */
 const PIPS: Record<number, [number, number][]> = {
   1: [[30, 30]],
@@ -106,11 +116,47 @@ const PIPS: Record<number, [number, number][]> = {
   ],
 }
 
-function FaceView({ face }: { face: Face }) {
+/** Rods of ten, notched, and single cubes beside them. */
+function Blocks({ count }: { count: number }) {
+  const tens = Math.floor(count / 10)
+  const ones = count % 10
+  const left = (60 - (tens * 7.4 + (ones ? 9 : 0))) / 2
+  return (
+    <svg className="bubble-blocks" viewBox="0 0 60 60" aria-hidden="true">
+      {Array.from({ length: tens }, (_, t) =>
+        Array.from({ length: 10 }, (_, i) => (
+          <rect key={`${t}-${i}`} className="rod" x={left + t * 7.4} y={7 + i * 4.6} width={6} height={4.6} />
+        )),
+      )}
+      {Array.from({ length: ones }, (_, i) => (
+        <rect key={i} className="cube" x={left + tens * 7.4 + 3} y={47 - i * 6.6} width={6} height={6} rx={0.8} />
+      ))}
+    </svg>
+  )
+}
+
+const textSize = (length: number): string =>
+  length > 7 ? 'sum longest' : length > 5 ? 'sum wide' : length > 2 ? 'sum' : length > 1 ? 'long' : ''
+
+function FaceView({ face, told }: { face: Face; told?: boolean }) {
   if (face.kind === 'colour') return null
+  if (face.kind === 'blocks') {
+    return (
+      <>
+        <Blocks count={face.count} />
+        {told && <b className="bubble-told">{face.count}</b>}
+      </>
+    )
+  }
   if (face.kind === 'text') {
-    const size = face.text.length > 5 ? 'sum wide' : face.text.length > 2 ? 'sum' : face.text.length > 1 ? 'long' : ''
-    return <span className={`bubble-text ${size}`}>{face.text}</span>
+    return (
+      <>
+        <span className={`bubble-text ${textSize(face.text.length)} ${/^[a-z]{2,}$/.test(face.text) ? 'word' : ''}`}>
+          {face.text}
+        </span>
+        {told && face.told && <b className="bubble-told">{face.told}</b>}
+      </>
+    )
   }
   return (
     <svg className="bubble-dots" viewBox="0 0 60 60" aria-hidden="true">
@@ -122,12 +168,16 @@ function FaceView({ face }: { face: Face }) {
 }
 
 export function PopGame({ game, onFinish, onHome }: Props) {
-  const pace = PACE[game]
+  const level = getState().games[game].level
   const [round] = useState<PopTarget[]>(() =>
     game === 'sumpop'
       ? makeSumRound(getState().games.sumpop.level, Math.random, itemWeight)
       : makePopRound(getState().games.pop.level, Math.random, voiceOn(), itemWeight),
   )
+  const [long] = useState(() =>
+    round.some(({ face }) => face.kind === 'blocks' || (face.kind === 'text' && face.text.length > 7)),
+  )
+  const pace = long ? PACE.long : game === 'sumpop' || level >= CALM_FROM ? PACE.sumpop : PACE.pop
   const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const [index, setIndex] = useState(0)
   const [bubbles, setBubbles] = useState<Bubble[]>([])
@@ -135,6 +185,8 @@ export function PopGame({ game, onFinish, onHome }: Props) {
   const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
   const [glow, setGlow] = useState(false)
   const [quiet, setQuiet] = useState(false)
+  /** Help was wanted: the row of numbers is shown, where there is one. */
+  const [helped, setHelped] = useState(false)
   const [talking, setTalking] = useState(false)
   const [caption, setCaption] = useState<string | null>(null)
   const later = useLater()
@@ -194,6 +246,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
         if (stage >= 1) {
           if (!s.firstTime) s.clean = false
           setGlow(true)
+          setHelped(true)
         }
         void say(round[s.index].say)
         watch(stage + 1)
@@ -209,9 +262,11 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     s.clean = true
     s.changing = false
     s.othersInARow = 2
+    s.firstTime = needsGuide(round[i].guide ?? game)
     setIndex(i)
     setPopped(0)
     setGlow(s.firstTime)
+    setHelped(s.firstTime)
     void say(round[i].say)
     watch()
   }
@@ -240,8 +295,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(game)
-      s.firstTime = false
+      markGuided(round[s.index].guide ?? game)
     } else {
       recordItem(round[s.index].key, !s.clean)
     }
@@ -266,7 +320,8 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     let y = 0
     if (still) {
       const taken = new Set(s.bubbles.map((b) => `${b.x}:${b.y}`))
-      const free = PLACES.filter((p) => !taken.has(`${p.x}:${p.y}`))
+      const places = long && window.innerHeight < 480 ? LOW_PLACES : PLACES
+      const free = places.filter((p) => !taken.has(`${p.x}:${p.y}`))
       if (free.length === 0) return
       const place = free[Math.floor(Math.random() * free.length)]
       x = place.x
@@ -293,7 +348,6 @@ export function PopGame({ game, onFinish, onHome }: Props) {
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(game)
     start(0)
     const timer = setInterval(spawn, pace.spawnMs)
     return () => {
@@ -322,8 +376,9 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     if (!s.firstTime) s.clean = false
     s.wrong++
     s.quietUntil = performance.now() + QUIET_MS
-    change(bubble.id, 'no')
+    keep(s.bubbles.map((b) => (b.id === bubble.id ? { ...b, state: 'no', told: true } : b)))
     later(() => change(bubble.id, 'up'), 420)
+    setHelped(true)
     setQuiet(true)
     later(() => setQuiet(false), QUIET_MS)
     sfx.wrong()
@@ -343,13 +398,14 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     unlockAudio()
     if (!s.firstTime) s.clean = false
     setGlow(true)
+    setHelped(true)
     void say(round[s.index].say)
     watch(1)
   }
 
   const target = round[index]
   return (
-    <div className={`screen pop pop-${game}`}>
+    <div className={`screen pop pop-${game} ${long ? 'pop-long' : level >= CALM_FROM ? 'pop-calm' : ''}`}>
       <TopBar
         onHome={onHome}
         prompt={target.text}
@@ -366,6 +422,15 @@ export function PopGame({ game, onFinish, onHome }: Props) {
             <i key={i} className={i < popped ? 'on' : ''} />
           ))}
         </div>
+        {helped && target.strip && (
+          <div className="pop-strip" role="img" aria-label={target.strip.join(', ')}>
+            {target.strip.map((n, i) => (
+              <b key={i} className={n === '?' ? 'gap' : ''}>
+                {n}
+              </b>
+            ))}
+          </div>
+        )}
         {bubbles.map((b) => (
           <div
             key={b.id}
@@ -384,7 +449,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
               onPointerDown={() => pop(b)}
               aria-label={faceName(b.face)}
             >
-              <FaceView face={b.face} />
+              <FaceView face={b.face} told={b.told} />
             </button>
           </div>
         ))}

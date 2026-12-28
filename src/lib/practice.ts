@@ -1,6 +1,7 @@
 import { SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
+import { NUMBER_WORDS } from '../data/letters'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
 
@@ -119,6 +120,26 @@ export function itemLabel(key: string): string {
       return value.replace('+', ' + ')
     case 'take':
       return value.replace('-', ' − ')
+    case 'double':
+      return `Doubles and nearly doubles that make ${value}`
+    case 'three':
+      return `Three numbers that make ${value}`
+    case 'missing':
+      return `The missing number ${value} (? + 2 = ${Number(value) + 2})`
+    case 'num':
+      return `Hearing and reading ${value}`
+    case 'blocks':
+      return `Tens and ones: ${value}`
+    case 'numword':
+      return `Reading the word ${NUMBER_WORDS[Number(value)]}`
+    case 'between':
+      return value === '20'
+        ? 'The number between, to 20'
+        : value === 'ten'
+          ? 'The number between, past a ten (39, 40, 41)'
+          : 'The number between, to 100'
+    case 'tenmore':
+      return value === 'more' ? '10 more than a number' : '10 less than a number'
     case 'make':
       return `Sums that make ${value}`
     case 'place':
