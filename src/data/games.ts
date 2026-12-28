@@ -184,8 +184,9 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#34B36B',
     shade: '#23924F',
-    skill: 'Naming colours and flat shapes, holding two ideas at once (a blue triangle), and counting sides.',
-    primary: 'Naming and describing 2D shapes.',
+    skill:
+      'Naming colours and flat shapes, holding two ideas at once (a blue triangle), and seeing shapes inside other shapes.',
+    primary: 'Naming and describing 2D shapes, half circles and quarter circles; making shapes out of others.',
     start: 3,
     levels: [
       'Find a colour (red, blue, yellow, green)',
@@ -194,6 +195,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Find a shape (all nine shapes)',
       'Find a colour and a shape together',
       'Find the shape with three, four or six sides, or no corners',
+      'Half circles and quarter circles',
+      'The same shape, turned round or in another size',
+      'The shapes of things around us (door, clock, tent)',
+      'How many triangles, squares or circles are in the picture?',
+      'What do two shapes make when they are put together?',
     ],
   },
   patterns: {

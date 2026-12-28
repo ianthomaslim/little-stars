@@ -36,7 +36,8 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
           height={size * 0.88}
         />
       )
-    case 'shape':
+    case 'shape': {
+      const scale = ((size * 0.84) / 100) * (visual.scale ?? 1)
       return (
         <path
           key={key}
@@ -45,9 +46,10 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
           stroke="rgba(20, 20, 50, 0.18)"
           strokeWidth={2.5}
           strokeLinejoin="round"
-          transform={`translate(${x + size * 0.08} ${y + size * 0.08}) scale(${(size * 0.84) / 100})`}
+          transform={`translate(${x + size / 2} ${y + size / 2}) rotate(${visual.turn ?? 0}) scale(${scale}) translate(-50 -50)`}
         />
       )
+    }
     case 'sized': {
       const inner = size * visual.scale
       // Stand both sizes on the same ground line.

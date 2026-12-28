@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EMOJI_IDS, emojiName } from '../data/emoji'
 import { GAMES, QUIZ_GAME_IDS, ROUND_LENGTH } from '../data/games'
 import { LETTER_PICTURES, numberWord } from '../data/letters'
+import { JOINED, PICTURE, SHAPE_PICTURES, SHAPE_THINGS, countedAs } from '../data/shapeThings'
 import { evenly } from '../lib/adapt'
 import { seededRng } from '../lib/random'
 import { countOf, sceneFor } from '../components/scenes'
@@ -350,6 +351,73 @@ describe('numbers to 100', () => {
       }
     }
     expect(met.size).toBe(28)
+  })
+})
+
+describe('shapes, looked at more closely', () => {
+  it('never offers another shape that would be right as well', () => {
+    for (const q of rounds('shapes', 9)) {
+      const shapeOf = (key: string) => SHAPE_THINGS.find((t) => t.name === key)!.shape
+      const right = shapeOf(q.choices[q.answer].key)
+      expect(q.text).toContain(right)
+      const others = q.choices.filter((_, i) => i !== q.answer).map((c) => shapeOf(c.key))
+      expect(others).not.toContain(right)
+      expect(new Set(others).size).toBe(others.length)
+      // A square is a rectangle too.
+      if (right === 'rectangle') expect(others).not.toContain('square')
+    }
+  })
+
+  it('finds a shape again that is turned, and never by its colour', () => {
+    for (const q of rounds('shapes', 8)) {
+      if (q.stimulus.kind !== 'visual' || q.stimulus.visual.kind !== 'shape') throw new Error('expected a shape')
+      const { shape, color } = q.stimulus.visual
+      const looks = q.choices.map(({ visual }) => {
+        if (visual.kind !== 'shape') throw new Error('expected a shape')
+        return visual
+      })
+      expect(looks.filter((v) => v.shape === shape)).toEqual([looks[q.answer]])
+      expect(looks[q.answer].color).not.toBe(color)
+      expect(looks[q.answer].turn).toBeGreaterThan(0)
+      expect(looks.some((v) => v.color === color)).toBe(true)
+      // On its point a square is called a diamond here.
+      expect(looks.map((v) => v.shape)).not.toContain('square')
+    }
+  })
+
+  it('counts every shape of the kind in the picture', () => {
+    for (const picture of SHAPE_PICTURES) {
+      for (const n of [0, 1, 2]) {
+        const parts = picture.draw(n)
+        for (const what of picture.asks) {
+          const count = parts.filter((p) => countedAs(p) === what).length
+          expect(count, `${picture.name} ${what}`).toBeGreaterThanOrEqual(2)
+          expect(count, `${picture.name} ${what}`).toBeLessThanOrEqual(7)
+        }
+        for (const p of parts) {
+          // Nothing is so nearly a square that it could be counted as one.
+          if (p.shape === 'bar' && p.w !== p.h && picture.asks.includes('square')) {
+            expect(Math.max(p.w, p.h) / Math.min(p.w, p.h), picture.name).toBeGreaterThan(1.4)
+          }
+          expect(p.x).toBeGreaterThanOrEqual(0)
+          expect(p.y).toBeGreaterThanOrEqual(0)
+          expect(p.x + p.w).toBeLessThanOrEqual(PICTURE.width)
+          expect(p.y + p.h).toBeLessThanOrEqual(PICTURE.height)
+        }
+      }
+    }
+    for (const q of rounds('shapes', 10)) expect(countedTo(q)).toBe(q.choices[q.answer].key)
+  })
+
+  it('pushes two shapes together into one', () => {
+    for (const joined of JOINED) {
+      const [one, two] = joined.parts.map(({ part }) => part)
+      // Together they fill the new shape: the boxes are the same, or lie side by side.
+      const w = Math.max(one.x + one.w, two.x + two.w) - Math.min(one.x, two.x)
+      const h = Math.max(one.y + one.h, two.y + two.h) - Math.min(one.y, two.y)
+      if (joined.makes === 'square' || joined.makes === 'circle') expect(w).toBe(h)
+      if (joined.makes === 'rectangle') expect(w).toBe(h * 2)
+    }
   })
 })
 

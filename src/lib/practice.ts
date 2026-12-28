@@ -1,6 +1,6 @@
 import { SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, WORDS, gloss } from '../data/chinese'
-import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
+import { CATEGORY_BY_ID, withArticle, type CategoryId } from '../data/emoji'
 import { numberWord } from '../data/letters'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
@@ -103,6 +103,14 @@ export function itemLabel(key: string): string {
       return `Colour: ${value}`
     case 's':
       return `Shape: ${value}`
+    case 'turned':
+      return `The same shape turned round: ${value}`
+    case 'thing':
+      return `Things that are ${withArticle(value)}`
+    case 'inpic':
+      return `Counting the ${value}s in a picture`
+    case 'join':
+      return `Two shapes that make ${withArticle(value)}`
     case 'sides':
       return value === '0' ? 'Shapes with no corners' : `Shapes with ${value} sides`
     case 'sound':

@@ -3,6 +3,8 @@
  * countable can be tapped to count it, and the game can count it for her too.
  */
 import { emojiUrl } from '../data/emoji'
+import type { Part } from '../games/types'
+import { Piece } from './Piece'
 import { countOf, type Scene, type Thing } from './scenes'
 
 const PLACES = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th']
@@ -23,6 +25,34 @@ function Block({ thing, w, h }: { thing: Thing; w: number; h: number }) {
             y2={thing.y + (h / 10) * (i + 1)}
           />
         ))}
+    </g>
+  )
+}
+
+/** Where the number goes on a piece, and how big it is: a triangle is widest at its foot. */
+function badgeOn({ shape, x, y, w, h, turn = 0 }: Part): { cx: number; cy: number; r: number } {
+  const off = shape === 'triangle' ? h * 0.14 : 0
+  const round = (turn * Math.PI) / 180
+  return {
+    cx: x + w / 2 - Math.sin(round) * off,
+    cy: y + h / 2 + Math.cos(round) * off,
+    r: Math.min(9, Math.min(w, h) * 0.34),
+  }
+}
+
+function Badge({ cx, cy, r, number }: { cx: number; cy: number; r: number; number: string }) {
+  return (
+    <g className="count-badge">
+      <circle cx={cx} cy={cy} r={r} />
+      <text
+        x={cx}
+        y={cy}
+        fontSize={r * (number.length > 2 ? 0.84 : 1.08)}
+        textAnchor="middle"
+        dominantBaseline="central"
+      >
+        {number}
+      </text>
     </g>
   )
 }
@@ -56,9 +86,9 @@ export function Board({ scene, counted, onCount, label }: Props) {
         return (
           <g
             key={i}
-            className={`thing ${order >= 0 ? 'counted' : ''} ${t.gone ? 'gone' : ''}`}
+            className={`thing ${order >= 0 ? 'counted' : ''} ${t.gone ? 'gone' : ''} ${t.still ? 'still' : ''} ${t.faded ? 'faded' : ''}`}
             style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
-            onPointerDown={t.gone ? undefined : () => onCount(i)}
+            onPointerDown={t.gone || t.still ? undefined : () => onCount(i)}
           >
             <rect x={t.x - room} y={t.y - room} width={w + room * 2} height={h + room * 2} fill="transparent" />
             {t.emoji && (
@@ -81,6 +111,7 @@ export function Board({ scene, counted, onCount, label }: Props) {
                 fill={colour}
               />
             ))}
+            {t.part && <Piece part={t.part} />}
             {t.block && <Block thing={t} w={w} h={h} />}
             {t.cell !== undefined && (
               <g className={t.cell === '?' ? 'thing-cell missing' : 'thing-cell'}>
@@ -98,22 +129,10 @@ export function Board({ scene, counted, onCount, label }: Props) {
                 d={`M${cross.x + cross.size * 0.18} ${cross.y + cross.size * 0.18}l${cross.size * 0.64} ${cross.size * 0.64}m0 ${-cross.size * 0.64}l${-cross.size * 0.64} ${cross.size * 0.64}`}
               />
             )}
-            {order >= 0 && badge && (
-              <g className="count-badge">
-                <circle cx={cx} cy={badge.cy} r={badge.r} />
-                <text
-                  x={cx}
-                  y={badge.cy}
-                  fontSize={badge.r * (number.length > 2 ? 0.84 : 1.08)}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                >
-                  {number}
-                </text>
-              </g>
-            )}
+            {order >= 0 && badge && <Badge cx={cx} cy={badge.cy} r={badge.r} number={number} />}
             {order >= 0 &&
               !badge &&
+              !t.part &&
               t.cell === undefined &&
               (t.emoji ? (
                 <g className="count-badge">
@@ -143,6 +162,13 @@ export function Board({ scene, counted, onCount, label }: Props) {
               ))}
           </g>
         )
+      })}
+      {/* In a picture made of shapes one lies on another, so the numbers go on top of them all. */}
+      {scene.things.map((t, i) => {
+        const order = counted.indexOf(i)
+        if (!t.part || order < 0) return null
+        const number = countOf(scene, counted.slice(0, order + 1))
+        return <Badge key={i} {...badgeOn(t.part)} number={number} />
       })}
     </svg>
   )

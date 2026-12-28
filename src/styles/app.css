@@ -505,6 +505,16 @@ p {
   stroke-width: 2;
 }
 
+/* Part of the picture, but not one of the things to count. */
+.thing.still {
+  cursor: default;
+  pointer-events: none;
+}
+
+.thing.faded > * {
+  opacity: 0.25;
+}
+
 /* An empty place in a ten frame: it can be counted too ("how many more?"). */
 .thing-empty {
   fill: none;

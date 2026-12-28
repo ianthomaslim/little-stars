@@ -26,7 +26,11 @@ export function Piece({ part }: { part: Part }) {
   const { shape, x, y, w, h, turn } = part
   const fill = part.fill.startsWith('#') ? part.fill : COLORS[part.fill as ColorId]
   const look = part.dashed ? { className: 'piece-empty' } : { className: 'piece', fill }
-  const turned = turn ? `rotate(${turn} ${x + w / 2} ${y + h / 2})` : ''
+  const turned = part.flip
+    ? `translate(${x * 2 + w} 0) scale(-1 1)`
+    : turn
+      ? `rotate(${turn} ${x + w / 2} ${y + h / 2})`
+      : ''
   if (shape === 'text') {
     return (
       <text

@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react'
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { COLORS } from '../data/shapes'
-import type { Counters, Stimulus } from '../games/types'
+import type { Counters, Part, Stimulus } from '../games/types'
 import { barScene, lineScene } from './measureScenes'
 import {
   blocksScene,
@@ -34,6 +34,11 @@ export type Thing = {
   pair?: [string, string]
   /** A cube of this colour, or a stick of ten of them. */
   block?: string
+  /** A piece of a picture made of shapes. */
+  part?: Part
+  /** It is in the picture but is not one of the things to count. `faded` when it steps back for those that are. */
+  still?: boolean
+  faded?: boolean
   /** A square of the hundred square, with this written in it. */
   cell?: string
   /** How many it counts for, when that is more than one. */
@@ -264,6 +269,27 @@ function queue(items: EmojiId[]): Scene {
   }
 }
 
+/** A picture made of shapes, in the order they lie on top of each other. */
+function picture(s: Extract<Stimulus, { kind: 'picture' }>): Scene {
+  return {
+    width: s.width,
+    height: s.height,
+    things: s.parts.map((part, i) => {
+      const still = !s.count.includes(i)
+      return {
+        x: part.x,
+        y: part.y,
+        w: part.w,
+        h: part.h,
+        size: Math.min(part.w, part.h),
+        part,
+        still,
+        faded: still && s.lit,
+      }
+    }),
+  }
+}
+
 /** The scene for a stimulus, or null when it is not something to count. */
 export function sceneFor(stimulus: Stimulus, solved: boolean): Scene | null {
   switch (stimulus.kind) {
@@ -289,6 +315,8 @@ export function sceneFor(stimulus: Stimulus, solved: boolean): Scene | null {
       return hundredScene(stimulus, solved)
     case 'word':
       return wordScene(stimulus)
+    case 'picture':
+      return picture(stimulus)
     case 'line':
       return lineScene(stimulus, solved)
     case 'bar':

@@ -1,6 +1,6 @@
 /** Shared shapes for the question-and-choices games. */
 import type { EmojiId } from '../data/emoji'
-import type { ColorId, ShapeId } from '../data/shapes'
+import type { AnyShape, ColorId } from '../data/shapes'
 import type { Weigh } from '../lib/adapt'
 import type { Rng } from '../lib/random'
 
@@ -8,7 +8,8 @@ import type { Rng } from '../lib/random'
 export type Visual =
   | { kind: 'glyph'; text: string }
   | { kind: 'emoji'; id: EmojiId }
-  | { kind: 'shape'; shape: ShapeId; color: ColorId }
+  /** A flat shape. It can be turned (in degrees) and made smaller, and is still the same shape. */
+  | { kind: 'shape'; shape: AnyShape; color: ColorId; turn?: number; scale?: number }
   /** Several of one thing in a grid. A fixed grid keeps two groups at the same scale. */
   | { kind: 'group'; item: Visual; count: number; cols?: number; rows?: number }
   /** One thing drawn at a fraction of full size, for bigger and smaller. */
@@ -26,6 +27,8 @@ export type Part = {
   fill: ColorId | `#${string}`
   /** Degrees clockwise, about the middle of its box. */
   turn?: number
+  /** The other way round, left to right. */
+  flip?: boolean
   /** Only an outline: the place where something goes. */
   dashed?: boolean
   /** With the shape 'text': what is written, as high as its box. */
@@ -77,6 +80,8 @@ export type Stimulus =
   | { kind: 'line'; from: number; to: number; marks: number[]; answer: number; side?: 'more' | 'less' | 'between' }
   /** Something measured in blocks; `change` more blocks are drawn as empty places, or taken off at the end. */
   | { kind: 'bar'; n: number; change: number }
+  /** A picture made of shapes. Those in `count` can be counted; when `lit`, the others step back. */
+  | { kind: 'picture'; width: number; height: number; parts: Part[]; count: number[]; lit?: boolean }
   /** A word to read. The letters from `mark[0]` up to `mark[1]` are lit up. */
   | { kind: 'word'; text: string; mark?: [number, number] }
 
@@ -170,7 +175,7 @@ export type Generator = (level: number, ctx: GenContext) => Question
 
 export const glyph = (text: string): Visual => ({ kind: 'glyph', text })
 export const emoji = (id: EmojiId): Visual => ({ kind: 'emoji', id })
-export const shape = (shapeId: ShapeId, color: ColorId): Visual => ({ kind: 'shape', shape: shapeId, color })
+export const shape = (shapeId: AnyShape, color: ColorId): Visual => ({ kind: 'shape', shape: shapeId, color })
 
 /** A stable description of a visual, used for keys and for checking two choices differ. */
 export function visualKey(v: Visual): string {
@@ -180,7 +185,7 @@ export function visualKey(v: Visual): string {
     case 'emoji':
       return `e:${v.id}`
     case 'shape':
-      return `s:${v.color}-${v.shape}`
+      return `s:${v.color}-${v.shape}${v.turn ? `-${v.turn}` : ''}`
     case 'group':
       return `n:${v.count}x${visualKey(v.item)}`
     case 'sized':

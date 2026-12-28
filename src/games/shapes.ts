@@ -1,8 +1,9 @@
-/** Shapes and colours: one idea at a time, then both together, then counting sides. */
+/** Shapes and colours: one idea at a time, then both together, then counting sides. The rest is in moreshapes.ts. */
 import { BASIC_COLORS, BASIC_SHAPES, COLOR_IDS, SHAPE_IDS, type ColorId, type ShapeId } from '../data/shapes'
 import { withArticle } from '../data/emoji'
 import { pick, sample, shuffle } from '../lib/random'
 import { choose, chooseWay } from './choose'
+import { SHAPE_FACTS, circlePieces, putTogether, sameShape, shapeAround, shapesInPicture } from './moreshapes'
 import { yes } from './phrases'
 import { shape, type GenContext, type Generator, type Question } from './types'
 
@@ -15,19 +16,6 @@ const SIMILAR: Partial<Record<ShapeId, ShapeId[]>> = {
   diamond: ['square', 'triangle'],
   hexagon: ['circle'],
   triangle: ['diamond'],
-}
-
-/** One thing worth knowing about each shape, said as a hint. */
-const SHAPE_FACTS: Record<ShapeId, string> = {
-  circle: 'A circle is round, with no corners.',
-  square: 'A square has four sides, all the same length.',
-  triangle: 'A triangle has three sides and three corners.',
-  star: 'A star has five points.',
-  heart: 'A heart has two round bumps at the top and a point at the bottom.',
-  rectangle: 'A rectangle has four sides: two long and two short.',
-  oval: 'An oval is like a stretched circle.',
-  diamond: 'A diamond has four sides and stands on a point.',
-  hexagon: 'A hexagon has six sides.',
 }
 
 function findColour(ctx: GenContext, colours: readonly ColorId[], count: number): Question {
@@ -176,7 +164,17 @@ export const shapes: Generator = (level, ctx) => {
       return findShape(ctx, SHAPE_IDS, 4, true)
     case 5:
       return findBoth(ctx)
-    default:
+    case 6:
       return countSides(ctx)
+    case 7:
+      return circlePieces(ctx)
+    case 8:
+      return sameShape(ctx)
+    case 9:
+      return shapeAround(ctx)
+    case 10:
+      return shapesInPicture(ctx)
+    default:
+      return putTogether(ctx)
   }
 }
