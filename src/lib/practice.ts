@@ -61,6 +61,20 @@ const STEPS: Record<string, string> = {
   '-1': '1 less than a number, to 100 (40, 39)',
 }
 
+const MISSING: Record<string, string> = {
+  second: 'The missing number in 4 + ? = 9',
+  first: 'The missing number in ? + 5 = 9',
+  taken: 'The missing number in 9 − ? = 5',
+  start: 'The missing number in ? − 4 = 5',
+}
+
+const BIG_SUMS: Record<string, string> = {
+  '+ones': 'Adding ones to a two-digit number (23 + 4)',
+  '-ones': 'Taking ones away from a two-digit number (37 − 5)',
+  '+tens': 'Adding tens to a two-digit number (34 + 20)',
+  '-tens': 'Taking tens away from a two-digit number (56 − 30)',
+}
+
 function clockLabel(minutes: number): string {
   if (minutes === 0) return "Clock: o'clock"
   if (minutes === 15) return 'Clock: quarter past'
@@ -134,6 +148,14 @@ export function itemLabel(key: string): string {
       return value.replace('+', ' + ')
     case 'take':
       return value.replace('-', ' − ')
+    case 'blank':
+      return MISSING[value] ?? key
+    case 'three':
+      return value === 'ten'
+        ? 'Adding three numbers by making 10 (6 + 4 + 3)'
+        : 'Adding three small numbers (2 + 3 + 4)'
+    case 'big':
+      return BIG_SUMS[value] ?? key
     case 'make':
       return `Sums that make ${value}`
     case 'place':

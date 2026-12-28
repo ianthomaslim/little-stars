@@ -6,7 +6,7 @@
 import type { ReactNode } from 'react'
 import { COLORS } from '../data/shapes'
 import { blocksOf } from '../games/blocks'
-import type { Stimulus, Under } from '../games/types'
+import type { Counters, Stimulus, Under } from '../games/types'
 import type { Scene, Thing } from './scenes'
 
 const RED = COLORS.red
@@ -23,7 +23,13 @@ const UNDER_HEIGHT = 186
 const wide = (token: string) => (/^[0-9]+$/.test(token) ? token.length * 0.62 : 0.62)
 
 /** The numbers and signs in one line, with a box for the missing one. They get smaller when there are many. */
-function sentenceLine(tokens: string[], gap: number, solved: boolean, middle: number): ReactNode {
+function sentenceLine(
+  tokens: string[],
+  gap: number,
+  solved: boolean,
+  middle: number,
+  colours: Record<number, string>,
+): ReactNode {
   const box = Math.max(1.35, wide(tokens[gap]) + 0.35)
   const space = 0.3
   const widths = tokens.map((token, i) => (i === gap ? box : wide(token)))
@@ -38,7 +44,15 @@ function sentenceLine(tokens: string[], gap: number, solved: boolean, middle: nu
         x += w + space * size
         if (i !== gap) {
           return (
-            <text key={i} x={middleX} y={middle} fontSize={size} textAnchor="middle" dominantBaseline="central">
+            <text
+              key={i}
+              x={middleX}
+              y={middle}
+              fontSize={size}
+              textAnchor="middle"
+              dominantBaseline="central"
+              style={{ fill: colours[i] }}
+            >
               {token}
             </text>
           )
@@ -94,21 +108,85 @@ export function blocksScene({ n }: Extract<Stimulus, { kind: 'blocks' }>): Scene
   return { width: room, height: CUBE * 10 + 16, things: blockThings(n, 0, room / 2, 8).things }
 }
 
-function underThings(under: Under): Thing[] {
+// ------------------------------------------------------------- the counters
+
+const LOOKS = { red: RED, blue: BLUE, green: COLORS.green }
+
+/** Counters in rows of five: up to ten in one group, eleven to twenty in two groups side by side. */
+function counterThings(groups: Counters[], frames: boolean): { things: Thing[]; back: ReactNode } {
+  const looks = groups.flatMap((g) => Array.from({ length: g.count }, () => g.look))
+  const total = looks.length
+  const two = total > 10
+  const cell = two ? 38 : 58
+  const starts = two ? [6, WIDTH - 6 - cell * 5] : [(WIDTH - cell * 5) / 2]
+  const top = UNDER_TOP + (UNDER_HEIGHT - cell * 2) / 2
+  const place = (i: number) => ({
+    x: starts[Math.floor(i / 10)] + (i % 5) * cell,
+    y: top + Math.floor((i % 10) / 5) * cell,
+  })
+  const places = frames ? starts.length * 10 : total
+  return {
+    things: looks.map((look, i) => ({
+      ...place(i),
+      size: cell,
+      ...(look === 'empty' ? { empty: true } : { dot: LOOKS[look] }),
+    })),
+    back: (
+      <g key="places" className="board-frame">
+        {Array.from({ length: places }, (_, i) => (
+          <rect key={i} {...place(i)} width={cell} height={cell} />
+        ))}
+      </g>
+    ),
+  }
+}
+
+/** Two rows, one above the other, so that every counter that has a partner stands next to it. */
+function pairThings(a: number, b: number): Thing[] {
+  const pairs = Math.min(a, b)
+  const left = Math.abs(a - b)
+  const size = Math.min(56, (WIDTH - 12) / (pairs + left))
+  const x = (WIDTH - (pairs + left) * size) / 2
+  const y = UNDER_TOP + (UNDER_HEIGHT - size * 2) / 2
+  return Array.from({ length: pairs + left }, (_, i): Thing => {
+    if (i < pairs) return { x: x + i * size, y, size, h: size * 2, pair: [RED, BLUE], worth: 2 }
+    return a > b ? { x: x + i * size, y, size, dot: RED } : { x: x + i * size, y: y + size, size, dot: BLUE }
+  })
+}
+
+function drawUnder(under: Under): { things: Thing[]; back?: ReactNode } {
   switch (under.kind) {
     case 'blocks':
-      return blockThings(under.n, under.change, WIDTH / 2, UNDER_TOP).things
+      return blockThings(under.n, under.change, WIDTH / 2, UNDER_TOP)
+    case 'counters':
+      return counterThings(under.groups, under.frames)
+    case 'pairs':
+      return { things: pairThings(under.a, under.b) }
   }
+}
+
+/** The numbers in the sentence take the colour of the counters that stand for them. */
+function coloursOf(under?: Under): Record<number, string> {
+  if (under?.kind === 'pairs') return { 0: RED, 2: BLUE }
+  if (under?.kind !== 'counters') return {}
+  const marked = under.groups.filter((g) => g.token !== undefined && g.look !== 'empty')
+  return Object.fromEntries(marked.map((g) => [g.token!, LOOKS[g.look as keyof typeof LOOKS]]))
 }
 
 /** The room for what goes under it is kept from the start, so that nothing moves when it comes. */
 export function sentenceScene(s: Extract<Stimulus, { kind: 'sentence' }>, solved: boolean): Scene {
   const height = UNDER_TOP + UNDER_HEIGHT
+  const under = s.under ? drawUnder(s.under) : { things: [] }
   return {
     width: WIDTH,
     height,
-    things: s.under ? underThings(s.under) : [],
-    back: sentenceLine(s.tokens, s.gap, solved, s.under ? 48 : height / 2),
+    things: under.things,
+    back: (
+      <>
+        {under.back}
+        {sentenceLine(s.tokens, s.gap, solved, s.under ? 48 : height / 2, coloursOf(s.under))}
+      </>
+    ),
   }
 }
 

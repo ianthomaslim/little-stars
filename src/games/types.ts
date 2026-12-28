@@ -54,7 +54,14 @@ export type Stimulus =
 /** What can be drawn under a number sentence to work it out. */
 export type Under =
   /** Sticks of ten and cubes: the first number, and what is added to it or taken away from it. */
-  { kind: 'blocks'; n: number; change: number }
+  | { kind: 'blocks'; n: number; change: number }
+  /** Counters, in ten frames or only in the places that are needed. */
+  | { kind: 'counters'; groups: Counters[]; frames: boolean }
+  /** Two rows of counters side by side: every pair counts for two, and one may be left over. */
+  | { kind: 'pairs'; a: number; b: number }
+
+/** Counters of one colour, or empty places to count. `token` is the number in the sentence they stand for. */
+export type Counters = { count: number; look: 'red' | 'blue' | 'green' | 'empty'; token?: number }
 
 export type Choice = {
   visual: Visual

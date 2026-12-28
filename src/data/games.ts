@@ -128,7 +128,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#EF5350',
     shade: '#C93A38',
     skill: 'Adding and taking away: with pictures first, then as written number sentences with +, − and =.',
-    primary: 'Addition and subtraction within 10, then within 20 by making ten.',
+    primary: 'Addition and subtraction within 10, then within 20 by making ten, then with tens and ones to 100.',
     start: 1,
     levels: [
       'Add with pictures, totals up to 5',
@@ -139,6 +139,12 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Taking-away number sentences (7 − 3 = ?) with counters',
       'Number sentences within 10, no counters',
       'Adding past 10 with two ten frames',
+      'Taking away past 10 with two ten frames (13 − 5)',
+      'Find the missing number (4 + ? = 9, ? − 2 = 5)',
+      'Adding three numbers, making 10 first where it can be done (6 + 4 + 3)',
+      'Adding and taking away ones with a two-digit number (23 + 4, 37 − 5)',
+      'Adding and taking away tens with a two-digit number (34 + 20, 56 − 30)',
+      'Doubles and nearly doubles (6 + 6, 6 + 7)',
     ],
   },
   compare: {

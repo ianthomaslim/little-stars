@@ -422,6 +422,7 @@ describe('add and take away', () => {
       [6, true, 10],
       [7, false, 10],
       [8, true, 18],
+      [9, true, 9],
     ]
     for (const [level, counters, max] of levels) {
       for (const q of rounds('sums', level)) {
@@ -435,6 +436,77 @@ describe('add and take away', () => {
         expect(q.text).toContain(`${a} ${op === '+' ? '+' : '−'} ${b}`)
         if (counters) expect((q.coach.given?.length ?? 0) + (q.coach.count?.length ?? 0)).toBe(result)
       }
+    }
+  })
+})
+
+/** Works out a number sentence such as 4 + 5 = 9 or 6 + 4 + 3 = 13. */
+function holds(tokens: string[]): boolean {
+  let value = Number(tokens[0])
+  let i = 1
+  for (; tokens[i] !== '='; i += 2) value += Number(tokens[i + 1]) * (tokens[i] === '+' ? 1 : -1)
+  return value === Number(tokens[i + 1])
+}
+
+describe('number sentences with the picture held back', () => {
+  const ALL: [game: 'sums' | 'numbers', level: number][] = [
+    ['sums', 10],
+    ['sums', 11],
+    ['sums', 12],
+    ['sums', 13],
+    ['sums', 14],
+    ['numbers', 16],
+  ]
+
+  it.each(ALL)('%s level %i has one right answer, and the picture counts to it', (game, level) => {
+    for (const q of rounds(game, level)) {
+      if (q.stimulus.kind !== 'sentence' || q.aid?.kind !== 'sentence') throw new Error('expected a number sentence')
+      const { tokens, gap } = q.stimulus
+      expect(q.stimulus.under).toBeUndefined()
+      expect(holds(tokens)).toBe(true)
+      expect(q.choices[q.answer].key).toBe(tokens[gap])
+      q.choices.forEach((c, i) => {
+        expect(holds(tokens.map((t, at) => (at === gap ? c.key : t)))).toBe(i === q.answer)
+        expect(Number(c.key)).toBeGreaterThan(0)
+      })
+      expect(countedTo(q)).toBe(tokens[gap])
+      // The question can be read from the screen, with the gap in the same place.
+      if (game === 'sums') {
+        expect(q.text).toBe(tokens.map((t, at) => (at === gap ? '?' : t)).join(' '))
+        expect(q.coach.reveal).toContain(`Tap the number ${tokens[gap]}.`)
+      }
+    }
+  })
+
+  it('never goes past a ten when ones are added or taken away', () => {
+    for (const q of rounds('sums', 12)) {
+      if (q.stimulus.kind !== 'sentence') throw new Error('expected a number sentence')
+      const [n, , , , result] = q.stimulus.tokens.map(Number)
+      expect(Math.floor(result / 10)).toBe(Math.floor(n / 10))
+      expect(result % 10).not.toBe(0)
+    }
+    for (const q of rounds('sums', 13)) {
+      if (q.stimulus.kind !== 'sentence') throw new Error('expected a number sentence')
+      const [n, , , , result] = q.stimulus.tokens.map(Number)
+      expect(result % 10).toBe(n % 10)
+      expect(result).toBeGreaterThan(10)
+      expect(result).toBeLessThan(100)
+    }
+  })
+
+  it('takes away past ten, and leaves less than ten', () => {
+    for (const q of rounds('sums', 9)) {
+      if (q.stimulus.kind !== 'equation') throw new Error('expected a number sentence')
+      expect(q.stimulus.a).toBeGreaterThan(10)
+      expect(answerOf(q)).toBeLessThan(10)
+    }
+  })
+
+  it('asks for a number in every place, and adds three numbers with and without a ten', () => {
+    expect(new Set(rounds('sums', 10).map((q) => q.itemKey)).size).toBe(4)
+    expect(new Set(rounds('sums', 11).map((q) => q.itemKey)).size).toBe(2)
+    for (const q of rounds('sums', 11)) {
+      if (q.itemKey === 'three:ten') expect(q.hint).toMatch(/^\d and \d make 10\./)
     }
   })
 })

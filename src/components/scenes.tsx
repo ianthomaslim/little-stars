@@ -21,6 +21,8 @@ export type Thing = {
   /** Its width and height when it is not square. */
   w?: number
   h?: number
+  /** Two counters, one above the other: as tall as two of them. */
+  pair?: [string, string]
   /** A cube of this colour, or a stick of ten of them. */
   block?: string
   /** A square of the hundred square, with this written in it. */

@@ -48,6 +48,8 @@ export function Board({ scene, counted, onCount, label }: Props) {
         const cy = t.y + h / 2
         // Something thin is easier to tap, and to cross out, with a little room around it.
         const room = t.block ? t.size * 0.28 : 0
+        // A stick of ten wears its number at the top, a pair of counters between the two.
+        const badge = t.block ? { cy: t.y + t.size / 2, r: t.size * 0.74 } : t.pair ? { cy, r: t.size * 0.32 } : null
         const cross = t.block ? { x: cx - t.size * 0.9, y: cy - t.size * 0.9, size: t.size * 1.8 } : t
         return (
           <g
@@ -67,6 +69,16 @@ export function Board({ scene, counted, onCount, label }: Props) {
               />
             )}
             {t.dot && <circle className="thing-dot" cx={cx} cy={cy} r={t.size * 0.36} fill={t.dot} />}
+            {t.pair?.map((colour, row) => (
+              <circle
+                key={row}
+                className="thing-dot"
+                cx={cx}
+                cy={t.y + t.size * (row + 0.5)}
+                r={t.size * 0.36}
+                fill={colour}
+              />
+            ))}
             {t.block && <Block thing={t} w={w} h={h} />}
             {t.cell !== undefined && (
               <g className={t.cell === '?' ? 'thing-cell missing' : 'thing-cell'}>
@@ -84,13 +96,13 @@ export function Board({ scene, counted, onCount, label }: Props) {
                 d={`M${cross.x + cross.size * 0.18} ${cross.y + cross.size * 0.18}l${cross.size * 0.64} ${cross.size * 0.64}m0 ${-cross.size * 0.64}l${-cross.size * 0.64} ${cross.size * 0.64}`}
               />
             )}
-            {order >= 0 && t.block && (
+            {order >= 0 && badge && (
               <g className="count-badge">
-                <circle cx={cx} cy={t.y + t.size / 2} r={t.size * 0.74} />
+                <circle cx={cx} cy={badge.cy} r={badge.r} />
                 <text
                   x={cx}
-                  y={t.y + t.size / 2}
-                  fontSize={t.size * (number.length > 2 ? 0.62 : 0.8)}
+                  y={badge.cy}
+                  fontSize={badge.r * (number.length > 2 ? 0.84 : 1.08)}
                   textAnchor="middle"
                   dominantBaseline="central"
                 >
@@ -99,7 +111,7 @@ export function Board({ scene, counted, onCount, label }: Props) {
               </g>
             )}
             {order >= 0 &&
-              !t.block &&
+              !badge &&
               t.cell === undefined &&
               (t.emoji ? (
                 <g className="count-badge">
