@@ -25,7 +25,13 @@ type Props = {
   onHome: () => void
 }
 
-const GUIDE = 'peekaboo'
+/** Said before the first story of a sort, which is worked out together. */
+const LEADS: Record<string, string> = {
+  peekaboo: 'Peekaboo! Listen to the story.',
+  'peekaboo-three': 'Three kinds this time. Listen to the story.',
+  'peekaboo-steps': 'Two things happen this time. Listen to the story.',
+  'peekaboo-first': 'How many were there at first? Listen to the story.',
+}
 /** With nothing done: the question again, then counting together. */
 const IDLE_MS = [11000, 12000]
 /** The pad rests this long after a wrong tap. */
@@ -79,8 +85,8 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
   const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
   const [phase, setPhase] = useState<Phase>('tell')
   const [walking, setWalking] = useState<Walking | null>(null)
-  /** The number on the sign. */
-  const [plate, setPlate] = useState<number | null>(null)
+  /** The number on the sign, or the question mark. */
+  const [plate, setPlate] = useState<number | '?' | null>(null)
   /** For comparing: how many of the friends have been told about. */
   const [told, setTold] = useState(0)
   const [lid, setLid] = useState<Lid>('shut')
@@ -146,6 +152,15 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
     const s = now.current
     enter(story().signed && !s.signDone ? 'sign' : 'number')
     setWalking(null)
+    if (s.firstTime && story().guide !== 'peekaboo') {
+      // A new sort of story: the lid comes off, and they are counted together.
+      const run = begin()
+      sleep(Infinity)
+      void say(story().ask, true).then(() => {
+        if (live(run)) help()
+      })
+      return
+    }
     setGuiding(s.firstTime)
     sleep(LISTEN_MS)
     void say(story().ask)
@@ -173,7 +188,7 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
       const { walk } = beat
       setWalking(walk ? { ...walk, n: run * 10 + i } : null)
       // A number that was told no longer holds once somebody comes or goes.
-      setPlate(beat.sign ?? null)
+      setPlate(beat.sign === null ? '?' : (beat.sign ?? null))
       setTold(i + 1)
       if (walk) {
         const many = walk.many ?? HIDDEN
@@ -197,17 +212,15 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
     s.clean = true
     s.misses = 0
     s.signDone = false
+    s.firstTime = needsGuide(story().guide)
     setIndex(i)
     setSignDone(false)
     setShaken(null)
     setSignShaken(null)
-    void tell(i === 0 && s.firstTime ? 'Peekaboo! Listen to the story.' : undefined)
+    void tell(s.firstTime ? LEADS[story().guide] : undefined)
   }
 
-  useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
-    start(0)
-  })
+  useMount(() => start(0))
 
   const finish = () => {
     const s = now.current
@@ -244,7 +257,7 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
       await say(look, true)
       if (!live(run)) return
       // With many of them, on from the number she knows: 12... 13, 14, 15.
-      const known = answer > 10 && sum.sign === '+' && sum.total === null ? sum.left : 0
+      const known = answer > 10 && sum.sign === '+' && sum.total === null ? (sum.left ?? 0) : 0
       for (let n = known || 1; n <= answer; n++) {
         setShown(n)
         sfx.pop()
@@ -253,6 +266,7 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
       }
       setShown(peek.flat().length)
       setGlow(true)
+      setGuiding(s.firstTime)
       wake()
       void say(`${NUMBER_WORDS[answer] ?? answer}! Tap the number ${answer}.`, true)
       wait(1)
@@ -267,7 +281,7 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
     s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(story().guide)
       s.firstTime = false
     } else {
       recordItem(story().key, !s.clean)
@@ -375,7 +389,8 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
   const current = round[index]
   const { sum, friends, place, peek } = current
   const won = phase === 'won'
-  const written = phase !== 'tell' && (current.signed || sum.right === null || won)
+  const written =
+    phase !== 'tell' && (current.signed || sum.left === null || sum.right === null || Boolean(sum.then) || won)
   const lit = glow || guiding ? current.answer : null
   return (
     <div className="screen peekaboo">
@@ -427,12 +442,18 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
             </>
           )}
           {written && (
-            <div className="peek-sum">
-              <b>{sum.left}</b>
+            <div className={`peek-sum ${sum.then ? 'long' : ''}`}>
+              <Slot n={sum.left} answer={current.answer} won={won} />
               <b className={`sign ${current.signed && !signDone ? 'asked' : ''}`}>
                 {current.signed && !signDone ? '?' : sum.sign}
               </b>
               <Slot n={sum.right} answer={current.answer} won={won} />
+              {sum.then && (
+                <>
+                  <b className="sign">{sum.then.sign}</b>
+                  <b>{sum.then.n}</b>
+                </>
+              )}
               <b className="sign">=</b>
               <Slot n={sum.total} answer={current.answer} won={won} />
             </div>

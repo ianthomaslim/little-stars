@@ -1,6 +1,7 @@
 /** Story sums and picture graphs: what is told must be true, and must make sense when it is read aloud. */
 import { describe, expect, it } from 'vitest'
 import { emojiPlural, emojiUrl } from '../data/emoji'
+import { GAMES } from '../data/games'
 import { NUMBER_WORDS } from '../data/letters'
 import { seededRng } from '../lib/random'
 import { FOODS, GRAPH_KINDS, WISHES, foodName, makeParty, partyLevel, questionsOf, wishOf, type Party } from './party'
@@ -12,15 +13,18 @@ import {
   padFor,
   peekabooLevel,
   storyKey,
+  type Sign,
   type Story,
   type StoryKind,
 } from './peekaboo'
 
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1)
 
+const STORY_LEVELS = GAMES.peekaboo.levels.map((_, i) => i + 1)
+
 /** Every story of every level, from many rounds. */
 const each = (check: (story: Story, level: number) => void) => {
-  for (let level = 1; level <= 8; level++)
+  for (const level of STORY_LEVELS)
     for (const seed of SEEDS) for (const story of makeStories(level, seededRng(seed))) check(story, level)
 }
 const wordsOf = (story: Story) => story.beats.map((beat) => beat.say)
@@ -28,11 +32,13 @@ const numberIn = (text: string) => Number(/\d+/.exec(text)![0])
 
 /** Works a story out from nothing but its words. */
 function fromWords([first, second, third]: string[]): number {
+  /** What a sentence does to the number in there. */
+  const step = (text: string) => (/ fewer | eats | (out|off|away)\.$/.test(text) ? -numberIn(text) : numberIn(text))
+  // How many at first: back from what there is now.
+  if (/ some /.test(first)) return numberIn(third) - step(second)
   const start = numberIn(first)
-  if (third) return Math.abs(numberIn(third) - start)
-  const change = numberIn(second)
-  if (/ fewer | eats | (out|off|away)\.$/.test(second)) return start - change
-  return start + change
+  if (third && /^Now there/.test(third)) return Math.abs(numberIn(third) - start)
+  return start + step(second) + (third ? step(third) : 0)
 }
 
 describe('story sums', () => {
@@ -42,10 +48,10 @@ describe('story sums', () => {
 
   it('has a number sentence that is true with the answer in it', () => {
     each(({ sum, answer }) => {
-      const right = sum.right ?? answer
-      const total = sum.total ?? answer
-      expect(sum.right === null || sum.total === null).toBe(true)
-      expect(sum.sign === '+' ? sum.left + right : sum.left - right).toBe(total)
+      const with_ = (a: number, sign: Sign, b: number) => (sign === '+' ? a + b : a - b)
+      expect([sum.left, sum.right, sum.total].filter((n) => n === null)).toHaveLength(1)
+      const first = with_(sum.left ?? answer, sum.sign, sum.right ?? answer)
+      expect(sum.then ? with_(first, sum.then.sign, sum.then.n) : first).toBe(sum.total ?? answer)
     })
   })
 
@@ -98,18 +104,16 @@ describe('story sums', () => {
   })
 
   it('asks for every kind of its level, and for no other', () => {
-    for (let level = 1; level <= 8; level++) {
+    for (const level of STORY_LEVELS) {
       const { kinds } = peekabooLevel(level)
       const seen = new Set(SEEDS.flatMap((seed) => makeStories(level, seededRng(seed)).map((story) => story.kind)))
       expect([...seen].sort()).toEqual([...kinds].sort())
     }
-    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].flatMap((level) => peekabooLevel(level).kinds)).size).toBe(
-      STORY_KINDS.length,
-    )
+    expect(new Set(STORY_LEVELS.flatMap((level) => peekabooLevel(level).kinds)).size).toBe(STORY_KINDS.length)
   })
 
   it('mixes adding and taking away in a round, so that she has to listen', () => {
-    for (const level of [3, 4, 5, 6, 7, 8])
+    for (const level of [3, 4, 5, 6, 7, 8, 11, 12])
       for (const seed of SEEDS) {
         const signs = new Set(makeStories(level, seededRng(seed)).map((story) => story.sum.sign))
         expect(signs.size, `level ${level}, seed ${seed}`).toBe(2)
@@ -117,13 +121,43 @@ describe('story sums', () => {
   })
 
   it('goes to another place every time, with another sum', () => {
-    for (let level = 1; level <= 8; level++)
+    for (const level of STORY_LEVELS)
       for (const seed of SEEDS) {
         const round = makeStories(level, seededRng(seed))
         expect(round).toHaveLength(STORIES)
         const places = round.filter((story) => !story.friends).map((story) => story.place.id)
         expect(new Set(places).size).toBe(places.length)
         if (level > 2) expect(new Set(round.map((story) => JSON.stringify(story.sum))).size).toBe(STORIES)
+      }
+  })
+
+  it('tells of three kinds that are not the same, and no more than fit', () => {
+    for (const seed of SEEDS)
+      for (const { beats, answer } of makeStories(9, seededRng(seed))) {
+        expect(new Set(beats.map((beat) => beat.walk!.who)).size).toBe(3)
+        expect(answer).toBeGreaterThanOrEqual(6)
+        expect(answer).toBeLessThanOrEqual(14)
+      }
+  })
+
+  it('has two steps that both matter: the answer is not a number that was told', () => {
+    for (const seed of SEEDS)
+      for (const { beats, answer, kind } of makeStories(10, seededRng(seed))) {
+        expect(beats.map((beat) => beat.walk?.way)).toEqual([
+          undefined,
+          ...(kind === 'inout' ? ['in', 'out'] : ['out', 'in']),
+        ])
+        expect(answer).not.toBe(numberIn(beats[0].say))
+      }
+  })
+
+  it('goes past ten in the last level, every time', () => {
+    for (const seed of SEEDS)
+      for (const { sum, answer } of makeStories(12, seededRng(seed))) {
+        const all = [sum.left ?? answer, sum.right ?? answer, sum.total ?? answer]
+        const whole = Math.max(...all)
+        expect(whole).toBeGreaterThan(10)
+        expect(all.filter((n) => n < 10)).toHaveLength(2)
       }
   })
 

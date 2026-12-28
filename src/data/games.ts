@@ -446,7 +446,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     shade: '#593795',
     skill:
       'Story sums: animals hop into a hat, some hop out again, and she works out from the story how many are hiding. Then they pop up to be counted.',
-    primary: 'Word problems in one step: altogether, how many are left, how many more came, more than and fewer than.',
+    primary:
+      'Word problems in one step and in two: altogether, how many are left, how many more came, how many at first, more than and fewer than.',
     start: 1,
     levels: [
       'Some come, up to 5: 3 rabbits, then 2 more',
@@ -457,6 +458,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'How many more came? How many went away?',
       'More than and fewer than: the dog has 2 more than the cat',
       'Every kind of story, up to 20',
+      'Three kinds together: 3 frogs, 2 mice and 4 rabbits',
+      'Two things happen: some come, and then some go away',
+      'How many were there at first?',
+      'Stories past ten: 8 and 5, 13 take away 5',
     ],
   },
   tracing: {

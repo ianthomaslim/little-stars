@@ -8424,6 +8424,10 @@ p {
   animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
+.peek-sum.long {
+  font-size: min(15cqh, 7.6cqw, 3.4rem);
+}
+
 .peek-sum b {
   display: grid;
   place-items: center;

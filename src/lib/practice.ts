@@ -28,6 +28,11 @@ const STORIES: Record<string, string> = {
   went: 'Story sums: how many went away?',
   morethan: 'Story sums: 2 more than someone else',
   fewerthan: 'Story sums: 2 fewer than someone else',
+  three: 'Story sums: three kinds altogether',
+  inout: 'Story sums: some come, then some go away',
+  outin: 'Story sums: some go away, then some come',
+  firstin: 'Story sums: how many at first, before more came?',
+  firstout: 'Story sums: how many at first, before some went away?',
 }
 
 const GRAPHS: Record<string, string> = {
