@@ -6,9 +6,14 @@
  */
 import { useSyncExternalStore } from 'react'
 import { GAME_IDS, type GameId } from '../data/games'
+import { isPlace, type PlaceId } from '../data/places'
 
 export type Route =
-  { screen: 'home' } | { screen: 'play'; game: GameId } | { screen: 'stickers' } | { screen: 'parents' }
+  | { screen: 'home' }
+  | { screen: 'play'; game: GameId }
+  | { screen: 'stickers' }
+  | { screen: 'scene'; place: PlaceId }
+  | { screen: 'parents' }
 
 const HOME: Route = { screen: 'home' }
 
@@ -17,18 +22,25 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'play' && (GAME_IDS as readonly string[]).includes(parts[1])) {
     return { screen: 'play', game: parts[1] as GameId }
   }
+  if (parts[0] === 'scene' && isPlace(parts[1])) return { screen: 'scene', place: parts[1] }
   if (parts[0] === 'stickers') return { screen: 'stickers' }
   if (parts[0] === 'parents') return { screen: 'parents' }
   return HOME
 }
 
 let current: Route = parseRoute(window.location.hash)
-/** How many history entries we have added, so "home" can unwind instead of piling them up. */
+/**
+ * How many history entries we have added, so "home" can unwind instead of
+ * piling them up. Each entry carries its own number: after the device's Back
+ * button we are fewer steps from home than the screens we have opened.
+ */
 let depth = 0
 const listeners = new Set<() => void>()
 
 function same(a: Route, b: Route): boolean {
-  return a.screen === b.screen && (a.screen !== 'play' || (b.screen === 'play' && a.game === b.game))
+  if (a.screen === 'play' && b.screen === 'play') return a.game === b.game
+  if (a.screen === 'scene' && b.screen === 'scene') return a.place === b.place
+  return a.screen === b.screen
 }
 
 function show(route: Route): void {
@@ -61,7 +73,14 @@ export function go(path: `/${string}`): void {
   } catch {
     // Not allowed here: carry on without a history entry.
   }
-  if (window.location.hash !== before) depth++
+  if (window.location.hash !== before) {
+    depth++
+    try {
+      window.history.replaceState({ depth }, '')
+    } catch {
+      // Not allowed here: then Back does not work either.
+    }
+  }
   show(parseRoute(path))
 }
 
@@ -82,7 +101,7 @@ export function resetToHome(): void {
 
 window.addEventListener('hashchange', () => {
   // The device Back button (or our own unwinding) moved the address: follow it.
-  const route = parseRoute(window.location.hash)
-  if (route.screen === 'home') depth = 0
-  show(route)
+  const steps = (window.history.state as { depth?: unknown } | null)?.depth
+  depth = typeof steps === 'number' ? steps : 0
+  show(parseRoute(window.location.hash))
 })

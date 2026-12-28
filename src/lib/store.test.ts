@@ -10,6 +10,7 @@ import {
   STAGES,
   START_LEVEL,
 } from '../data/games'
+import { STICKERS } from '../data/stickers'
 import {
   PLAYER_NAME,
   defaultSave,
@@ -21,10 +22,13 @@ import {
   nextToWin,
   pagesReached,
   normalise,
+  placeJustOpened,
+  placeOpen,
   playerName,
   recordItem,
   resetProgress,
   setLevel,
+  setScene,
   setSetting,
   type Save,
 } from './store'
@@ -276,5 +280,36 @@ describe('games open one after another', () => {
     expect(getState().settings.homePage).toBe(0)
     for (const id of PATH.slice(1, HOME_PAGE_SIZE)) finishRound(id, round, () => 0)
     expect(getState().settings.homePage).toBe(1)
+  })
+})
+
+describe('scenes', () => {
+  const won = (n: number): Save => ({ ...defaultSave(), stickers: STICKERS.slice(0, n) })
+
+  it('open with the stickers she wins, and say so once', () => {
+    expect(placeOpen(won(0), 'farm')).toBe(false)
+    expect(placeOpen(won(1), 'farm')).toBe(true)
+    expect(placeOpen(won(4), 'beach')).toBe(false)
+    expect(placeOpen(won(5), 'beach')).toBe(true)
+    expect([1, 2, 4, 5, 6, 12].map((n) => placeJustOpened(won(n)))).toEqual(['farm', null, null, 'beach', null, 'city'])
+    const all = { ...won(5), settings: { ...won(5).settings, allOpen: true } }
+    expect(placeOpen(all, 'space')).toBe(true)
+    expect(placeJustOpened(all)).toBeNull()
+  })
+
+  it('are kept with the progress, and cleared with it', () => {
+    resetProgress()
+    finishRound('paint', { asked: 1, firstTry: 1, stars: 1, outcome: 'same' }, () => 0)
+    const [id] = getState().stickers
+    setScene('farm', [{ id, x: 0.5, y: 0.7, size: 2, flip: false }])
+    expect(normalise(JSON.parse(JSON.stringify(getState())))).toEqual(getState())
+    // A sticker that is not hers is not in her scenes either.
+    expect(normalise({ ...getState(), stickers: [] }).scenes).toEqual({})
+    resetProgress()
+    expect(getState().scenes).toEqual({})
+  })
+
+  it('are empty in a save from before there were any', () => {
+    expect(normalise({ v: 2, stickers: ['dog'] }).scenes).toEqual({})
   })
 })

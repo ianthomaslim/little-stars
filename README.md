@@ -43,6 +43,7 @@ It is a web app that installs to the home screen of an Android phone or tablet (
   <img src="docs/tracing.png" width="150" alt="A hand showing how to trace a letter" />
   <img src="docs/paint.png" width="150" alt="Painting by numbers: a hand points at a part of a picture to paint" />
   <img src="docs/reward.png" width="150" alt="Stars and a new sticker at the end of a round" />
+  <img src="docs/scene.png" width="150" alt="A farm with the stickers she has won, and a sentence of the story they are acting out" />
 </p>
 
 ## The games
@@ -221,12 +222,21 @@ For a child who speaks the language and is ready to read it. Schools in Indonesi
 
 The voice is made by a speech model, because few devices have an Indonesian one. A speech recogniser checked every recording, but no teacher has: listen through the list once, and replace what does not sound right (see [`scripts/voice/`](scripts/voice/README.md)).
 
+## Playing with the stickers
+
+At the top of the sticker book are six places for the stickers she has won: a farm, a beach, a city, the sea floor, a castle and the moon. The first opens with the first sticker, the others at 5, 12, 25, 45 and 70. There is nothing to win or lose there, and what she makes is kept.
+
+- **Making a scene.** A tap puts a sticker where such a thing belongs (a bird in the air, a boat on the water), or she drags it where she wants it. A sticker in the picture can be moved, made bigger or smaller, turned round, or put back by dragging it to the tray. The one moved last lies on top, so a hat goes on a cow. With nine stickers or more, the tray is sorted into friends, things to eat, things that go, toys and treasures, and outside.
+- **Hearing its name.** A tapped sticker hops and says its name, with the word beside it. Tapping again says it in Bahasa Indonesia and then in Chinese, for the words the games have taught.
+- **A story.** The Story button has Twinkle tell a short story about whatever is in the picture, a sentence at a time, in big letters to read along, while the stickers act it out: the cow meets the pig, drives the tractor and shares the cake. It is a different story every time, the sticker put in last is always in it, and it stops before the end: "What happened next? You tell me!" Telling the rest aloud, to anyone who will listen, is the point of it.
+- **Tidying up.** The broom puts every sticker back. It asks first, and one more tap undoes it.
+
 ## How it is designed for a four-year-old
 
 - **Nothing needs reading.** Every question is spoken aloud by a friendly star called Twinkle.
 - **Nobody loses.** There are no crosses and no scores to fail. A wrong answer leads to help, and every round finishes.
 - **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. (Memory and painting by numbers keep their sticker back in the same way when the cards or parts are tried at random.) The play games have short rounds of their own: five things to pop, to feed, to find or to catch, six passengers for the bus, six lines of a song, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped.
-- **Plenty to collect.** The sticker book has 200 stickers, one for each round won, never the same one twice.
+- **Plenty to collect.** The sticker book has 200 stickers, one for each round won, never the same one twice, and there are places to play with them.
 - **Pictures can be kept.** A finished painting is shown on the reward card, and a grown-up can save or share it from there. It goes nowhere unless they do.
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Letters, numbers and words have to be learned one by one, so a level that teaches them is not left behind until most of them have come up, and the rest come back a question at a time.
 - **More of what is hard.** Whatever is missed (a letter, a number, a sum, a word, half past) comes up more often, in every game that uses it: a 7 missed in Bubble Pop also turns up in Numbers. It gets up to half of a round, with steadier things in between and one of those first, and takes two to four right answers running to clear. Something still shaky from an earlier level comes back too. Memory deals the shaky letters and numbers, and Trace & Write adds them to the set. Dot to Dot, Puzzles and Paint & Draw do not follow single things; there only the level moves.
@@ -252,7 +262,7 @@ Tip: on Android, switch on **App pinning** (Settings > Security) and pin Little 
 
 ## Keep a copy of the progress
 
-There is no account and no server, so levels, stars and stickers live on one device. The grown-ups' area has **Keep a copy** for the day that device is lost, broken or replaced.
+There is no account and no server, so levels, stars, stickers and the scenes made with them live on one device. The grown-ups' area has **Keep a copy** for the day that device is lost, broken or replaced.
 
 - **Save a copy** makes a small text file, `little-stars-2026-12-28.txt`. On a phone or tablet it goes to the share sheet, to send to your own email, a chat with yourself or a cloud drive; on a computer it is a download. Nothing is sent unless you do it.
 - **Bring back a copy** reads such a file, on the same device or a new one. It shows what is in the copy and what is on the device before anything changes. What was there is put aside (the last three times), and **Change back** returns to it. The same goes for progress cleared with **Start again**.
@@ -301,9 +311,9 @@ Installed copies update themselves: the next time the app is opened with a conne
 
 ```
 src/
-  data/         what the games draw on: letters, shapes, colours, pictures, levels
+  data/         what the games draw on: letters, shapes, colours, pictures, levels, the places for the stickers
   games/        question makers for each game, with the hint and the walk-through for every question, and the rules and
-                pictures of the play games (plain functions, tested)
+                pictures of the play games, and the stories about the stickers (plain functions, tested)
   tracing/      the strokes for every line, number and letter, and finger-following
   paint/        the paint box: brush strokes and stickers, the pictures to colour, paint by numbers
   screens/      one file per screen
@@ -316,7 +326,7 @@ src/
 scripts/        fetch the pictures, draw the app icon, and about the recorded voice
 ```
 
-The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order the games open in is the order of `GAME_IDS` there, and `HOME_PAGE_SIZE` is how many share a page of the home screen. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a word to the sound games, add it to `src/data/sounds.ts` and record it (see `scripts/voice/`). To add a Chinese word, add it to `src/data/chinese.ts`, record it, and make the font again with `scripts/chinese-font.mjs`: the font in the app holds only the characters it shows. To add a word of Bahasa Indonesia, add it to `src/data/bahasa.ts`, syllable by syllable, and record it with any syllable that is new. To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
+The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order the games open in is the order of `GAME_IDS` there, and `HOME_PAGE_SIZE` is how many share a page of the home screen. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a word to the sound games, add it to `src/data/sounds.ts` and record it (see `scripts/voice/`). To add a Chinese word, add it to `src/data/chinese.ts`, record it, and make the font again with `scripts/chinese-font.mjs`: the font in the app holds only the characters it shows. To add a word of Bahasa Indonesia, add it to `src/data/bahasa.ts`, syllable by syllable, and record it with any syllable that is new. To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`. To make it a sticker as well, list it in `src/data/stickers.ts` and give it a part to play in `src/data/cast.ts`.
 
 ## Good to know
 

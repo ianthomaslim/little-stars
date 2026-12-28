@@ -2,12 +2,13 @@
 import { useEffect, useState } from 'react'
 import { oneOf } from '../data/emoji'
 import { GAMES } from '../data/games'
+import { PLACES } from '../data/places'
 import { cheer } from '../games/phrases'
 import { useLater } from '../lib/hooks'
 import { sfx } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { sharePicture } from '../paint/ink'
-import { getState, playerName, type RoundReward } from '../lib/store'
+import { getState, placeJustOpened, playerName, type RoundReward } from '../lib/store'
 import { Confetti } from './Confetti'
 import { GameIcon } from './GameIcon'
 import { Icon, Star } from './Icon'
@@ -33,6 +34,7 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
   const [gate, setGate] = useState(false)
   const later = useLater()
   const levelUp = reward.levelAfter > reward.levelBefore
+  const [place] = useState(() => (reward.sticker ? placeJustOpened(getState()) : null))
 
   useEffect(() => {
     if (reward.earned) {
@@ -40,7 +42,8 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
       const name = playerName(getState())
       const sticker = reward.sticker ? ` You won a sticker: ${oneOf(reward.sticker)}!` : ''
       const opened = reward.opened ? ` And a new game is open: ${GAMES[reward.opened].say}!` : ''
-      void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}${opened}`)
+      const somewhere = place ? ` You can play with your stickers ${PLACES[place].where} now!` : ''
+      void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}${somewhere}${opened}`)
     } else {
       // No cheering for a round of guesses: only what will win the sticker next time.
       sfx.tap()
@@ -56,7 +59,7 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
         500 + i * 220,
       )
     }
-  }, [reward, later])
+  }, [reward, place, later])
 
   return (
     <div className="result" role="dialog" aria-label="Round finished">
@@ -82,7 +85,10 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
         {reward.sticker && (
           <div className="result-sticker">
             <VisualView visual={{ kind: 'emoji', id: reward.sticker }} />
-            <span>New sticker!</span>
+            <span>
+              New sticker!
+              {place && <small>{`Play ${PLACES[place].where}: see your sticker book`}</small>}
+            </span>
           </div>
         )}
         {reward.opened && (

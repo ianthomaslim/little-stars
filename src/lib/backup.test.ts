@@ -51,6 +51,7 @@ describe('a copy of the progress', () => {
       profile: { name: 'Mia' },
       guides: { count: 2 },
       tracing: { ...s.tracing, upper: 6, traced: { A: 3 } },
+      scenes: { farm: [{ id: s.stickers[0], x: 0.4, y: 0.75, size: 3, flip: true }] },
     }))
     const was = getState()
     const text = writeCopy(was, NOON)

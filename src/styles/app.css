@@ -8167,6 +8167,739 @@ p {
   }
 }
 
+/* ------------------------------------------------------------ places for her stickers */
+
+/* Everything in a scene is sized by the shorter side of its box, so the same scene is a whole screen or a small card. */
+.scenery-box {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  container-type: size;
+}
+
+.scenery {
+  position: absolute;
+  inset: 0;
+}
+
+/* A little wider than the scene, so that no edge of it can show. */
+.scenery-land {
+  position: absolute;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 1px);
+}
+
+.scenery-prop {
+  position: absolute;
+  width: var(--w);
+  transform: translate(-50%, -100%);
+  overflow: visible;
+}
+
+.scenery-farm {
+  background: linear-gradient(#a9dcff, #e6f6ff 45%);
+}
+.scenery-beach {
+  background: linear-gradient(#9adcff, #e8f8ff 40%);
+}
+.scenery-city {
+  background: linear-gradient(#b5ddff, #f1f8ff 60%);
+}
+.scenery-sea {
+  background: linear-gradient(#7fdcf3, #3a9fd4 55%, #2b7bb8);
+}
+.scenery-castle {
+  background: linear-gradient(#cdbcff, #ffe2f0 55%);
+}
+.scenery-space {
+  background:
+    radial-gradient(circle at 22% 30%, #fff 0 0.5cqmin, transparent 0.7cqmin) 0 0 / 37cqmin 59cqmin,
+    radial-gradient(circle at 70% 62%, #ffe9a8 0 0.7cqmin, transparent 0.9cqmin) 0 0 / 71cqmin 43cqmin,
+    radial-gradient(circle at 45% 80%, #cfd4ff 0 0.4cqmin, transparent 0.6cqmin) 0 0 / 29cqmin 47cqmin,
+    linear-gradient(#1c1e50, #46388c);
+}
+
+/* Moving gently: only in the scene she is in, not in the row of small ones. */
+.scene-stage .sways {
+  transform-origin: 50% 100%;
+  animation: weed-sway 4s ease-in-out infinite alternate;
+}
+.scene-stage .floats {
+  animation: bubbles-up 5s ease-in-out infinite alternate;
+}
+
+@keyframes weed-sway {
+  from {
+    transform: translate(-50%, -100%) skewX(-5deg);
+  }
+  to {
+    transform: translate(-50%, -100%) skewX(5deg);
+  }
+}
+@keyframes bubbles-up {
+  to {
+    transform: translate(-50%, -125%);
+  }
+}
+
+/* A sticker: cut out with a white edge. */
+.stuck {
+  position: absolute;
+  aspect-ratio: 1;
+  padding: 0;
+  transform: translate(-50%, -50%);
+}
+
+.stuck img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  --cut: clamp(1px, 0.55cqmin, 3px);
+  filter: drop-shadow(var(--cut) 0 0 #fff) drop-shadow(calc(-1 * var(--cut)) 0 0 #fff) drop-shadow(0 var(--cut) 0 #fff)
+    drop-shadow(0 calc(-1 * var(--cut)) 0 #fff) drop-shadow(0 0.4cqmin 0.5cqmin rgba(30, 30, 70, 0.28));
+}
+
+.stuck img.flipped {
+  transform: scaleX(-1);
+}
+
+/* In the sticker book */
+.places {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 8.6rem;
+  gap: 0.7rem;
+  height: 6.4rem;
+  margin: 0 -0.2rem 0.3rem;
+  padding: 0.2rem 0.2rem 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x pan-y;
+}
+
+.places::-webkit-scrollbar {
+  display: none;
+}
+
+.place {
+  position: relative;
+  padding: 0;
+  border-radius: 1.2rem;
+  border: 0.25rem solid #fff;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.place .scenery-box {
+  width: 100%;
+  height: 100%;
+}
+
+.place:active {
+  transform: translateY(0.15rem);
+  box-shadow: 0 0.08rem 0 var(--edge);
+}
+
+.place.locked .scenery-box {
+  filter: grayscale(0.85) opacity(0.45);
+}
+
+.place.shake {
+  animation: shake 0.4s;
+}
+
+.place-lock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.place-lock .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.result-sticker span {
+  text-align: center;
+}
+
+.result-sticker small {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* The scene she is making */
+.scene-actions {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scene-actions .round-btn img {
+  width: 66%;
+  height: 66%;
+}
+
+.scene-actions .round-btn:disabled {
+  opacity: 0.4;
+}
+
+.scene-broom.sure {
+  background: var(--gold);
+  box-shadow: 0 0.22rem 0 var(--gold-shade);
+  animation: beat 0.7s ease-in-out infinite;
+}
+
+.scene-story {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.9rem;
+  padding: 0 1rem 0 0.7rem;
+  border-radius: 99rem;
+  background: var(--gold);
+  box-shadow: 0 0.22rem 0 var(--gold-shade);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.scene-story .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.scene-story:active {
+  transform: translateY(0.15rem);
+  box-shadow: 0 0.07rem 0 var(--gold-shade);
+}
+
+.scene-story.calls {
+  animation: beat 0.8s ease-in-out infinite;
+}
+
+.scene-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.scene-stage {
+  flex: 1;
+  min-height: 0;
+  border-radius: 1.4rem;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.scene-stage .stuck {
+  touch-action: none;
+  transition:
+    width 0.2s,
+    filter 0.2s;
+}
+
+/* In a story they walk to each other, and back again afterwards. */
+.scene-stage.strolling .stuck {
+  transition:
+    left 0.85s ease-in-out,
+    top 0.85s ease-in-out,
+    width 0.2s;
+}
+
+.scene-stage .stuck.out {
+  z-index: 2;
+}
+
+/* Clothes lie on top of whoever wears them. */
+.scene-stage .stuck.on {
+  z-index: 4;
+}
+
+.scene-stage .stuck.dragged {
+  z-index: 5;
+  transition: none;
+  filter: drop-shadow(0 0.5rem 0.4rem rgba(20, 20, 50, 0.35));
+}
+
+.scene-stage .stuck.picked {
+  z-index: 3;
+}
+
+.stuck-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stuck-art.land {
+  animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.stuck-art.hop {
+  animation: sticker-hop 0.55s ease-out 2;
+}
+.stuck-art.walk {
+  animation: sticker-walk 0.28s ease-in-out 3;
+}
+.stuck-art.spin {
+  animation: sticker-spin 0.9s ease-in-out 2;
+}
+.stuck-art.wiggle {
+  animation: sticker-wiggle 0.5s ease-in-out 3;
+}
+
+.stuck.eaten .stuck-art {
+  animation: sticker-eaten 0.9s steps(4, end) forwards;
+}
+
+.stuck-art,
+.stuck.grown {
+  transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.scene-stage .stuck.grown {
+  transform: translate(-50%, -50%) scale(1.6);
+  transition:
+    left 0.85s ease-in-out,
+    top 0.85s ease-in-out,
+    transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes sticker-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  45% {
+    transform: translateY(-22%) scale(0.98, 1.04);
+  }
+}
+@keyframes sticker-walk {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-12%) rotate(4deg);
+  }
+}
+@keyframes sticker-spin {
+  0%,
+  100% {
+    transform: rotate(0) translateY(0);
+  }
+  25% {
+    transform: rotate(-14deg) translateY(-8%);
+  }
+  75% {
+    transform: rotate(14deg) translateY(-8%);
+  }
+}
+@keyframes sticker-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-7deg) scale(1.06);
+  }
+  70% {
+    transform: rotate(7deg) scale(1.06);
+  }
+}
+@keyframes sticker-eaten {
+  to {
+    transform: scale(0);
+  }
+}
+
+/* The name of a sticker and its buttons, kept inside the picture. */
+.scene-tag {
+  --half: 3.6rem;
+  position: absolute;
+  z-index: 6;
+  left: clamp(var(--half), var(--x), calc(100% - var(--half)));
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: max-content;
+  animation: pop 0.2s ease-out;
+}
+
+.scene-tag.with-tools {
+  --half: 6.3rem;
+}
+
+.scene-tag.above {
+  bottom: max(0.4rem, min(calc(100% - var(--y) + 0.5rem), calc(100% - 6.6rem)));
+  translate: -50% 0;
+}
+
+.scene-tag.below {
+  top: max(0.4rem, min(calc(var(--y) + 0.5rem), calc(100% - 6.6rem)));
+  translate: -50% 0;
+}
+
+.scene-name {
+  padding: 0.1rem 0.9rem 0.2rem;
+  border-radius: 99rem;
+  background: #fff;
+  box-shadow: 0 0.18rem 0.5rem rgba(20, 20, 50, 0.28);
+  font-family: var(--learn);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.scene-name.id {
+  color: #c0392f;
+}
+
+.scene-name.zh {
+  font-family: var(--kai);
+  color: #2566b8;
+  font-size: 1.7rem;
+}
+
+.scene-name small {
+  margin-left: 0.45rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.scene-tools {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border-radius: 99rem;
+  background: rgba(43, 42, 76, 0.88);
+  box-shadow: 0 0.18rem 0.5rem rgba(20, 20, 50, 0.28);
+}
+
+.scene-tools button {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.scene-tools button:active {
+  background: #dfe8ff;
+}
+
+.scene-tools button:disabled {
+  opacity: 0.4;
+}
+
+.scene-tools .back {
+  background: #ffd9d9;
+}
+
+/* The tray: her stickers, in groups when there are many. */
+.scene-dock {
+  flex: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: 11.2rem;
+  border-radius: 1.2rem;
+}
+
+/* A sticker is being held outside the picture: let go here, and it is back in the tray. */
+.scene-dock.over {
+  outline: 0.25rem dashed var(--game);
+  outline-offset: 0.1rem;
+}
+
+.scene-tabs {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+.scene-tabs button {
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.scene-tabs button.on {
+  background: var(--game);
+  box-shadow: 0 0.2rem 0 var(--game-shade);
+}
+
+.scene-tabs img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.scene-tray {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: var(--card);
+  border-radius: 1.2rem;
+  box-shadow: 0 0.22rem 0 var(--edge);
+  overflow: hidden;
+}
+
+.scene-list {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: 4.1rem;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  /* Along the tray a finger moves the tray; out of it, a sticker. */
+  touch-action: pan-x;
+}
+
+.scene-list::-webkit-scrollbar {
+  display: none;
+}
+
+.scene-sticker {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0.9rem;
+  touch-action: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.scene-sticker img {
+  width: min(3.3rem, 88%);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.scene-sticker:active {
+  background: #f1ecff;
+}
+
+/* It is in the picture: only its place is left. */
+.scene-sticker.used img,
+.scene-sticker.held img {
+  filter: brightness(0);
+  opacity: 0.13;
+}
+
+.scene-sticker.empty {
+  margin: 0.3rem;
+  border: 0.15rem dashed #dcd2ec;
+}
+
+.scene-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 3.6rem;
+  margin-top: -1.8rem;
+  border-radius: 1rem;
+  background: var(--game);
+  color: #fff;
+  box-shadow: 0 0.2rem 0.5rem rgba(20, 20, 50, 0.3);
+}
+
+.scene-arrow.before {
+  left: 0.2rem;
+}
+
+.scene-arrow.after {
+  right: 0.2rem;
+}
+
+.scene-float {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.12);
+  filter: drop-shadow(0 0.5rem 0.4rem rgba(20, 20, 50, 0.35));
+}
+
+/* A page of the story */
+.scene-page {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 0.8rem;
+  padding: 0.6rem 1rem 0.7rem 0.8rem;
+  background: var(--card);
+  border-radius: 1.2rem;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+
+.scene-teller {
+  width: 4.4rem;
+  height: 4.4rem;
+}
+
+.scene-page p {
+  margin: 0;
+  font-family: var(--learn);
+  font-size: 1.55rem;
+  line-height: 1.28;
+  animation: story-in 0.35s ease-out;
+}
+
+.scene-page b {
+  color: var(--game-shade);
+}
+
+.scene-dots {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.scene-dots i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--edge);
+}
+
+.scene-dots i.on {
+  background: var(--gold);
+}
+
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (orientation: landscape) {
+  .scene-body {
+    flex-direction: row;
+  }
+  .scene-dock {
+    flex-direction: row;
+    width: 15.4rem;
+    min-height: 0;
+  }
+  .scene-tabs {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-auto-rows: minmax(0, 3.6rem);
+    width: 2.7rem;
+    gap: 0.3rem;
+  }
+  .scene-tabs button {
+    height: auto;
+  }
+  .scene-tabs img {
+    width: 1.75rem;
+    height: min(1.75rem, 80%);
+  }
+  .scene-list {
+    grid-template-rows: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-auto-rows: 3.9rem;
+    align-content: start;
+    overflow-x: hidden;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .scene-arrow {
+    top: auto;
+    left: 50%;
+    width: 3.6rem;
+    height: 2.2rem;
+    margin: 0 0 0 -1.8rem;
+  }
+  .scene-arrow .icon {
+    transform: rotate(90deg);
+    height: 80%;
+  }
+  .scene-arrow.before {
+    left: 50%;
+    top: 0.2rem;
+  }
+  .scene-arrow.after {
+    right: auto;
+    bottom: 0.2rem;
+  }
+  .scene-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-items: center;
+    text-align: center;
+  }
+  .scene-page p {
+    font-size: 1.4rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .scene-teller {
+    width: 3rem;
+    height: 3rem;
+  }
+  .scene-page p {
+    font-size: 1.3rem;
+    line-height: 1.2;
+  }
+}
+
+/* Room for a longer row on a tablet. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .places {
+    height: 7rem;
+    grid-auto-columns: minmax(8.6rem, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stuck.eaten .stuck-art {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* ------------------------------------------------------------ the list of sounds, for grown-ups */
 
 .sound-set {

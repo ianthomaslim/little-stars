@@ -240,8 +240,8 @@ export function Parents() {
             A game wears a lock until a round of the game before it has been won: a round good enough for a sticker. The
             home screen shows five games and Paint &amp; Draw at a time, and its next page appears when the first game
             on it opens. The kindergarten games come first and lead on to the ones for the year after. Paint &amp; Draw
-            is always open, and a game already played stays open. Switch this on to open every game and show every page;
-            switch it off again to go back to one at a time.
+            is always open, and a game already played stays open. Switch this on to open every game, every page and
+            every place for the stickers; switch it off again to go back to one at a time.
           </p>
         </section>
 
@@ -521,8 +521,8 @@ export function Parents() {
           {confirmReset ? (
             <div className="confirm">
               <p>
-                Clear all levels, stars and stickers? The name and settings are kept. If it was a mistake, "Keep a copy"
-                can change it back.
+                Clear all levels, stars, stickers and scenes? The name and settings are kept. If it was a mistake, "Keep
+                a copy" can change it back.
               </p>
               <button
                 className="text-btn danger"

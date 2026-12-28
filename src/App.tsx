@@ -3,20 +3,21 @@ import { goHome, resetToHome, useRoute } from './lib/router'
 import { startSession } from './lib/session'
 import { sfx, unlockAudio } from './lib/sfx'
 import { speak } from './lib/speech'
-import { getState, lockedBy, playerName } from './lib/store'
+import { getState, lockedBy, placeOpen, playerName } from './lib/store'
 import { nowAt } from './lib/update'
 import { Break } from './screens/Break'
 import { Home } from './screens/Home'
 import { Parents } from './screens/Parents'
 import { Play } from './screens/Play'
 import { Start } from './screens/Start'
+import { StickerScene } from './screens/StickerScene'
 import { Stickers } from './screens/Stickers'
 
 export default function App() {
   const [started, setStarted] = useState(false)
   const [onBreak, setOnBreak] = useState(false)
   const route = useRoute()
-  const playing = route.screen === 'play'
+  const playing = route.screen === 'play' || route.screen === 'scene'
 
   // A new version waits until it does not interrupt anything. In the grown-ups' area the app can be out of
   // sight because a file is being chosen, so that counts as being busy too.
@@ -52,6 +53,9 @@ export default function App() {
       return <Play key={route.game} game={route.game} onBreak={() => setOnBreak(true)} />
     case 'stickers':
       return <Stickers />
+    case 'scene':
+      if (!placeOpen(getState(), route.place)) return <Stickers />
+      return <StickerScene key={route.place} place={route.place} onBreak={() => setOnBreak(true)} />
     case 'parents':
       return <Parents />
     default:

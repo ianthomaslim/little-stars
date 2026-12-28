@@ -6,9 +6,11 @@
 import { useSyncExternalStore } from 'react'
 import type { EmojiId } from '../data/emoji'
 import { ALWAYS_OPEN, GAME_IDS, HOME_PAGES, MAX_LEVEL, PATH, START_LEVEL, type GameId } from '../data/games'
+import { PLACE_IDS, PLACES, stickersToOpen, type PlaceId } from '../data/places'
 import { STICKERS } from '../data/stickers'
 import { afterAnswer, weightOf } from './adapt'
 import { pick, type Rng } from './random'
+import { readScenes, type Placed, type Scenes } from './scene'
 
 export type VoiceLang = 'en-US' | 'en-GB' | 'en-AU' | 'en-IN'
 
@@ -60,6 +62,8 @@ export type Save = {
   guides: Record<string, number>
   /** Sticker ids, in the order they were won. */
   stickers: EmojiId[]
+  /** What she has made with them. */
+  scenes: Scenes
   stars: number
   tracing: {
     /** Where the next set starts in each sequence. */
@@ -101,6 +105,7 @@ export function defaultSave(): Save {
     items: {},
     guides: {},
     stickers: [],
+    scenes: {},
     stars: 0,
     tracing: { numbers: 0, upper: 0, lower: 0, hanzi: 0, traced: {} },
     copied: { at: 0, rounds: 0 },
@@ -163,6 +168,7 @@ export function normalise(raw: unknown): Save {
   }
   const known = new Set<string>(STICKERS)
   const isSticker = (s: unknown): s is EmojiId => typeof s === 'string' && known.has(s)
+  const stickers = Array.isArray(r.stickers) ? [...new Set(r.stickers.filter(isSticker))] : []
   return {
     v: 2,
     profile: readLike(base.profile, r.profile),
@@ -170,7 +176,8 @@ export function normalise(raw: unknown): Save {
     games,
     items: readItems(r.items),
     guides: readCounts(r.guides),
-    stickers: Array.isArray(r.stickers) ? [...new Set(r.stickers.filter(isSticker))] : [],
+    stickers,
+    scenes: readScenes(r.scenes, stickers),
     stars: typeof r.stars === 'number' && r.stars > 0 ? Math.floor(r.stars) : 0,
     tracing: { ...readLike(base.tracing, r.tracing), traced: readCounts(r.tracing?.traced) },
     copied: readLike(base.copied, r.copied),
@@ -242,6 +249,17 @@ export function setLevel(game: GameId, level: number): void {
     ...s,
     games: { ...s.games, [game]: { ...s.games[game], level: clampLevel(game, level) } },
   }))
+}
+
+export const placeOpen = (save: Save, place: PlaceId): boolean =>
+  stickersToOpen(place, save.stickers.length, save.settings.allOpen) === 0
+
+/** The place that the sticker just won has opened. */
+export const placeJustOpened = (save: Save): PlaceId | null =>
+  (!save.settings.allOpen && PLACE_IDS.find((id) => PLACES[id].opens === save.stickers.length)) || null
+
+export function setScene(place: PlaceId, placed: Placed[]): void {
+  setState((s) => ({ ...s, scenes: { ...s.scenes, [place]: placed } }))
 }
 
 /** Notes whether something was right first time. Things with no key are not followed. */
@@ -405,7 +423,7 @@ export function copyDue(save: Save): boolean {
   return roundsAtRisk(save) >= (save.copied.at > 0 ? COPY_AFTER : FIRST_COPY_AFTER)
 }
 
-/** Clears progress, stickers and stars. The name and settings stay. */
+/** Clears progress, stickers (and the scenes made with them) and stars. The name and settings stay. */
 export function resetProgress(): void {
   setState((s) => ({ ...defaultSave(), profile: s.profile, settings: s.settings }))
 }
