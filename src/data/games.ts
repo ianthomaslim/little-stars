@@ -606,6 +606,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Paint by numbers with three colours (1 to 3)',
       'Paint by numbers with four or five colours (1 to 5)',
       'Paint by sums: 2 + 1 is painted as 3',
+      'Paint by bigger sums, to 10: 4 + 5 is painted as 9',
+      'Paint by taking away: 7 − 3 is painted as 4',
+      'Paint by tens and ones: 20 + 3 is painted as 23, and not as 32',
     ],
   },
   hop: {

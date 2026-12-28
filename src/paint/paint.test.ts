@@ -5,7 +5,7 @@ import { COLOR_IDS } from '../data/shapes'
 import { seededRng } from '../lib/random'
 import { cleanOps } from './keep'
 import { PAGES, PAGE_BY_ID } from './pages'
-import { makeTask, PAINT_LEVELS, pagesFor, stepSay, stepText, wrongSay } from './task'
+import { makeTask, PAINT_LEVELS, pagesFor, stepSay, stepText, togetherSay, wrongSay } from './task'
 
 describe('pictures to colour', () => {
   it('have unique ids and can be looked up', () => {
@@ -43,7 +43,10 @@ describe('paint by numbers', () => {
     for (let level = 1; level <= PAINT_LEVELS; level++) expect(pagesFor(level).length).toBeGreaterThanOrEqual(2)
     for (const page of pagesFor(1)) expect(page.slots.length).toBeLessThanOrEqual(3)
     for (const page of pagesFor(2)) expect(page.slots.length).toBeGreaterThanOrEqual(4)
-    expect(pagesFor(3)).toEqual(PAGES)
+    // A sum has to fit on every part, and a long one has a size to be written in.
+    expect(pagesFor(3).length).toBeGreaterThanOrEqual(PAGES.length - 2)
+    expect(pagesFor(6).length).toBeGreaterThanOrEqual(8)
+    for (const page of pagesFor(6)) expect(makeTask(page, 6, seededRng(1)).longSize).toBeGreaterThan(4.5)
   })
 
   it('numbers every part, one colour per number, smallest first', () => {
@@ -101,6 +104,33 @@ describe('paint by numbers', () => {
         })
       }
     }
+  })
+
+  it('writes sums to 10, taking away, and tens and ones on the levels after that', () => {
+    const levels: [number, RegExp][] = [
+      [4, /^([1-9])(\+)([1-9])$/],
+      [5, /^([2-9])(−)([1-9])$/],
+      [6, /^([1-4]0|[1-4])(\+)([1-4]0|[1-4])$/],
+    ]
+    for (const [level, looks] of levels)
+      for (const page of PAGES)
+        for (let seed = 1; seed <= 20; seed++) {
+          const task = makeTask(page, level, seededRng(seed))
+          expect(new Set(task.steps.map((s) => s.number)).size).toBe(page.slots.length)
+          page.regions.forEach((_, i) => {
+            const { number } = task.steps[task.stepOf[i]]
+            const [, a, sign, b] = looks.exec(task.labels[i])!
+            expect(sign === '+' ? Number(a) + Number(b) : Number(a) - Number(b)).toBe(number)
+            expect(number).toBeGreaterThanOrEqual(1)
+            expect(number).toBeLessThanOrEqual(level === 6 ? 43 : 10)
+            expect(task.spoken[i]).not.toMatch(/undefined/)
+          })
+        }
+    const [take] = [makeTask(PAGE_BY_ID.fish, 5, seededRng(1))]
+    expect(togetherSay(take, 0)).toMatch(/^[A-Z][a-z]+ take away [a-z]+ makes [a-z]+\. Tap it to paint it [a-z]+\.$/)
+    const tens = makeTask(PAGE_BY_ID.fish, 6, seededRng(1))
+    expect(stepSay(tens, 0)).toMatch(/^Find the sums that make \d\d\. /)
+    expect(new Set([1, 4, 5, 6].map((level) => makeTask(PAGE_BY_ID.fish, level, seededRng(1)).guide)).size).toBe(4)
   })
 
   it('says what to look for, and explains a wrong part', () => {
