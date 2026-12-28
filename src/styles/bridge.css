@@ -254,12 +254,14 @@
 
 /* As long as they are. The button is taller than the wood, so that it is easy to hit. */
 .planks.drawn {
-  max-width: calc(var(--scene) + 1rem);
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
 }
 .planks.drawn .plank {
   width: calc(var(--scene) * var(--share));
   min-width: 2.75rem;
-  height: 3rem;
+  height: max(44px, 2.9rem);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -326,16 +328,21 @@
     0 0 1rem 0.3rem rgba(255, 213, 74, 0.8);
 }
 .plank .plank-hand {
+  position: absolute;
+  z-index: 2;
   width: 3rem;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
   right: -0.5rem;
   bottom: -1.7rem;
 }
 
 /* On its side: the river on the left, the planks on the right. */
-@media (orientation: landscape) and (max-height: 520px) {
+@media (orientation: landscape) {
   .bridge {
     --scene: min(54vw, (100dvh - 5.5rem) * 1.68);
-    --tall: calc(var(--scene) * 0.594);
+    --tall: max(var(--scene) * 0.594, min(var(--scene) * 0.9, 100dvh - 9rem));
   }
   .bridge-body {
     flex-direction: row;
