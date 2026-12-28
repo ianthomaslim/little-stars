@@ -1,7 +1,7 @@
 import { KATA_BY_ID, SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, COMPOUNDS, WORDS, gloss } from '../data/chinese'
-import { CATEGORY_BY_ID, emojiName, type CategoryId } from '../data/emoji'
-import { NUMBER_WORDS } from '../data/letters'
+import { CATEGORY_BY_ID, emojiName, withArticle, type CategoryId } from '../data/emoji'
+import { numberWord } from '../data/letters'
 import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
@@ -19,6 +19,24 @@ const CHINESE: Record<string, string> = {
   colour: 'Chinese: colours of things (红色的花, a red flower)',
   place: 'Chinese: where it is (猫在里面, the cat is inside)',
   doing: 'Chinese: who does what (猫吃鱼, the cat eats fish)',
+}
+
+const BELONGING: Record<string, string> = {
+  'for:draw': 'things to draw and paint with',
+  'for:light': 'things that give light',
+  'for:music': 'things to make music with',
+  'for:feet': 'things to wear on your feet',
+  'for:play': 'things to play with',
+  'for:eat': 'things to eat',
+  'for:warm': 'things to keep you warm',
+  'lives:farm': 'animals that live on a farm',
+  'lives:wild': 'animals that live in the wild',
+  'lives:sea': 'animals that live in the sea',
+  'lives:cold': 'animals that live in ice and snow',
+  'lives:air': 'things that fly',
+  'lives:water': 'things that go on the water',
+  'lives:road': 'things that go on the road',
+  'lives:sky': 'things in the sky',
 }
 
 const TWO_WORDS: Record<string, string> = {
@@ -91,6 +109,27 @@ const COUNTING: Record<string, string> = {
   'hundred-tens': 'Counting in tens past a hundred',
 }
 
+const STEPS: Record<string, string> = {
+  '10': '10 more than a number (34, 44)',
+  '-10': '10 less than a number (34, 24)',
+  '1': '1 more than a number, to 100 (39, 40)',
+  '-1': '1 less than a number, to 100 (40, 39)',
+}
+
+const MISSING: Record<string, string> = {
+  second: 'The missing number in 4 + ? = 9',
+  first: 'The missing number in ? + 5 = 9',
+  taken: 'The missing number in 9 − ? = 5',
+  start: 'The missing number in ? − 4 = 5',
+}
+
+const BIG_SUMS: Record<string, string> = {
+  '+ones': 'Adding ones to a two-digit number (23 + 4)',
+  '-ones': 'Taking ones away from a two-digit number (37 − 5)',
+  '+tens': 'Adding tens to a two-digit number (34 + 20)',
+  '-tens': 'Taking tens away from a two-digit number (56 − 30)',
+}
+
 function clockLabel(minutes: number): string {
   if (minutes === 0) return "Clock: o'clock"
   if (minutes === 15) return 'Clock: quarter past'
@@ -161,10 +200,22 @@ export function itemLabel(key: string): string {
       return `Small ${value}`
     case 'n':
       return `Number ${value}`
+    case 'sticks':
+      return `Tens and ones: numbers from ${value} to ${Number(value) + 9}`
+    case 'step':
+      return STEPS[value] ?? key
     case 'c':
       return `Colour: ${value}`
     case 's':
       return `Shape: ${value}`
+    case 'turned':
+      return `The same shape turned round: ${value}`
+    case 'thing':
+      return `Things that are ${withArticle(value)}`
+    case 'inpic':
+      return `Counting the ${value}s in a picture`
+    case 'join':
+      return `Two shapes that make ${withArticle(value)}`
     case 'sides':
       return value === '0' ? 'Shapes with no corners' : `Shapes with ${value} sides`
     case 'sound':
@@ -175,13 +226,17 @@ export function itemLabel(key: string): string {
         : `The sound of ${value.replace('_', '-')}`
     case 'ways':
       return `Ways to write one sound: ${(TWO_WAYS.find(([first]) => first === value) ?? [value]).join(', ').replace('_', '-')}`
+    case 'after':
+      return `The alphabet: what comes after ${value}`
+    case 'vowel':
+      return `The letter in the middle of a word: ${value}`
     case 'first':
       return `Hearing ${value === 'k' ? 'c or k' : value} at the start of a word`
     case 'last':
       return `Hearing ${value === 'k' ? 'c or k' : value} at the end of a word`
     case 'rhyme': {
       const [one, two] = RHYMES[value] ?? []
-      return one ? `Rhymes: ${emojiName(one)} and ${emojiName(two)}` : key
+      return one ? `Rhymes: ${emojiName(one)} and ${emojiName(two)}` : `Rhymes: words that end with -${value}`
     }
     case 'middle':
       return `Hearing ${value} in the middle of a word`
@@ -241,6 +296,8 @@ export function itemLabel(key: string): string {
       return STORIES[value] ?? key
     case 'graph':
       return GRAPHS[value] ?? key
+    case 'family':
+      return value === 'add' ? 'Fact families: 3 + 4 = 7, so 4 + 3 = 7' : 'Fact families: 3 + 4 = 7, so 7 − 4 = 3'
     case 'bond':
       return `Number bonds of ${value}`
     case 'add':
@@ -250,6 +307,8 @@ export function itemLabel(key: string): string {
     case 'double':
       return `Doubles and nearly doubles that make ${value}`
     case 'three':
+      if (value === 'ten') return 'Adding three numbers by making 10 (6 + 4 + 3)'
+      if (value === 'small') return 'Adding three small numbers (2 + 3 + 4)'
       return `Three numbers that make ${value}`
     case 'missing':
       return `The missing number ${value} (? + 2 = ${Number(value) + 2})`
@@ -258,7 +317,7 @@ export function itemLabel(key: string): string {
     case 'blocks':
       return `Tens and ones: ${value}`
     case 'numword':
-      return `Reading the word ${NUMBER_WORDS[Number(value)]}`
+      return `Reading the word ${numberWord(Number(value))}`
     case 'between':
       return value === '20'
         ? 'The number between, to 20'
@@ -275,6 +334,10 @@ export function itemLabel(key: string): string {
       return `Counting out ${value} in tens and ones`
     case 'tenmore':
       return value === 'more' ? '10 more than a number' : '10 less than a number'
+    case 'blank':
+      return MISSING[value] ?? key
+    case 'big':
+      return BIG_SUMS[value] ?? key
     case 'make':
       return `Sums that make ${value}`
     case 'place':
@@ -287,12 +350,37 @@ export function itemLabel(key: string): string {
       return `Numbers: ${value}`
     case 'number100':
       return `Numbers to 100: ${value}`
+    case 'length':
+      return `Lengths: ${value} of three`
+    case 'height':
+      return `Heights: ${value} of three`
+    case 'than':
+      return value === 'between' ? 'Numbers to 100: between two numbers' : `Numbers to 100: ${value} than a number`
+    case 'measure':
+      return `Measuring in blocks: ${value}`
     case 'pattern':
       return `Patterns like ${value.split('').join(' ')}`
+    case 'grow':
+      return value === '2'
+        ? 'Groups that grow by two'
+        : value === '1'
+          ? 'Groups that grow by one'
+          : 'Groups that shrink by one'
+    case 'turns':
+      return `Arrows that turn to the ${value}`
+    case 'grid2':
+      return `Boxes in two rows: shape and ${value}`
+    case 'grid3':
+      return `Boxes in three rows: shape and ${value === 'count' ? 'how many' : value}`
     case 'sort':
       return SORTING[value] ?? key
     case 'kind':
       return `What belongs together: ${CATEGORY_BY_ID[value as CategoryId]?.noun ?? value}`
+    case 'for':
+    case 'lives':
+      return BELONGING[key] ? `Odd one out: ${BELONGING[key]}` : key
+    case 'shows':
+      return `Different ways to show ${value}`
     case 'hop':
       return COUNTING[value] ?? key
     case 'pay':

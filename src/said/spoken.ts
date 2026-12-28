@@ -66,6 +66,13 @@ export const NOT_SPOKEN = new Set([
   'sentence',
   'pieces',
   'sounds',
+  // What the question games draw.
+  'name',
+  'fill',
+  'side',
+  'lay',
+  'texts',
+  'letters',
 ])
 
 type Maker = { game: GameId; levels: number; make: (level: number, rng: Rng) => unknown }

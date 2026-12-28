@@ -16,6 +16,7 @@ import {
 import { COLOR_IDS, SHAPE_IDS } from '../data/shapes'
 import { pick, randInt, sample, shuffle } from '../lib/random'
 import { choose, chooseWay } from './choose'
+import { byAmount, byFirstSound, byPlace, byUse } from './moreodd'
 import { yes } from './phrases'
 import { emoji, shape, type Choice, type GenContext, type Generator, type Question, type Visual } from './types'
 
@@ -162,7 +163,15 @@ export const oddone: Generator = (level, ctx) => {
       return byKind(ctx, true)
     case 5:
       return byColourOrShape(ctx)
-    default:
+    case 6:
       return byNumber(ctx)
+    case 7:
+      return byUse(ctx)
+    case 8:
+      return byPlace(ctx)
+    case 9:
+      return byAmount(ctx)
+    default:
+      return byFirstSound(ctx)
   }
 }

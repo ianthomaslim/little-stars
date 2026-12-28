@@ -7,6 +7,7 @@ import { emojiUrl } from '../data/emoji'
 import { COLORS, SHAPE_PATHS } from '../data/shapes'
 import { describe } from '../games/describe'
 import type { Visual } from '../games/types'
+import { Piece } from './Piece'
 
 const CELL = 100
 
@@ -37,7 +38,8 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
           height={size * 0.88}
         />
       )
-    case 'shape':
+    case 'shape': {
+      const scale = ((size * 0.84) / 100) * (visual.scale ?? 1)
       return (
         <path
           key={key}
@@ -46,9 +48,10 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
           stroke="rgba(20, 20, 50, 0.18)"
           strokeWidth={2.5}
           strokeLinejoin="round"
-          transform={`translate(${x + size * 0.08} ${y + size * 0.08}) scale(${(size * 0.84) / 100})`}
+          transform={`translate(${x + size / 2} ${y + size / 2}) rotate(${visual.turn ?? 0}) scale(${scale}) translate(-50 -50)`}
         />
       )
+    }
     case 'clock': {
       const mid = (at: number) => at + size / 2
       const spot = (hours: number, far: number) => ({
@@ -105,6 +108,18 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
         draw(visual.item, x + (i % cols) * CELL, y + Math.floor(i / cols) * CELL, CELL, `${key}-${i}`),
       )
     }
+    case 'drawing': {
+      const scale = size / Math.max(visual.width, visual.height)
+      const left = x + (size - visual.width * scale) / 2
+      const top = y + (size - visual.height * scale) / 2
+      return (
+        <g key={key} transform={`translate(${left} ${top}) scale(${scale})`}>
+          {visual.parts.map((part, i) => (
+            <Piece key={i} part={part} />
+          ))}
+        </g>
+      )
+    }
   }
 }
 
@@ -127,6 +142,11 @@ export function VisualView({ visual, className }: Props) {
     width = cols * CELL
     height = rows * CELL
   }
+  // A drawing keeps its own shape, so that a long thing can use the whole width of a button.
+  if (visual.kind === 'drawing') {
+    width = visual.width
+    height = visual.height
+  }
   return (
     <svg
       className={`visual ${className ?? ''}`}
@@ -135,7 +155,9 @@ export function VisualView({ visual, className }: Props) {
       aria-label={describe(visual)}
       focusable="false"
     >
-      {draw(visual, 0, 0, CELL, 'v')}
+      {visual.kind === 'drawing'
+        ? visual.parts.map((part, i) => <Piece key={i} part={part} />)
+        : draw(visual, 0, 0, CELL, 'v')}
     </svg>
   )
 }

@@ -353,7 +353,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
   const current = clues[index]
   const goal = islandOf(map, current)
   /** A riddle is written as two lines. */
-  const lines = current.name ? current.text.split(/(?<=[.!?]) /) : [current.text]
+  const lines = current.name ? current.text.replace(/([.!?]) /g, '$1\n').split('\n') : [current.text]
   return (
     <div className="screen harta-game">
       <TopBar

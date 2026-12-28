@@ -7,6 +7,10 @@ import { Mascot } from './Mascot'
 /** Words with Chinese in them are set in the Chinese font, which also has every tone mark. */
 const CHINESE = /[\u4e00-\u9fff]/
 
+/** A sentence that starts with the name of something, "whale starts with W", is written with a capital. A letter alone stays as it is. */
+const asWritten = (text: string) =>
+  text.replace(/(^|[a-z][.!?] )([a-z])(?=[a-z])/g, (_, before: string, first: string) => before + first.toUpperCase())
+
 type Props = {
   onHome: () => void
   /** The instruction shown in the bubble. Tapping it says it again. */
@@ -49,7 +53,7 @@ export function TopBar({ onHome, prompt, caption, onReplay, talking, onShowMe, m
           <span
             className={`prompt-text ${caption ? 'prompt-caption' : ''} ${CHINESE.test(caption || prompt) ? 'kai' : ''}`}
           >
-            {caption || prompt}
+            {asWritten(caption || prompt)}
           </span>
           <span className={`prompt-speaker ${talking ? 'talking' : ''}`}>
             <Icon name="speaker" />

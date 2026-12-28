@@ -280,6 +280,15 @@ p {
   }
 }
 
+/* On a tablet held sideways the bubble shares its row with the stars, and is narrower than on a phone. */
+@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape) {
+  .prompt-caption {
+    font-size: 0.86rem;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
 .prompt-speaker {
   flex: none;
   width: 2.1rem;
@@ -370,6 +379,12 @@ p {
   }
 }
 
+@media (orientation: portrait) {
+  .quiz-split .quiz-body:has(.stimulus-low) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
 /* A question that is only heard: a big button to hear it again, then the choices. */
 .quiz-listen .quiz-body {
   grid-template-rows: auto minmax(0, 1fr);
@@ -386,6 +401,32 @@ p {
   display: grid;
   place-items: center;
   padding: 0.3rem 0.9rem 0.5rem;
+}
+
+/* What can stand there instead: a small picture, or a number. Its room is kept from the start. */
+.listen-strip.roomy {
+  height: calc(clamp(5.6rem, 16vh, 9rem) + 0.8rem);
+}
+
+.strip-picture {
+  height: clamp(5.6rem, 16vh, 9rem);
+  aspect-ratio: 10 / 7;
+  border-radius: 11% / 16%;
+  overflow: hidden;
+  animation: pop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@media (orientation: landscape) {
+  .listen-strip.roomy {
+    width: calc(clamp(8rem, 15vw, 11rem) + 1.2rem);
+    height: auto;
+    padding-inline: 0.6rem;
+  }
+
+  .strip-picture {
+    width: clamp(8rem, 15vw, 11rem);
+    height: auto;
+  }
 }
 
 .listen {
@@ -442,13 +483,15 @@ p {
 }
 
 .quiz-split .quiz-body:has(.sequence) .stimulus,
-.stimulus.stimulus-row {
+.stimulus.stimulus-row,
+.stimulus.stimulus-low {
   container-type: normal;
   padding: clamp(0.3rem, 1.4vmin, 1rem);
 }
 
 /* The picture takes its height from its own shape, up to about a third of the screen. */
-.stimulus-row .board {
+.stimulus-row .board,
+.stimulus-low .board {
   height: auto;
   max-height: 34vh;
 }
@@ -495,6 +538,16 @@ p {
 .thing-dot {
   stroke: rgba(20, 20, 50, 0.2);
   stroke-width: 2;
+}
+
+/* Part of the picture, but not one of the things to count. */
+.thing.still {
+  cursor: default;
+  pointer-events: none;
+}
+
+.thing.faded > * {
+  opacity: 0.25;
 }
 
 /* An empty place in a ten frame: it can be counted too ("how many more?"). */
@@ -606,6 +659,140 @@ p {
   fill: var(--ink);
 }
 
+/* Sticks of ten and single cubes. */
+.thing-block rect {
+  stroke: rgba(20, 20, 50, 0.28);
+  stroke-width: 1.5;
+}
+
+.thing-block line {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.4;
+}
+
+.thing.gone .thing-block {
+  opacity: 0.28;
+}
+
+/* A number sentence with the missing number anywhere in it, and a row of numbers in boxes. */
+.board-line text,
+.board-row text {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.board-line .board-answer:not(.solved) text,
+.board-row .board-answer:not(.solved) text {
+  fill: var(--game);
+}
+
+.board-box rect {
+  fill: var(--card);
+  stroke: var(--edge);
+  stroke-width: 3;
+}
+
+/* Squares of the hundred square. */
+.thing-cell rect {
+  fill: #fff;
+  stroke: #cfc8b8;
+  stroke-width: 2;
+}
+
+.thing-cell text {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+
+.thing-cell.missing rect {
+  fill: #eef5ff;
+}
+
+.thing-cell.missing text {
+  fill: var(--game);
+}
+
+.thing.counted .thing-cell rect {
+  fill: var(--gold);
+}
+
+.thing.counted .thing-cell text {
+  fill: var(--ink);
+}
+
+/* A piece of the number line. */
+.line-road {
+  stroke: var(--ink-soft);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.line-tick {
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+}
+
+.line-side {
+  fill: var(--gold);
+  opacity: 0.75;
+}
+
+.board-numbers text {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+
+.line-mark rect {
+  fill: var(--game);
+}
+
+.line-mark path {
+  fill: var(--game);
+}
+
+.board-numbers .line-mark text {
+  fill: #fff;
+}
+
+.line-mark.found rect,
+.line-mark.found path {
+  fill: var(--go-shade);
+}
+
+/* Drawings put together out of plain shapes. */
+.piece {
+  stroke: rgba(20, 20, 50, 0.22);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.piece-empty {
+  fill: none;
+  stroke: var(--game);
+  stroke-width: 3;
+  stroke-dasharray: 8 7;
+}
+
+.piece-text {
+  font-family: var(--learn);
+  font-weight: 700;
+}
+
+/* A word to read. The letters to look at are lit up when she needs help. */
+.board-word {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.board-word .lit,
+.piece-text .lit {
+  fill: #d9480f;
+}
+
 /* A number bond: the whole on top, its two parts below, in the colours of the counters. */
 .bond line {
   stroke: #b9b3a3;
@@ -712,6 +899,57 @@ p {
   animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
+/* Each group of things, and each of the boxes in a grid, has a line round it: where one ends has to be seen. */
+.sequence-item.boxed {
+  box-sizing: border-box;
+  padding: 7%;
+  border: 0.14rem solid var(--edge);
+  border-radius: 16%;
+}
+
+/* What is written under a row of pictures when she needs help. Its room is always there, so that nothing moves. */
+.sequence-note {
+  visibility: hidden;
+  justify-self: center;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.turn-mark {
+  display: block;
+  width: 2rem;
+  height: 1.55rem;
+}
+
+.sequence-note.shown {
+  visibility: visible;
+}
+
+.sequence-note.between {
+  position: relative;
+  left: calc(50% + clamp(0.12rem, 0.6vmin, 0.3rem));
+  padding: 0 0.35rem;
+  border-radius: 0.6rem;
+  background: var(--gold);
+}
+
+/* Boxes in rows and columns, one of them empty. */
+.grid-boxes {
+  --side: min(100cqw, 100cqh, 24rem);
+  width: var(--side);
+  height: var(--side);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(0.25rem, 1.2vmin, 0.6rem);
+}
+
+.grid-boxes .sequence-item.back > * {
+  opacity: 0.25;
+}
+
 /*
  * Choices: always big, and all the same size. The space for them is measured
  * (it is a size container), the grid is chosen from its shape, and each button
@@ -808,6 +1046,21 @@ p {
   }
 }
 
+/* Lengths are compared one under the other, and heights side by side, on every screen. */
+.choices-rows.n3 .choices-grid {
+  --cols: 1;
+  --rows: 3;
+  --w: min(var(--fit-w), 34rem);
+  --h: min(var(--fit-h), 8rem);
+}
+
+.choices-columns.n3 .choices-grid {
+  --cols: 3;
+  --rows: 1;
+  --w: min(var(--fit-w), 12rem);
+  --h: min(var(--fit-h), 26rem);
+}
+
 /* After a long wait the choices hop, one after another: "tap one of these". */
 :where(.nudge-0, .nudge-1) .choice {
   animation: hop-a 0.55s ease-in-out 2;
@@ -902,6 +1155,11 @@ p {
   pointer-events: none;
   filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
   animation: tap-here 1.1s ease-in-out infinite;
+}
+
+.choices-columns .choice-hand {
+  height: 24%;
+  bottom: -5%;
 }
 
 /* ------------------------------------------------------------ home */

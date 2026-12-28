@@ -5,7 +5,18 @@
 import type { ReactNode } from 'react'
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { COLORS } from '../data/shapes'
-import type { Stimulus } from '../games/types'
+import type { Counters, Part, Stimulus } from '../games/types'
+import { barScene, lineScene } from './measureScenes'
+import {
+  blocksScene,
+  counterThings,
+  familyScene,
+  hundredScene,
+  sentenceScene,
+  spelledScene,
+  tensThings,
+  wordScene,
+} from './sentenceScenes'
 
 export type Thing = {
   x: number
@@ -17,6 +28,24 @@ export type Thing = {
   empty?: boolean
   /** Crossed out: it has gone away, so it is not counted. */
   gone?: boolean
+  /** Its width and height when it is not square. */
+  w?: number
+  h?: number
+  /** Two counters, one above the other: as tall as two of them. */
+  pair?: [string, string]
+  /** A cube of this colour, or a stick of ten of them. */
+  block?: string
+  /** A piece of a picture made of shapes. */
+  part?: Part
+  /** It is in the picture but is not one of the things to count. `faded` when it steps back for those that are. */
+  still?: boolean
+  faded?: boolean
+  /** A square of the hundred square, with this written in it. */
+  cell?: string
+  /** How many it counts for, when that is more than one. */
+  worth?: number
+  /** What is said when it is counted, when that is not how many there are so far: "forty" in the hundred square. */
+  says?: string
 }
 
 export type Scene = {
@@ -31,6 +60,12 @@ export type Scene = {
 
 const RED = COLORS.red
 const BLUE = COLORS.blue
+
+/** How far she has counted when these things are counted, in this order: a stick of ten counts for ten. */
+export function countOf(scene: Scene | null, counted: readonly number[]): string {
+  const last = scene?.things[counted[counted.length - 1]]
+  return last?.says ?? String(counted.reduce((sum, i) => sum + (scene?.things[i]?.worth ?? 1), 0))
+}
 
 /** Up to three in a row; four or more go in two rows. */
 function groupCols(n: number): number {
@@ -113,7 +148,26 @@ function bond(s: Extract<Stimulus, { kind: 'bond' }>, solved: boolean): Scene {
   const things: Thing[] = []
   const back: ReactNode[] = []
   let top = 0
-  if (withCounters) {
+  if (s.counters === 'tens') {
+    const known = s.missing === 'a' ? s.b : s.a
+    things.push(...tensThings(known, whole - known, 4, 92))
+    top = 108
+  } else if (withCounters && whole > 10) {
+    const [a, b]: Counters[] = [
+      { count: s.a, look: 'red' },
+      { count: s.b, look: 'blue' },
+    ]
+    const groups =
+      s.counters === 'both'
+        ? [a, b]
+        : s.missing === 'a'
+          ? [b, { ...a, look: 'empty' as const }]
+          : [a, { ...b, look: 'empty' as const }]
+    const drawn = counterThings(groups, s.counters === 'both', 44)
+    things.push(...drawn.things)
+    back.push(drawn.back)
+    top = 98
+  } else if (withCounters) {
     const cell = 46
     const rows = whole > 5 ? 2 : 1
     const x0 = 200 - cell * 2.5
@@ -216,6 +270,27 @@ function queue(items: EmojiId[]): Scene {
   }
 }
 
+/** A picture made of shapes, in the order they lie on top of each other. */
+function picture(s: Extract<Stimulus, { kind: 'picture' }>): Scene {
+  return {
+    width: s.width,
+    height: s.height,
+    things: s.parts.map((part, i) => {
+      const still = !s.count.includes(i)
+      return {
+        x: part.x,
+        y: part.y,
+        w: part.w,
+        h: part.h,
+        size: Math.min(part.w, part.h),
+        part,
+        still,
+        faded: still && s.lit,
+      }
+    }),
+  }
+}
+
 /** The scene for a stimulus, or null when it is not something to count. */
 export function sceneFor(stimulus: Stimulus, solved: boolean): Scene | null {
   switch (stimulus.kind) {
@@ -231,6 +306,24 @@ export function sceneFor(stimulus: Stimulus, solved: boolean): Scene | null {
       return equation(stimulus, solved)
     case 'queue':
       return queue(stimulus.items)
+    case 'blocks':
+      return blocksScene(stimulus)
+    case 'sentence':
+      return sentenceScene(stimulus, solved)
+    case 'family':
+      return familyScene(stimulus, solved)
+    case 'hundred':
+      return hundredScene(stimulus, solved)
+    case 'spelled':
+      return spelledScene(stimulus, solved)
+    case 'word':
+      return wordScene(stimulus)
+    case 'picture':
+      return picture(stimulus)
+    case 'line':
+      return lineScene(stimulus, solved)
+    case 'bar':
+      return barScene(stimulus)
     default:
       return null
   }

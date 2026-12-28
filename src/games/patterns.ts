@@ -1,8 +1,9 @@
-/** Patterns: see what repeats, then say what comes next. Later, two features change at once. */
+/** Patterns: see what repeats, then say what comes next. Later, two features change at once. The rest is in morepatterns.ts. */
 import { COUNTABLES, emojiName } from '../data/emoji'
 import { COLOR_IDS, SHAPE_IDS } from '../data/shapes'
 import { pick, randInt, sample, shuffle } from '../lib/random'
 import { chooseWay } from './choose'
+import { gridPattern, growing, numberPattern, turning } from './morepatterns'
 import { yes } from './phrases'
 import { emoji, shape, visualKey, type GenContext, type Generator, type Question, type Visual } from './types'
 
@@ -81,6 +82,24 @@ function twoFeatureTokens(ctx: GenContext): Token[] {
 }
 
 export const patterns: Generator = (level, ctx): Question => {
+  switch (level) {
+    case 7:
+      return growing(ctx)
+    case 8:
+      return turning(ctx)
+    case 9:
+      return numberPattern(ctx)
+    case 10:
+      return gridPattern(ctx, 2)
+    case 11:
+      return gridPattern(ctx, 3)
+    default:
+      return repeating(level, ctx)
+  }
+}
+
+/** Levels 1 to 6: something that comes again and again. */
+function repeating(level: number, ctx: GenContext): Question {
   const gapInMiddle = level === 5
   const twoFeatures = level >= 6
   const unitLevels = gapInMiddle ? [1, 2, 3, 4] : twoFeatures ? [1, 2] : [Math.min(4, Math.max(1, level))]

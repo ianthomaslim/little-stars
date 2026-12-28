@@ -143,7 +143,7 @@ export const jobsIn = (round: Telling[]): number =>
   round.reduce((sum, { guess, jobs }) => sum + jobs.length + (guess ? 1 : 0), 0)
 
 /** "The dog ran. “Wait!” said the cat." in two, so that each can light up as it is read. */
-export const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?]”?) (?=[“A-Z])/)
+export const sentencesOf = (text: string): string[] => text.replace(/([.!?]”?) (?=[“A-Z])/g, '$1\n').split('\n')
 
 /** In front of the first question when the pages lie about. */
 export const WIND = 'Whoosh! The wind blew the pages away!'

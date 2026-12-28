@@ -1,11 +1,13 @@
 /**
  * Add and take away: pictures to count first, then number sentences with
- * counters in a ten frame, then number sentences on their own.
+ * counters in a ten frame, then number sentences on their own. The later
+ * levels are in moresums.ts.
  */
 import { COUNTABLES, countPhrase } from '../data/emoji'
 import { pick, sample } from '../lib/random'
-import { numberChoices, range } from './numerals'
+import { areOf, numberChoices, range } from './numerals'
 import { choose } from './choose'
+import { doubles, missingPart, takePastTen, threeNumbers, withTens } from './moresums'
 import { yes } from './phrases'
 import type { GenContext, Generator, Question } from './types'
 
@@ -113,7 +115,7 @@ function sentence(ctx: GenContext, pool: Fact[], counters: boolean): Question {
   const intro =
     op === '+'
       ? `${a} red and ${b} blue. Let's count them all.`
-      : `${a} counters. ${b} are crossed out. Let's count the rest.`
+      : `${a} counters. ${areOf(b)} crossed out. Let's count the rest.`
   return {
     kind: op === '+' ? 'add-sentence' : 'take-sentence',
     text: `${a} ${op === '+' ? '+' : '−'} ${b} = ?`,
@@ -180,7 +182,19 @@ export const sums: Generator = (level, ctx) => {
       return sentence(ctx, facts('-'), true)
     case 7:
       return sentence(ctx, [...facts('+'), ...facts('-')], false)
-    default:
+    case 8:
       return addPastTen(ctx)
+    case 9:
+      return takePastTen(ctx)
+    case 10:
+      return missingPart(ctx)
+    case 11:
+      return threeNumbers(ctx)
+    case 12:
+      return withTens(ctx, 'ones')
+    case 13:
+      return withTens(ctx, 'tens')
+    default:
+      return doubles(ctx)
   }
 }

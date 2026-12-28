@@ -57,9 +57,12 @@ describe('going up a level', () => {
 })
 
 describe('a child who gets everything right', () => {
+  /** The last level about letters one by one. It keeps her a little; the ones after it put letters to work, and do not. */
+  const LEARNT = 8
   const play = (seed: number, rounds: number) => {
     resetProgress()
     const rng = seededRng(seed)
+    let learnt = 0
     let top = 0
     for (let n = 1; n <= rounds; n++) {
       const level = getState().games.letters.level
@@ -67,18 +70,20 @@ describe('a child who gets everything right', () => {
       round.forEach((q) => recordItem(q.itemKey, false))
       const up = outcomeFor(6, 6) === 'up' && readyToGoUp('letters', level, getState().items)
       finishRound('letters', { asked: 6, firstTry: 6, stars: 6, outcome: up ? 'up' : 'same' }, rng)
+      if (!learnt && getState().games.letters.level === LEARNT) learnt = n
       if (!top && getState().games.letters.level === MAX_LEVEL.letters) top = n
     }
     const seen = [...capitals, ...small].filter((key) => getState().items[key]).length
     resetProgress()
-    return { top, seen }
+    return { learnt, top, seen }
   }
 
   it('reaches the last level of Letters without being kept too long, and meets every letter', () => {
     for (let seed = 1; seed <= 12; seed++) {
-      const { top, seen } = play(seed, 45)
-      expect(top).toBeGreaterThanOrEqual(7)
-      expect(top).toBeLessThanOrEqual(13)
+      const { learnt, top, seen } = play(seed, 45)
+      expect(learnt).toBeGreaterThanOrEqual(7)
+      expect(learnt).toBeLessThanOrEqual(13)
+      expect(top - learnt).toBeLessThanOrEqual(MAX_LEVEL.letters - LEARNT + 3)
       expect(seen).toBeGreaterThanOrEqual(50)
     }
   })

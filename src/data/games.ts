@@ -82,7 +82,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#4D96FF',
     shade: '#2F73D6',
-    skill: 'Counting carefully, reading numbers, number order, one more and one less, and places in a line.',
+    skill:
+      'Counting carefully, reading numbers, number order, one more and one less, and places in a line. Then numbers to 100 as tens and ones.',
     primary: 'Numbers to 10, 20 and 100; ordinal numbers; number patterns.',
     start: 2,
     levels: [
@@ -97,6 +98,12 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Find the missing number, counting on and counting back (to 20)',
       'Ten and some more: 10 and 4 make 14',
       'Counting in tens to 100',
+      'Tens and ones to 50: sticks of ten and single cubes',
+      'Hear a number and find it (to 100), with look-alikes such as 34 and 43',
+      'Read number words: one to ten',
+      'Find the missing number in a row, counting on and back (to 100)',
+      '10 more and 10 less, 1 more and 1 less (to 100)',
+      'Read number words: eleven to twenty, then thirty, forty... one hundred',
     ],
   },
   bonds: {
@@ -107,7 +114,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#00A6C0',
     shade: '#00859B',
     skill: 'Seeing a number as two parts: 5 is 2 and 3. This is the idea adding and taking away are built on.',
-    primary: 'Number bonds within 10, the heart of mental sums in Primary 1.',
+    primary:
+      'Number bonds within 10 and 20, the heart of mental sums in Primary 1; adding and taking away as one family.',
     start: 1,
     levels: [
       'Two parts make a whole, up to 5, with counters',
@@ -116,6 +124,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Find the missing part, 6 to 10, with counters',
       'Make 10: how many more to fill the ten frame?',
       'Number bonds to 10 with numbers only',
+      'Number bonds of 11 to 20, with two ten frames',
+      'Number bonds of 11 to 20 with numbers only',
+      'Number bonds of tens: 100 is 30 and 70',
+      'Fact families: 3 and 4 make 7, so 7 take away 4 is 3',
     ],
   },
   sums: {
@@ -126,7 +138,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#EF5350',
     shade: '#C93A38',
     skill: 'Adding and taking away: with pictures first, then as written number sentences with +, − and =.',
-    primary: 'Addition and subtraction within 10, then within 20 by making ten.',
+    primary: 'Addition and subtraction within 10, then within 20 by making ten, then with tens and ones to 100.',
     start: 1,
     levels: [
       'Add with pictures, totals up to 5',
@@ -137,6 +149,12 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Taking-away number sentences (7 − 3 = ?) with counters',
       'Number sentences within 10, no counters',
       'Adding past 10 with two ten frames',
+      'Taking away past 10 with two ten frames (13 − 5)',
+      'Find the missing number (4 + ? = 9, ? − 2 = 5)',
+      'Adding three numbers, making 10 first where it can be done (6 + 4 + 3)',
+      'Adding and taking away ones with a two-digit number (23 + 4, 37 − 5)',
+      'Adding and taking away tens with a two-digit number (34 + 20, 56 − 30)',
+      'Doubles and nearly doubles (6 + 6, 6 + 7)',
     ],
   },
   compare: {
@@ -146,8 +164,9 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#9B5DE5',
     shade: '#7B3FC4',
-    skill: 'Comparing sizes, amounts and numbers, and the words biggest, smallest, more, fewer and the same.',
-    primary: 'Comparing and ordering numbers; more than, fewer than, the same as.',
+    skill: 'Comparing sizes, lengths, amounts and numbers, and words such as biggest, fewer, longest and between.',
+    primary:
+      'Comparing and ordering numbers to 100; more than, fewer than, the same as; comparing and measuring length.',
     start: 2,
     levels: [
       'Which one is the biggest or the smallest?',
@@ -157,6 +176,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Which number is bigger or smaller? (1 to 10)',
       'Which of three numbers is the biggest or smallest? (1 to 20)',
       'Which two-digit number is bigger or smaller?',
+      'Which of three two-digit numbers is the biggest or smallest?',
+      'Which number is more than, less than, or between?',
+      'Longest, shortest and tallest, when they do not start together',
+      'Measuring in blocks: which one is 2 blocks longer?',
     ],
   },
   shapes: {
@@ -166,8 +189,9 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#34B36B',
     shade: '#23924F',
-    skill: 'Naming colours and flat shapes, holding two ideas at once (a blue triangle), and counting sides.',
-    primary: 'Naming and describing 2D shapes.',
+    skill:
+      'Naming colours and flat shapes, holding two ideas at once (a blue triangle), and seeing shapes inside other shapes.',
+    primary: 'Naming and describing 2D shapes, half circles and quarter circles; making shapes out of others.',
     start: 3,
     levels: [
       'Find a colour (red, blue, yellow, green)',
@@ -176,6 +200,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Find a shape (all nine shapes)',
       'Find a colour and a shape together',
       'Find the shape with three, four or six sides, or no corners',
+      'Half circles and quarter circles',
+      'The same shape, turned round or in another size',
+      'The shapes of things around us (door, clock, tent)',
+      'How many triangles, squares or circles are in the picture?',
+      'What do two shapes make when they are put together?',
     ],
   },
   patterns: {
@@ -186,7 +215,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#FFB020',
     shade: '#DB8E00',
     skill: 'Spotting what repeats and predicting what comes next: the start of mathematical thinking.',
-    primary: 'Making and completing patterns by colour, shape and size.',
+    primary: 'Completing patterns by colour, shape, size and number, and number patterns.',
     start: 2,
     levels: [
       'Two-part patterns (A B A B)',
@@ -195,6 +224,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Longer patterns (A A B B, A B A C)',
       'Find the missing piece in the middle',
       'Patterns where colour and shape both change',
+      'Groups that grow or shrink: 1, 2, 3 stars, and then?',
+      'An arrow that turns: up, right, down, left',
+      'Number patterns: 2, 4, 6 and then? (steps of 1, 2, 5 and 10)',
+      'Four boxes: each row and each column follows a rule',
+      'Nine boxes: each row and each column follows a rule',
     ],
   },
   oddone: {
@@ -214,6 +248,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Sort by closer kinds (fruit and vegetables, land and sea animals)',
       'Sort by colour or shape',
       'Sort by number: which group has a different amount?',
+      'Sort by what things are for (drawing, giving light, making music)',
+      'Sort by where they live or go (farm, sea, road, sky)',
+      'Which one does not make 5? (dots, dice, blocks and sums)',
+      'Which one starts with a different sound?',
     ],
   },
   letters: {
@@ -223,7 +261,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#FF6B6B',
     shade: '#D94848',
-    skill: 'Knowing the alphabet: letter names, capital and small letters, and first sounds in words.',
+    skill:
+      'Knowing the alphabet: letter names, capital and small letters, the order of the alphabet, the letters in short words, and rhymes.',
     start: 2,
     levels: [
       'Match a capital letter to the same letter',
@@ -234,6 +273,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Match a capital letter to its small letter',
       'Find the picture that starts with a letter',
       'See a picture and find the letter it starts with',
+      'Which letter comes next in the alphabet?',
+      'Find the last letter of a short word',
+      'Find the letter in the middle of a word (c_t)',
+      'Which picture rhymes with cat?',
     ],
   },
   ispy: {
