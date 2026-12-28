@@ -11,6 +11,8 @@ export type Visual =
   | { kind: 'shape'; shape: ShapeId; color: ColorId }
   /** Several of one thing in a grid. A fixed grid keeps two groups at the same scale. */
   | { kind: 'group'; item: Visual; count: number; cols?: number; rows?: number }
+  /** A clock face with its two hands. */
+  | { kind: 'clock'; minutes: number }
   /** One thing drawn at a fraction of full size, for bigger and smaller. */
   | { kind: 'sized'; item: Visual; scale: number }
 
@@ -120,6 +122,8 @@ export function visualKey(v: Visual): string {
       return `s:${v.color}-${v.shape}`
     case 'group':
       return `n:${v.count}x${visualKey(v.item)}`
+    case 'clock':
+      return `t:${v.minutes}`
     case 'sized':
       return `z:${v.scale}x${visualKey(v.item)}`
   }

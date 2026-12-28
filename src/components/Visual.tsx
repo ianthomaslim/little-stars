@@ -15,7 +15,9 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
   switch (visual.kind) {
     case 'glyph': {
       const small = /[a-z]/.test(visual.text) && visual.text.length === 1
-      const fontSize = size * (visual.text.length > 2 ? 0.46 : visual.text.length > 1 ? 0.6 : 0.74)
+      const { length } = visual.text
+      // A word, a sum or a time gets smaller the longer it is.
+      const fontSize = size * (length > 3 ? 1.62 / length : length > 2 ? 0.46 : length > 1 ? 0.6 : 0.74)
       // Small letters share one baseline so tall letters and tails keep their meaning (b, p, d, q).
       const baseline = y + size * (small ? 0.68 : 0.5) + (small ? 0 : fontSize * 0.36)
       return (
@@ -47,6 +49,51 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
           transform={`translate(${x + size * 0.08} ${y + size * 0.08}) scale(${(size * 0.84) / 100})`}
         />
       )
+    case 'clock': {
+      const mid = (at: number) => at + size / 2
+      const spot = (hours: number, far: number) => ({
+        x: mid(x) + Math.sin((hours * Math.PI) / 6) * far * size,
+        y: mid(y) - Math.cos((hours * Math.PI) / 6) * far * size,
+      })
+      const hand = (hours: number, far: number, wide: number, color: string) => {
+        const tip = spot(hours, far)
+        return (
+          <line
+            x1={mid(x)}
+            y1={mid(y)}
+            x2={tip.x}
+            y2={tip.y}
+            stroke={color}
+            strokeWidth={wide * size}
+            strokeLinecap="round"
+          />
+        )
+      }
+      return (
+        <g key={key}>
+          <circle cx={mid(x)} cy={mid(y)} r={size * 0.475} fill="#fff" stroke="#3b6fd4" strokeWidth={size * 0.05} />
+          {Array.from({ length: 12 }, (_, i) => {
+            const at = spot(i + 1, 0.355)
+            return (
+              <text
+                key={i}
+                className="visual-glyph"
+                x={at.x}
+                y={at.y}
+                fontSize={size * 0.125}
+                textAnchor="middle"
+                dominantBaseline="central"
+              >
+                {i + 1}
+              </text>
+            )
+          })}
+          {hand(visual.minutes / 60, 0.19, 0.06, '#e5484d')}
+          {hand(visual.minutes / 5, 0.29, 0.04, '#2b2a4c')}
+          <circle cx={mid(x)} cy={mid(y)} r={size * 0.035} fill="#2b2a4c" />
+        </g>
+      )
+    }
     case 'sized': {
       const inner = size * visual.scale
       // Stand both sizes on the same ground line.

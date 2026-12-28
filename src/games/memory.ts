@@ -1,9 +1,11 @@
-/** Builds the deck for the memory game: picture pairs first, then letters and numbers. */
+/** Builds the deck for the memory game: picture pairs first, then letters, numbers, sums and clocks. */
 import type { EmojiId } from '../data/emoji'
 import { emojiName } from '../data/emoji'
 import { NUMBER_WORDS, UPPER } from '../data/letters'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
-import { sample, shuffle, type Rng } from '../lib/random'
+import { pickWeighted, sample, shuffle, type Rng } from '../lib/random'
+import { digitalTime, timeWords } from './clock'
+import { range } from './numerals'
 import { emoji, glyph, shape, type Visual } from './types'
 
 export type MemoryCard = {
@@ -16,6 +18,8 @@ export type MemoryCard = {
   matched?: string
   /** The number on the card, where two cards are matched by adding them up. */
   value?: number
+  /** The card is a sum, and its pair is the answer. */
+  sum?: boolean
 }
 
 /** Clear, friendly pictures that are easy to tell apart at a glance. */
@@ -79,20 +83,38 @@ const PICTURES: EmojiId[] = [
 ]
 
 /** Pairs for each level; from level 5 the pairs are matching ideas rather than matching pictures. */
-const PAIRS = [3, 4, 6, 8, 6, 6, 6]
+const PAIRS = [3, 4, 6, 8, 6, 6, 6, 6, 6, 6, 6]
 
 /** What kind of pairs a level asks for, and how to explain it. */
-export type MemoryKind = 'pictures' | 'letters' | 'amounts' | 'make-ten'
+const KINDS = [
+  'pictures',
+  'pictures',
+  'pictures',
+  'pictures',
+  'letters',
+  'amounts',
+  'make-ten',
+  'number-words',
+  'sums',
+  'make-twenty',
+  'clocks',
+] as const
+export type MemoryKind = (typeof KINDS)[number]
 
-export function kindFor(level: number): MemoryKind {
-  return level <= 4 ? 'pictures' : level === 5 ? 'letters' : level === 6 ? 'amounts' : 'make-ten'
-}
+export const kindFor = (level: number): MemoryKind => KINDS[Math.max(1, Math.min(KINDS.length, level)) - 1]
+
+/** What two cards make together, on the levels where they are matched by adding. */
+export const wholeFor = (kind: MemoryKind): number => (kind === 'make-twenty' ? 20 : 10)
 
 export const MEMORY_SAY: Record<MemoryKind, string> = {
   pictures: 'Tap a card to turn it over. Then find the card that is the same.',
   letters: 'Tap a card to turn it over. Match each capital letter with its small letter.',
   amounts: 'Tap a card to turn it over. Match each number with the same number of dots.',
   'make-ten': 'Tap a card to turn it over. Find two numbers that make ten.',
+  'number-words': 'Tap a card to turn it over. Match each number with its word.',
+  sums: 'Tap a card to turn it over. Match each sum with its answer.',
+  'make-twenty': 'Tap a card to turn it over. Find two numbers that make twenty.',
+  clocks: 'Tap a card to turn it over. Match each clock with its time in numbers.',
 }
 
 /** Letters whose capital and small forms look different enough to be worth matching. */
@@ -119,6 +141,57 @@ export function buildDeck(level: number, rng: Rng, weigh: Weigh = evenly): Memor
         matched,
         value,
       }))
+    })
+  } else if (kind === 'make-twenty') {
+    // No two pairs share a number: 9 goes with 11 and with nothing else.
+    cards = chooseRound(rng, range(1, 10), (n) => weigh(`n:${20 - n}`), pairs).flatMap((n) => {
+      const matched = `${n} and ${20 - n} make twenty.`
+      return [n, 20 - n].map((value) => ({
+        pair: `twenty-${n}`,
+        visual: glyph(String(value)),
+        say: NUMBER_WORDS[value],
+        matched,
+        value,
+      }))
+    })
+  } else if (kind === 'number-words') {
+    // Both cards sound the same, so what is matched is what they look like.
+    cards = chooseRound(rng, range(1, 10), (n) => weigh(`numword:${n}`), pairs).flatMap((n) => {
+      const word = NUMBER_WORDS[n]
+      return [glyph(String(n)), glyph(word)].map((visual) => ({ pair: String(n), visual, say: word }))
+    })
+  } else if (kind === 'sums') {
+    // Every answer is another number, so a sum has one card that fits.
+    const sums = range(2, 10).map((answer) => {
+      const adds = range(1, Math.floor(answer / 2)).map((b) => ({
+        key: `add:${b}+${answer - b}`,
+        text: `${answer - b} + ${b}`,
+        say: `${answer - b} plus ${b}`,
+      }))
+      const takes = range(1, 10 - answer).map((b) => ({
+        key: `take:${answer + b}-${b}`,
+        text: `${answer + b} − ${b}`,
+        say: `${answer + b} take away ${b}`,
+      }))
+      return { answer, sum: pickWeighted(rng, [...adds, ...takes], (one) => weigh(one.key)) }
+    })
+    cards = chooseRound(rng, sums, ({ sum }) => weigh(sum.key), pairs).flatMap(({ answer, sum }) => {
+      const pair = `sum-${answer}`
+      const matched = `${sum.say} makes ${answer}.`
+      return [
+        { pair, visual: glyph(sum.text), say: sum.say, matched, sum: true },
+        { pair, visual: glyph(String(answer)), say: NUMBER_WORDS[answer], matched, sum: false },
+      ]
+    })
+  } else if (kind === 'clocks') {
+    // On the hour and half past, each with an hour of its own.
+    cards = sample(rng, range(1, 12), pairs).flatMap((hour, i) => {
+      const minutes = hour * 60 + (i % 2) * 30
+      const card = { pair: `time-${minutes}`, say: timeWords(minutes) }
+      return [
+        { ...card, visual: { kind: 'clock', minutes } satisfies Visual },
+        { ...card, visual: glyph(digitalTime(minutes)) },
+      ]
     })
   } else if (kind === 'letters') {
     cards = chooseRound(
@@ -149,6 +222,17 @@ export function buildDeck(level: number, rng: Rng, weigh: Weigh = evenly): Memor
     })
   }
   return shuffle(rng, cards)
+}
+
+/** Said when two cards do not belong together: what they make, or which sum it was, never the answer. */
+export function missSay(kind: MemoryKind, first: MemoryCard, second: MemoryCard): string {
+  if (first.value !== undefined && second.value !== undefined)
+    return `${first.value} and ${second.value} make ${first.value + second.value}. Not ${wholeFor(kind) === 20 ? 'twenty' : 'ten'}.`
+  if (first.sum !== undefined && first.sum !== second.sum) {
+    const [sum, answer] = first.sum ? [first, second] : [second, first]
+    return `${sum.say} is not ${answer.say}.`
+  }
+  return second.say
 }
 
 /** Columns and rows for a deck, for a tall screen and for a wide one. */

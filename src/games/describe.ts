@@ -1,4 +1,5 @@
 import { emojiName } from '../data/emoji'
+import { timeWords } from './clock'
 import type { Visual } from './types'
 
 /** What a screen reader says for a visual. */
@@ -10,6 +11,8 @@ export function describe(visual: Visual): string {
       return emojiName(visual.id)
     case 'shape':
       return `${visual.color} ${visual.shape}`
+    case 'clock':
+      return `a clock: ${timeWords(visual.minutes)}`
     case 'sized':
       return `${visual.scale >= 1 ? 'big' : visual.scale > 0.6 ? 'medium' : 'small'} ${describe(visual.item)}`
     case 'group':

@@ -6,7 +6,7 @@ import { evenly } from '../lib/adapt'
 import { seededRng } from '../lib/random'
 import { sceneFor } from '../components/scenes'
 import { GENERATORS, makeRound } from './index'
-import { buildDeck } from './memory'
+import { buildDeck, missSay } from './memory'
 import { repeats } from './patterns'
 import { visualKey, type Question, type Visual } from './types'
 
@@ -423,7 +423,7 @@ describe('odd one out', () => {
 
 describe('memory', () => {
   it('deals pairs for every level', () => {
-    for (const level of [1, 2, 3, 4, 5, 6, 7]) {
+    for (const level of GAMES.memory.levels.map((_, i) => i + 1)) {
       for (const seed of SEEDS.slice(0, 10)) {
         const deck = buildDeck(level, seededRng(seed))
         const byPair = new Map<string, number>()
@@ -434,7 +434,42 @@ describe('memory', () => {
     }
   })
 
-  it('pairs numbers that make ten on the last level', () => {
+  it('has one card and no more that goes with each, on the levels with numbers', () => {
+    for (const seed of SEEDS) {
+      for (const [level, whole] of [
+        [7, 10],
+        [10, 20],
+      ]) {
+        const deck = buildDeck(level, seededRng(seed))
+        deck.forEach((card, i) => {
+          const fits = deck.filter((other, j) => j !== i && other.value! + card.value! === whole)
+          expect(fits.map((other) => other.pair)).toEqual([card.pair])
+        })
+      }
+      const sums = buildDeck(9, seededRng(seed))
+      const worth = (text: string) => {
+        const [a, sign, b] = text.split(' ')
+        return sign === undefined ? Number(a) : sign === '+' ? Number(a) + Number(b) : Number(a) - Number(b)
+      }
+      const text = (card: (typeof sums)[number]) => (card.visual.kind === 'glyph' ? card.visual.text : '')
+      expect(new Set(sums.map((card) => worth(text(card)))).size).toBe(6)
+      for (const card of sums) expect(card.pair).toBe(`sum-${worth(text(card))}`)
+      const clocks = buildDeck(11, seededRng(seed))
+      expect(new Set(clocks.map((card) => card.say)).size).toBe(6)
+      expect(clocks.filter((card) => card.visual.kind === 'clock')).toHaveLength(6)
+    }
+  })
+
+  it('says why two cards do not belong together, without the answer', () => {
+    const deck = buildDeck(9, seededRng(2))
+    const sum = deck.find((card) => card.sum)!
+    const other = deck.find((card) => card.sum === false && card.pair !== sum.pair)!
+    expect(missSay('sums', other, sum)).toBe(`${sum.say} is not ${other.say}.`)
+    const [a, b] = buildDeck(10, seededRng(2)).filter((card, _, all) => card.pair !== all[0].pair || card === all[0])
+    expect(missSay('make-twenty', a, b)).toBe(`${a.value} and ${b.value} make ${a.value! + b.value!}. Not twenty.`)
+  })
+
+  it('pairs numbers that make ten on level 7', () => {
     const deck = buildDeck(7, seededRng(1))
     const sums = new Map<string, number>()
     for (const card of deck) sums.set(card.pair, (sums.get(card.pair) ?? 0) + (card.value ?? NaN))

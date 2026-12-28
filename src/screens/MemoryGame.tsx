@@ -9,7 +9,7 @@ import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
 import { VisualView } from '../components/Visual'
 import { describe } from '../games/describe'
-import { MEMORY_SAY, buildDeck, gridFor, kindFor, type MemoryCard } from '../games/memory'
+import { MEMORY_SAY, buildDeck, gridFor, kindFor, missSay, type MemoryCard } from '../games/memory'
 import { yes } from '../games/phrases'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
@@ -26,6 +26,10 @@ const PROMPT = {
   letters: 'Match capital and small letters',
   amounts: 'Match the number and the dots',
   'make-ten': 'Find two numbers that make 10',
+  'number-words': 'Match the number and its word',
+  sums: 'Match the sum and its answer',
+  'make-twenty': 'Find two numbers that make 20',
+  clocks: 'Match the clock and its time',
 }
 
 /** With nothing tapped for this long, the hand comes back to show which card to turn. */
@@ -115,8 +119,8 @@ export function MemoryGame({ onFinish, onHome }: Props) {
         }, 1200)
       }
     } else {
-      const sum = first.value !== undefined && card.value !== undefined ? first.value + card.value : null
-      say(sum === null ? card.say : `${first.value} and ${card.value} make ${sum}. Not ten.`)
+      const told = missSay(kind, first, card)
+      say(told)
       setMisses(misses + 1)
       setBusy(true)
       later(
@@ -124,7 +128,7 @@ export function MemoryGame({ onFinish, onHome }: Props) {
           setOpen([])
           setBusy(false)
         },
-        sum === null ? 1300 : 2200,
+        told === card.say ? 1300 : 2200,
       )
     }
   }

@@ -582,6 +582,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       '6 pairs: match each capital letter to its small letter',
       '6 pairs: match each number to the same amount',
       '6 pairs: match two numbers that make 10',
+      '6 pairs: match each number to its word',
+      '6 pairs: match each sum to its answer, up to 10',
+      '6 pairs: match two numbers that make 20',
+      "6 pairs: match each clock to its time in numbers (o'clock and half past)",
     ],
   },
   paint: {
