@@ -628,7 +628,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 2,
     color: '#F08A24',
     shade: '#C96A0C',
-    skill: 'Spelling short words by their sounds: each letter goes in its own wagon, in order.',
+    skill:
+      'Spelling short words by their sounds: each letter goes in its own wagon, in order. Then sounds that take two letters, and the common words that are not written as they sound.',
     start: 1,
     levels: [
       'Three-letter words, with the letters to copy',
@@ -638,6 +639,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Four-letter words, with two letters that do not belong',
       'Five-letter words',
       'Five-letter words, with two letters that do not belong',
+      'A wagon for each sound, some with two letters: sh-i-p, m-oo-n',
+      'The same in longer words: t-r-ai-n, c-l-ou-d',
+      'Words that are not written as they sound, in a sentence: the, was, said. New ones are shown first',
+      'More of those, and longer: they, come, some, who',
     ],
   },
   shop: {

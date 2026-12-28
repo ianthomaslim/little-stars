@@ -4126,6 +4126,49 @@ p {
   animation: cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
+/* A word that is not a thing is in a sentence, under something from it. */
+.words-picture.with-sentence {
+  aspect-ratio: auto;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 17rem;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.words-sentence {
+  padding: 0.35rem 0.9rem 0.45rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 var(--edge);
+  font-family: var(--learn);
+  font-size: clamp(1.25rem, 5.4vmin, 1.9rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* The gap for it, always as wide, so that it does not give the length away. */
+.words-sentence b {
+  display: inline-block;
+  min-width: 3.4em;
+  border-bottom: 0.14em dashed color-mix(in srgb, var(--game) 70%, #fff);
+  text-align: center;
+  line-height: 1.15;
+  color: var(--game-shade);
+}
+
+.words-sentence b:empty::before {
+  content: '\200b';
+}
+
+.words-sentence b.in {
+  border-bottom-style: solid;
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
 /* The rails. The train rolls in from the left and drives off to the right. */
 .words-track {
   width: 100%;
@@ -4212,6 +4255,13 @@ p {
   line-height: 1;
 }
 
+/* The two letters of one sound share a wagon. */
+.wagon.two b,
+.wagon.two i {
+  font-size: 50cqh;
+  letter-spacing: -0.02em;
+}
+
 .wagon b {
   animation: drop-in 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
@@ -4260,6 +4310,10 @@ p {
   font-size: calc(var(--t) * 0.62);
   font-weight: 700;
   line-height: 1;
+}
+
+.letter-tile.two {
+  font-size: calc(var(--t) * 0.5);
 }
 
 .letter-tile:active {
