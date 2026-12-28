@@ -476,9 +476,10 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#FF8E3C',
     shade: '#DE6C1B',
-    skill: 'Pencil control and letter formation: lines and shapes first, then numbers, letters and their own name.',
+    skill:
+      'Pencil control and letter formation: lines and shapes first, then numbers, letters, short words and their own name.',
     start: 1,
-    levels: ['Choose lines, numbers, capital letters, small letters, Chinese characters or their name'],
+    levels: ['Choose lines, numbers, capital letters, small letters, short words, Chinese characters or their name'],
   },
   pop: {
     id: 'pop',

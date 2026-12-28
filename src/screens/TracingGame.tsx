@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
 import { BY_HANZI } from '../data/chinese'
+import { emojiUrl } from '../data/emoji'
 import { said, saidTwice } from '../games/chinese'
 import { yes } from '../games/phrases'
 import { playLine, stopClips } from '../lib/clips'
@@ -39,13 +40,14 @@ import {
   nameGlyphs,
   type Glyph,
 } from '../tracing/glyphs'
+import { pickWords, placeIn, wordKey, type TraceWord } from '../tracing/words'
 
 type Props = {
   onFinish: (result: RoundResult) => void
   onHome: () => void
 }
 
-type SetId = 'lines' | 'numbers' | 'upper' | 'lower' | 'hanzi' | 'name'
+type SetId = 'lines' | 'numbers' | 'upper' | 'lower' | 'words' | 'hanzi' | 'name'
 
 /** How many shapes or letters make one sitting. */
 const SET_SIZE = 5
@@ -74,7 +76,7 @@ const SEQUENCES: Record<TracingSequence, string[]> = {
 }
 
 /** Chooses what to trace, carrying on through numbers and letters from where she stopped. */
-function pickSet(set: SetId): string[] {
+function pickSet(set: Exclude<SetId, 'words'>): string[] {
   const state = getState()
   if (set === 'name') return nameGlyphs(playerName(state))
   if (set === 'lines') {
@@ -97,6 +99,8 @@ function pickSet(set: SetId): string[] {
 export function TracingGame({ onFinish, onHome }: Props) {
   const name = useStore(playerName)
   const [ids, setIds] = useState<string[] | null>(null)
+  /** The words being written, when it is words; `ids` is then all their letters in a row. */
+  const [words, setWords] = useState<TraceWord[] | null>(null)
   const [index, setIndex] = useState(0)
   /** Goes up each time "show me" is tapped, to bring the guiding hand back. */
   const [shows, setShows] = useState(0)
@@ -112,6 +116,7 @@ export function TracingGame({ onFinish, onHome }: Props) {
       { id: 'numbers', label: 'Numbers', say: 'Numbers', sample: '123' },
       { id: 'upper', label: 'Capitals', say: 'Capital letters', sample: 'ABC' },
       { id: 'lower', label: 'Small letters', say: 'Small letters', sample: 'abc' },
+      { id: 'words', label: 'Words', say: 'Words', sample: 'cat' },
       { id: 'hanzi', label: 'Chinese', say: 'Chinese', sample: '人大口' },
     ]
     if (hasName) options.push({ id: 'name', label: 'My name', say: 'Your name', sample: name.trim() })
@@ -119,7 +124,11 @@ export function TracingGame({ onFinish, onHome }: Props) {
       unlockAudio()
       sfx.tap()
       void speak(say)
-      setIds(pickSet(set))
+      if (set === 'words') {
+        const chosen = pickWords(Math.random, getState().tracing.traced)
+        setWords(chosen)
+        setIds(chosen.flatMap(({ word }) => [...word]))
+      } else setIds(pickSet(set))
     }
     return (
       <div className="screen tracing">
@@ -146,8 +155,13 @@ export function TracingGame({ onFinish, onHome }: Props) {
 
   const glyph = GLYPHS[ids[index]]
   const marks = ids.map((_, i) => (i < index ? true : null))
+  const at = words && placeIn(words, index)
+  const now = words && at ? { ...words[at.which], letter: at.letter } : null
+  const opening = now && `Let's write this word: ${now.word}.`
+  const lastLetter = now !== null && now.letter === now.word.length - 1
   const finishGlyph = () => {
     recordTraced(glyph.id)
+    if (now && lastLetter) recordTraced(wordKey(now.word))
     if (index + 1 < ids.length) setIndex(index + 1)
     else onFinish({ asked: ids.length, firstTry: ids.length, stars: ids.length, outcome: 'same' })
   }
@@ -161,18 +175,44 @@ export function TracingGame({ onFinish, onHome }: Props) {
     <div className="screen tracing">
       <TopBar
         onHome={onHome}
-        prompt={`Trace ${displayName(glyph)}`}
+        prompt={now ? `Write the word ${now.word}` : `Trace ${displayName(glyph)}`}
         onReplay={() => {
           unlockAudio()
-          void sayGlyph(glyph, true)
+          void sayGlyph(glyph, !opening, opening)
         }}
         onShowMe={showMe}
         marks={marks}
         current={index}
       />
-      <main className="trace-stage">
-        <TraceBoard key={`${index}-${glyph.id}`} glyph={glyph} first={index === 0} shows={shows} onDone={finishGlyph} />
+      <main className={`trace-stage ${now ? 'with-word' : ''}`}>
+        {now && <WordStrip key={now.word} {...now} />}
+        <TraceBoard
+          key={`${index}-${glyph.id}`}
+          glyph={glyph}
+          first={index === 0}
+          opening={now?.letter === 0 ? opening : null}
+          praise={now && lastLetter ? `You wrote the word ${now.word}!` : null}
+          shows={shows}
+          onDone={finishGlyph}
+        />
       </main>
+    </div>
+  )
+}
+
+/** The word being written: the letters she has done, the one she is on, and those to come. */
+function WordStrip({ word, picture, number, letter }: TraceWord & { letter: number }) {
+  return (
+    <div className="trace-word" role="img" aria-label={`The word ${word}`}>
+      {picture && <img src={emojiUrl(picture)} alt="" />}
+      {number !== undefined && <span className="trace-word-number">{number}</span>}
+      <span className="trace-word-letters">
+        {[...word].map((ch, i) => (
+          <span key={i} className={i < letter ? 'done' : i === letter ? 'now' : ''}>
+            {ch}
+          </span>
+        ))}
+      </span>
     </div>
   )
 }
@@ -190,16 +230,18 @@ function sayHow(): void {
   hush()
   void speak(HOW)
 }
-async function sayGlyph(glyph: Glyph, how: boolean): Promise<void> {
+async function sayGlyph(glyph: Glyph, how: boolean, opening: string | null = null): Promise<void> {
   const mine = hush()
+  if (opening) return speak(how ? `${opening} ${HOW}` : `${opening} Trace ${glyph.name}.`)
   if (glyph.set !== 'hanzi') return speak(how ? `Trace ${glyph.name}. ${HOW}` : `Trace ${glyph.name}.`)
   const word = said(BY_HANZI[glyph.id])
   await playLine(how ? word : saidTwice(word))
   if (how && mine === turn) await speak(HOW)
 }
 /** Praise, or for a character its word once more, now that it is written. */
-function sayDone(glyph: Glyph): Promise<void> {
+function sayDone(glyph: Glyph, praise: string | null): Promise<void> {
   hush()
+  if (praise) return speak(praise)
   return glyph.set === 'hanzi' ? playLine([250, ...said(BY_HANZI[glyph.id])]) : speak(yes(Math.random))
 }
 
@@ -214,11 +256,15 @@ type BoardProps = {
   glyph: Glyph
   /** The first one of a sitting gets the full spoken instructions. */
   first: boolean
+  /** Said before the first letter of a word. */
+  opening: string | null
+  /** Said when the last letter of a word is done. */
+  praise: string | null
   shows: number
   onDone: () => void
 }
 
-function TraceBoard({ glyph, first, shows, onDone }: BoardProps) {
+function TraceBoard({ glyph, first, opening, praise, shows, onDone }: BoardProps) {
   const [stroke, setStroke] = useState(0)
   const [reached, setReached] = useState(-1)
   const [complete, setComplete] = useState(false)
@@ -241,7 +287,7 @@ function TraceBoard({ glyph, first, shows, onDone }: BoardProps) {
   }
 
   useMount(() => {
-    void sayGlyph(glyph, first)
+    void sayGlyph(glyph, first, opening)
     remindLater()
     return () => {
       if (away.current) clearTimeout(away.current)
@@ -295,7 +341,7 @@ function TraceBoard({ glyph, first, shows, onDone }: BoardProps) {
     setComplete(true)
     sfx.correct()
     buzz()
-    const spoken = sayDone(glyph)
+    const spoken = sayDone(glyph, praise)
     const paused = new Promise<void>((resolve) => later(resolve, 1100))
     void Promise.all([spoken, paused]).then(() => {
       if (alive()) onDone()

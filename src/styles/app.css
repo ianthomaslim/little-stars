@@ -1735,19 +1735,19 @@ p {
   grid-auto-rows: minmax(0, 1fr);
 }
 
-.trace-picker.count-5 .trace-option:last-child {
+.trace-picker.count-7 .trace-option:last-child {
   grid-column: 1 / -1;
 }
 
 @media (orientation: landscape) {
   .trace-picker {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .trace-option {
+  .trace-picker.count-7 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .trace-picker.count-7 .trace-option:last-child {
     grid-column: span 2;
-  }
-  .trace-picker.count-5 .trace-option:last-child {
-    grid-column: span 4;
   }
 }
 
@@ -1832,6 +1832,91 @@ p {
   /* The finger draws here: it must never scroll or zoom the page. */
   touch-action: none;
   cursor: crosshair;
+}
+
+/* The word being written stands over the board, or beside it on a wide screen. */
+.trace-stage.with-word {
+  --strip: clamp(4rem, 100cqh - 100cqw - 1rem, 6.5rem);
+  align-content: center;
+  gap: 0.5rem;
+}
+
+.with-word .trace-cell {
+  width: min(100cqw, 100cqh - var(--strip) - 0.95rem);
+  height: min(100cqw, 100cqh - var(--strip) - 0.95rem);
+}
+
+.trace-word {
+  height: var(--strip);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 0 1.2rem;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+
+.trace-word img {
+  width: calc(var(--strip) * 0.66);
+  height: calc(var(--strip) * 0.66);
+}
+
+.trace-word-number,
+.trace-word-letters {
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: calc(var(--strip) * 0.56);
+  line-height: 1.3;
+}
+
+.trace-word-number {
+  color: var(--ink);
+}
+
+.trace-word-letters {
+  display: flex;
+  gap: 0.04em;
+  color: #cfc4ae;
+}
+
+.trace-word-letters span {
+  padding: 0 0.06em;
+  border-radius: 0.2em;
+}
+
+.trace-word-letters .done {
+  color: var(--go);
+}
+
+.trace-word-letters .now {
+  color: var(--game-shade);
+  background: color-mix(in srgb, var(--game) 22%, #fff);
+}
+
+@media (orientation: landscape) {
+  .trace-stage.with-word {
+    --strip: clamp(6.5rem, 20cqw, 11rem);
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .with-word .trace-cell {
+    width: min(100cqw - var(--strip) - 1rem, 100cqh - 0.45rem);
+    height: min(100cqw - var(--strip) - 1rem, 100cqh - 0.45rem);
+  }
+  .trace-word {
+    width: var(--strip);
+    height: auto;
+    flex-direction: column;
+    padding: 0.9rem 0.6rem;
+  }
+  .trace-word-number,
+  .trace-word-letters {
+    font-size: calc(var(--strip) * 0.38);
+  }
 }
 
 .trace-rules line {
