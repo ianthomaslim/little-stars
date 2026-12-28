@@ -67,6 +67,26 @@ describe('dot to dot', () => {
     }
   })
 
+  it('goes on to fives, twos to 30, back from 20 and on from 21', () => {
+    const wanted: [number, string[], number, number][] = [
+      [8, ['5', '10', '15'], 5, 50],
+      [9, ['2', '4', '6'], 2, 30],
+      [10, ['20', '19', '18'], 1, 20],
+      [11, ['21', '22', '23'], 21, 40],
+    ]
+    for (const [level, first, low, high] of wanted)
+      for (let seed = 1; seed <= 30; seed++)
+        for (const puzzle of makeDotRound(level, seededRng(seed))) {
+          const numbers = puzzle.labels.map(Number)
+          expect(puzzle.labels.slice(0, 3)).toEqual(first)
+          const step = numbers[1] - numbers[0]
+          numbers.forEach((n, i) => expect(n).toBe(numbers[0] + i * step))
+          expect(Math.min(...numbers)).toBeGreaterThanOrEqual(low)
+          expect(Math.max(...numbers)).toBeLessThanOrEqual(high)
+          expect(puzzle.say).toContain(`Start at ${first[0]}`)
+        }
+  })
+
   it('forgives a slip, and one more in a long picture', () => {
     expect(slipsAllowed(5)).toBe(1)
     expect(slipsAllowed(15)).toBe(1)

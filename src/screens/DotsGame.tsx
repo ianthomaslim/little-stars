@@ -23,7 +23,8 @@ type Props = {
 
 type Point = [number, number]
 
-const GUIDE = 'dots'
+/** A new kind of counting is shown for this many dots; the rest of the picture is hers. */
+const SHOWN = 3
 /** The picture's box, with room round it for the dots on its edge. */
 const EDGE = 8
 const SIZE = 100 + EDGE * 2
@@ -162,7 +163,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
     s.marks = s.marks.map((m, i) => (i === s.index ? clean : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(puzzle.guide)
       s.firstTime = false
     }
     setBand(null)
@@ -183,6 +184,11 @@ export function DotsGame({ onFinish, onHome }: Props) {
     const label = puzzle.says[s.joined]
     s.joined++
     setJoined(s.joined)
+    if (s.firstTime && puzzle.guide !== 'dots' && s.joined >= SHOWN) {
+      markGuided(puzzle.guide)
+      s.firstTime = false
+      setGuiding(false)
+    }
     setGlow(s.firstTime)
     sfx.pop()
     buzz()
@@ -214,7 +220,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
+    now.current.firstTime = needsGuide(round[0].guide)
     start(0)
     return rest
   })

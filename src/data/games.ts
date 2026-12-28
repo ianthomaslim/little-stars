@@ -537,7 +537,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#D6457F',
     shade: '#AE2D63',
     skill: 'Number order and the alphabet, by joining dots to find a hidden picture.',
-    primary: 'Number order to 20; counting in twos and tens.',
+    primary: 'Number order to 40, and back from 20; counting in twos, fives and tens.',
     start: 1,
     levels: [
       'Join 1 to 5',
@@ -547,6 +547,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Join the letters in order: A, B, C...',
       'Count in twos: 2, 4, 6...',
       'Count in tens: 10, 20, 30...',
+      'Count in fives: 5, 10, 15...',
+      'Count in twos, on to 30',
+      'Count back from 20: 20, 19, 18...',
+      'Join from 21 on, to 40',
     ],
   },
   puzzle: {
