@@ -1,3 +1,4 @@
+import { BY_HANZI, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
@@ -60,6 +61,16 @@ export function itemLabel(key: string): string {
       return `Reading: ${value}`
     case 'word':
       return `Spelling: ${value}`
+    case 'zh': {
+      const word = WORDS.find((w) => w.hanzi === value)
+      return `Chinese word: ${word ? gloss(word) : value}`
+    }
+    case 'zi':
+      return `Chinese character: ${value in BY_HANZI ? gloss(BY_HANZI[value]) : value}`
+    case 'zhtwo':
+      return value === 'count' ? 'Chinese: how many (三只猫, three cats)' : 'Chinese: colours of things (红色的花)'
+    case 'zitwo':
+      return value === 'size' ? 'Reading 大 and 小 with a second character' : 'Reading a colour with a second character'
     case 'bond':
       return `Number bonds of ${value}`
     case 'add':

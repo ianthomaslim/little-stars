@@ -87,7 +87,9 @@ describe('recordings', () => {
       ]),
       ...(Object.keys(PHRASES) as PhraseId[]).map(phraseClip),
     ]
-    expect(clipNames().filter((name) => !names.includes(name))).toEqual([])
+    // The Chinese ones have a test of their own.
+    const english = clipNames().filter((name) => !name.startsWith('z-'))
+    expect(english.filter((name) => !names.includes(name))).toEqual([])
   })
 
   it('has every sound, name and phrase the games can play', () => {

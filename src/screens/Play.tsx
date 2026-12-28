@@ -7,11 +7,14 @@ import { goHome } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, getState, type RoundResult as Result, type RoundReward } from '../lib/store'
+import { BusGame } from './BusGame'
 import { ClockGame } from './ClockGame'
 import { DotsGame } from './DotsGame'
+import { DragonGame } from './DragonGame'
 import { FeedGame } from './FeedGame'
 import { FishGame } from './FishGame'
 import { HopGame } from './HopGame'
+import { LanternGame } from './LanternGame'
 import { MemoryGame } from './MemoryGame'
 import { PaintGame } from './PaintGame'
 import { PopGame } from './PopGame'
@@ -82,6 +85,12 @@ export function Play({ game, onBreak }: Props) {
         <FishGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'robot' ? (
         <RobotGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'bus' ? (
+        <BusGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'lanterns' ? (
+        <LanternGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'dragon' ? (
+        <DragonGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'dots' ? (
         <DotsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'puzzle' ? (

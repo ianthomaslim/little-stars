@@ -13,8 +13,11 @@ import { MAX_LEVEL, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/
 import { evenly, oneByOne } from '../lib/adapt'
 import { seededRng } from '../lib/random'
 import type { ItemStat } from '../lib/store'
+import { makeBusRound } from './bus'
+import { makeDragonRound } from './dragon'
 import { makeFishRound } from './fishing'
 import { makeRound } from './index'
+import { makeLanternRound } from './lanterns'
 import { makePopRound } from './pop'
 import { makeWordRound } from './words'
 
@@ -27,7 +30,7 @@ const SAMPLES = 60
 
 const found = new Map<string, readonly string[]>()
 
-/** The letters, numbers and words a level asks about. Empty for a level about an idea. */
+/** The letters, numbers, words and characters a level asks about. Empty for a level about an idea. */
 export function thingsAt(game: GameId, level: number): readonly string[] {
   const id = `${game}:${level}`
   const known = found.get(id)
@@ -45,6 +48,9 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   const rng = seededRng(seed)
   if (game === 'pop') return makePopRound(level, rng).map((target) => target.key)
   if (game === 'fishing') return makeFishRound(level, rng).map((target) => target.key)
+  if (game === 'bus') return makeBusRound(level, rng).map((task) => task.key)
+  if (game === 'lanterns') return makeLanternRound(level, rng).map((target) => target.key)
+  if (game === 'dragon') return makeDragonRound(level, rng).map((task) => task.key)
   if (game === 'words') return makeWordRound(level, rng).map((spelling) => spelling.key)
   if (!(QUIZ_GAME_IDS as readonly string[]).includes(game)) return []
   // The first question is a warm-up from the level below.

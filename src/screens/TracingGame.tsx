@@ -7,7 +7,10 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
+import { BY_HANZI } from '../data/chinese'
+import { said, saidTwice } from '../games/chinese'
 import { yes } from '../games/phrases'
+import { playLine, stopClips } from '../lib/clips'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { shakyFirst } from '../lib/adapt'
 import { sample } from '../lib/random'
@@ -27,6 +30,7 @@ import { advance, dist, headingAt, pathData, type Pt } from '../tracing/geometry
 import {
   CAPITAL_LINES,
   GLYPHS,
+  HANZI_IDS,
   LINE_IDS,
   LOWER_IDS,
   NUMBER_IDS,
@@ -41,7 +45,7 @@ type Props = {
   onHome: () => void
 }
 
-type SetId = 'lines' | 'numbers' | 'upper' | 'lower' | 'name'
+type SetId = 'lines' | 'numbers' | 'upper' | 'lower' | 'hanzi' | 'name'
 
 /** How many shapes or letters make one sitting. */
 const SET_SIZE = 5
@@ -57,12 +61,17 @@ const HOW = 'Put your finger on the green dot. Then follow the line.'
 /** The square of the drawing box that is shown: the 100 × 100 box with room for thick lines and tails. */
 const VIEW = { x: -3, y: -2, size: 106 }
 
-/** How the other games track the same numbers and letters: "n:7", "L:B", "l:b". */
-const TRACED_AS: Record<TracingSequence, string> = { numbers: 'n', upper: 'L', lower: 'l' }
+/** How the other games track the same numbers, letters and characters: "n:7", "L:B", "l:b", "zi:人". */
+const TRACED_AS: Record<TracingSequence, string> = { numbers: 'n', upper: 'L', lower: 'l', hanzi: 'zi' }
 /** The most letters or numbers in one sitting that are there because they are shaky. */
 const SHAKY_TRACED = 2
 
-const SEQUENCES: Record<TracingSequence, string[]> = { numbers: NUMBER_IDS, upper: UPPER_IDS, lower: LOWER_IDS }
+const SEQUENCES: Record<TracingSequence, string[]> = {
+  numbers: NUMBER_IDS,
+  upper: UPPER_IDS,
+  lower: LOWER_IDS,
+  hanzi: HANZI_IDS,
+}
 
 /** Chooses what to trace, carrying on through numbers and letters from where she stopped. */
 function pickSet(set: SetId): string[] {
@@ -103,6 +112,7 @@ export function TracingGame({ onFinish, onHome }: Props) {
       { id: 'numbers', label: 'Numbers', say: 'Numbers', sample: '123' },
       { id: 'upper', label: 'Capitals', say: 'Capital letters', sample: 'ABC' },
       { id: 'lower', label: 'Small letters', say: 'Small letters', sample: 'abc' },
+      { id: 'hanzi', label: 'Chinese', say: 'Chinese', sample: '人大口' },
     ]
     if (hasName) options.push({ id: 'name', label: 'My name', say: 'Your name', sample: name.trim() })
     const start = (set: SetId, say: string) => {
@@ -117,7 +127,7 @@ export function TracingGame({ onFinish, onHome }: Props) {
         <main className={`trace-picker count-${options.length}`}>
           {options.map((o) => (
             <button key={o.id} className="trace-option" onClick={() => start(o.id, o.say)}>
-              <span className={`trace-sample ${o.sample.length > 5 ? 'long' : ''}`}>
+              <span className={`trace-sample ${o.sample.length > 5 ? 'long' : ''} ${o.id === 'hanzi' ? 'kai' : ''}`}>
                 {o.id === 'lines' ? (
                   <svg viewBox="0 0 100 60" aria-hidden="true">
                     <path d="M8 46 L28 14 L48 46 L68 14 L92 46" />
@@ -143,7 +153,7 @@ export function TracingGame({ onFinish, onHome }: Props) {
   }
   const showMe = () => {
     unlockAudio()
-    void speak(HOW)
+    sayHow()
     setShows((n) => n + 1)
   }
 
@@ -152,7 +162,10 @@ export function TracingGame({ onFinish, onHome }: Props) {
       <TopBar
         onHome={onHome}
         prompt={`Trace ${displayName(glyph)}`}
-        onReplay={() => void speak(`Trace ${glyph.name}. ${HOW}`)}
+        onReplay={() => {
+          unlockAudio()
+          void sayGlyph(glyph, true)
+        }}
         onShowMe={showMe}
         marks={marks}
         current={index}
@@ -164,8 +177,35 @@ export function TracingGame({ onFinish, onHome }: Props) {
   )
 }
 
+/**
+ * What is said while tracing. A character is a recording and the rest is the
+ * device's voice, so each new thing said puts an end to what came before it.
+ */
+let turn = 0
+function hush(): number {
+  stopClips()
+  return ++turn
+}
+function sayHow(): void {
+  hush()
+  void speak(HOW)
+}
+async function sayGlyph(glyph: Glyph, how: boolean): Promise<void> {
+  const mine = hush()
+  if (glyph.set !== 'hanzi') return speak(how ? `Trace ${glyph.name}. ${HOW}` : `Trace ${glyph.name}.`)
+  const word = said(BY_HANZI[glyph.id])
+  await playLine(how ? word : saidTwice(word))
+  if (how && mine === turn) await speak(HOW)
+}
+/** Praise, or for a character its word once more, now that it is written. */
+function sayDone(glyph: Glyph): Promise<void> {
+  hush()
+  return glyph.set === 'hanzi' ? playLine([250, ...said(BY_HANZI[glyph.id])]) : speak(yes(Math.random))
+}
+
 /** On screen, show the letter itself as she will write it. */
 function displayName(glyph: Glyph): string {
+  if (glyph.set === 'hanzi') return glyph.name
   if (glyph.set === 'upper' || glyph.set === 'lower') return `the letter ${glyph.id}`
   return glyph.name
 }
@@ -196,16 +236,17 @@ function TraceBoard({ glyph, first, shows, onDone }: BoardProps) {
   const remindLater = () => {
     if (quiet.current) clearTimeout(quiet.current)
     quiet.current = setTimeout(() => {
-      if (alive() && !progress.current.complete) void speak(HOW)
+      if (alive() && !progress.current.complete) sayHow()
     }, REMIND_MS)
   }
 
   useMount(() => {
-    void speak(first ? `Trace ${glyph.name}. ${HOW}` : `Trace ${glyph.name}.`)
+    void sayGlyph(glyph, first)
     remindLater()
     return () => {
       if (away.current) clearTimeout(away.current)
       if (quiet.current) clearTimeout(quiet.current)
+      hush()
     }
   })
 
@@ -254,7 +295,7 @@ function TraceBoard({ glyph, first, shows, onDone }: BoardProps) {
     setComplete(true)
     sfx.correct()
     buzz()
-    const spoken = speak(yes(Math.random))
+    const spoken = sayDone(glyph)
     const paused = new Promise<void>((resolve) => later(resolve, 1100))
     void Promise.all([spoken, paused]).then(() => {
       if (alive()) onDone()

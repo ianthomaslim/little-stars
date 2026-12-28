@@ -61,6 +61,54 @@ export function GameIcon({ game }: { game: GameId }) {
           ))}
         </svg>
       )
+    case 'bus':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M8 12h68q8 0 11 7l6 17v18q0 4-4 4H8q-4 0-4-4V16q0-4 4-4z" fill="#fff" />
+          <path d="M4 42h89v5H4z" fill="#FFD166" />
+          {[10, 28].map((x) => (
+            <rect key={x} x={x} y={19} width={14} height={17} rx={3} fill="#BFE6FA" />
+          ))}
+          <path d="M48 17h26q5 0 7 5l5 14H48z" fill="#BFE6FA" />
+          <image href={emojiUrl('panda')} x={51} y={14} width={25} height={25} />
+          {[24, 74].map((x) => (
+            <g key={x}>
+              <circle cx={x} cy={58} r={9} fill="#2b2a4c" />
+              <circle cx={x} cy={58} r={3.8} fill="#D5DAE5" />
+            </g>
+          ))}
+        </svg>
+      )
+    case 'lanterns':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path
+            d="M14 20l1.4 3.4L19 25l-3.6 1.6L14 30l-1.4-3.4L9 25l3.6-1.6zM88 34l1.4 3.4L93 39l-3.6 1.6L88 44l-1.4-3.4L83 39l3.6-1.6zM80 8l1.2 2.8L84 12l-2.8 1.2L80 16l-1.2-2.8L76 12l2.8-1.2z"
+            fill="#FFF3B0"
+          />
+          <path d="M32 14q18-15 36 0l6 40q-24 8-48 0z" fill="#FFB347" />
+          <path d="M26 54q24 8 48 0l-2 7q-22 7-44 0z" fill="#C8502E" />
+          <ellipse cx={50} cy={61} rx={9} ry={5} fill="#FFF3B0" />
+          <text x={50} y={46} textAnchor="middle" className="game-icon-kai" fontSize={32}>
+            人
+          </text>
+        </svg>
+      )
+    case 'dragon':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M2 40q10-16 20-6t20-2q8-8 18 0l-4 18q-8-6-14 0-12 10-22 0-8-6-14 4z" fill="#E0382B" />
+          <path d="M8 32l5-9 5 7 6-7 4 8zM34 30l5-9 5 6 6-6 3 9z" fill="#FFD166" />
+          <path
+            d="M50 34c0-14 10-21 23-21 11 0 17 6 18 13 7 0 9 5 8 9-1 6-7 8-13 8 1 8-6 13-16 13-12 0-20-9-20-22z"
+            fill="#E0382B"
+          />
+          <path d="M74 44q12 4 23-6-1 12-11 15-9 1-12-9z" fill="#8E1B18" />
+          <circle cx={72} cy={28} r={6} fill="#fff" />
+          <circle cx={74} cy={28.6} r={3} fill="#2b2a4c" />
+          <path d="M66 15 60 4l10 6zM78 13 81 3l6 11z" fill="#FFD166" />
+        </svg>
+      )
     case 'letters':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

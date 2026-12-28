@@ -247,7 +247,7 @@ describe('games open one after another', () => {
     expect(homePageOf(PATH[HOME_PAGE_SIZE])).toBe(1)
     expect(homePageOf('paint')).toBe(0)
     // A game played before there were locks brings its page with it.
-    expect(pagesReached(normalise({ v: 2, games: { sums: { level: 2, rounds: 1 } } }))).toBe(homePageOf('sums') + 1)
+    expect(pagesReached(normalise({ v: 2, games: { bonds: { level: 2, rounds: 1 } } }))).toBe(homePageOf('bonds') + 1)
     expect(pagesReached({ ...defaultSave(), settings: { ...defaultSave().settings, allOpen: true } })).toBe(
       HOME_PAGES.length,
     )

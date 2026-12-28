@@ -4,6 +4,9 @@ import { Hand } from './Hand'
 import { Icon, Star } from './Icon'
 import { Mascot } from './Mascot'
 
+/** Words with Chinese in them are set in the Chinese font, which also has every tone mark. */
+const CHINESE = /[\u4e00-\u9fff]/
+
 type Props = {
   onHome: () => void
   /** The instruction shown in the bubble. Tapping it says it again. */
@@ -43,7 +46,11 @@ export function TopBar({ onHome, prompt, caption, onReplay, talking, onShowMe, m
       {prompt !== undefined && (
         <button className="prompt" onClick={onReplay} aria-label={`${prompt}. Tap to hear it again.`}>
           <Mascot className="prompt-mascot" />
-          <span className={caption ? 'prompt-text prompt-caption' : 'prompt-text'}>{caption || prompt}</span>
+          <span
+            className={`prompt-text ${caption ? 'prompt-caption' : ''} ${CHINESE.test(caption || prompt) ? 'kai' : ''}`}
+          >
+            {caption || prompt}
+          </span>
           <span className={`prompt-speaker ${talking ? 'talking' : ''}`}>
             <Icon name="speaker" />
           </span>

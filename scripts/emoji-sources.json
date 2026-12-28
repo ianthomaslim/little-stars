@@ -250,5 +250,16 @@
   "spoon": "Spoon",
   "insect": "Beetle",
   "coin": "Coin",
-  "pie": "Pie"
+  "pie": "Pie",
+  "rice": "Cooked rice",
+  "man": "Man/Default",
+  "woman": "Woman/Default",
+  "grandpa": "Old man/Default",
+  "grandma": "Old woman/Default",
+  "baby": "Baby/Default",
+  "mouth": "Mouth",
+  "hand": "Hand with fingers splayed/Default",
+  "raincloud": "Cloud with rain",
+  "lantern": "Red paper lantern",
+  "person": "Person standing/Default"
 }

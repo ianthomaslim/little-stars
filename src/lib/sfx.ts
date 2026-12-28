@@ -74,6 +74,22 @@ export const sfx = {
     ]),
   /** A gentle low "boop": a nudge to try again, never a buzzer. */
   wrong: () => play([{ freq: 240, to: 190, dur: 0.2, wave: 'sine', gain: 0.14 }]),
+  /** A friendly bus horn. */
+  honk: () =>
+    play([
+      { freq: 392, dur: 0.14, wave: 'triangle', gain: 0.14 },
+      { freq: 494, dur: 0.14, wave: 'triangle', gain: 0.1 },
+      { freq: 392, at: 0.2, dur: 0.26, wave: 'triangle', gain: 0.14 },
+      { freq: 494, at: 0.2, dur: 0.26, wave: 'triangle', gain: 0.1 },
+    ]),
+  /** The drum of the dragon dance: dong, dong, dong-dong-dong. */
+  drums: () =>
+    play(
+      [0, 0.36, 0.72, 0.9, 1.08].flatMap((at) => [
+        { freq: 170, to: 70, at, dur: 0.22, wave: 'sine' as const, gain: 0.3 },
+        { freq: 340, to: 150, at, dur: 0.07, wave: 'triangle' as const, gain: 0.08 },
+      ]),
+    ),
   star: () =>
     play([
       { freq: 1319, dur: 0.1, wave: 'sine', gain: 0.12 },

@@ -414,7 +414,7 @@ export const wordClip = (id: EmojiId): string =>
     .replace(/ .*/, '')
     .replace(/[^a-z]/g, '')}`
 
-/** What Twinkle says in the sound games. The words are here for captions and for tests; the voice is recorded. */
+/** What Twinkle says in the sound games, and before the Chinese ones. The words are here for captions and for tests; the voice is recorded. */
 export const PHRASES = {
   catch: 'Catch the fish that says',
   this: 'This one says',
@@ -428,6 +428,9 @@ export const PHRASES = {
   more: 'One more!',
   robot: 'What is the robot saying?',
   read: 'Tap the letters, and read the word.',
+  buschn: 'Who gets on the bus? The driver only speaks Chinese. Listen!',
+  lanterns: 'Listen to the Chinese word, and tap its lantern.',
+  dragon: 'Read the word, and find its picture. Then the dragon can dance!',
   listen: 'Listen again.',
   yes: 'Yes!',
   well: 'Well done!',

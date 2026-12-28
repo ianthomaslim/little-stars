@@ -295,13 +295,13 @@ export function RobotGame({ onFinish, onHome }: Props) {
           </Robot>
         </div>
         <div className="robot-side">
-          <div className={`robot-choices of-${current.choices.length} ${asleep && !solved ? 'asleep' : ''}`}>
+          <div className={`pick-grid of-${current.choices.length} ${asleep && !solved ? 'asleep' : ''}`}>
             {current.choices.map((id) => {
               const right = id === current.picture
               return (
                 <button
                   key={shaken?.id === id ? `${index}-${id}-${shaken.n}` : `${index}-${id}`}
-                  className={`robot-choice ${shaken?.id === id ? 'shake' : ''} ${pointing && right ? 'lit' : ''} ${
+                  className={`pick-card ${shaken?.id === id ? 'shake' : ''} ${pointing && right ? 'lit' : ''} ${
                     solved ? (right ? 'right' : 'away') : tried.includes(id) ? 'tried' : ''
                   }`}
                   onClick={() => choose(id)}

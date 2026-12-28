@@ -1,12 +1,13 @@
 /**
  * Stroke paths for tracing: pre-writing lines and shapes, numbers, capital
- * letters and small letters. Each is drawn in a 100 × 100 box, in the order
+ * letters, small letters and the first Chinese characters. Each is drawn in a 100 × 100 box, in the order
  * and direction children are usually taught (top to bottom, left to right,
  * round letters anticlockwise).
  */
+import { BY_HANZI } from '../data/chinese'
 import { arc, curve, join, line, resample, type Pt } from './geometry'
 
-export type GlyphSet = 'lines' | 'numbers' | 'upper' | 'lower'
+export type GlyphSet = 'lines' | 'numbers' | 'upper' | 'lower' | 'hanzi'
 
 /** Which writing lines to draw behind the glyph. */
 export type Rules = 'none' | 'capital' | 'small'
@@ -138,6 +139,58 @@ const LOWER: Record<string, Pt[][]> = {
   z: [line([34, 42], [66, 42], [34, 74], [66, 74])],
 }
 
+/**
+ * Chinese characters, stroke by stroke in the order they are written:
+ * across before down, down to the left before down to the right, the middle
+ * before the sides, and the bottom of a box last.
+ */
+const HANZI: Record<string, Pt[][]> = {
+  一: [line([12, 50], [88, 50])],
+  二: [line([26, 30], [74, 30]), line([12, 76], [88, 76])],
+  三: [line([20, 20], [80, 20]), line([28, 49], [72, 49]), line([12, 80], [88, 80])],
+  十: [line([12, 44], [88, 44]), line([50, 12], [50, 88])],
+  人: [curve([51, 12], [48, 58], [12, 86]), curve([49, 40], [62, 74], [88, 86])],
+  大: [line([14, 38], [86, 38]), curve([51, 11], [50, 62], [14, 88]), curve([50, 42], [62, 76], [88, 88])],
+  小: [line([51, 12], [51, 84], [38, 76]), curve([29, 40], [25, 56], [12, 68]), curve([70, 40], [82, 52], [87, 66])],
+  口: [line([22, 26], [26, 80]), line([22, 26], [78, 26], [74, 80]), line([26, 78], [74, 78])],
+  日: [
+    line([28, 13], [28, 88]),
+    line([28, 13], [72, 13], [72, 88]),
+    line([28, 49], [72, 49]),
+    line([28, 84], [72, 84]),
+  ],
+  山: [line([50, 12], [50, 80]), line([18, 40], [18, 80], [82, 80]), line([82, 40], [82, 84])],
+  木: [
+    line([13, 35], [87, 35]),
+    line([50, 10], [50, 90]),
+    curve([49, 36], [38, 64], [12, 78]),
+    curve([51, 36], [62, 64], [88, 78]),
+  ],
+  上: [line([47, 13], [47, 82]), line([47, 44], [76, 44]), line([12, 83], [88, 83])],
+  下: [line([12, 19], [88, 19]), line([47, 19], [47, 89]), line([52, 40], [74, 57])],
+  月: [
+    join(line([31, 13], [31, 52]), curve([31, 52], [30, 76], [14, 89])),
+    line([31, 13], [74, 13], [74, 86], [60, 79]),
+    line([31, 37], [74, 37]),
+    line([31, 60], [74, 60]),
+  ],
+  水: [
+    line([50, 11], [50, 87], [37, 78]),
+    join(line([14, 36], [38, 36]), curve([38, 36], [32, 62], [11, 78])),
+    line([80, 24], [55, 47]),
+    curve([52, 44], [64, 68], [89, 80]),
+  ],
+  火: [
+    curve([22, 34], [30, 42], [30, 55]),
+    curve([79, 30], [74, 44], [64, 53]),
+    curve([50, 11], [52, 62], [15, 89]),
+    curve([51, 48], [62, 76], [87, 89]),
+  ],
+}
+
+/** "大 dà · big", on screen; what is heard is recorded. */
+const hanziName = (id: string) => `${id} ${BY_HANZI[id].pinyin} · ${BY_HANZI[id].means}`
+
 function build(id: string, set: GlyphSet, name: string, rules: Rules, strokes: Pt[][]): Glyph {
   return { id, set, name, rules, strokes: strokes.map((s) => resample(s, STEP)) }
 }
@@ -149,6 +202,7 @@ const all: Glyph[] = [
   ...Object.entries(LOWER).map(([id, strokes]) =>
     build(id, 'lower', `the small letter ${id.toUpperCase()}`, 'small', strokes),
   ),
+  ...Object.entries(HANZI).map(([id, strokes]) => build(id, 'hanzi', hanziName(id), 'none', strokes)),
 ]
 
 export const GLYPHS: Record<string, Glyph> = Object.fromEntries(all.map((g) => [g.id, g]))
@@ -158,6 +212,9 @@ export const LINE_IDS = Object.keys(LINES)
 export const NUMBER_IDS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
 export const UPPER_IDS = Object.keys(UPPER)
 export const LOWER_IDS = Object.keys(LOWER)
+
+/** From one stroke to four, so that each is made of strokes she has drawn before. */
+export const HANZI_IDS = Object.keys(HANZI)
 
 /**
  * The glyphs for writing a name: a capital first, then small letters.

@@ -2,10 +2,12 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
 import { ParentGate } from '../components/ParentGate'
+import { CHARACTER_SETS, WORD_SETS } from '../data/chinese'
 import { emojiName } from '../data/emoji'
 import { GAMES, GAME_IDS, MAX_LEVEL, PATH, STAGES, STAGE_NAMES } from '../data/games'
 import { SOUND_SETS, soundClip, wordClip } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
+import { said as wordLine, saidTwice } from '../games/chinese'
 import { deviceKind, inSafari, install, isInstalled, useCanInstall } from '../lib/install'
 import { needsPractice } from '../lib/practice'
 import { goHome } from '../lib/router'
@@ -327,6 +329,34 @@ export function Parents() {
         </section>
 
         <section className="panel">
+          <h2>Chinese words</h2>
+          <p className="hint">
+            The words of the Panda Bus, and the forty characters of Lantern Night and Dragon Dance. Tap one to hear it,
+            and say it together. The voice is a computer's: if you speak Mandarin, yours is the better one to copy.
+          </p>
+          {[...WORD_SETS, ...CHARACTER_SETS.map((set) => ({ ...set, title: `Characters: ${set.title}` }))].map(
+            (set) => (
+              <details key={set.title} className="zh-set">
+                <summary>{set.title}</summary>
+                <div className="sound-set">
+                  {set.words.map((word) => (
+                    <button
+                      key={word.id}
+                      disabled={!settings.voice}
+                      onClick={() => void tell(saidTwice(wordLine(word)))}
+                    >
+                      <b className="kai">{word.hanzi}</b>
+                      <span className="kai">{word.pinyin}</span>
+                      <small>{word.means}</small>
+                    </button>
+                  ))}
+                </div>
+              </details>
+            ),
+          )}
+        </section>
+
+        <section className="panel">
           <h2>Worth practising together</h2>
           {practice.length === 0 ? (
             <p className="hint">
@@ -467,7 +497,12 @@ export function Parents() {
             <a href="licenses/fredoka-OFL.txt" target="_blank" rel="noreferrer">
               Open Font License
             </a>
-            ). The letter sounds were made with Kokoro-82M, an open speech model (Apache 2.0).
+            ). The letter sounds and the Chinese words were made with Kokoro-82M, an open speech model (Apache 2.0).
+            Chinese font: LXGW WenKai (
+            <a href="licenses/lxgw-wenkai-OFL.txt" target="_blank" rel="noreferrer">
+              Open Font License
+            </a>
+            ).
           </p>
         </footer>
       </main>

@@ -66,6 +66,7 @@ export type Save = {
     numbers: number
     upper: number
     lower: number
+    hanzi: number
     /** How many times each shape or letter has been traced. */
     traced: Record<string, number>
   }
@@ -99,7 +100,7 @@ export function defaultSave(): Save {
     guides: {},
     stickers: [],
     stars: 0,
-    tracing: { numbers: 0, upper: 0, lower: 0, traced: {} },
+    tracing: { numbers: 0, upper: 0, lower: 0, hanzi: 0, traced: {} },
   }
 }
 
@@ -353,7 +354,7 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
   return { stars: result.stars, earned, sticker, levelBefore: before.level, levelAfter, opened }
 }
 
-export type TracingSequence = 'numbers' | 'upper' | 'lower'
+export type TracingSequence = 'numbers' | 'upper' | 'lower' | 'hanzi'
 
 export function recordTraced(glyph: string): void {
   setState((s) => ({

@@ -1,6 +1,6 @@
 # Little Stars
 
-Learning games for a child in kindergarten, and for the year after. Twenty-four games: eighteen for getting ready for primary school and six more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, jigsaw puzzles, memory cards and a paint box. Three of them teach the start of reading: the sounds in words, the sound of each letter, and putting sounds together. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, comparing, shapes, patterns and sorting, then letters and early writing. The later six go on to counting in twos, fives and tens, sums in the head, spelling, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
+Learning games for a child in kindergarten, and for the year after. Twenty-seven games: twenty-one for getting ready for primary school and six more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, jigsaw puzzles, memory cards and a paint box. Three of them teach the start of reading: the sounds in words, the sound of each letter, and putting sounds together. Three more teach first words and characters of Chinese (Mandarin). The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, comparing, shapes, patterns and sorting, then letters and early writing. The later six go on to counting in twos, fives and tens, sums in the head, spelling, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
 
 The games open one after another, and the home screen shows only a few at a time, so there is never much to choose from and always one clear thing to do next.
 
@@ -17,6 +17,11 @@ It is a web app that installs to the home screen of an Android phone or tablet (
   <img src="docs/ispy.png" width="150" alt="I Spy: four pictures behind bushes, a magnifying glass, and a basket of things already found" />
   <img src="docs/fishing.png" width="150" alt="Sound Fishing: Twinkle in a boat, and fish with letters on them swimming below" />
   <img src="docs/robot.png" width="150" alt="Robot Talk: a robot with c, a, t on its screen, and three pictures to choose from" />
+</p>
+<p>
+  <img src="docs/bus.png" width="150" alt="Panda Bus: a red bus driven by a panda, with animals waiting at the stop" />
+  <img src="docs/lanterns.png" width="150" alt="Lantern Night: paper lanterns with Chinese characters rising into a night sky" />
+  <img src="docs/dragon.png" width="150" alt="Dragon Dance: a Chinese character in a glowing pearl, and a dragon carried by animals" />
 </p>
 <p>
   <img src="docs/hop.png" width="150" alt="Frog Hop: a frog counting on in twos across a pond of lily pads" />
@@ -37,26 +42,29 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 
 For kindergarten, in the order they open:
 
-| Game             | What a child does                                                                                                                                               | Levels |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Bubble Pop       | Pop the bubbles that show what Twinkle asks for as they float up: a colour, a number, a number of dots, a letter, the number that comes next                    | 7      |
-| Feed Munch       | Count out exactly what a hungry creature asks for onto its plate, then hand it over: up to 10, two kinds at once, one more or one less, how many more           | 6      |
-| I Spy            | Find the picture that starts with a sound ("I spy something that starts with sss"), then two of them, then the one that ends with it                            | 6      |
-| Numbers          | Count to 10, then 20; find a number by name; what comes next; one more and one less; first, second, third in a line; ten and some more; counting in tens to 100 | 11     |
-| Dot to Dot       | Join the dots in order to find a hidden picture: 1 to 5, up to 1 to 20, then A B C, then counting in twos and in tens                                           | 7      |
-| Shapes & Colours | Find a colour, a shape, both at once ("the blue triangle"), then shapes by their number of sides                                                                | 6      |
-| Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                             | 7      |
-| Sound Fishing    | Catch the fish with the letter that makes the sound: a few letters at a time, then sounds written with two letters (sh, ee, ai)                                 | 7      |
-| More or Less     | Biggest and smallest, more and fewer, most and fewest, the same number, bigger and smaller numbers                                                              | 7      |
-| Puzzles          | Drag the pieces of a picture to their places: twenty jigsaws of 5 to 13 pieces, at first with each place tinted, at last with only the picture's shadow         | 4      |
-| Patterns         | Choose what comes next in a row, or what is missing from the middle                                                                                             | 6      |
-| Letters          | Match letters, find a letter by name, pair capitals with small letters, first letters of words                                                                  | 8      |
-| Robot Talk       | A robot says a word one sound at a time ("c, a, t"): pick the picture. First by ear, then with the letters, then reading the word alone                         | 7      |
-| Trace & Write    | Follow lines, numbers, letters and their own name with a finger                                                                                                 | 4 sets |
-| Odd One Out      | Find the one that does not belong: by kind, by colour or shape, by number                                                                                       | 6      |
-| Number Bonds     | See a number as two parts (5 is 2 and 3), find the missing part, make 10                                                                                        | 6      |
-| Add & Take Away  | Add and take away with pictures, then as number sentences (4 + 3 = ?), then adding past 10                                                                      | 8      |
-| Paint & Draw     | Paint freely, colour in twenty pictures, or paint by numbers: numbers 1 to 3, then 1 to 5, then little sums                                                     | 3      |
+| Game             | What a child does                                                                                                                                                  | Levels |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Bubble Pop       | Pop the bubbles that show what Twinkle asks for as they float up: a colour, a number, a number of dots, a letter, the number that comes next                       | 7      |
+| Feed Munch       | Count out exactly what a hungry creature asks for onto its plate, then hand it over: up to 10, two kinds at once, one more or one less, how many more              | 6      |
+| I Spy            | Find the picture that starts with a sound ("I spy something that starts with sss"), then two of them, then the one that ends with it                               | 6      |
+| Numbers          | Count to 10, then 20; find a number by name; what comes next; one more and one less; first, second, third in a line; ten and some more; counting in tens to 100    | 11     |
+| Panda Bus        | First words of Chinese by ear: a panda drives a bus and says who may get on. Animals, food, numbers, colours, family, then two words together (三只猫, three cats) | 8      |
+| Dot to Dot       | Join the dots in order to find a hidden picture: 1 to 5, up to 1 to 20, then A B C, then counting in twos and in tens                                              | 7      |
+| Shapes & Colours | Find a colour, a shape, both at once ("the blue triangle"), then shapes by their number of sides                                                                   | 6      |
+| Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                                | 7      |
+| Sound Fishing    | Catch the fish with the letter that makes the sound: a few letters at a time, then sounds written with two letters (sh, ee, ai)                                    | 7      |
+| More or Less     | Biggest and smallest, more and fewer, most and fewest, the same number, bigger and smaller numbers                                                                 | 7      |
+| Puzzles          | Drag the pieces of a picture to their places: twenty jigsaws of 5 to 13 pieces, at first with each place tinted, at last with only the picture's shadow            | 4      |
+| Lantern Night    | Hear a Chinese word and tap the paper lanterns that carry its character: forty characters, five at a time                                                          | 9      |
+| Patterns         | Choose what comes next in a row, or what is missing from the middle                                                                                                | 6      |
+| Letters          | Match letters, find a letter by name, pair capitals with small letters, first letters of words                                                                     | 8      |
+| Robot Talk       | A robot says a word one sound at a time ("c, a, t"): pick the picture. First by ear, then with the letters, then reading the word alone                            | 7      |
+| Trace & Write    | Follow lines, numbers, letters, sixteen Chinese characters and their own name with a finger                                                                        | 6 sets |
+| Dragon Dance     | Read a Chinese character without hearing it and choose its picture, then two together (大鱼, a big fish)                                                           | 10     |
+| Odd One Out      | Find the one that does not belong: by kind, by colour or shape, by number                                                                                          | 6      |
+| Number Bonds     | See a number as two parts (5 is 2 and 3), find the missing part, make 10                                                                                           | 6      |
+| Add & Take Away  | Add and take away with pictures, then as number sentences (4 + 3 = ?), then adding past 10                                                                         | 8      |
+| Paint & Draw     | Paint freely, colour in twenty pictures, or paint by numbers: numbers 1 to 3, then 1 to 5, then little sums                                                        | 3      |
 
 For the year after (Primary 1):
 
@@ -71,7 +79,7 @@ For the year after (Primary 1):
 
 Paint & Draw has three kinds of painting. **My picture** is a blank page with nine colours, a rainbow brush, three brush sizes, an eraser and sticker stamps (the stickers won in the other games). **Colouring pictures**: twenty line drawings (a superhero, a princess, a spider, a castle, a snowflake, a crown, a robot, a rainbow and more) to colour in freely with a finger; with the paint pot, a tap colours a whole part instead (the tool last used is kept for next time). **By numbers**: every part of a picture carries a number and every number has a colour; on the last level the parts carry little sums instead, so `2 + 1` is painted with the colour for 3. Undo takes back one step at a time, even a cleared page, and an unfinished picture is still there next time.
 
-Seven of the games are there to be played, and the practice is inside the play.
+Ten of the games are there to be played, and the practice is inside the play. The three Chinese ones are described [below](#first-chinese).
 
 - **Bubble Pop.** Bubbles float up and she pops the right ones; three right pops finish each thing asked, and five things make a round. A wrong bubble does not pop: it wobbles, says what it is ("That is 4"), and the bubbles go quiet for a moment.
 - **Feed Munch.** Munch, a round purple creature, asks for "5 apples" (or "2 pears and 3 buns", or "one more than 4"). She taps food onto a plate laid out as a ten frame, takes back what is too many, and taps the green button when it is ready. The game never stops her at the right number: knowing when to stop is the point. A plate that is not right is explained and can be put right; after two tries they count it out together.
@@ -94,14 +102,14 @@ A new player starts a little way in (counting to 10, not to 5). The easiest leve
 
 ## One game at a time
 
-A small child shown twenty-four tiles taps whichever is brightest and never comes back to the rest. So the home screen shows six big tiles to a page: five games, and Paint & Draw, which is on every page.
+A small child shown twenty-seven tiles taps whichever is brightest and never comes back to the rest. So the home screen shows six big tiles to a page: five games, and Paint & Draw, which is on every page.
 
 - **A game opens when a round of the one before it is won**: a round good enough for a sticker. The card at the end of that round shows the new game, and the home screen turns to its page.
 - **A locked tile is grey and wears a padlock.** Tapping it says which game to win first, and that game lights up (the home screen turns to its page if it is on another one).
 - **The next game to win has a gold ring** round it.
 - **A new page appears when its first game opens.** Until then there are no arrows and nothing to swipe to. With more than one page, turn with the arrows or by swiping.
 - **Paint & Draw is always open.** So is any game already played before the locks came in.
-- **Play and questions take turns** along the path, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Patterns, Letters, Robot Talk, Trace & Write, Odd One Out, Number Bonds, Add & Take Away, then the six for the year after.
+- **Play and questions take turns** along the path, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Panda Bus, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Lantern Night, Patterns, Letters, Robot Talk, Trace & Write, Dragon Dance, Odd One Out, Number Bonds, Add & Take Away, then the six for the year after.
 - **A grown-up can open everything** with one switch in the grown-ups' area, and switch it back.
 
 ## Always clear what to do
@@ -148,7 +156,7 @@ Singapore primary schools teach each idea in three steps: with real things, then
 | Spelling short words (English)                   | Word Train, all levels                                                                     |
 | Letter sounds and reading short words (English)  | I Spy, Sound Fishing and Robot Talk, all levels                                            |
 
-Not covered yet: real notes and coins (Star Shop uses pretend coins, so the dollars and cents of a country are still to learn), measuring length, picture graphs, story sums, half and quarter circles, 3D shapes, and times tables. In English: common words that are not written as they sound, such as "the" and "said", the second ways of writing a sound (`ay` in play, `igh` in night), and reading a sentence. No other language is taught.
+Not covered yet: real notes and coins (Star Shop uses pretend coins, so the dollars and cents of a country are still to learn), measuring length, picture graphs, story sums, half and quarter circles, 3D shapes, and times tables. In English: common words that are not written as they sound, such as "the" and "said", the second ways of writing a sound (`ay` in play, `igh` in night), and reading a sentence.
 
 This mapping was written from general knowledge of the Ministry of Education's primary mathematics syllabus and its pre-school numeracy framework. It has not been checked line by line against the official documents, so treat it as a guide and go by the school's own scheme of work.
 
@@ -165,11 +173,27 @@ The names of the letters are in Letters, Bubble Pop and Trace & Write. The grown
 
 The sounds are recordings, because a device's own voice says "ess" for `s`. How they were made, and how to replace any of them with your own voice, is in [`scripts/voice/`](scripts/voice/README.md).
 
+## First Chinese
+
+For a child who knows a few words of Mandarin, or none. All of it is in simplified characters, in the order it is learned best: hear a word, then see how it is written, then read it.
+
+1. **Hear it.** Panda Bus: the panda says "猫" (cat) or "三只猫" (three cats), and she taps who gets on. Forty-nine words in six sets.
+2. **See how it is written.** Lantern Night: lanterns rise into the night sky with a character on each. She hears a word and taps the two lanterns that carry it, and every one she catches lights stars. At the end the stars draw a picture.
+3. **Read it.** Dragon Dance: a character in a glowing pearl and nothing said. She chooses the picture it means, and for every right one another friend joins the dance under the dragon.
+4. **Write it.** Trace & Write has sixteen of the characters with few strokes, in the right stroke order: 一 二 三 十 人 口 大 小 and eight more.
+
+- **Nothing is asked before it is shown.** A new word or character is first shown big, with its picture, and said twice. A round brings three new ones at most, and each comes back later in the same round.
+- **The forty characters** are the numbers 1 to 10, then 人 口 手 大 小, 日 月 山 水 火, 上 下 木 云 雨, 牛 羊 马 鱼 鸟, 爸 妈 花 车 书 and 红 黄 蓝 绿 白. They are chosen because they are easy to draw as a picture and common in first readers, not from one school's list.
+- **For the grown-up**, the bubble at the top shows the characters, how to say them (pinyin) and the English. The grown-ups' area lists every word to listen to.
+- **What is missed comes back** more often, as in the other games.
+
+The voice is a recording made by a speech model, because few devices have a good Mandarin voice. It has not been checked by a teacher. If you or someone at home speaks Mandarin, listen through the list once: any word can be replaced by your own voice (see [`scripts/voice/`](scripts/voice/README.md)).
+
 ## How it is designed for a four-year-old
 
 - **Nothing needs reading.** Every question is spoken aloud by a friendly star called Twinkle.
 - **Nobody loses.** There are no crosses and no scores to fail. A wrong answer leads to help, and every round finishes.
-- **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. (Memory and painting by numbers keep their sticker back in the same way when the cards or parts are tried at random.) The play games have short rounds of their own: five things to pop, to feed, to find or to catch, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped.
+- **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. (Memory and painting by numbers keep their sticker back in the same way when the cards or parts are tried at random.) The play games have short rounds of their own: five things to pop, to feed, to find or to catch, six passengers for the bus, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped.
 - **Plenty to collect.** The sticker book has 200 stickers, one for each round won, never the same one twice.
 - **Pictures can be kept.** A finished painting is shown on the reward card, and a grown-up can save or share it from there. It goes nowhere unless they do.
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Letters, numbers and words have to be learned one by one, so a level that teaches them is not left behind until most of them have come up, and the rest come back a question at a time.
@@ -177,7 +201,7 @@ The sounds are recordings, because a device's own voice says "ess" for `s`. How 
 - **Big targets.** Everything is sized for small fingers on a phone or a tablet, upright or sideways.
 - **For grown-ups**, behind a times-table question: the child's name, voice and accent, sound effects, an optional "time for a break" timer, how to install the app on the device in hand, a switch to open every game, each game's level and progress, what is worth practising together, and a reset.
 
-Letter and number shapes use Andika, a typeface designed for early readers, so `a` and `g` look the way children are taught to write them.
+Letter and number shapes use Andika, a typeface designed for early readers, so `a` and `g` look the way children are taught to write them. Chinese characters are in LXGW WenKai, which has the shapes of brush and pencil writing, as in a first reader.
 
 ## Put it on a phone or tablet
 
@@ -247,19 +271,19 @@ src/
 scripts/        fetch the pictures, draw the app icon, and about the recorded voice
 ```
 
-The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order the games open in is the order of `GAME_IDS` there, and `HOME_PAGE_SIZE` is how many share a page of the home screen. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a word to the sound games, add it to `src/data/sounds.ts` and record it (see `scripts/voice/`). To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
+The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order the games open in is the order of `GAME_IDS` there, and `HOME_PAGE_SIZE` is how many share a page of the home screen. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a word to the sound games, add it to `src/data/sounds.ts` and record it (see `scripts/voice/`). To add a Chinese word, add it to `src/data/chinese.ts`, record it, and make the font again with `scripts/chinese-font.mjs`: the font in the app holds only the characters it shows. To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
 
 ## Good to know
 
-- **The voice is the device's own**, except in the sound games (see above). Questions are read by the text-to-speech voice built into the phone or tablet, so how it sounds depends on the device. The app picks the most natural voice it can tell apart by name, leaves its pitch alone, and otherwise uses the voice set up in the device's own settings. Choose the accent, and on devices that name their voices the voice itself, in the grown-ups' area. If it sounds like a machine, install a better voice on the device: on an iPad or iPhone, an Enhanced or Premium English voice under Settings › Accessibility (Voices, in the spoken content settings); on Android, Google's English voice under Settings › Text-to-speech. If a device has no voice, listening questions show the answer to match instead.
+- **The voice is the device's own**, except in the sound games and the Chinese games (see above). Questions are read by the text-to-speech voice built into the phone or tablet, so how it sounds depends on the device. The app picks the most natural voice it can tell apart by name, leaves its pitch alone, and otherwise uses the voice set up in the device's own settings. Choose the accent, and on devices that name their voices the voice itself, in the grown-ups' area. If it sounds like a machine, install a better voice on the device: on an iPad or iPhone, an Enhanced or Premium English voice under Settings › Accessibility (Voices, in the spoken content settings); on Android, Google's English voice under Settings › Text-to-speech. If a device has no voice, listening questions show the answer to match instead.
 - **The sounds are British**, and were made by a speech model, not recorded by a teacher. Listen through the list in the grown-ups' area once; if one does not sound right to you, it can be replaced by your own voice.
-- **English only** for now, with British spellings and words by default.
+- **The app speaks English**, with British spellings and words by default. Chinese is taught in games of its own; there are no menus in Chinese.
 - **Progress stays on the device.** It is not backed up or shared between devices, and clearing the browser's data for the site clears it. The same goes for a painting in progress.
 
 ## Credits
 
-- Letter sounds, and the words and phrases of the sound games: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0.
+- Letter sounds, and the words and phrases of the sound games: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0. The Mandarin words: made with [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), Apache 2.0.
 - Pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT licence.
-- Fonts: [Andika](https://software.sil.org/andika/) by SIL International and [Fredoka](https://fonts.google.com/specimen/Fredoka) by the Fredoka Project Authors, both under the SIL Open Font License 1.1.
+- Fonts: [Andika](https://software.sil.org/andika/) by SIL International, [Fredoka](https://fonts.google.com/specimen/Fredoka) by the Fredoka Project Authors and [LXGW WenKai](https://github.com/lxgw/LxgwWenkaiGB) by LXGW (cut down to the characters used here), all under the SIL Open Font License 1.1.
 
 The licence texts of the pictures and fonts are in [`public/licenses/`](public/licenses) and ship with the app.
