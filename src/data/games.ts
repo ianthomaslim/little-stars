@@ -272,6 +272,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Letters that look or sound alike (b and d, e and i)',
       'Sounds made by two letters: ai, oa, ie, ee, or, oo, ng',
       'All of those, with ch, sh, th, ou, oi, er and ar',
+      'Capital letters by their sound: S, A, T, I, P, N, C, K, E, H, R, M, D',
+      'All the capital letters, with ones that look alike (M and N, E and F)',
+      'Other ways to write a sound: ay, ea, igh, ow, ck, oy, ir',
+      'Magic e: the a-e of cake, the i-e of kite, the o-e of bone',
+      'Two fish for one sound: ai and ay, ee and ea, ie and igh',
     ],
   },
   robot: {

@@ -24,7 +24,8 @@ const taught = (rows: [letters: string, picture: EmojiId, sound?: string][]): Le
 /**
  * In the order they are learned: not A B C, but the ones that make the most
  * words first, with letters that look or sound alike (b and d, e and i) well
- * apart. The last two sets are sounds made by two letters.
+ * apart. Then come sounds made by two letters, other ways to write those
+ * sounds, and the magic e: the a and the e of cake (a_e) work together.
  */
 export const SOUND_SETS: LetterSound[][] = [
   taught([
@@ -79,11 +80,42 @@ export const SOUND_SETS: LetterSound[][] = [
     ['er', 'mermaid'],
     ['ar', 'star'],
   ]),
+  taught([
+    ['ay', 'crayon', 'ai'],
+    ['ea', 'leaf', 'ee'],
+    ['igh', 'bulb', 'ie'],
+    ['ow', 'cow', 'ou'],
+    ['ck', 'duck', 'k'],
+    ['oy', 'boy', 'oi'],
+    ['ir', 'bird', 'er'],
+  ]),
+  taught([
+    ['a_e', 'cake', 'ai'],
+    ['i_e', 'kite', 'ie'],
+    ['o_e', 'bone', 'oa'],
+  ]),
 ]
 
 export const LETTER_SOUNDS: LetterSound[] = SOUND_SETS.flat()
 
 export const BY_LETTERS: Record<string, LetterSound> = Object.fromEntries(LETTER_SOUNDS.map((l) => [l.letters, l]))
+
+/** The capital letters, each with the sound and the picture of its small letter. Q goes with u, and is left out. */
+export const CAPITALS: LetterSound[][] = SOUND_SETS.slice(0, 4).map((set) =>
+  set.filter(({ letters }) => letters.length === 1).map((one) => ({ ...one, letters: one.letters.toUpperCase() })),
+)
+
+/** Sounds that can be written in more than one way, which she has met by then. */
+export const TWO_WAYS: string[][] = [
+  ['ai', 'ay', 'a_e'],
+  ['ee', 'ea'],
+  ['ie', 'igh', 'i_e'],
+  ['oa', 'o_e'],
+  ['ou', 'ow'],
+  ['oi', 'oy'],
+  ['er', 'ir'],
+  ['c', 'k', 'ck'],
+]
 
 /** Sounds that are easily mistaken for each other: never offered together at first, always later on. */
 export const SOUNDS_ALIKE: Record<string, string[]> = {
@@ -562,6 +594,7 @@ export const PHRASES = {
   this: 'This one says',
   find: 'Now find',
   new: 'Here is a new sound.',
+  twoways: 'Two different fish can make the same sound. Find them both!',
   spy: 'I spy something that starts with',
   spytwo: 'I spy two things that start with',
   spyend: 'I spy something that ends with',

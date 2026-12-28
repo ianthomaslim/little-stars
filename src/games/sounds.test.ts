@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMOJI_IDS, emojiName, type EmojiId } from '../data/emoji'
 import { GAMES } from '../data/games'
+import { UPPER_LOOKALIKES } from '../data/letters'
 import {
   BY_LETTERS,
   GAPS,
@@ -18,6 +19,7 @@ import {
   SOUND_SETS,
   SPY_PICTURES,
   TWO_STARTS,
+  TWO_WAYS,
   WORD_PARTS,
   firstSound,
   lastSound,
@@ -38,7 +40,18 @@ import {
 import { NEW_WEIGHT } from '../lib/adapt'
 import { clipNames, hasClip, type Line } from '../lib/clips'
 import { seededRng } from '../lib/random'
-import { CATCHES_EACH, FISH_TARGETS, fishLevel, makeFishRound, meetLine, nextFish, wrongLine } from './fishing'
+import {
+  CATCHES_EACH,
+  FISH_TARGETS,
+  WAYS_LEVEL,
+  fishLevel,
+  isCapital,
+  makeFishRound,
+  meetLine,
+  nextFish,
+  onFish,
+  wrongLine,
+} from './fishing'
 import {
   SPY_TASKS,
   aboutSpot,
@@ -170,7 +183,7 @@ describe('the sounds of the letters', () => {
   })
 
   it('only asks her to read spellings that Sound Fishing teaches, a doubled letter or a magic e', () => {
-    const others = ['ck', 'll', 'gg', 'ss', 'a_e', 'i_e', 'o_e']
+    const others = ['ll', 'gg', 'ss']
     for (const words of [SHORT_WORDS, PAIR_WORDS, LONG_WORDS, LONGER_WORDS, MAGIC_WORDS]) {
       for (const part of Object.values(words).flat()) {
         expect(BY_LETTERS[part.letters] !== undefined || others.includes(part.letters), part.letters).toBe(true)
@@ -201,16 +214,54 @@ describe('sound fishing', () => {
       const round = makeFishRound(level, seededRng(seed))
       expect(round).toHaveLength(FISH_TARGETS)
       for (const target of round) {
-        expect(asked.map((s) => s.letters)).toContain(target.letters)
+        if (level === WAYS_LEVEL) expect(TWO_WAYS.some((ways) => ways.includes(target.letters))).toBe(true)
+        else expect(asked.map((s) => s.letters)).toContain(target.letters)
         expect(target.others.length).toBeGreaterThanOrEqual(3)
         expect(new Set(target.others).size).toBe(target.others.length)
         for (const other of target.others) {
           // c and k make the same sound: one is never a wrong answer for the other.
-          expect(BY_LETTERS[other].sound).not.toBe(BY_LETTERS[target.letters].sound)
-          if (!close) expect(soundAlike(BY_LETTERS[other].sound, BY_LETTERS[target.letters].sound)).toBe(false)
+          expect(onFish(other).sound).not.toBe(onFish(target.letters).sound)
+          if (!close) expect(soundAlike(onFish(other).sound, onFish(target.letters).sound), other).toBe(false)
+          expect(isCapital(other)).toBe(level === 8 || level === 9)
         }
       }
     }
+  })
+
+  it('keeps the levels she has played as they were', () => {
+    const asked = [1, 2, 3, 4, 5, 6, 7].map((level) => fishLevel(level).asked.length)
+    expect(asked).toEqual([6, 13, 19, 26, 26, 7, 14])
+  })
+
+  it('asks for all the capitals, and puts beside them others that look alike', () => {
+    const letters = fishLevel(9).asked.map((s) => s.letters)
+    expect([...letters].sort().join('')).toBe('ABCDEFGHIJKLMNOPRSTUVWXYZ')
+    const near = SEEDS.flatMap((seed) => makeFishRound(9, seededRng(seed))).filter(({ letters, others }) =>
+      others.some((o) => UPPER_LOOKALIKES[letters]?.includes(o)),
+    )
+    expect(near.length).toBeGreaterThan(SEEDS.length * FISH_TARGETS * 0.8)
+    // With nothing to hear, a capital is asked for by its small letter.
+    for (const target of makeFishRound(8, seededRng(3), false))
+      expect(target.text).toBe(`Catch the capital letter for ${target.letters.toLowerCase()}`)
+    expect(clipsIn(meetLine('S'))).toEqual(['p-this', 's-s', 's-s', 'w-sun'])
+  })
+
+  it('asks at last for two spellings of one sound, and sends both', () => {
+    for (const ways of TWO_WAYS) expect(new Set(ways.map((one) => onFish(one).sound)).size, ways.join()).toBe(1)
+    const seen = new Set<string>()
+    for (const seed of SEEDS)
+      for (const target of makeFishRound(WAYS_LEVEL, seededRng(seed))) {
+        expect(new Set(target.rights).size).toBe(CATCHES_EACH)
+        for (const letters of target.rights) {
+          expect(onFish(letters).sound).toBe(onFish(target.letters).sound)
+          seen.add(letters)
+        }
+        // Once one is caught, only the other one comes.
+        const rng = seededRng(seed)
+        const [one, two] = target.rights
+        for (let i = 0; i < 20; i++) expect([two, ...target.others]).toContain(nextFish(target, 0, rng, [one]))
+      }
+    expect(seen.size).toBe(TWO_WAYS.flat().length)
   })
 
   it('shows a sound she has not met before asking for it, once', () => {
@@ -255,8 +306,13 @@ describe('sound fishing', () => {
     expect(
       SOUND_SETS.slice(4)
         .flat()
-        .every((s) => s.letters.length === 2),
+        .every((s) => s.letters.length > 1 && s.letters !== 'qu'),
     ).toBe(true)
+    // The later ones are other ways to write a sound that is known by then.
+    const known = SOUND_SETS.slice(0, 6)
+      .flat()
+      .map((s) => s.sound)
+    for (const { letters, sound } of SOUND_SETS.slice(6).flat()) expect(known, letters).toContain(sound)
   })
 })
 

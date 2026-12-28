@@ -11,8 +11,20 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
 import { emojiName, emojiUrl } from '../data/emoji'
-import { BY_LETTERS, phraseClip, soundClip, type PhraseId } from '../data/sounds'
-import { CATCHES_EACH, makeFishRound, meetLine, nextFish, twice, wrongLine, type FishTarget } from '../games/fishing'
+import { phraseClip, soundClip, type PhraseId } from '../data/sounds'
+import {
+  CATCHES_EACH,
+  WAYS_LEVEL,
+  isCapital,
+  makeFishRound,
+  meetLine,
+  nextFish,
+  onFish,
+  spelling,
+  twice,
+  wrongLine,
+  type FishTarget,
+} from '../games/fishing'
 import { clipsOn, loadLines } from '../lib/clips'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { pick } from '../lib/random'
@@ -41,6 +53,8 @@ type Fish = {
 type Reel = { id: number; letters: string; tint: string; flip: boolean; style: CSSProperties }
 
 const GUIDE = 'fishing'
+/** The first time two different fish are right. */
+const GUIDE_WAYS = 'fishing-ways'
 const SPAWN_MS = 950
 const MOST = 6
 const SECS = 9.5
@@ -68,6 +82,19 @@ const TINTS: [body: string, fin: string][] = [
 const FIN = Object.fromEntries(TINTS)
 const PRAISE: PhraseId[] = ['yes', 'well', 'gotit', 'brilliant', 'right']
 
+/** The letters of a sound. The a and the e of cake stand apart, with a line where another letter goes. */
+function Letters({ letters }: { letters: string }) {
+  const [first, last] = letters.split('_')
+  if (last === undefined) return letters
+  return (
+    <>
+      {first}
+      <i className="letter-gap" />
+      {last}
+    </>
+  )
+}
+
 function FishBody({ letters, tint, flip }: { letters: string; tint: string; flip: boolean }) {
   return (
     <>
@@ -83,15 +110,17 @@ function FishBody({ letters, tint, flip }: { letters: string; tint: string; flip
         <circle cx={119} cy={41} r={4} fill="#2b2a4c" />
         <path d="M122 58q6 1 9-4" fill="none" stroke="#2b2a4c" strokeWidth={3} strokeLinecap="round" />
       </svg>
-      <b className={`${letters.length > 1 ? 'fish-letters two' : 'fish-letters'} ${flip ? 'flip' : ''}`}>{letters}</b>
+      <b className={`fish-letters of-${letters.length} ${flip ? 'flip' : ''}`}>
+        <Letters letters={letters} />
+      </b>
     </>
   )
 }
 
 export function FishGame({ onFinish, onHome }: Props) {
-  const [round] = useState<FishTarget[]>(() =>
-    makeFishRound(getState().games.fishing.level, Math.random, clipsOn(), itemWeight),
-  )
+  const [level] = useState(() => getState().games.fishing.level)
+  const [round] = useState<FishTarget[]>(() => makeFishRound(level, Math.random, clipsOn(), itemWeight))
+  const guide = level >= WAYS_LEVEL ? GUIDE_WAYS : GUIDE
   const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   const [index, setIndex] = useState(0)
   const [fish, setFish] = useState<Fish[]>([])
@@ -113,6 +142,8 @@ export function FishGame({ onFinish, onHome }: Props) {
   const now = useRef({
     index: 0,
     caught: 0,
+    /** The letters caught for this sound. */
+    names: [] as string[],
     clean: true,
     firstTime: false,
     /** Between one sound and the next, or while a new one is shown: nothing can be caught. */
@@ -158,7 +189,7 @@ export function FishGame({ onFinish, onHome }: Props) {
     const low = (sea.current?.clientHeight ?? 1000) < LOW_PX
     if (s.done || s.changing || s.fish.length >= MOST) return
     const target = round[s.index]
-    const letters = nextFish(target, s.othersInARow, Math.random)
+    const letters = nextFish(target, s.othersInARow, Math.random, s.names)
     let lane: number
     let place = { x: 0, y: 0 }
     if (still) {
@@ -175,7 +206,7 @@ export function FishGame({ onFinish, onHome }: Props) {
       s.lanes[lane] = time
       place = { x: 0, y: lanes[lane] }
     }
-    s.othersInARow = letters === target.letters ? 0 : s.othersInARow + 1
+    s.othersInARow = target.rights.includes(letters) ? 0 : s.othersInARow + 1
     const one: Fish = {
       id: s.nextId++,
       letters,
@@ -194,7 +225,8 @@ export function FishGame({ onFinish, onHome }: Props) {
     s.changing = false
     setMeeting(false)
     setGlow(s.firstTime)
-    void tell(round[s.index].line)
+    const lead = s.firstTime && guide === GUIDE_WAYS ? [phraseClip('twoways'), 350] : []
+    void tell([...lead, ...round[s.index].line])
     // The first fish comes with the question, not some time after it.
     spawn()
     wait()
@@ -203,16 +235,19 @@ export function FishGame({ onFinish, onHome }: Props) {
   /** "Here is a new sound. s... s... sun." It stays until it has been heard to the end. */
   const meet = () => {
     const { letters } = round[now.current.index]
-    const { picture } = BY_LETTERS[letters]
-    void tell(meetLine(letters), clipsOn() ? null : `${letters}, as in ${emojiName(picture)}`).then((current) => {
-      if (current) later(cast, 500)
-    })
+    const { picture } = onFish(letters)
+    void tell(meetLine(letters), clipsOn() ? null : `${spelling(letters)}, as in ${emojiName(picture)}`).then(
+      (current) => {
+        if (current) later(cast, 500)
+      },
+    )
   }
 
   const start = (i: number) => {
     const s = now.current
     s.index = i
     s.caught = 0
+    s.names = []
     s.clean = true
     s.othersInARow = 2
     setIndex(i)
@@ -250,7 +285,7 @@ export function FishGame({ onFinish, onHome }: Props) {
     s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(guide)
       s.firstTime = false
     } else {
       recordItem(round[s.index].key, !s.clean)
@@ -258,7 +293,7 @@ export function FishGame({ onFinish, onHome }: Props) {
     setGlow(false)
     setCheer(true)
     later(() => sfx.correct(), 250)
-    const line = [soundClip(BY_LETTERS[round[s.index].letters].sound), 420, phraseClip(pick(Math.random, PRAISE))]
+    const line = [soundClip(onFish(round[s.index].letters).sound), 420, phraseClip(pick(Math.random, PRAISE))]
     const told = tell(line)
     later(() => keep([]), 700)
     later(() => {
@@ -271,9 +306,9 @@ export function FishGame({ onFinish, onHome }: Props) {
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
+    now.current.firstTime = needsGuide(guide)
     loadLines(round.flatMap((t) => [t.line, meetLine(t.letters), ...t.others.map((o) => wrongLine(o, t.letters))]))
-    loadLines([PRAISE.map(phraseClip)])
+    loadLines([PRAISE.map(phraseClip), ...(now.current.firstTime ? [[phraseClip('twoways')]] : [])])
     start(0)
     const timer = setInterval(spawn, SPAWN_MS)
     return () => clearInterval(timer)
@@ -314,17 +349,18 @@ export function FishGame({ onFinish, onHome }: Props) {
     unlockAudio()
     if (performance.now() < s.quietUntil) return
     const target = round[s.index]
-    if (one.letters === target.letters) {
+    if (target.rights.includes(one.letters)) {
       reelIn(one, button)
       remove(one.id)
       sfx.pop()
       buzz()
       s.caught++
+      s.names = [...s.names, one.letters]
       setCaught(s.caught)
       if (s.caught >= CATCHES_EACH) {
         complete()
       } else {
-        void tell([soundClip(BY_LETTERS[target.letters].sound)])
+        void tell([soundClip(onFish(target.letters).sound)])
         wait()
       }
       return
@@ -338,7 +374,7 @@ export function FishGame({ onFinish, onHome }: Props) {
     setQuiet(true)
     later(() => setQuiet(false), QUIET_MS)
     sfx.wrong()
-    void tell(wrongLine(one.letters, target.letters), clipsOn() ? null : `That is ${one.letters}`)
+    void tell(wrongLine(one.letters, target.letters), clipsOn() ? null : `That is ${spelling(one.letters)}`)
     wait()
   }
 
@@ -347,7 +383,7 @@ export function FishGame({ onFinish, onHome }: Props) {
     if (s.done) return
     unlockAudio()
     if (meeting) meet()
-    else if (!s.changing) void tell(twice(BY_LETTERS[round[s.index].letters].sound))
+    else if (!s.changing) void tell(twice(onFish(round[s.index].letters).sound))
   }
 
   const showMe = () => {
@@ -361,12 +397,12 @@ export function FishGame({ onFinish, onHome }: Props) {
   }
 
   const target = round[index]
-  const met = BY_LETTERS[target.letters]
+  const met = onFish(target.letters)
   return (
     <div className="screen fishing">
       <TopBar
         onHome={onHome}
-        prompt={meeting ? 'A new sound' : target.text}
+        prompt={!meeting ? target.text : isCapital(target.letters) ? 'A capital letter' : 'A new sound'}
         caption={caption}
         onReplay={replay}
         talking={talking}
@@ -405,9 +441,9 @@ export function FishGame({ onFinish, onHome }: Props) {
                 style={{ top: `${f.y}%`, ['--secs' as string]: `${f.secs}s`, ['--at' as string]: `${f.x}%` }}
               >
                 <button
-                  className={`fish ${f.state} ${glow && f.letters === target.letters ? 'glow' : ''}`}
+                  className={`fish ${f.state} ${glow && target.rights.includes(f.letters) ? 'glow' : ''}`}
                   onPointerDown={(e) => hook(f, e.currentTarget)}
-                  aria-label={`Fish with ${f.letters}`}
+                  aria-label={`Fish with ${spelling(f.letters)}`}
                 >
                   <FishBody letters={f.letters} tint={f.tint} flip={flip} />
                 </button>
@@ -424,8 +460,16 @@ export function FishGame({ onFinish, onHome }: Props) {
           </div>
         ))}
         {meeting && (
-          <button key={index} className="fish-meet" onClick={replay} aria-label={`The sound of ${target.letters}`}>
-            <b>{target.letters}</b>
+          <button
+            key={index}
+            className="fish-meet"
+            onClick={replay}
+            aria-label={`The sound of ${spelling(target.letters)}`}
+          >
+            <b className={`of-${target.letters.length}`}>
+              <Letters letters={target.letters} />
+              {isCapital(target.letters) && <small>{target.letters.toLowerCase()}</small>}
+            </b>
             <img src={emojiUrl(met.picture)} alt="" draggable={false} />
           </button>
         )}

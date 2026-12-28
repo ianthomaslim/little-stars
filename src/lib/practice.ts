@@ -1,7 +1,7 @@
 import { SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, emojiName, type CategoryId } from '../data/emoji'
-import { RHYMES } from '../data/sounds'
+import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
 
@@ -80,7 +80,11 @@ export function itemLabel(key: string): string {
     case 'sound':
       return `Words starting with ${value}`
     case 'says':
-      return `The sound of ${value}`
+      return /^[A-Z]$/.test(value)
+        ? `The capital letter ${value}, by its sound`
+        : `The sound of ${value.replace('_', '-')}`
+    case 'ways':
+      return `Ways to write one sound: ${(TWO_WAYS.find(([first]) => first === value) ?? [value]).join(', ').replace('_', '-')}`
     case 'first':
       return `Hearing ${value === 'k' ? 'c or k' : value} at the start of a word`
     case 'last':

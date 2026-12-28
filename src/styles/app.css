@@ -5160,8 +5160,24 @@ p {
   left: 48.5%;
 }
 
-.fish-letters.two {
+.fish-letters.of-2 {
   font-size: calc(var(--f) * 0.29);
+}
+
+.fish-letters.of-3 {
+  font-size: calc(var(--f) * 0.25);
+  white-space: nowrap;
+}
+
+/* Where another letter goes, between the a and the e of cake. */
+.letter-gap {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.09em;
+  margin: 0 0.06em;
+  border-radius: 1em;
+  background: currentColor;
+  opacity: 0.55;
 }
 
 .fish.no {
@@ -5258,6 +5274,18 @@ p {
   font-size: min(8rem, 24vmin);
   line-height: 1;
   color: var(--game);
+}
+
+.fish-meet b.of-3 {
+  font-size: min(5.4rem, 16vmin);
+  white-space: nowrap;
+}
+
+/* The small letter beside its capital. */
+.fish-meet small {
+  margin-left: 0.12em;
+  font-size: 0.72em;
+  color: var(--ink-soft);
 }
 
 .fish-meet img {
