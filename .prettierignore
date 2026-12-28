@@ -4,3 +4,6 @@ node_modules
 src/assets
 public
 package-lock.json
+scripts/voice/english/models
+scripts/voice/english/read
+scripts/voice/english/package-lock.json

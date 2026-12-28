@@ -1,0 +1,209 @@
+/**
+ * The recorded English voice. What the games say was read aloud ahead of
+ * time by a warm, natural voice, because the voices built into phones and
+ * tablets often sound like a machine. `speak` (see speech.ts) asks here
+ * first; what was never recorded is left to the device's own voice.
+ *
+ * The recordings are packed together, some hundreds to a file, and stored on
+ * the device with the rest of the app. They are compressed with Opus, which
+ * is unpacked by a small decoder that comes with the app: not every tablet
+ * has one.
+ */
+import { piecesFor, type Step } from './pieces'
+import { audio } from './sfx'
+import { getState, playerName, PLAYER_NAME } from './store'
+
+/** For each pack: its file, and the pieces in it in order with the number of bytes of each. */
+type Contents = { packs: { file: string; pieces: [id: string, bytes: number][] }[] }
+type Place = { pack: number; from: number; to: number }
+
+const RATE = 48000
+/** The decoder's run-in: the first moments of every recording, which are not sound yet. */
+const RUN_IN = 312
+/** Stands for the name of the child in the list of recordings. */
+const NAME = '{name}'
+/** Pieces of one sentence run over each other this long, so that no seam is heard. */
+const OVERLAP = 0.01
+/** The page on its own, as one file, would be far too big with the recordings in it. It uses the device's voice. */
+const HERE = import.meta.env.MODE !== 'single'
+
+const packUrls: Record<string, string> = HERE
+  ? import.meta.glob<string>('../assets/speech/*.bin', { eager: true, query: '?url', import: 'default' })
+  : {}
+
+let contents: Promise<void> | null = null
+let packs: string[] = []
+let places = new Map<string, Place>()
+
+/** Reads the list of recordings. Without it everything is left to the device's voice. */
+function open(): Promise<void> {
+  contents ??= (HERE ? import('../assets/speech/contents.json') : Promise.reject(new Error('none')))
+    .then((file) => {
+      const list = file.default as unknown as Contents
+      packs = list.packs.map((pack) => packUrls[`../assets/speech/${pack.file}`] ?? '')
+      places = new Map(
+        list.packs.flatMap(({ pieces }, pack) => {
+          let at = 0
+          return pieces.map(([id, bytes]): [string, Place] => [id, { pack, from: at, to: (at += bytes) }])
+        }),
+      )
+    })
+    .catch(() => {})
+  return contents
+}
+
+const bytesOf = new Map<number, Promise<Uint8Array | null>>()
+
+function pack(index: number): Promise<Uint8Array | null> {
+  const known = bytesOf.get(index)
+  if (known) return known
+  const made = fetch(packs[index])
+    .then(async (response) => (response.ok ? new Uint8Array(await response.arrayBuffer()) : null))
+    .catch(() => null)
+    .then((bytes) => {
+      // No connection on the very first visit: try again when it is next wanted.
+      if (!bytes) bytesOf.delete(index)
+      return bytes
+    })
+  bytesOf.set(index, made)
+  return made
+}
+
+type Decoder = import('opus-decoder').OpusDecoder<48000>
+let decoder: Promise<Decoder | null> | null = null
+
+function loadDecoder(): Promise<Decoder | null> {
+  decoder ??= import('opus-decoder')
+    .then(async ({ OpusDecoder }) => {
+      const made = new OpusDecoder({ channels: 1, sampleRate: RATE })
+      await made.ready
+      return made
+    })
+    .catch(() => null)
+  return decoder
+}
+
+/** The latest pieces, ready to play. */
+const ready = new Map<string, Promise<AudioBuffer | null>>()
+const KEPT = 80
+/** One piece is unpacked at a time: they share the decoder. */
+let queue: Promise<unknown> = Promise.resolve()
+
+/** A recording: how long it is in tenths of a millisecond (two bytes), then its packets, each after its size. */
+async function unpack(ctx: AudioContext, id: string): Promise<AudioBuffer | null> {
+  const place = places.get(id)
+  if (!place) return null
+  const [bytes, opus] = await Promise.all([pack(place.pack), loadDecoder()])
+  if (!bytes || !opus) return null
+  const samples = Math.round((((bytes[place.from] << 8) | bytes[place.from + 1]) * RATE) / 10000)
+  const packets: Uint8Array[] = []
+  for (let at = place.from + 2; at < place.to;) {
+    const size = bytes[at] < 255 ? bytes[at] : 255 + bytes[at + 1]
+    at += bytes[at] < 255 ? 1 : 2
+    packets.push(bytes.subarray(at, at + size))
+    at += size
+  }
+  await opus.reset()
+  const sound = opus.decodeFrames(packets).channelData[0]
+  if (sound.length < RUN_IN + samples) return null
+  const buffer = ctx.createBuffer(1, samples, RATE)
+  buffer.getChannelData(0).set(sound.subarray(RUN_IN, RUN_IN + samples))
+  return buffer
+}
+
+function piece(ctx: AudioContext, id: string): Promise<AudioBuffer | null> {
+  const known = ready.get(id)
+  if (known) {
+    // Moved to the end: the ones not used for longest go first.
+    ready.delete(id)
+    ready.set(id, known)
+    return known
+  }
+  const made = queue.then(() => unpack(ctx, id)).catch(() => null)
+  queue = made
+  ready.set(id, made)
+  void made.then((buffer) => {
+    if (!buffer) ready.delete(id)
+  })
+  for (const old of ready.keys()) {
+    if (ready.size <= KEPT) break
+    ready.delete(old)
+  }
+  return made
+}
+
+/** True when the recorded voice is the one to use. */
+export const recordedOn = (): boolean => HERE && getState().settings.voice && getState().settings.recorded
+
+/** Only one name was recorded. Another is left out: "Hello!" rather than a stranger's voice for one word. */
+function nameFor(text: string): string {
+  const name = playerName(getState())
+  if (name === PLAYER_NAME) return text.replaceAll(name, NAME)
+  return text.replaceAll(`, ${name}`, '').replaceAll(` ${name}`, '')
+}
+
+/** The pieces that say it, for the player and for the test. Null when some of it was never recorded. */
+export const stepsFor = (text: string): Step[] | null => piecesFor(nameFor(text), (id) => places.has(id))
+
+/** Fetches the list and the decoder, so that the first words do not wait for them. */
+export function loadRecorded(): void {
+  if (!recordedOn()) return
+  void open()
+  void loadDecoder()
+}
+
+let playing: AudioBufferSourceNode[] = []
+
+export function stopRecorded(): void {
+  for (const source of playing) {
+    try {
+      source.stop()
+    } catch {
+      // It had not begun, or was over.
+    }
+  }
+  playing = []
+}
+
+/** How long to wait for the recordings before the device's voice says it instead. */
+const WAIT_MS = 2500
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+/**
+ * Says the text with the recordings. False when it cannot be done, before
+ * anything is heard; otherwise true, once it has been said or cut short.
+ */
+export async function playRecorded(text: string, current: () => boolean): Promise<boolean> {
+  const ctx = audio()
+  if (!ctx || ctx.state === 'closed') return false
+  try {
+    const late = pause(WAIT_MS)
+    await Promise.race([open(), late])
+    if (!current()) return true
+    const steps = stepsFor(text)
+    if (!steps) return false
+    if (ctx.state !== 'running') await Promise.race([ctx.resume(), pause(300)])
+    const sounds = await Promise.race([Promise.all(steps.map(({ id }) => piece(ctx, id))), late.then(() => null)])
+    if (!current()) return true
+    if (!sounds || sounds.some((sound) => !sound) || (ctx.state as string) !== 'running') return false
+    stopRecorded()
+    let at = ctx.currentTime + 0.03
+    steps.forEach(({ rest }, i) => {
+      const source = ctx.createBufferSource()
+      source.buffer = sounds[i]
+      source.connect(ctx.destination)
+      source.start(at)
+      playing.push(source)
+      at += sounds[i]!.duration + (rest > 0 ? rest / 1000 : i < steps.length - 1 ? -OVERLAP : 0)
+    })
+    // By the clock rather than by the "ended" event, which some browsers forget to send. In small steps, so that
+    // whoever is waiting hears at once when it is cut short.
+    while (current() && ctx.currentTime < at) {
+      await pause(Math.min(100, Math.max(10, (at - ctx.currentTime) * 1000)))
+      if ((ctx.state as string) !== 'running') break
+    }
+    return true
+  } catch {
+    return false
+  }
+}

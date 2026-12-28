@@ -1,12 +1,16 @@
 /**
- * The talking voice. It uses the speech built into the phone or tablet (the
- * Web Speech API), so it works offline and needs no audio files.
+ * The talking voice. Almost everything is said by the recorded voice (see
+ * recorded.ts). What was not recorded, or all of it when a grown-up prefers
+ * that, is said by the speech built into the phone or tablet (the Web Speech
+ * API). Both work offline.
  *
  * Nothing in the games waits on speech to move forward: `speak` always
  * settles, even on a device with no voice at all.
  */
 import { useMemo, useSyncExternalStore } from 'react'
+import { loadRecorded, playRecorded, recordedOn, stopRecorded } from './recorded'
 import { getState, type VoiceLang } from './store'
+import { audio } from './sfx'
 import { pickVoice, voiceNames } from './voices'
 
 let voices: SpeechSynthesisVoice[] = []
@@ -48,6 +52,7 @@ export function useVoiceNames(lang: VoiceLang): string[] {
 
 /** Voices load late on Android, so keep the list fresh. */
 export function initSpeech(): void {
+  loadRecorded()
   const s = synth()
   if (!s) return
   refreshVoices()
@@ -58,9 +63,9 @@ export function speechSupported(): boolean {
   return synth() !== null
 }
 
-/** True when prompts will be spoken: the device can talk and the voice is switched on. */
+/** True when prompts will be spoken: the voice is switched on, and there is a recorded one or the device can talk. */
 export function voiceOn(): boolean {
-  return speechSupported() && getState().settings.voice
+  return getState().settings.voice && (speechSupported() || (recordedOn() && audio() !== null))
 }
 
 /** The voice to use, or null to let the device speak with the one set up in its own settings. */
@@ -80,9 +85,19 @@ export type SpeakOptions = {
  * when the speech ends, is replaced, or cannot be spoken.
  */
 export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
-  const s = synth()
   const mine = ++token
-  if (!s || !getState().settings.voice || !text.trim()) return Promise.resolve()
+  if (!getState().settings.voice || !text.trim()) return Promise.resolve()
+  if (!recordedOn()) return speakByDevice(text, options, mine)
+  hush()
+  return playRecorded(text, () => mine === token).then((said) => {
+    if (!said && mine === token) return speakByDevice(text, options, mine)
+  })
+}
+
+/** The voice built into the phone or tablet. */
+function speakByDevice(text: string, options: SpeakOptions, mine: number): Promise<void> {
+  const s = synth()
+  if (!s) return Promise.resolve()
 
   return new Promise<void>((resolve) => {
     let settled = false
@@ -152,12 +167,18 @@ export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
   })
 }
 
-export function stopSpeaking(): void {
-  token++
+/** Silence, from both voices. */
+function hush(): void {
+  stopRecorded()
   speaking = null
   try {
     synth()?.cancel()
   } catch {
     // Nothing was playing.
   }
+}
+
+export function stopSpeaking(): void {
+  token++
+  hush()
 }

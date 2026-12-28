@@ -1,0 +1,97 @@
+# Reads out the English sentences the games say, in many parts at once, and packs them for the app.
+# Run it by hand after new sentences were added: Actions > Voice > Run workflow, or `gh workflow run voice.yml`.
+# The result is the artifact "speech": its files go in src/assets/speech. Nothing here is published by itself.
+name: Voice
+
+on:
+  workflow_dispatch:
+    inputs:
+      letters:
+        description: How much to read, in thousands of letters
+        default: '95'
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: scripts/voice/english
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - run: npm ci
+      - run: node plan.mjs plan.json ${{ inputs.letters }}
+      - uses: actions/cache@v6
+        with:
+          path: scripts/voice/english/models
+          key: voice-${{ hashFiles('scripts/voice/english/models.mjs') }}
+      - run: node models.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: plan
+          path: scripts/voice/english/plan.json
+          retention-days: 3
+
+  read:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: scripts/voice/english/models
+          key: voice-${{ hashFiles('scripts/voice/english/models.mjs') }}
+      - run: node models.mjs
+      - uses: actions/download-artifact@v8
+        with:
+          name: plan
+          path: scripts/voice/english
+      - run: node read.mjs plan.json ${{ matrix.part }} 12
+      - uses: actions/upload-artifact@v7
+        with:
+          name: read-${{ matrix.part }}
+          path: scripts/voice/english/read
+          retention-days: 3
+
+  pack:
+    needs: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        working-directory: .
+      - uses: actions/download-artifact@v8
+        with:
+          name: plan
+          path: scripts/voice/english
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: read-*
+          path: scripts/voice/english/read
+          merge-multiple: true
+      - run: node pack.mjs plan.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: speech
+          path: src/assets/speech
+          retention-days: 30

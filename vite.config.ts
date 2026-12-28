@@ -52,7 +52,7 @@ export default defineConfig(({ mode }) => {
         },
         injectManifest: {
           // Store everything on the device at install, so every game works with no connection.
-          globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,txt}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,bin,txt}'],
         },
       }),
     ],

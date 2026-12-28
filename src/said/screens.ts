@@ -1,0 +1,221 @@
+/** What is said outside the rounds of the games: greetings, results, counting along, the sticker book and its stories. */
+import { COLOR_IDS } from '../data/shapes'
+import { EMOJI_IDS, emojiPlural, oneOf } from '../data/emoji'
+import { GAMES, GAME_IDS } from '../data/games'
+import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
+import { PLACES, PLACE_IDS } from '../data/places'
+import { STICKERS } from '../data/stickers'
+import { makeClockRound, timeWords, wrongTimeSay } from '../games/clock'
+import { makeDotRound } from '../games/dots'
+import { crossedSay, makeHopRound, splashHint } from '../games/hop'
+import { buildDeck, MEMORY_SAY } from '../games/memory'
+import { namesOf } from '../games/names'
+import { FOODS, foodName, WISHES } from '../games/party'
+import { cheer, tryAgain, yes } from '../games/phrases'
+import { faceName, makePopRound, makeSumRound, nextFace, wrongSay } from '../games/pop'
+import { makeTale } from '../games/tale'
+import { makeWordRound, spelledSay } from '../games/words'
+import { pick, seededRng, shuffle, type Rng } from '../lib/random'
+import { PLAYER_NAME } from '../lib/store'
+import { PAGES } from '../paint/pages'
+import { makeTask, PAINT_LEVELS, pagesFor, stepSay, wrongSay as wrongPart } from '../paint/task'
+import { GLYPHS } from '../tracing/glyphs'
+
+const upTo = (n: number) => Array.from({ length: n + 1 }, (_, i) => i)
+const levelsOf = (game: keyof typeof GAMES) => GAMES[game].levels.map((_, i) => i + 1)
+
+/** Said the same way every time. */
+const ALWAYS = [
+  `Hello ${PLAYER_NAME}! Can you find the letter B?`,
+  `Time for a break, ${PLAYER_NAME}! Twinkle is having a rest. See you soon!`,
+  "Let's play again. Look and listen first. Then choose.",
+  'Shall we keep going?',
+  'What shall we paint?',
+  'What shall we trace?',
+  'Lines and shapes',
+  'Numbers',
+  'Capital letters',
+  'Small letters',
+  'Chinese',
+  'Your name',
+  'Put your finger on the green dot. Then follow the line.',
+  'Once more.',
+  'None',
+  'Your sticker book',
+  // Paint
+  'Pick a colour. Then tap a part of the picture to paint it.',
+  'Pick a colour. Then colour the picture with your finger.',
+  'Pick a colour. Then paint with your finger.',
+  'Paint pot. Tap a part to fill it.',
+  'Brush. Colour with your finger.',
+  'Eraser',
+  'Rainbow',
+  'Stickers. Pick one, then tap your picture.',
+  'A new page.',
+  'Paint a little more first.',
+  'What a lovely picture!',
+  // Stickers
+  'Play a game to win your first sticker!',
+  'There is no more room. Put a sticker back first!',
+  'Now tap the book. I will tell you a story!',
+  'Put all the stickers back? Then tap the broom again.',
+  'All tidy!',
+  'Here they are again!',
+  'Put some stickers in first. Then I will tell you a story!',
+  'Tap a sticker, or pull it into the picture.',
+  'Tap the book to hear a story.',
+  // The games
+  "Let's count together. Tap the food the hand shows.",
+  'The plate is full.',
+  'The plate is empty.',
+  'Now tap the green button to feed Munch.',
+  'Now tap the green button to pay.',
+  'Now tap the green button.',
+  "Let's pay together. Biggest coins first: tap the coin the hand shows.",
+  'The tray is empty.',
+  'This piece goes here.',
+  'Look at its shape. Where does it fit?',
+  "Let's do it together. One for each friend in turn: tap the friend the hand shows.",
+  'Tap one on a plate to take it back.',
+  'That plate is full.',
+  'The plates are empty.',
+  'Everybody has a place! Now look at the graph.',
+  "It's party time! What shall we eat? Put every friend on the graph.",
+  'Party time! Here come the friends. What would they like to eat?',
+  'So it is for everybody! Enjoy the party!',
+  "Let's set it together. The short hand shows the hour.",
+  'Peekaboo! Listen to the story.',
+  'Now find the card that goes with it.',
+  'Find the card that goes with this one.',
+  'Not ten.',
+  'What letter does it start with? What comes next?',
+]
+
+/** `seeds` rounds of what changes from one time to the next. */
+export function screens(seeds: number, from = 1): string[] {
+  const out: string[] = [...ALWAYS, ...Object.values(MEMORY_SAY), ...COLOR_IDS]
+  const add = (...texts: string[]) => out.push(...texts)
+  // Every way to say yes, and to cheer.
+  for (let i = 0; i < 40; i++) {
+    const even: Rng = () => (i % 20) / 20
+    add(yes(even), tryAgain(even), `${cheer(even)} Well done, ${PLAYER_NAME}!`)
+  }
+  for (const n of upTo(120)) add(String(n))
+  add(...NUMBER_WORDS, ...ORDINAL_WORDS)
+  for (const game of GAME_IDS) {
+    const { say } = GAMES[game]
+    add(`${say}!`, `A new game: ${say}!`, `Next: ${say}!`, `Hello ${PLAYER_NAME}! Let's play ${say}!`)
+  }
+  for (const id of STICKERS)
+    add(`You won a sticker: ${oneOf(id)}!`, oneOf(id), ...namesOf(id).flatMap((n) => n.say ?? []))
+  for (const n of upTo(STICKERS.length)) {
+    const count = n === 1 ? 'one more sticker' : `${n} more stickers`
+    add(
+      `You have ${n === 1 ? 'one sticker' : `${n} stickers`}! Tap a picture to play with them.`,
+      `You have ${n} stickers!`,
+    )
+    add(`Win ${count} to fill your sticker book!`)
+    for (const place of PLACE_IDS) add(`Win ${count} to open the ${PLACES[place].name}!`)
+  }
+  for (const place of PLACE_IDS) {
+    const { name, where } = PLACES[place]
+    add(`You can play with your stickers ${where} now!`, `Put your stickers ${where}!`, `What is happening ${where}?`)
+    add(`This is the ${name}! Put your stickers in!`, `Welcome back to the ${name}!`)
+  }
+  for (const page of PAGES)
+    add(
+      `Let's colour the ${page.name}.`,
+      `Let's paint the ${page.name}.`,
+      `You painted the ${page.name}!`,
+      `Make the ${page.name}.`,
+      `You made the ${page.name}!`,
+    )
+  for (const glyph of Object.values(GLYPHS)) if (glyph.set !== 'hanzi') add(`Trace ${glyph.name}.`)
+  for (const food of Object.keys(FOODS) as (keyof typeof FOODS)[]) {
+    const name = foodName(food)
+    add(
+      `Not ${name}.`,
+      `Tap the ${name}.`,
+      `Most friends like ${name}. So it is ${name} for everybody! Enjoy the party!`,
+    )
+    add(...WISHES.map((wish) => wish(name)))
+  }
+  for (const n of upTo(20)) {
+    add(
+      `Tap the number ${n}.`,
+      `${NUMBER_WORDS[n] ?? n}! Tap the number ${n}.`,
+      `Find ${n}.`,
+      `That is ${n}. Find ${n}.`,
+    )
+    add(
+      `Everyone has ${n}.`,
+      `Party time! ${n} friends are on the graph already. Here come ${n} more.`,
+      `${n}? Let's peek!`,
+    )
+  }
+  for (const id of EMOJI_IDS)
+    add(`There are no more ${emojiPlural(id)}.`, `One for the ${oneOf(id).replace(/^an? /, '')}.`)
+  for (let seed = from; seed < from + seeds; seed++) {
+    const rng = seededRng(seed * 104729)
+    for (let i = 0; i < 4; i++) {
+      const tale = makeTale(pick(rng, PLACE_IDS), shuffle(rng, STICKERS).slice(0, 1 + (i % 4) * 2), rng)
+      add(...tale.map((page) => page.text))
+    }
+    for (const level of levelsOf('dots'))
+      for (const puzzle of makeDotRound(level, rng)) {
+        add(puzzle.say, `It is ${puzzle.picture.name}!`)
+        for (const says of puzzle.says) add(`Find ${says}.`, `That is ${says}.`)
+      }
+    for (const level of levelsOf('hop'))
+      for (const crossing of makeHopRound(level, rng)) {
+        add(crossedSay(crossing, rng))
+        crossing.path.forEach((n, i) => {
+          add(`${crossing.rule}. What comes after ${n}?`)
+          if (i > 0)
+            add(
+              `After ${crossing.path[i - 1]} comes ${n}.`,
+              splashHint(crossing, i - 1, pick(rng, crossing.rows[i - 1] ?? [n])),
+            )
+        })
+      }
+    for (const level of levelsOf('clock'))
+      for (const task of makeClockRound(level, rng)) {
+        add(
+          `${timeWords(task.target)}. Now tap the green button.`,
+          `Tap the arrow the hand shows, up to ${timeWords(task.target)}.`,
+        )
+        for (let t = 0; t < 12; t++) {
+          const time = (task.target + t * task.step) % 720
+          add(`${timeWords(time)}.`)
+          if (time !== task.target) add(wrongTimeSay(task, time))
+        }
+      }
+    for (const level of levelsOf('memory'))
+      for (const card of buildDeck(level, rng)) add(`${card.say}. Now find the card that goes with it.`)
+    for (const a of upTo(10)) add(`${a} and ${Math.floor(rng() * 11)} make ${a + Math.floor(rng() * 11)}. Not ten.`)
+    for (const level of levelsOf('words'))
+      for (const { word } of makeWordRound(level, rng)) {
+        add(spelledSay(word), `Listen: ${word}. What comes next?`)
+        for (const letter of word.toUpperCase()) add(`That is ${letter}.`, `${word}. Next comes ${letter}.`)
+      }
+    for (const round of [
+      makePopRound(pick(rng, levelsOf('pop')), rng, true),
+      makeSumRound(pick(rng, levelsOf('sumpop')), rng),
+    ])
+      for (const target of round)
+        for (let i = 0; i < 6; i++) {
+          const face = nextFace(target, 0, rng)
+          add(wrongSay(face), `${faceName(face)}.`)
+        }
+    for (let level = 1; level <= PAINT_LEVELS; level++) {
+      const task = makeTask(pick(rng, pagesFor(level)), level, rng)
+      task.steps.forEach((_, i) => {
+        add(stepSay(task, i))
+        task.page.regions.forEach((__, region) => {
+          if (rng() < 0.3) add(wrongPart(task, region, i))
+        })
+      })
+    }
+  }
+  return out
+}

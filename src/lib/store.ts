@@ -48,6 +48,8 @@ export type Save = {
   settings: {
     voice: boolean
     sfx: boolean
+    /** True for the recorded voice (see recorded.ts); false when a grown-up would rather have the device's own. */
+    recorded: boolean
     lang: VoiceLang
     /** The name of the device voice a grown-up chose; empty to let the app choose. */
     voiceName: string
@@ -101,6 +103,7 @@ export function defaultSave(): Save {
     settings: {
       voice: true,
       sfx: true,
+      recorded: true,
       lang: 'en-GB',
       voiceName: '',
       breakMins: 0,

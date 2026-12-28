@@ -1,0 +1,11 @@
+{
+  "name": "little-stars-recorder",
+  "private": true,
+  "type": "module",
+  "description": "Reads out the English sentences of Little Stars. Only needed to make new recordings.",
+  "dependencies": {
+    "onnx-proto": "8.0.1",
+    "onnxruntime-node": "1.31.1",
+    "phonemizer": "1.2.1"
+  }
+}

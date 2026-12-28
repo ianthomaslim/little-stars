@@ -112,56 +112,68 @@ export function Parents() {
             <input type="checkbox" checked={settings.voice} onChange={(e) => setSetting('voice', e.target.checked)} />
             <span>Talking voice</span>
           </label>
-          {!speechSupported() && (
-            <p className="hint warn">This browser has no built-in voice, so questions are shown instead of spoken.</p>
-          )}
           <label className="field">
-            <span>Accent</span>
+            <span>Who talks</span>
             <select
-              value={settings.lang}
-              onChange={(e) => setSetting('lang', e.target.value as VoiceLang)}
+              value={settings.recorded ? 'recorded' : 'device'}
+              onChange={(e) => {
+                setSetting('recorded', e.target.value === 'recorded')
+                testVoice()
+              }}
               disabled={!settings.voice}
             >
-              {ACCENTS.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
-                </option>
-              ))}
+              <option value="recorded">Twinkle, recorded</option>
+              <option value="device">This device's own voice</option>
             </select>
           </label>
-          {voices.length > 1 && (
-            <label className="field">
-              <span>Voice</span>
-              <select
-                value={voices.includes(settings.voiceName) ? settings.voiceName : ''}
-                onChange={(e) => {
-                  setSetting('voiceName', e.target.value)
-                  testVoice()
-                }}
-                disabled={!settings.voice}
-              >
-                <option value="">Automatic</option>
-                {voices.map((voice) => (
-                  <option key={voice} value={voice}>
-                    {voice}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {!settings.recorded && speechSupported() && (
+            <>
+              <label className="field">
+                <span>Accent</span>
+                <select
+                  value={settings.lang}
+                  onChange={(e) => setSetting('lang', e.target.value as VoiceLang)}
+                  disabled={!settings.voice}
+                >
+                  {ACCENTS.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {voices.length > 1 && (
+                <label className="field">
+                  <span>Voice</span>
+                  <select
+                    value={voices.includes(settings.voiceName) ? settings.voiceName : ''}
+                    onChange={(e) => {
+                      setSetting('voiceName', e.target.value)
+                      testVoice()
+                    }}
+                    disabled={!settings.voice}
+                  >
+                    <option value="">Automatic</option>
+                    {voices.map((voice) => (
+                      <option key={voice} value={voice}>
+                        {voice}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </>
+          )}
+          {!settings.recorded && !speechSupported() && (
+            <p className="hint warn">This browser has no voice of its own, so questions are shown instead of spoken.</p>
           )}
           <button className="text-btn" disabled={!settings.voice} onClick={testVoice}>
             Test the voice
           </button>
           <p className="hint">
-            The voice is one built into this phone or tablet{voices.length > 1 ? ': pick the one you like best' : ''}.
-            Only the letter sounds, further down, are recorded: a device's own voice says "ess" where a child needs to
-            hear "sss".
-          </p>
-          <p className="hint">
-            Does it sound like a machine? Then the device needs a better voice. On an iPad or iPhone, open Settings ›
-            Accessibility, find Voices under the spoken content settings, and download an Enhanced or Premium English
-            voice. On Android, search Settings for "Text-to-speech", choose Google as the engine and install its English
-            voice. Then come back and test it here.
+            {settings.recorded
+              ? 'Twinkle’s voice was recorded for this app, and is stored on this device with it. In greetings it can say only one name: any other is shown, not spoken.'
+              : 'These are the voices built into this phone or tablet. They can say any name, but many of them sound like a machine. The letter sounds, further down, are always recorded: a device says "ess" where a child needs to hear "sss".'}
           </p>
           <p className="hint">
             If you hear nothing, check the volume, then switch the talking voice off: listening questions will show the

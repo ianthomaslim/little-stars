@@ -118,6 +118,7 @@ export function bringBack(copy: Copy, now: number): void {
       ...copy.save.settings,
       voice: here.settings.voice,
       sfx: here.settings.sfx,
+      recorded: here.settings.recorded,
       voiceName: here.settings.voiceName,
     },
     copied: { at: copy.at, rounds: roundsPlayed(copy.save) },

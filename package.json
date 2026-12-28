@@ -16,6 +16,7 @@
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
+    "opus-decoder": "0.7.12",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

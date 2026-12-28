@@ -1,0 +1,192 @@
+/**
+ * node plan.mjs <plan.json> [thousand letters] [rounds] : decides what to read out.
+ *
+ * It plays the games' own code to hear everything they can say (src/said), and chooses the pieces to record: all
+ * that are needed to say everything, and then as many whole sentences as there is room for, the most heard first.
+ * Every piece is cut out of a sentence that is really said, so the plan is a list of sentences to read, and where to
+ * cut them.
+ */
+import { writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { createServer } from 'vite'
+
+const [out, budget = '95', rounds = '40'] = process.argv.slice(2)
+const root = fileURLToPath(new URL('../../../', import.meta.url))
+const server = await createServer({
+  root,
+  server: { middlewareMode: true, hmr: false, ws: false },
+  appType: 'custom',
+  logLevel: 'error',
+  optimizeDeps: { noDiscovery: true },
+})
+const load = (path) => server.ssrLoadModule(path)
+const { said } = await load('/src/said/rounds.ts')
+const { clausesOf, pieceName } = await load('/src/lib/pieces.ts')
+const { EMOJI_IDS, emojiName, emojiPlural } = await load('/src/data/emoji.ts')
+const { PAGES } = await load('/src/paint/pages.ts')
+const { PLACES } = await load('/src/data/places.ts')
+const { COLOR_IDS, SHAPE_IDS } = await load('/src/data/shapes.ts')
+const { PLAYER_NAME } = await load('/src/lib/store.ts')
+const texts = said(Number(rounds))
+await server.close()
+
+// The words that change from one sentence to the next: a cut goes on either side of them.
+const things = new Set([
+  ...EMOJI_IDS.flatMap((id) => [emojiName(id), emojiPlural(id)]),
+  ...PAGES.map((page) => page.name),
+  ...Object.values(PLACES).map((place) => place.name),
+])
+const colours = new Set([...COLOR_IDS, 'orange'])
+const shapes = new Set(SHAPE_IDS.flatMap((shape) => [shape, `${shape}s`]))
+const isNumber = (word) => /^\d+$/.test(word ?? '')
+
+/** How many words from here on belong to something that changes, or 0. */
+function changing(words, i) {
+  const [word, after, third] = words.slice(i, i + 3)
+  if (/^(past|to)$/.test(after ?? '') && isNumber(third) && (isNumber(word) || /^(half|quarter)$/.test(word))) return 3
+  if (isNumber(word) && after === "o'clock") return 2
+  const article = /^(a|an|the)$/i.test(word) && i + 1 < words.length ? 1 : 0
+  for (let k = Math.min(4, words.length - i - article); k > 0; k--) {
+    if (things.has(words.slice(i + article, i + article + k).join(' '))) return article + k
+  }
+  if (colours.has(word)) return shapes.has(after) || things.has(after) ? 2 : 1
+  if (shapes.has(word) || isNumber(word)) return 1
+  // A letter's name, but not "I am" and not "A cat".
+  if (!/^[A-Z]$/.test(word) || word === 'I') return 0
+  return word === 'A' && i === 0 && words.length > 1 && !/^(is|starts|comes|and)$/.test(after) ? 0 : 1
+}
+
+/** The smallest parts a clause is cut into, each as [from, to]. */
+function atomsOf(clauseWords) {
+  const words = pieceName(clauseWords).split(' ')
+  const cuts = []
+  let fixed = 0
+  for (let i = 0; i < words.length;) {
+    const count = changing(words, i)
+    if (count === 0) {
+      i++
+      continue
+    }
+    if (i > fixed) cuts.push([fixed, i])
+    cuts.push([i, i + count])
+    fixed = i += count
+  }
+  if (fixed < words.length) cuts.push([fixed, words.length])
+  return cuts
+}
+
+const clauses = new Map()
+const sentences = new Map()
+for (const [text, times] of texts) {
+  for (const sentence of text.match(/[^.!?]+[.!?]*/g) ?? []) {
+    if (!/[a-z0-9]/i.test(sentence)) continue
+    const keys = clausesOf(sentence.trim()).map(({ words, end }) => {
+      const key = `${pieceName(words)}|${end}`
+      const clause = clauses.get(key) ?? { words, end, times: 0, atoms: atomsOf(words), parts: atomsOf(words) }
+      clause.times += times
+      clauses.set(key, clause)
+      return key
+    })
+    sentences.set(sentence.trim(), keys)
+  }
+}
+const idOf = (clause, [from, to]) =>
+  `${pieceName(clause.words.slice(from, to))}|${to === clause.words.length ? clause.end : 'o'}`
+/** What a piece costs: its letters, and a little for being one more. */
+const costOf = (id) => id.length + 3
+
+const pieces = new Set([...clauses.values()].flatMap((clause) => clause.atoms.map((cut) => idOf(clause, cut))))
+let letters = [...pieces].reduce((sum, id) => sum + costOf(id), 0)
+function report(when) {
+  const all = [...clauses.values()]
+  const heard = all.reduce((sum, clause) => sum + clause.times, 0)
+  const whole = all.reduce((sum, clause) => sum + (clause.parts.length === 1 ? clause.times : 0), 0)
+  const joins = all.reduce((sum, clause) => sum + (clause.parts.length - 1) * clause.times, 0)
+  console.log(
+    `${when}: ${pieces.size} pieces, ${(letters / 1000).toFixed(0)} thousand letters, ` +
+      `${((whole / heard) * 100).toFixed(0)}% heard whole, ${(joins / heard).toFixed(2)} joins to a clause`,
+  )
+}
+console.log(`${texts.size} texts, ${sentences.size} sentences, ${clauses.size} clauses`)
+report('what is needed')
+
+// Longer pieces, those first that take away the most joins for their letters.
+for (let round = 0; round < 400; round++) {
+  const gains = new Map()
+  for (const clause of clauses.values()) {
+    const { parts, times } = clause
+    for (let i = 0; i < parts.length; i++) {
+      for (let j = i + 1; j < parts.length; j++) {
+        const id = idOf(clause, [parts[i][0], parts[j][1]])
+        const gain = gains.get(id) ?? { win: 0, cost: pieces.has(id) ? 0.1 : costOf(id) }
+        gain.win += (j - i) * times * (i === 0 && j === parts.length - 1 ? 1.4 : 1)
+        gains.set(id, gain)
+      }
+    }
+  }
+  const best = [...gains].sort(([, a], [, b]) => b.win / b.cost - a.win / a.cost).slice(0, 60)
+  const taken = new Set()
+  for (const [id, { cost }] of best) {
+    if (letters + cost > Number(budget) * 1000) continue
+    taken.add(id)
+    if (pieces.has(id)) continue
+    pieces.add(id)
+    letters += costOf(id)
+  }
+  if (taken.size === 0) break
+  for (const clause of clauses.values()) {
+    const { parts } = clause
+    for (let i = 0; i < parts.length; i++) {
+      for (let j = parts.length - 1; j > i; j--) {
+        const run = [parts[i][0], parts[j][1]]
+        if (!taken.has(idOf(clause, run))) continue
+        parts.splice(i, j - i + 1, run)
+        break
+      }
+    }
+  }
+}
+// Some of what was chosen on the way was swallowed by something longer.
+pieces.clear()
+for (const clause of clauses.values())
+  for (const cut of [...clause.atoms, ...clause.parts]) pieces.add(idOf(clause, cut))
+letters = [...pieces].reduce((sum, id) => sum + costOf(id), 0)
+report('planned')
+
+// The sentences to read, each cut one way or the other, those first that give the most new pieces for their length.
+const missing = new Set(pieces)
+const ways = [...sentences].flatMap(([text, keys]) =>
+  ['parts', 'atoms'].map((way) => ({
+    text,
+    clauses: keys.map((key) => {
+      const clause = clauses.get(key)
+      return { words: clause.words, cuts: clause[way], ids: clause[way].map((cut) => idOf(clause, cut)) }
+    }),
+  })),
+)
+const worth = (way) => {
+  const fresh = new Set(way.clauses.flatMap(({ ids }) => ids).filter((id) => missing.has(id)))
+  return fresh.size / (way.text.length + 12)
+}
+const plan = []
+let queue = ways.map((way) => ({ way, value: worth(way) }))
+while (missing.size > 0) {
+  queue = queue.filter(({ value }) => value > 0).sort((a, b) => b.value - a.value)
+  if (queue.length === 0) break
+  const enough = queue[0].value * 0.8
+  const later = []
+  for (const { way } of queue) {
+    const value = worth(way)
+    if (value < enough) {
+      later.push({ way, value })
+      continue
+    }
+    plan.push({ text: way.text, clauses: way.clauses.map(({ words, cuts }) => ({ words, cuts })) })
+    for (const { ids } of way.clauses) for (const id of ids) missing.delete(id)
+  }
+  queue = later
+}
+if (missing.size > 0) throw Error(`no sentence for: ${[...missing].slice(0, 10).join(', ')}`)
+console.log(`${plan.length} sentences to read, ${plan.reduce((sum, { text }) => sum + text.length, 0)} letters`)
+writeFileSync(out, JSON.stringify({ name: PLAYER_NAME, pieces: [...pieces], plan }))
+process.exit(0)
