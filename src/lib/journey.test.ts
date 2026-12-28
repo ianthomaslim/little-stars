@@ -65,10 +65,10 @@ describe('the way through the games', () => {
       let last = played.indexOf(id)
       for (let i = last + 1; i < played.length; i++) {
         if (played[i] !== id) continue
-        expect(i - last, id).toBeLessThanOrEqual(PATH.length * 2.8)
+        expect(i - last, id).toBeLessThanOrEqual(PATH.length * 2.4)
         last = i
       }
-      expect(played.length - last, id).toBeLessThanOrEqual(PATH.length * 2.8)
+      expect(played.length - last, id).toBeLessThanOrEqual(PATH.length * 2.4)
     }
     // What is new comes back soon: seldom later than the eighth round after it.
     const soon = PATH.filter((id, i) => played.indexOf(id, firsts[i] + 1) - firsts[i] <= 8)

@@ -26,8 +26,8 @@ export type Journey = {
 /** The part of the save this needs. */
 export type Travelled = { games: Record<GameId, GameProgress>; journey: Journey }
 
-/** How many of the latest rounds are remembered: more than there are games. */
-export const REMEMBERED = 80
+/** How many of the latest rounds are remembered: more than it ever takes a game to come round again. */
+export const REMEMBERED = 200
 
 /** Rounds not won, one after another, before a game is left for later. */
 export const LEAVE_AFTER = 4
@@ -60,7 +60,10 @@ function due(save: Travelled, game: GameId): number {
   if (level >= MAX_LEVEL[game]) wait *= 1.6
   const is = roundsAgo(save, game) / wait
   // The first time back matters most, so then it goes before all the others.
-  return is >= 1 && wins <= 1 ? is + REMEMBERED : is
+  if (is >= 1 && wins <= 1) return is + 2 * REMEMBERED
+  // With so many games the ones that are hard could crowd out the rest: none waits much longer than twice round.
+  const met = PATH.filter((id) => !isNew(save, id)).length
+  return roundsAgo(save, game) >= 2 * met ? is + REMEMBERED : is
 }
 
 /** The game to play next. The same progress always gives the same answer, so what the home screen shows is what she gets. */
