@@ -7,7 +7,7 @@
  * What it practises is what a first day at school asks for: listening to the
  * end, keeping it in mind, and doing all of it.
  */
-import { emojiName, emojiPlural, type EmojiId } from '../data/emoji'
+import { emojiName, emojiPlural, isOrAre, type EmojiId } from '../data/emoji'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { sample, shuffle, type Rng } from '../lib/random'
 
@@ -172,7 +172,7 @@ function makeBag(level: number, about: string, rng: Rng, used: Set<EmojiId>, day
         table: shuffle(rng, [...list, no]),
         text: 'Pack everything, but not …',
         say: `Pack everything, but not ${the(no)}.`,
-        hint: `${the(no).replace(/^t/, 'T')} stays at home.`,
+        hint: `${the(no).replace(/^t/, 'T')} ${isOrAre(no) === 'are' ? 'stay' : 'stays'} at home.`,
       }
     }
     case 'order': {
@@ -201,7 +201,7 @@ function makeBag(level: number, about: string, rng: Rng, used: Set<EmojiId>, day
         table: among(list, SCHOOL),
         text: `Listen: before or after?`,
         say: words,
-        hint: `${words} So ${the(list[0])} goes in first.`,
+        hint: `${words} So ${the(list[0])} ${isOrAre(list[0]) === 'are' ? 'go' : 'goes'} in first.`,
       }
     }
     case 'read': {

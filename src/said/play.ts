@@ -3,7 +3,7 @@ import { bridgeSay, makeBridgeRound, solve, total, tryPlank, wrongPlankSay, type
 import { makeBagRound, notThatSay, packedSay } from '../games/bag'
 import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
-import { lookAgainSay, makeStoryRound, NOT_YET, orderSay, WIND } from '../games/story'
+import { lookAgainSay, makeStoryRound, NOT_YET, orderSay, titleSaid, WIND } from '../games/story'
 import {
   TOWN_DONE,
   madeSay,
@@ -103,7 +103,7 @@ export function storySays(level: number, rng: Rng): string[] {
     `${NOT_YET} ${orderSay(1)}`,
     orderSay(1),
     ...makeStoryRound(level, rng, evenly).flatMap(({ book, guess, jobs }) => [
-      `${book.title}.`,
+      titleSaid(book.title),
       ...book.pages.map((page) => page.text),
       ...[...(guess ? [guess] : []), ...jobs].flatMap((job) =>
         job.kind === 'order'

@@ -45,21 +45,41 @@ export const CLOCKS = 5
 export const FACE = 720
 export const DAY = 1440
 
-const SCENES: [EmojiId, string][] = [
-  ['bed', 'Bedtime is at'],
-  ['bus', 'The bus comes at'],
-  ['pancakes', 'Breakfast is at'],
-  ['book', 'Story time is at'],
-  ['ball', 'Play time is at'],
-  ['sandwich', 'Lunch is at'],
-  ['cake', 'The party starts at'],
-  ['milk', 'Snack time is at'],
-  ['train', 'The train leaves at'],
-  ['teddy', 'Nap time is at'],
-  ['pizza', 'Dinner is at'],
-  ['slide', 'The park opens at'],
-  ['piano', 'Music is at'],
+/** What happens, in words, and the hours at which it can: breakfast is not at 3, and bedtime is not at noon. */
+type Scene = [EmojiId, string, number[]]
+const ANY_HOUR = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+const SCENES: Scene[] = [
+  ['bed', 'Bedtime is at', [7, 8, 9]],
+  ['bus', 'The bus comes at', [2, 3, 6, 7, 8, 9]],
+  ['pancakes', 'Breakfast is at', [6, 7, 8]],
+  ['book', 'Story time is at', [3, 4, 6, 7, 9, 10, 11]],
+  ['ball', 'Play time is at', [2, 3, 4, 5, 8, 9, 10, 11]],
+  ['sandwich', 'Lunch is at', [11, 12, 1]],
+  ['cake', 'The party starts at', [1, 2, 3, 4, 5, 10, 11]],
+  ['milk', 'Snack time is at', [3, 4, 9, 10]],
+  ['train', 'The train leaves at', ANY_HOUR],
+  ['teddy', 'Nap time is at', [12, 1, 2]],
+  ['pizza', 'Dinner is at', [5, 6, 7]],
+  ['slide', 'The park opens at', [6, 7, 8, 9, 10]],
+  ['piano', 'Music is at', [1, 2, 3, 4, 5, 9, 10, 11]],
 ]
+
+/** Some of these things, each at an hour that suits it and that no other has. Those with the fewest hours choose first. */
+function timesOf(all: Scene[], count: number, rng: Rng): { hour: number; scene: Scene }[] {
+  const taken = new Set<number>()
+  const times = sample(rng, all, count)
+    .sort(([, , a], [, , b]) => a.length - b.length)
+    .map((scene) => {
+      const hour = pick(
+        rng,
+        scene[2].filter((h) => !taken.has(h)),
+      )
+      taken.add(hour)
+      return { hour, scene }
+    })
+  return shuffle(rng, times)
+}
 
 /** Brings any number of minutes onto the face. */
 export const onFace = (minutes: number): number => ((Math.round(minutes) % FACE) + FACE) % FACE
@@ -137,7 +157,7 @@ function clockLevel(level: number): { step: number; minutes: number[]; digital: 
 /** "clock:30" is half past, whatever the hour. */
 const minutesKey = (minutes: number) => `clock:${minutes}`
 
-function setTask(level: number, hour: number, minutes: number, scene: [EmojiId, string], rng: Rng): ClockTask {
+function setTask(level: number, hour: number, minutes: number, scene: Scene, rng: Rng): ClockTask {
   const { step, digital } = clockLevel(level)
   const target = onFace(hour * 60 + minutes)
   const words = timeWords(target)
@@ -174,7 +194,7 @@ const BEFORE: Shift[] = [
   { way: 'before', gap: 30 },
 ]
 
-function shiftTask(hour: number, shift: Shift, scene: [EmojiId, string], rng: Rng): ClockTask {
+function shiftTask(hour: number, shift: Shift, scene: Scene, rng: Rng): ClockTask {
   const start = onFace(hour * 60 + pick(rng, [0, 30]))
   const much = shift.gap === 60 ? 'one hour' : 'half an hour'
   const target = onFace(start + (shift.way === 'later' ? shift.gap : -shift.gap))
@@ -197,7 +217,7 @@ function shiftTask(hour: number, shift: Shift, scene: [EmojiId, string], rng: Rn
 /** Any five minutes, read from the numbers alone: 4:35. */
 const NUMBERS_READ = Array.from({ length: 11 }, (_, i) => (i + 1) * 5)
 
-function numbersTask(hour: number, minutes: number, scene: [EmojiId, string], rng: Rng): ClockTask {
+function numbersTask(hour: number, minutes: number, scene: Scene, rng: Rng): ClockTask {
   const target = onFace(hour * 60 + minutes)
   const time = digitalTime(target)
   return {
@@ -217,7 +237,7 @@ function numbersTask(hour: number, minutes: number, scene: [EmojiId, string], rn
 }
 
 /** What happens in the first half of the day and in the second, and at which hours. */
-const DAY_SCENES: [EmojiId, string, number[]][] = [
+const DAY_SCENES: Scene[] = [
   ['sun', 'The sun comes up at', [6]],
   ['pancakes', 'Breakfast is at', [7, 8]],
   ['bus', 'The bus comes at', [7, 8]],
@@ -231,7 +251,7 @@ const DAY_SCENES: [EmojiId, string, number[]][] = [
 ]
 
 /** The same hour comes twice a day: 7 o'clock in the morning, or in the evening? The sky behind the clock tells. */
-function dayTask([scene, what, hours]: (typeof DAY_SCENES)[number], rng: Rng): ClockTask {
+function dayTask([scene, what, hours]: Scene, rng: Rng): ClockTask {
   const target = pick(rng, hours) * 60
   // From 7 to 9 hours off, the nearest way to bring the hands there ends in the wrong half of the day.
   const start = onDay(target + pick(rng, [4, 5, 7, 8, 9]) * (rng() < 0.5 ? -60 : 60))
@@ -255,17 +275,17 @@ function dayTask([scene, what, hours]: (typeof DAY_SCENES)[number], rng: Rng): C
 export const LONGS = [30, 60, 120]
 export const LONG_WORDS: Record<number, string> = { 30: 'half an hour', 60: 'one hour', 120: 'two hours' }
 
-const LASTING: [EmojiId, string][] = [
-  ['cake', 'The party'],
-  ['piano', 'Music time'],
-  ['book', 'Story time'],
-  ['ball', 'Play time'],
-  ['teddy', 'Nap time'],
-  ['train', 'The train ride'],
-  ['tent', 'The show'],
+const LASTING: Scene[] = [
+  ['cake', 'The party', [1, 2, 3, 4, 5, 10, 11]],
+  ['piano', 'Music time', [1, 2, 3, 4, 5, 9, 10, 11]],
+  ['book', 'Story time', [3, 4, 6, 7, 9, 10, 11]],
+  ['ball', 'Play time', [2, 3, 4, 5, 8, 9, 10, 11]],
+  ['teddy', 'Nap time', [12, 1, 2]],
+  ['train', 'The train ride', ANY_HOUR],
+  ['tent', 'The show', [2, 3, 4, 5, 6, 7, 10, 11]],
 ]
 
-function longTask(hour: number, gap: number, [scene, what]: [EmojiId, string], rng: Rng): ClockTask {
+function longTask(hour: number, gap: number, [scene, what]: Scene, rng: Rng): ClockTask {
   const start = onFace(hour * 60 + pick(rng, [0, 30]))
   const target = onFace(start + gap)
   return {
@@ -289,24 +309,19 @@ function longTask(hour: number, gap: number, [scene, what]: [EmojiId, string], r
  * can come back among them.
  */
 export function makeClockRound(level: number, rng: Rng, weigh: Weigh = evenly, count = CLOCKS): ClockTask[] {
-  const hours = sample(
-    rng,
-    Array.from({ length: 12 }, (_, i) => i + 1),
-    count,
-  )
-  const scenes = sample(rng, SCENES, count)
+  const times = timesOf(level >= 9 ? LASTING : SCENES, count, rng)
   if (level === 5 || level === 6) {
     const shifts = level === 5 ? LATER : [...BEFORE, ...LATER]
     const chosen = chooseRound(rng, shifts, (shift) => weigh(shiftKey(shift)), count, { again: true })
-    return hours.map((hour, i) => shiftTask(hour, chosen[i], scenes[i], rng))
+    return times.map(({ hour, scene }, i) => shiftTask(hour, chosen[i], scene, rng))
   }
   if (level === 7) {
     const chosen = chooseRound(rng, NUMBERS_READ, (minutes) => weigh(`digital:${minutes}`), count, { again: true })
-    return hours.map((hour, i) => numbersTask(hour, chosen[i], scenes[i], rng))
+    return times.map(({ hour, scene }, i) => numbersTask(hour, chosen[i], scene, rng))
   }
   if (level === 8) {
     const halves = chooseRound(rng, ['day:am', 'day:pm'], weigh, count, { again: true })
-    const times = {
+    const parts = {
       'day:am': shuffle(
         rng,
         DAY_SCENES.filter(([, , at]) => at[0] < 12),
@@ -316,12 +331,11 @@ export function makeClockRound(level: number, rng: Rng, weigh: Weigh = evenly, c
         DAY_SCENES.filter(([, , at]) => at[0] >= 12),
       ),
     }
-    return halves.map((half) => dayTask(times[half as keyof typeof times].pop()!, rng))
+    return halves.map((half) => dayTask(parts[half as keyof typeof parts].pop()!, rng))
   }
   if (level >= 9) {
-    const things = sample(rng, LASTING, count)
     const gaps = chooseRound(rng, LONGS, (gap) => weigh(`long:${gap}`), count, { again: true })
-    return hours.map((hour, i) => longTask(hour, gaps[i], things[i], rng))
+    return times.map(({ hour, scene }, i) => longTask(hour, gaps[i], scene, rng))
   }
   const weight = (minutes: number) => weigh(minutesKey(minutes))
   const here = clockLevel(level).minutes
@@ -329,7 +343,7 @@ export function makeClockRound(level: number, rng: Rng, weigh: Weigh = evenly, c
     .flat()
     .filter((minutes) => isShaky(weight(minutes)))
   const minutes = chooseRound(rng, [...here, ...back], weight, count, { again: true })
-  return hours.map((hour, i) => setTask(level, hour, minutes[i], scenes[i], rng))
+  return times.map(({ hour, scene }, i) => setTask(level, hour, minutes[i], scene, rng))
 }
 
 /** Where a finger at this angle (degrees clockwise from 12) puts the hands, starting from `time`. */

@@ -141,3 +141,26 @@ describe('Tick Tock', () => {
     }
   })
 })
+
+describe('what happens when', () => {
+  it('has breakfast in the morning and bedtime in the evening, and every hour comes up', () => {
+    const hours = new Set<number>()
+    for (const level of [1, 2, 3, 4, 7, 9]) {
+      for (let seed = 1; seed <= 60; seed++) {
+        const round = makeClockRound(level, seededRng(seed))
+        const asked = round.map((task) => Math.floor((task.kind === 'long' ? task.start : task.target) / 60) || 12)
+        // No hour twice in a round, whatever is chosen.
+        expect(new Set(asked).size).toBe(round.length)
+        round.forEach((task, i) => {
+          hours.add(asked[i])
+          if (/^Breakfast/.test(task.say)) expect([6, 7, 8]).toContain(asked[i])
+          if (/^Bedtime/.test(task.say)) expect([7, 8, 9]).toContain(asked[i])
+          if (/^Nap time/.test(task.say)) expect([12, 1, 2]).toContain(asked[i])
+          if (/^Lunch/.test(task.say)) expect([11, 12, 1]).toContain(asked[i])
+          if (/^Dinner/.test(task.say)) expect([5, 6, 7]).toContain(asked[i])
+        })
+      }
+    }
+    expect(hours.size).toBe(12)
+  })
+})

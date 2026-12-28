@@ -145,6 +145,9 @@ export const jobsIn = (round: Telling[]): number =>
 /** "The dog ran. “Wait!” said the cat." in two, so that each can light up as it is read. */
 export const sentencesOf = (text: string): string[] => text.replace(/([.!?]”?) (?=[“A-Z])/g, '$1\n').split('\n')
 
+/** The title as it is read out: "The Race." but "Splash!" */
+export const titleSaid = (title: string): string => (/[.!?]$/.test(title) ? title : `${title}.`)
+
 /** In front of the first question when the pages lie about. */
 export const WIND = 'Whoosh! The wind blew the pages away!'
 export const orderSay = (at: number): string => (at === 0 ? 'What happened first?' : 'And what came next?')

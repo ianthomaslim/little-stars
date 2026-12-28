@@ -20,6 +20,7 @@ import {
   lookAgainSay,
   orderSay,
   sentencesOf,
+  titleSaid,
   WIND,
   type AskJob,
   type OrderJob,
@@ -183,7 +184,7 @@ export function StoryGame({ onFinish, onHome }: Props) {
     setOpen(null)
     setJob(null)
     setWon(false)
-    void Promise.all([say(`${round[index].book.title}.`), pause(1900)]).then(() => {
+    void Promise.all([say(titleSaid(round[index].book.title)), pause(1900)]).then(() => {
       if (live(run)) openPage(0)
     })
   }

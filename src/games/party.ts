@@ -340,7 +340,7 @@ export function questionsOf(
           done: `${votes[a]} is ${votes[a] - votes[b]} more than ${votes[b]}.`,
           hint: two
             ? 'Match the stars up. Each star left over is 2 friends.'
-            : `Match them up. Count the ${name(a)} friends who have no partner.`,
+            : `Match them up. Count the friends who like ${name(a)} and have no partner.`,
         }))
     case 'fewer':
       return pairs
@@ -353,7 +353,7 @@ export function questionsOf(
           look: [a, b],
           count: [{ food: b, from: lines[a] }],
           done: `${votes[a]} is ${votes[b] - votes[a]} fewer than ${votes[b]}.`,
-          hint: `Match them up. Count the ${name(b)} friends who have no partner.`,
+          hint: `Match them up. Count the friends who like ${name(b)} and have no partner.`,
         }))
     case 'both':
       return pairs
@@ -366,7 +366,7 @@ export function questionsOf(
           look: [a, b],
           count: [whole(a), whole(b)],
           done: `${votes[a]} and ${votes[b]} make ${votes[a] + votes[b]}.`,
-          hint: `Count the ${name(a)} friends and the ${name(b)} friends together.`,
+          hint: `Count the friends who like ${name(a)}, and the friends who like ${name(b)}.`,
         }))
   }
 }
