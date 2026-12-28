@@ -19,7 +19,8 @@ import { itemLabel } from '../lib/practice'
 import { seededRng } from '../lib/random'
 import { GLYPHS, HANZI_IDS } from '../tracing/glyphs'
 import { SEATS, TOGETHER_CLIPS, busAsk, busLevel, makeBusRound } from './bus'
-import { characterKey, chineseRound, wordKey } from './chinese'
+import { characterKey, wordKey } from './chinese'
+import { roundWithNew } from './newthings'
 import { DANCERS, makeDragonRound } from './dragon'
 import { LANTERN_TARGETS, LIGHTS_EACH, STAR_PICTURES, makeLanternRound, nextLantern } from './lanterns'
 import { readyToGoUp } from './ready'
@@ -147,7 +148,7 @@ describe('bringing in new words', () => {
 
   it('shows a few at a time, and asks for each of them again in the same round', () => {
     for (const seed of SEEDS) {
-      const turns = chineseRound(seededRng(seed), pool, () => NEW_WEIGHT, 6)
+      const turns = roundWithNew(seededRng(seed), pool, () => NEW_WEIGHT, 6)
       expect(new Set(turns.map((t) => t.item)).size).toBe(3)
       for (const item of new Set(turns.map((t) => t.item))) {
         const mine = turns.filter((t) => t.item === item)
@@ -160,7 +161,7 @@ describe('bringing in new words', () => {
     const weigh = (item: string) => ('abc'.includes(item) ? 1 : NEW_WEIGHT)
     for (const count of [5, 6] as const)
       for (const seed of SEEDS) {
-        const turns = chineseRound(seededRng(seed), pool, weigh, count)
+        const turns = roundWithNew(seededRng(seed), pool, weigh, count)
         expect(turns).toHaveLength(count)
         expect('abc').toContain(turns[0].item)
         expect(turns.filter((t) => t.meet)).toHaveLength(2)
@@ -171,7 +172,7 @@ describe('bringing in new words', () => {
   it('brings back what she finds hard while there are new words', () => {
     const weigh = (item: string) => (item === 'a' ? 5 : 'bc'.includes(item) ? 1 : NEW_WEIGHT)
     for (const seed of SEEDS) {
-      const items = chineseRound(seededRng(seed), pool, weigh, 6).map((t) => t.item)
+      const items = roundWithNew(seededRng(seed), pool, weigh, 6).map((t) => t.item)
       expect(items).toContain('a')
       expect(items[0]).not.toBe('a')
     }

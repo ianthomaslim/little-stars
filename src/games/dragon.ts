@@ -6,7 +6,8 @@
 import { CHARACTER_SETS, PAIRS, lookAlike, type Chinese } from '../data/chinese'
 import { evenly, type Weigh } from '../lib/adapt'
 import { sample, shuffle, type Rng } from '../lib/random'
-import { characterKey, charactersAt, chineseRound, othersOf } from './chinese'
+import { characterKey, charactersAt, othersOf } from './chinese'
+import { roundWithNew } from './newthings'
 
 export type DragonTask = {
   key: string
@@ -44,7 +45,7 @@ function besidePair(rng: Rng, pair: Chinese): Chinese[] {
 
 export function makeDragonRound(level: number, rng: Rng, weigh: Weigh = evenly): DragonTask[] {
   if (level > ALL_LEVEL) {
-    return chineseRound(rng, PAIRS, (pair) => weigh(pairKey(pair)), DANCERS).map(({ item }) => ({
+    return roundWithNew(rng, PAIRS, (pair) => weigh(pairKey(pair)), DANCERS).map(({ item }) => ({
       key: pairKey(item),
       word: item,
       choices: shuffle(rng, [item, ...besidePair(rng, item)]),
@@ -52,7 +53,7 @@ export function makeDragonRound(level: number, rng: Rng, weigh: Weigh = evenly):
     }))
   }
   const pool = charactersAt(level)
-  const turns = chineseRound(rng, pool, (c) => weigh(characterKey(c)), DANCERS)
+  const turns = roundWithNew(rng, pool, (c) => weigh(characterKey(c)), DANCERS)
   const round = turns.map((turn) => turn.item)
   const close = (a: Chinese, b: Chinese) => level === ALL_LEVEL && lookAlike(a.hanzi, b.hanzi)
   return turns.map(({ item, meet }) => ({

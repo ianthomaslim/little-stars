@@ -1,53 +1,11 @@
-/** What the Chinese games share: how new words are brought in, and what the voice says around them. */
+/** What the Chinese games share: which characters come when, and what the voice says around them. */
 import { CHARACTER_SETS, CHARACTERS, zhClip, zhPhrase, type Chinese } from '../data/chinese'
-import { chooseRound, isNew, pickFor } from '../lib/adapt'
 import type { Line } from '../lib/clips'
-import { sample, shuffle, type Rng } from '../lib/random'
+import { shuffle, type Rng } from '../lib/random'
 
 /** A word she knows by ear, and a character she knows by sight. The two reading games share the characters. */
 export const wordKey = (word: Chinese): string => `zh:${word.hanzi}`
 export const characterKey = (character: Chinese): string => `zi:${character.hanzi}`
-
-/** Which turns go to the new things (a, b, c) and which to ones she has met (k), by how many are new. */
-const TURNS: Record<number, string[]> = {
-  5: ['kakak', 'kabab', 'abacb'],
-  6: ['kakakk', 'kabakb', 'abacbc'],
-}
-
-export type Turn<T> = { item: T; meet: boolean }
-
-/**
- * Chooses what a round asks. A few new things at a time, each shown first
- * and asked for again a little later: hearing a word once does not teach it.
- * With nothing new, what is shaky takes about half of the turns, as in the
- * other games.
- */
-export function chineseRound<T>(rng: Rng, pool: readonly T[], weigh: (item: T) => number, count: 5 | 6): Turn<T>[] {
-  const fresh = pool.filter((item) => isNew(weigh(item)))
-  if (fresh.length === 0) {
-    return chooseRound(rng, pool, weigh, count, { again: true }).map((item) => ({ item, meet: false }))
-  }
-  const known = pool.filter((item) => !isNew(weigh(item)))
-  const news = sample(rng, fresh, Math.min(fresh.length, known.length >= 2 ? 2 : 3))
-  const turns = TURNS[count][news.length - 1]
-  const met = new Set<T>()
-  const used: T[] = []
-  let familiar = 0
-  return [...turns].map((turn) => {
-    if (turn !== 'k') {
-      const item = news['abc'.indexOf(turn)]
-      const meet = !met.has(item)
-      met.add(item)
-      return { item, meet }
-    }
-    // The first one is something steady to begin with; after that, what she finds hard comes first.
-    const left = known.filter((item) => !used.includes(item))
-    const item = pickFor(rng, left.length > 0 ? left : known, weigh, familiar % 2 === 1)
-    familiar++
-    used.push(item)
-    return { item, meet: false }
-  })
-}
 
 /** The characters of a level of the reading games: a new set, together with the one before it. */
 export function charactersAt(level: number): Chinese[] {

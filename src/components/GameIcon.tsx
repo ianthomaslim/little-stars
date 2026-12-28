@@ -109,6 +109,55 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M66 15 60 4l10 6zM78 13 81 3l6 11z" fill="#FFD166" />
         </svg>
       )
+    case 'angklung':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M20 8h60M16 63h68" stroke="#7A4718" strokeWidth={6} strokeLinecap="round" />
+          <path d="M26 8v55M50 8v55M74 8v55" stroke="#fff" strokeOpacity={0.75} strokeWidth={4} strokeLinecap="round" />
+          <path
+            d="M31 24q0-6 4-6t4 6v10h6v24H31z"
+            fill="#FFE29A"
+            stroke="#7A4718"
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M55 17q0-6 4-6t4 6v14h7v27H55z"
+            fill="#FFD166"
+            stroke="#7A4718"
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+          />
+          <path d="M10 24q-6 9 0 18M90 24q6 9 0 18" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+        </svg>
+      )
+    case 'satay':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M4 60 96 12" stroke="#F3D9A4" strokeWidth={5} strokeLinecap="round" />
+          <g stroke="#fff" strokeWidth={3}>
+            <rect x={18} y={34} width={23} height={23} rx={7} fill="#FFD95A" transform="rotate(-27 29.5 45.5)" />
+            <rect x={41} y={22} width={23} height={23} rx={7} fill="#A8DB7F" transform="rotate(-27 52.5 33.5)" />
+            <rect x={64} y={10} width={23} height={23} rx={7} fill="#E8435A" transform="rotate(-27 75.5 21.5)" />
+          </g>
+        </svg>
+      )
+    case 'treasure':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M14 34Q14 8 50 8t36 26z" fill="#C98544" stroke="#5E3510" strokeWidth={3} strokeLinejoin="round" />
+          <path d="M22 34l8-7 9 7 11-9 11 9 9-7 8 7z" fill="#FFE58A" />
+          <path
+            d="M14 36h72v24q0 5-5 5H19q-5 0-5-5z"
+            fill="#B5722F"
+            stroke="#5E3510"
+            strokeWidth={3}
+            strokeLinejoin="round"
+          />
+          <path d="M30 36v29M70 36v29" stroke="#FFC531" strokeWidth={6} />
+          <path d="M43 36h14v11q0 4-4 4h-6q-4 0-4-4z" fill="#FFC531" stroke="#5E3510" strokeWidth={2.5} />
+        </svg>
+      )
     case 'letters':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

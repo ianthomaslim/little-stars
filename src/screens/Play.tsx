@@ -7,12 +7,14 @@ import { goHome } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, getState, type RoundResult as Result, type RoundReward } from '../lib/store'
+import { AngklungGame } from './AngklungGame'
 import { BusGame } from './BusGame'
 import { ClockGame } from './ClockGame'
 import { DotsGame } from './DotsGame'
 import { DragonGame } from './DragonGame'
 import { FeedGame } from './FeedGame'
 import { FishGame } from './FishGame'
+import { HartaGame } from './HartaGame'
 import { HopGame } from './HopGame'
 import { LanternGame } from './LanternGame'
 import { MemoryGame } from './MemoryGame'
@@ -21,6 +23,7 @@ import { PopGame } from './PopGame'
 import { PuzzleGame } from './PuzzleGame'
 import { QuizGame } from './QuizGame'
 import { RobotGame } from './RobotGame'
+import { SateGame } from './SateGame'
 import { ShareGame } from './ShareGame'
 import { ShopGame } from './ShopGame'
 import { SpyGame } from './SpyGame'
@@ -91,6 +94,12 @@ export function Play({ game, onBreak }: Props) {
         <LanternGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'dragon' ? (
         <DragonGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'angklung' ? (
+        <AngklungGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'satay' ? (
+        <SateGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'treasure' ? (
+        <HartaGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'dots' ? (
         <DotsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'puzzle' ? (

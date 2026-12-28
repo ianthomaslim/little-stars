@@ -2,12 +2,16 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
 import { ParentGate } from '../components/ParentGate'
+import { KataText } from '../components/Suku'
+import { KATA_SETS, SUKU_SETS, written } from '../data/bahasa'
 import { CHARACTER_SETS, WORD_SETS } from '../data/chinese'
 import { emojiName } from '../data/emoji'
 import { GAMES, GAME_IDS, MAX_LEVEL, PATH, STAGES, STAGE_NAMES } from '../data/games'
 import { SOUND_SETS, soundClip, wordClip } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
+import { sukuTwice } from '../games/angklung'
 import { said as wordLine, saidTwice } from '../games/chinese'
+import { spelledOut } from '../games/sate'
 import { deviceKind, inSafari, install, isInstalled, useCanInstall } from '../lib/install'
 import { needsPractice } from '../lib/practice'
 import { goHome } from '../lib/router'
@@ -357,6 +361,50 @@ export function Parents() {
         </section>
 
         <section className="panel">
+          <h2>Membaca: reading Bahasa Indonesia</h2>
+          <p className="hint">
+            The syllables of Angklung and the words of Fruit Satay and Treasure Map, in the order they come. Tap one to
+            hear it. Schools here teach reading this way: first <em>ba, bi, bu</em>, then <em>ba-ju</em>, then the whole
+            word. The voice is a computer's, so say it together too.
+          </p>
+          {SUKU_SETS.map((set) => (
+            <details key={set.title} className="zh-set">
+              <summary>Syllables: {set.title}</summary>
+              <div className="sound-set">
+                {set.suku.map((suku) => (
+                  <button key={suku} disabled={!settings.voice} onClick={() => void tell(sukuTwice(suku))}>
+                    <b>{written(suku)}</b>
+                  </button>
+                ))}
+              </div>
+            </details>
+          ))}
+          {KATA_SETS.map((set) => (
+            <details key={set.title} className="zh-set">
+              <summary>Words: {set.title}</summary>
+              <div className="sound-set wide">
+                {set.words.map((word) => (
+                  <button key={word.id} disabled={!settings.voice} onClick={() => void tell(spelledOut(word))}>
+                    <KataText word={word} />
+                    <small>{word.suku.map(written).join('-')}</small>
+                  </button>
+                ))}
+              </div>
+            </details>
+          ))}
+          <ul className="tips">
+            <li>
+              <strong>Two sounds of e.</strong> The e of <em>sepeda</em> and the e of <em>bebek</em> look the same. She
+              says both every day already; just read the word as you say it.
+            </li>
+            <li>
+              <strong>Play it anywhere.</strong> Read signs together, one syllable at a time: <em>ma-suk</em>,{' '}
+              <em>ke-lu-ar</em>, <em>ko-pi</em>.
+            </li>
+          </ul>
+        </section>
+
+        <section className="panel">
           <h2>Worth practising together</h2>
           {practice.length === 0 ? (
             <p className="hint">
@@ -497,8 +545,8 @@ export function Parents() {
             <a href="licenses/fredoka-OFL.txt" target="_blank" rel="noreferrer">
               Open Font License
             </a>
-            ). The letter sounds and the Chinese words were made with Kokoro-82M, an open speech model (Apache 2.0).
-            Chinese font: LXGW WenKai (
+            ). The recorded voices were made by a computer: the letter sounds and the Chinese words with Kokoro-82M
+            (Apache 2.0), and Bahasa Indonesia with Supertonic 3 by Supertone (OpenRAIL-M). Chinese font: LXGW WenKai (
             <a href="licenses/lxgw-wenkai-OFL.txt" target="_blank" rel="noreferrer">
               Open Font License
             </a>

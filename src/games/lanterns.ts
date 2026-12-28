@@ -6,7 +6,8 @@
 import { CHARACTER_SETS, lookAlike, type Chinese } from '../data/chinese'
 import { evenly, type Weigh } from '../lib/adapt'
 import { pick, type Rng } from '../lib/random'
-import { characterKey, charactersAt, chineseRound, othersOf } from './chinese'
+import { characterKey, charactersAt, othersOf } from './chinese'
+import { roundWithNew } from './newthings'
 
 export type LanternTarget = {
   key: string
@@ -22,7 +23,7 @@ export const LANTERN_TARGETS = 5
 
 export function makeLanternRound(level: number, rng: Rng, weigh: Weigh = evenly): LanternTarget[] {
   const pool = charactersAt(level)
-  const turns = chineseRound(rng, pool, (c) => weigh(characterKey(c)), LANTERN_TARGETS)
+  const turns = roundWithNew(rng, pool, (c) => weigh(characterKey(c)), LANTERN_TARGETS)
   const round = turns.map((turn) => turn.item)
   // Ones that look alike are kept apart while they are new, and brought together when all are known.
   const all = level > CHARACTER_SETS.length

@@ -7,7 +7,8 @@ import { BY_HANZI, WORD_SETS, WORDS, zhClip, zhPhrase, type Chinese, type Thing 
 import { evenly, type Weigh } from '../lib/adapt'
 import type { Line } from '../lib/clips'
 import { sample, shuffle, type Rng } from '../lib/random'
-import { chineseRound, othersOf, said, wordKey } from './chinese'
+import { othersOf, said, wordKey } from './chinese'
+import { roundWithNew } from './newthings'
 
 /** One who may get on: a word, or two words together ("three cats", "a red flower"). */
 export type Rider = Chinese & { line: Line }
@@ -122,7 +123,7 @@ function besideTogether(rng: Rng, rider: Rider, count: number): Rider[] {
 
 export function makeBusRound(level: number, rng: Rng, weigh: Weigh = evenly): BusTask[] {
   const { pool, choices } = busLevel(level)
-  const turns = chineseRound(rng, pool, (rider) => weigh(keyOf(rider)), SEATS)
+  const turns = roundWithNew(rng, pool, (rider) => weigh(keyOf(rider)), SEATS)
   const round = turns.map((turn) => turn.item)
   return turns.map(({ item, meet }) => {
     const single = item.line.length === 1

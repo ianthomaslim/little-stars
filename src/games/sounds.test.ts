@@ -87,8 +87,8 @@ describe('recordings', () => {
       ]),
       ...(Object.keys(PHRASES) as PhraseId[]).map(phraseClip),
     ]
-    // The Chinese ones have a test of their own.
-    const english = clipNames().filter((name) => !name.startsWith('z-'))
+    // The Chinese and Indonesian ones have tests of their own.
+    const english = clipNames().filter((name) => !/^[zkid]-/.test(name))
     expect(english.filter((name) => !names.includes(name))).toEqual([])
   })
 

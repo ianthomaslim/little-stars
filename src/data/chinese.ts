@@ -22,6 +22,8 @@ export type Look = {
   arrow?: 'up' | 'down'
   tint?: Tint
   thing?: Thing
+  /** What the picture stands on. */
+  below?: EmojiId
 }
 
 export type Chinese = {

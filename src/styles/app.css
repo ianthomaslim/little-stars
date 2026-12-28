@@ -6263,6 +6263,903 @@ p {
   }
 }
 
+/* ------------------------------------------------------------ the Bahasa games */
+
+/* A word in syllables, each second one in another colour: ba-ju. */
+.kata {
+  font-family: var(--learn);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.kata .odd {
+  color: #d9480f;
+}
+
+.kata.pointing span {
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+
+.kata.pointing .this {
+  color: var(--game);
+  opacity: 1;
+}
+
+.suku-meet {
+  grid-template-columns: 1fr 1fr;
+}
+
+.suku-meet b {
+  font-family: var(--learn);
+  font-size: min(27cqw, 66cqh);
+}
+
+.suku-meet b:only-child {
+  grid-column: 1 / -1;
+}
+
+.suku-example {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.suku-example-look {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.suku-example .kata {
+  font-size: min(11cqw, 22cqh);
+  line-height: 1.2;
+}
+
+/* ------------------------------------------------------------ angklung */
+
+.angklung-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+/* The new syllable takes the place of the rack; the band looks on. */
+.angklung-body .suku-meet {
+  inset: 38% 0 0;
+}
+
+.angklung-stage,
+.angklung-side {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.angklung-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(#ffe9c2, #ffd08a);
+}
+
+.angklung-set {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The curtains hang in front of the set. */
+.angklung-stage::before,
+.angklung-stage::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: 8%;
+  background: repeating-linear-gradient(90deg, #b3261e 0 0.5rem, #8f1d17 0.5rem 1rem);
+  border-radius: 0 0 1.6rem 0;
+}
+
+.angklung-stage::after {
+  inset: 0 0 0 auto;
+  border-radius: 0 0 0 1.6rem;
+}
+
+.angklung-ask {
+  position: absolute;
+  --size: clamp(3rem, min(30cqh, 24cqw), 7rem);
+  top: 5cqh;
+  left: 50%;
+  z-index: 2;
+  width: var(--size);
+  aspect-ratio: 1;
+  margin-left: calc(var(--size) / -2);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--game);
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+
+.angklung-ask svg {
+  width: 62%;
+  height: 62%;
+}
+
+.angklung-ask.talking {
+  animation: ask-pulse 0.7s ease-in-out infinite alternate;
+}
+
+.angklung-ask.away {
+  visibility: hidden;
+}
+
+@keyframes ask-pulse {
+  to {
+    transform: scale(1.1);
+  }
+}
+
+.angklung-band {
+  position: absolute;
+  inset: auto 0 3cqh;
+  display: flex;
+  justify-content: center;
+  gap: 4cqw;
+}
+
+.angklung-band img {
+  width: min(52cqh, 23cqw);
+  height: min(52cqh, 23cqw);
+  animation: sway 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.8s);
+  transform-origin: 50% 100%;
+}
+
+.playing .angklung-band img {
+  animation: band-dance 0.37s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -0.19s);
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes band-dance {
+  from {
+    transform: translateY(0) rotate(-9deg);
+  }
+  to {
+    transform: translateY(-16%) rotate(9deg);
+  }
+}
+
+.angklung-notes i {
+  position: absolute;
+  bottom: 46cqh;
+  font-style: normal;
+  font-size: min(20cqh, 11cqw);
+  color: #a52a2a;
+  animation: note-up 1.3s ease-out infinite both;
+}
+
+.angklung-notes i:nth-child(1) {
+  left: 20%;
+}
+.angklung-notes i:nth-child(2) {
+  left: 40%;
+  animation-delay: 0.35s;
+}
+.angklung-notes i:nth-child(3) {
+  left: 58%;
+  animation-delay: 0.7s;
+}
+.angklung-notes i:nth-child(4) {
+  left: 76%;
+  animation-delay: 1s;
+}
+
+@keyframes note-up {
+  0% {
+    transform: translateY(40%) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-110%) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.angklung-rack {
+  --cols: 2;
+  --rows: 2;
+  --h: min(
+    (100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows) - 0.4rem,
+    ((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols)) * 1.25,
+    15rem
+  );
+  --w: min((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols), var(--h) * 0.95);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: var(--gap);
+  max-width: calc(var(--cols) * (var(--w) + var(--gap)));
+  transition: opacity 0.25s;
+}
+
+.angklung-rack.of-5,
+.angklung-rack.of-6 {
+  --cols: 3;
+}
+
+.angklung-rack.asleep {
+  opacity: 0.45;
+}
+
+.angklung {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  container-type: size;
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0.35rem 0 var(--edge);
+  transition: opacity 0.25s;
+}
+
+.angklung-art {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  transform-origin: 50% 0;
+}
+
+/* The syllable on its label, across the tubes. */
+.angklung b {
+  position: absolute;
+  inset: auto 0 10%;
+  margin: auto;
+  width: fit-content;
+  min-width: 62%;
+  max-width: 96%;
+  padding: 0.02em 0 0.1em;
+  border-radius: 0.35em;
+  background: #fff;
+  border: 0.06em solid var(--game);
+  font-family: var(--learn);
+  font-size: min(38cqw, 36cqh, 132cqw / var(--letters));
+  line-height: 1.05;
+  text-align: center;
+}
+
+.angklung:active .angklung-art,
+.angklung.ring .angklung-art {
+  animation: shake-angklung 0.12s linear infinite alternate;
+}
+
+.angklung.ring {
+  box-shadow:
+    0 0.35rem 0 var(--go-shade),
+    0 0 0 0.3rem var(--go);
+}
+
+.angklung.still {
+  opacity: 0.45;
+}
+
+.angklung.knock {
+  animation: shake 0.45s;
+}
+
+.angklung.lit {
+  box-shadow:
+    0 0.35rem 0 var(--edge),
+    0 0 0 0.3rem #ffd54a,
+    0 0 1.2rem 0.35rem rgba(255, 213, 74, 0.8);
+}
+
+@keyframes shake-angklung {
+  from {
+    transform: rotate(-4deg) translateX(-2%);
+  }
+  to {
+    transform: rotate(4deg) translateX(2%);
+  }
+}
+
+@media (orientation: landscape) {
+  .angklung-body {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .angklung-body .suku-meet {
+    inset: 0 0 0 42%;
+  }
+  .angklung-band {
+    gap: 1cqw;
+  }
+  .angklung-band img {
+    width: min(44cqh, 27cqw);
+    height: min(44cqh, 27cqw);
+  }
+}
+
+/* A wide, low space hangs them all in one row. */
+@container (min-aspect-ratio: 5 / 2) {
+  .angklung-rack.of-4 {
+    --cols: 4;
+    --rows: 1;
+  }
+  .angklung-rack.of-5 {
+    --cols: 5;
+    --rows: 1;
+  }
+  .angklung-rack.of-6 {
+    --cols: 6;
+    --rows: 1;
+  }
+}
+
+/* ------------------------------------------------------------ fruit satay */
+
+.sate-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.sate-cart {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(#ffe7c7 0 68%, #c98544 68% 71%, #e0a868 71%);
+}
+
+.sate-awning {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 11cqh;
+  background: repeating-linear-gradient(90deg, #e5483b 0 9%, #fff 9% 18%);
+  border-radius: 0 0 0.9rem 0.9rem;
+  box-shadow: 0 0.2rem 0 rgba(90, 40, 10, 0.18);
+}
+
+.sate-customer {
+  position: absolute;
+  inset: 14cqh 4cqw 33cqh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3cqw;
+  animation: customer-in 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.sate-customer.away {
+  animation: customer-out 0.4s ease-in both;
+}
+
+@keyframes customer-in {
+  from {
+    transform: translateX(-60cqw);
+  }
+}
+
+@keyframes customer-out {
+  to {
+    transform: translateX(-110cqw);
+  }
+}
+
+.sate-customer > img {
+  width: min(46cqh, 34cqw);
+  height: min(46cqh, 34cqw);
+  transform-origin: 50% 100%;
+}
+
+.sate-customer > img.bite {
+  animation: bite 0.4s ease-out;
+}
+
+@keyframes bite {
+  30% {
+    transform: scale(1.12, 0.88);
+  }
+  60% {
+    transform: scale(0.95, 1.07);
+  }
+}
+
+.sate-bubble {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-rows: minmax(0, 1fr);
+  grid-auto-rows: auto;
+  justify-items: center;
+  align-items: center;
+  width: min(50cqw, 60cqh);
+  padding: 0.5rem 0.9rem;
+  border-radius: 1.6rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+
+.sate-bubble::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  bottom: 26%;
+  border: solid transparent;
+  border-width: 0.5rem 0.9rem 0.5rem 0;
+  border-right-color: #fff;
+}
+
+.sate-bubble.talking {
+  animation: ask-pulse 0.7s ease-in-out infinite alternate;
+  transform-origin: 0 70%;
+}
+
+.sate-look {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.sate-bubble .kata {
+  font-size: min(15cqh, 9cqw);
+  line-height: 1.15;
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* The stick: a place for each syllable, read from the handle to the tip. */
+.sate-stick {
+  --slots: 2;
+  --piece: min(24cqh, 78cqw / var(--slots), 9rem);
+  position: absolute;
+  inset: auto 0 4cqh;
+  height: var(--piece);
+  display: flex;
+  justify-content: center;
+  gap: 1.2cqw;
+}
+
+.sate-stick.of-3 {
+  --slots: 3.1;
+}
+
+.sate-stick.of-4 {
+  --slots: 4.1;
+}
+
+.sate-skewer {
+  position: absolute;
+  top: 50%;
+  left: 5cqw;
+  right: 3cqw;
+  height: 0.55rem;
+  margin-top: -0.27rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, #8a5524 0 9%, #f3d9a4 9%);
+  clip-path: polygon(0 0, 96% 0, 100% 50%, 96% 100%, 0 100%);
+}
+
+.sate-slot,
+.fruit {
+  position: relative;
+  width: var(--piece);
+  height: var(--piece);
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border-radius: 30%;
+}
+
+.sate-slot {
+  background: rgba(255, 255, 255, 0.55);
+  border: 0.2rem dashed #a8703a;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: calc(var(--piece) * 0.42);
+  line-height: 1;
+  color: rgba(43, 42, 76, 0.42);
+  opacity: 0.75;
+}
+
+.sate-slot.next {
+  background: #fff;
+  opacity: 1;
+}
+
+.fruit {
+  color: var(--on);
+  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.55) 0 9%, transparent 26%), var(--flesh);
+  border: 0.28rem solid var(--rind);
+}
+
+.fruit b {
+  font-family: var(--learn);
+  font-size: min(48cqw, 58cqh);
+  line-height: 1;
+}
+
+.fruit.on {
+  animation: thread 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes thread {
+  from {
+    transform: translateY(70%) scale(1.1);
+  }
+}
+
+.fruit.eaten {
+  animation: eaten 0.3s ease-in both;
+}
+
+@keyframes eaten {
+  to {
+    transform: translateY(-120%) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.sate-tray {
+  --cols: 2;
+  --rows: 2;
+  --piece: min(
+    (100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols),
+    (100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows) - 0.3rem,
+    10rem
+  );
+  container-type: normal;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: var(--gap);
+  transition: opacity 0.25s;
+}
+
+.sate-shelf {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.sate-tray.of-3,
+.sate-tray.of-5,
+.sate-tray.of-6 {
+  --cols: 3;
+}
+
+.sate-tray.of-3 {
+  --rows: 1;
+}
+
+.sate-tray.of-7 {
+  --cols: 4;
+}
+
+.sate-tray {
+  max-width: calc(var(--cols) * (var(--piece) + var(--gap)));
+}
+
+.sate-tray.asleep {
+  opacity: 0.45;
+}
+
+.sate-tray .fruit {
+  box-shadow: 0 0.3rem 0 rgba(90, 40, 10, 0.28);
+  transition: opacity 0.2s;
+}
+
+.sate-tray .fruit:active {
+  transform: translateY(0.2rem);
+}
+
+.sate-tray .words-hand,
+.angklung .words-hand {
+  right: 8%;
+  bottom: 8%;
+  width: 46%;
+}
+
+.sate-tray .fruit.used {
+  visibility: hidden;
+}
+
+.sate-tray .fruit.lit {
+  box-shadow:
+    0 0 0 0.3rem #ffd54a,
+    0 0 1.2rem 0.4rem rgba(255, 193, 34, 0.95);
+}
+
+@media (orientation: landscape) {
+  .sate-body {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------ treasure map */
+
+.harta-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+/* The scroll: parchment between two rollers. The letters take the width there is. */
+.harta-scroll {
+  container-type: size;
+  width: min(100%, 44rem);
+  height: clamp(3.4rem, 13vh, 6.5rem);
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: linear-gradient(
+    90deg,
+    #a86a2c 0 2.4%,
+    #fbe9c0 2.4% 5%,
+    #fff4d6 12% 88%,
+    #fbe9c0 95% 97.6%,
+    #a86a2c 97.6%
+  );
+  box-shadow: 0 0.3rem 0 #d9b878;
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.harta-scroll .kata {
+  font-size: min(150cqw / var(--letters), 60cqh);
+  line-height: 1.1;
+}
+
+.harta-scroll.shine {
+  animation: scroll-shine 1s ease-in-out infinite alternate;
+}
+
+@keyframes scroll-shine {
+  to {
+    transform: scale(1.03);
+    box-shadow:
+      0 0.3rem 0 #d9b878,
+      0 0 0 0.3rem #ffd54a,
+      0 0 1.4rem 0.5rem rgba(255, 193, 34, 0.75);
+  }
+}
+
+.harta-sea {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr)) 2.4rem;
+  gap: 0.3rem;
+  padding: 0.4rem;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 5rem 1.4rem at 20% 18%, rgba(255, 255, 255, 0.22), transparent),
+    radial-gradient(ellipse 6rem 1.6rem at 76% 47%, rgba(255, 255, 255, 0.18), transparent),
+    radial-gradient(ellipse 5rem 1.4rem at 30% 78%, rgba(255, 255, 255, 0.2), transparent),
+    linear-gradient(#53c4e6, #2c97cf);
+}
+
+.harta-sea.of-6 {
+  grid-template-rows: repeat(3, minmax(0, 1fr)) 2.4rem;
+}
+
+.island {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border-radius: 2rem;
+  transition: opacity 0.25s;
+}
+
+.island-sand {
+  position: absolute;
+  width: min(96cqw, 165cqh);
+  height: 74cqh;
+  bottom: 3cqh;
+  border-radius: 50% 48% 46% 52% / 56% 52% 48% 46%;
+  background: radial-gradient(ellipse at 45% 32%, #fff0c4, #f3d48a 70%);
+  box-shadow:
+    0 0 0 0.25rem #8fe0ee,
+    0 0.35rem 0 0.25rem rgba(10, 70, 120, 0.25);
+}
+
+.island-look {
+  position: relative;
+  width: min(74cqw, 80cqh);
+  height: min(74cqw, 80cqh);
+  object-fit: contain;
+}
+
+.harta-sea.asleep .island {
+  opacity: 0.6;
+}
+
+.island.lit .island-sand {
+  box-shadow:
+    0 0 0 0.35rem #ffd54a,
+    0 0 1.4rem 0.7rem rgba(255, 226, 110, 0.95);
+}
+
+.island.found .island-look {
+  opacity: 0.4;
+}
+
+.island-gem {
+  position: absolute;
+  width: min(52cqw, 56cqh);
+  animation: gem-up 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes gem-up {
+  from {
+    transform: translateY(60%) scale(0.2) rotate(-30deg);
+  }
+}
+
+.island .words-hand {
+  width: min(3.6rem, 60cqh);
+  height: min(3.6rem, 60cqh);
+  left: 46%;
+  right: auto;
+  top: auto;
+  bottom: -4%;
+}
+
+.harta-boat {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1.4rem);
+  z-index: 2;
+  width: clamp(2.6rem, 13cqmin, 5rem);
+  transform: translate(-50%, -50%);
+  transition:
+    left 0.7s ease-in-out,
+    top 0.7s ease-in-out;
+  pointer-events: none;
+}
+
+.harta-boat svg {
+  animation: sway 2s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+.harta-chest {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: radial-gradient(circle, rgba(255, 240, 190, 0.96) 20%, rgba(44, 151, 207, 0.9) 75%);
+  animation: fade 0.3s both;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.harta-chest-art {
+  width: min(66cqw, 62cqh);
+  margin-top: 18cqh;
+  overflow: visible;
+  animation: pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.harta-lid {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lid 0.5s 0.35s ease-out both;
+}
+
+@keyframes lid {
+  to {
+    transform: translateY(-46%) scaleY(0.5);
+  }
+}
+
+.harta-gems {
+  position: absolute;
+  top: 12cqh;
+  display: flex;
+  gap: 2cqw;
+}
+
+.harta-gems svg {
+  width: min(15cqw, 19cqh);
+  animation: gem-fly 0.6s 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.harta-gems svg:nth-child(2) {
+  animation-delay: 0.7s;
+}
+.harta-gems svg:nth-child(3) {
+  animation-delay: 0.85s;
+}
+.harta-gems svg:nth-child(4) {
+  animation-delay: 1s;
+}
+.harta-gems svg:nth-child(5) {
+  animation-delay: 1.15s;
+}
+
+@keyframes gem-fly {
+  from {
+    transform: translateY(45cqh) scale(0.2);
+    opacity: 0;
+  }
+}
+
+@media (orientation: landscape) {
+  .harta-sea {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr)) 1.6rem;
+  }
+  .harta-sea.of-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr)) 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .angklung-band img,
+  .harta-boat svg,
+  .angklung-notes i {
+    animation: none;
+  }
+}
+
 /* ------------------------------------------------------------ the list of sounds, for grown-ups */
 
 .sound-set {
@@ -6297,6 +7194,15 @@ p {
 
 .sound-set small {
   color: var(--ink-soft);
+}
+
+.sound-set.wide {
+  grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr));
+}
+
+.sound-set .kata {
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
 
 .zh-set {

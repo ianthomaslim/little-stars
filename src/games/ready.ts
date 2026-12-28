@@ -13,12 +13,15 @@ import { MAX_LEVEL, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/
 import { evenly, oneByOne } from '../lib/adapt'
 import { seededRng } from '../lib/random'
 import type { ItemStat } from '../lib/store'
+import { makeAngklungRound } from './angklung'
 import { makeBusRound } from './bus'
 import { makeDragonRound } from './dragon'
 import { makeFishRound } from './fishing'
+import { makeTreasureMap } from './harta'
 import { makeRound } from './index'
 import { makeLanternRound } from './lanterns'
 import { makePopRound } from './pop'
+import { makeSateRound } from './sate'
 import { makeWordRound } from './words'
 
 /** How much of a level she has to have met: two things in three, and never more than `ENOUGH`. */
@@ -51,6 +54,9 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   if (game === 'bus') return makeBusRound(level, rng).map((task) => task.key)
   if (game === 'lanterns') return makeLanternRound(level, rng).map((target) => target.key)
   if (game === 'dragon') return makeDragonRound(level, rng).map((task) => task.key)
+  if (game === 'angklung') return makeAngklungRound(level, rng).map((task) => task.key)
+  if (game === 'satay') return makeSateRound(level, rng).map((task) => task.key)
+  if (game === 'treasure') return makeTreasureMap(level, rng).clues.map((clue) => clue.key)
   if (game === 'words') return makeWordRound(level, rng).map((spelling) => spelling.key)
   if (!(QUIZ_GAME_IDS as readonly string[]).includes(game)) return []
   // The first question is a warm-up from the level below.

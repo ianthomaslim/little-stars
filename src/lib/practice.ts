@@ -1,3 +1,4 @@
+import { SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
 import { SHAKY, shakiness } from './adapt'
@@ -9,6 +10,13 @@ const SORTING: Record<string, string> = {
   colour: 'Odd one out by colour',
   shape: 'Odd one out by shape',
   number: 'Odd one out by number',
+}
+
+const TWO_WORDS: Record<string, string> = {
+  count: 'Reading how many in Bahasa (dua kucing)',
+  colour: 'Reading a colour in Bahasa (bunga merah)',
+  size: 'Reading big and small in Bahasa (ikan besar)',
+  place: 'Reading di atas and di bawah (topi di atas buku)',
 }
 
 const COUNTING: Record<string, string> = {
@@ -71,6 +79,15 @@ export function itemLabel(key: string): string {
       return value === 'count' ? 'Chinese: how many (三只猫, three cats)' : 'Chinese: colours of things (红色的花)'
     case 'zitwo':
       return value === 'size' ? 'Reading 大 and 小 with a second character' : 'Reading a colour with a second character'
+    case 'suku': {
+      // Two syllables can look the same: se as in sepeda, and se as in sendok.
+      const example = SUKU.includes(value) ? wordWith(value) : undefined
+      return `Bahasa syllable: ${written(value)}${example ? ` (as in ${example.written})` : ''}`
+    }
+    case 'kata':
+      return `Bahasa word: ${value}`
+    case 'kata2':
+      return TWO_WORDS[value] ?? key
     case 'bond':
       return `Number bonds of ${value}`
     case 'add':

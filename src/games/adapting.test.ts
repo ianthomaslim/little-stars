@@ -6,7 +6,10 @@ import { itemLabel } from '../lib/practice'
 import { seededRng, type Rng } from '../lib/random'
 import { makeClockRound } from './clock'
 import { makeOrders } from './feed'
+import { makeAngklungRound } from './angklung'
 import { makeBusRound } from './bus'
+import { makeTreasureMap } from './harta'
+import { makeSateRound } from './sate'
 import { makeDragonRound } from './dragon'
 import { makeFishRound } from './fishing'
 import { makeHopRound } from './hop'
@@ -33,6 +36,9 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   bus: (level, rng, weigh) => makeBusRound(level, rng, weigh).map((t) => t.key),
   lanterns: (level, rng, weigh) => makeLanternRound(level, rng, weigh).map((t) => t.key),
   dragon: (level, rng, weigh) => makeDragonRound(level, rng, weigh).map((t) => t.key),
+  angklung: (level, rng, weigh) => makeAngklungRound(level, rng, weigh).map((t) => t.key),
+  satay: (level, rng, weigh) => makeSateRound(level, rng, weigh).map((t) => t.key),
+  treasure: (level, rng, weigh) => makeTreasureMap(level, rng, weigh).clues.map((c) => c.key),
   hop: (level, rng, weigh) => makeHopRound(level, rng, weigh).map((t) => t.key),
   words: (level, rng, weigh) => makeWordRound(level, rng, true, weigh).map((t) => t.key),
   shop: (level, rng, weigh) => makeSales(level, rng, weigh).map((t) => t.key),

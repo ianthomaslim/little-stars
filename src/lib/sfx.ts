@@ -90,6 +90,43 @@ export const sfx = {
         { freq: 340, to: 150, at, dur: 0.07, wave: 'triangle' as const, gain: 0.08 },
       ]),
     ),
+  /** A line of a song on the angklung: bamboo tubes, two to a note and an octave apart, shaken as long as the note lasts. */
+  angklung: (notes: readonly number[], beatMs: number) => {
+    const beat = beatMs / 1000
+    const shake = 0.062
+    play(
+      notes.flatMap((freq, n) => {
+        const last = n === notes.length - 1
+        return Array.from({ length: Math.round((beat * (last ? 2.4 : 1)) / shake) }, (_, k) => k).flatMap((k) => {
+          const at = n * beat + k * shake
+          const soft = last ? 1 / (1 + k * 0.35) : 1
+          return [
+            { freq, at, dur: 0.17, gain: 0.13 * soft },
+            { freq: freq * 2, at: at + 0.012, dur: 0.12, gain: 0.07 * soft },
+            { freq: freq * 5.1, at, dur: 0.025, wave: 'triangle' as const, gain: 0.018 * soft },
+          ]
+        })
+      }),
+    )
+  },
+  /** A hollow knock: an angklung that was not the one. */
+  knock: () =>
+    play([
+      { freq: 210, to: 150, dur: 0.1, wave: 'triangle', gain: 0.16 },
+      { freq: 190, to: 140, at: 0.13, dur: 0.12, wave: 'triangle', gain: 0.12 },
+    ]),
+  /** Something small to eat, gone in one bite. */
+  munch: () =>
+    play([
+      { freq: 300, to: 130, dur: 0.07, wave: 'triangle', gain: 0.16 },
+      { freq: 260, to: 110, at: 0.11, dur: 0.07, wave: 'triangle', gain: 0.13 },
+    ]),
+  /** A spade in the sand, twice. */
+  dig: () =>
+    play([
+      { freq: 180, to: 90, dur: 0.09, wave: 'triangle', gain: 0.16 },
+      { freq: 200, to: 95, at: 0.2, dur: 0.09, wave: 'triangle', gain: 0.16 },
+    ]),
   star: () =>
     play([
       { freq: 1319, dur: 0.1, wave: 'sine', gain: 0.12 },

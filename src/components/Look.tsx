@@ -1,4 +1,4 @@
-/** What a Chinese word means, as a picture: a cat, three cats, the number 3, up, big, red, or a red car. */
+/** What a word of Chinese or Bahasa Indonesia means, as a picture: a cat, three cats, the number 3, big, a red car, or a cap on top of a book. */
 import { emojiUrl } from '../data/emoji'
 import type { Look as LookOf, Thing, Tint } from '../data/chinese'
 
@@ -87,11 +87,20 @@ function ThingArt({ thing, tint }: { thing: Thing; tint: Tint }) {
 }
 
 export function Look({ look, className }: { look: LookOf; className?: string }) {
-  const { emoji, count, size, arrow, tint, thing } = look
-  if (emoji && !count && !size) return <img className={className} src={emojiUrl(emoji)} alt="" draggable={false} />
+  const { emoji, count, size, arrow, tint, thing, below } = look
+  if (emoji && !count && !size && !below)
+    return <img className={className} src={emojiUrl(emoji)} alt="" draggable={false} />
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
-      {emoji && count ? (
+      {emoji && below ? (
+        // A shelf between them, so that it is plain which one is on top.
+        <>
+          <image href={emojiUrl(emoji)} x={26} y={0} width={48} height={48} />
+          <rect x={8} y={47} width={84} height={6} rx={3} fill="#B5722F" />
+          <path d="M14 53v45M86 53v45" stroke="#B5722F" strokeWidth={5} strokeLinecap="round" />
+          <image href={emojiUrl(below)} x={27} y={54} width={46} height={46} />
+        </>
+      ) : emoji && count ? (
         PLACES[count].map(([x, y, s], i) => (
           <image key={i} href={emojiUrl(emoji)} x={x - s / 2} y={y - s / 2} width={s} height={s} />
         ))
