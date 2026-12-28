@@ -10,9 +10,20 @@ import { useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { Robot } from '../components/Robot'
 import { TopBar } from '../components/TopBar'
-import { emojiName, emojiUrl, type EmojiId } from '../data/emoji'
-import { phraseClip, soundClip, wordClip, type PhraseId } from '../data/sounds'
-import { GAPS, makeRobotRound, partAt, solvedLine, sounds, wrongPictureLine, type RobotTask } from '../games/robot'
+import { Look } from '../components/Look'
+import { GAPS, PHRASES, lettersOf, phraseClip, soundClip, sounds, type PhraseId } from '../data/sounds'
+import {
+  lookOf,
+  makeRobotRound,
+  nameClips,
+  nameOf,
+  partAt,
+  solvedLine,
+  taskSounds,
+  wrongPictureLine,
+  type RobotTask,
+  type Shown,
+} from '../games/robot'
 import { clipsOn, loadLines, type Line } from '../lib/clips'
 import { useLater, useMount } from '../lib/hooks'
 import { pick } from '../lib/random'
@@ -25,7 +36,6 @@ type Props = {
   onHome: () => void
 }
 
-const GUIDE = 'robot'
 /** With nothing chosen: the word again, closer together; then the picture lights up. */
 const IDLE_MS = [11000, 12000]
 /** This many wrong pictures in a round, and it was tapping whatever is there: no stars for that. */
@@ -43,8 +53,8 @@ export function RobotGame({ onFinish, onHome }: Props) {
   /** The sound being said, by its place in the word. */
   const [lit, setLit] = useState<number | null>(null)
   const [asleep, setAsleep] = useState(true)
-  const [tried, setTried] = useState<EmojiId[]>([])
-  const [shaken, setShaken] = useState<{ id: EmojiId; n: number } | null>(null)
+  const [tried, setTried] = useState<Shown[]>([])
+  const [shaken, setShaken] = useState<{ id: Shown; n: number } | null>(null)
   const [glow, setGlow] = useState(false)
   const [guiding, setGuiding] = useState(false)
   const [solved, setSolved] = useState(false)
@@ -105,7 +115,7 @@ export function RobotGame({ onFinish, onHome }: Props) {
           setGlow(true)
         }
         void speakWord(
-          sounds(task().parts, GAPS[stage >= 1 ? 2 : 1]),
+          taskSounds(task(), GAPS[stage >= 1 ? 2 : 1]),
           0,
           task()
             .parts.map((p) => p.sound)
@@ -118,7 +128,14 @@ export function RobotGame({ onFinish, onHome }: Props) {
   }
 
   const ask = () => {
-    const { line, soundsAt, parts, mode } = task()
+    const { line, soundsAt, parts, mode, guide } = task()
+    // The first word of a kind that she reads is sounded out for her.
+    if (now.current.firstTime && mode === 'read') {
+      const intro: Line = guide === 'robot-magic' ? [phraseClip('magic'), 350] : [...line, 350]
+      const words = guide === 'robot-magic' ? PHRASES.magic : null
+      void speakWord([...intro, ...taskSounds(task(), GAPS[0])], intro.length, words)
+      return
+    }
     // The pictures wake up with the last sound of the word.
     const last = soundsAt + (parts.length - 1) * 2
     void speakWord(line, soundsAt, null, (at) => {
@@ -132,6 +149,7 @@ export function RobotGame({ onFinish, onHome }: Props) {
     s.clean = true
     s.misses = 0
     s.busy = false
+    s.firstTime = needsGuide(round[i].guide)
     setIndex(i)
     setLit(null)
     setTried([])
@@ -140,17 +158,16 @@ export function RobotGame({ onFinish, onHome }: Props) {
     setSolved(false)
     setGuiding(s.firstTime)
     const reading = round[i].mode === 'read'
-    sleep(reading ? 1100 : 7000)
+    sleep(!reading ? 7000 : s.firstTime ? 4500 : 1100)
     // Once is enough to be told to read; after that the letters speak for themselves.
-    if (!reading || i === 0) ask()
+    if (!reading || i === 0 || s.firstTime) ask()
     else void tell([])
     wait()
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
-    loadLines(round.flatMap((t) => [t.line, sounds(t.parts, 0), ...t.choices.map((id) => [wordClip(id)])]))
-    loadLines([[phraseClip('listen'), ...PRAISE.map(phraseClip)]])
+    loadLines(round.flatMap((t) => [t.line, sounds(t.parts, 0), ...t.choices.map(nameClips)]))
+    loadLines([[phraseClip('listen'), phraseClip('magic'), ...PRAISE.map(phraseClip)]])
     start(0)
   })
 
@@ -177,7 +194,7 @@ export function RobotGame({ onFinish, onHome }: Props) {
     s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(task().guide)
       s.firstTime = false
     } else {
       recordItem(task().key, !s.clean)
@@ -197,7 +214,7 @@ export function RobotGame({ onFinish, onHome }: Props) {
     })
   }
 
-  const choose = (id: EmojiId) => {
+  const choose = (id: Shown) => {
     const s = now.current
     if (s.done || s.busy || s.asleep) return
     unlockAudio()
@@ -213,7 +230,8 @@ export function RobotGame({ onFinish, onHome }: Props) {
     sfx.wrong()
     const stuck = s.misses >= 2
     if (stuck) setGlow(true)
-    void speakWord(wrongPictureLine(task(), id), 4, `That is ${emojiName(id)}. Listen again.`)
+    const { line, soundsAt } = wrongPictureLine(task(), id)
+    void speakWord(line, soundsAt, `That is ${nameOf(id)}. Listen again.`)
     sleep(REST_MS)
     wait(stuck ? 1 : 0)
   }
@@ -230,11 +248,28 @@ export function RobotGame({ onFinish, onHome }: Props) {
     wait()
   }
 
+  /** One word of two, sounded out: the whole of it is for her to say. */
+  const hearWord = (which: number) => {
+    const s = now.current
+    if (s.done || s.busy) return
+    unlockAudio()
+    const { parts, starts } = task()
+    const from = starts[which]
+    const line = sounds(parts.slice(from, starts[which + 1]), GAPS[1])
+    void tell(line, null, (at) => {
+      const part = partAt(line, at, 0, parts.length)
+      setLit(part === null ? null : from + part)
+    }).then((current) => {
+      if (current) setLit(null)
+    })
+    wait()
+  }
+
   const replay = () => {
     const s = now.current
     if (s.done || s.busy) return
     unlockAudio()
-    if (task().mode === 'read') void speakWord([phraseClip('read')], 99)
+    if (task().mode === 'read') void speakWord(task().line.slice(0, 1), 99)
     else void speakWord(task().line.slice(task().soundsAt), 0)
     wait()
   }
@@ -247,7 +282,7 @@ export function RobotGame({ onFinish, onHome }: Props) {
     setGlow(true)
     const { parts } = task()
     void speakWord(
-      [...sounds(parts, GAPS[0]), 500, ...sounds(parts, GAPS[2])],
+      [...taskSounds(task(), GAPS[0]), 500, ...taskSounds(task(), GAPS[2])],
       0,
       parts.map((p) => p.sound).join(' - '),
     )
@@ -256,6 +291,8 @@ export function RobotGame({ onFinish, onHome }: Props) {
 
   const current = round[index]
   const pointing = glow || guiding
+  /** The magic e of cake is a letter of its own, and lights up with the a. */
+  const letters = lettersOf(current.parts)
   return (
     <div className="screen robot-game">
       <TopBar
@@ -278,16 +315,38 @@ export function RobotGame({ onFinish, onHome }: Props) {
                   <i key={i} className={i === lit ? 'lit' : ''} />
                 ))}
               </button>
+            ) : current.starts.length > 1 ? (
+              <div className="robot-words">
+                {current.starts.map((from, i) => {
+                  const word = current.parts.slice(from, current.starts[i + 1])
+                  return (
+                    <button
+                      key={`${index}-${i}`}
+                      className="robot-word"
+                      onClick={() => hearWord(i)}
+                      aria-label={`Word ${i + 1}: hear its sounds`}
+                    >
+                      {word.map((part, j) => (
+                        <span key={j} className={from + j === lit ? 'lit' : ''}>
+                          {part.letters}
+                        </span>
+                      ))}
+                    </button>
+                  )
+                })}
+              </div>
             ) : (
-              <div className="robot-letters" style={{ ['--parts' as string]: current.parts.length }}>
-                {current.parts.map((part, i) => (
+              <div className="robot-letters" style={{ ['--parts' as string]: letters.length }}>
+                {letters.map(({ letters: written, part }, i) => (
                   <button
                     key={`${index}-${i}`}
-                    className={`robot-letter ${i === lit ? 'lit' : ''}`}
-                    onClick={() => hear(i)}
-                    aria-label={`Letters ${part.letters}`}
+                    className={`robot-letter ${part === lit ? 'lit' : ''} ${
+                      current.parts[part].letters.includes('_') ? 'magic' : ''
+                    }`}
+                    onClick={() => hear(part)}
+                    aria-label={`Letters ${written}`}
                   >
-                    {part.letters}
+                    {written}
                   </button>
                 ))}
               </div>
@@ -305,9 +364,9 @@ export function RobotGame({ onFinish, onHome }: Props) {
                     solved ? (right ? 'right' : 'away') : tried.includes(id) ? 'tried' : ''
                   }`}
                   onClick={() => choose(id)}
-                  aria-label={emojiName(id)}
+                  aria-label={nameOf(id)}
                 >
-                  <img src={emojiUrl(id)} alt="" draggable={false} />
+                  <Look look={lookOf(id)} className="robot-look" />
                   {guiding && right && !asleep && <Hand className="words-hand" />}
                 </button>
               )

@@ -1,6 +1,7 @@
 import { SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, WORDS, gloss } from '../data/chinese'
-import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
+import { CATEGORY_BY_ID, emojiName, type CategoryId } from '../data/emoji'
+import { RHYMES } from '../data/sounds'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
 
@@ -84,10 +85,22 @@ export function itemLabel(key: string): string {
       return `Hearing ${value === 'k' ? 'c or k' : value} at the start of a word`
     case 'last':
       return `Hearing ${value === 'k' ? 'c or k' : value} at the end of a word`
+    case 'rhyme': {
+      const [one, two] = RHYMES[value] ?? []
+      return one ? `Rhymes: ${emojiName(one)} and ${emojiName(two)}` : key
+    }
+    case 'middle':
+      return `Hearing ${value} in the middle of a word`
+    case 'two':
+      return `Hearing ${value} at the start of a word`
+    case 'parts':
+      return `Counting the ${value} sounds of a word`
     case 'blend':
       return `Putting sounds together: ${value}`
     case 'read':
       return `Reading: ${value}`
+    case 'read2':
+      return value === 'size' ? 'Reading two words: big dog' : 'Reading two words: red bus'
     case 'word':
       return `Spelling: ${value}`
     case 'zh': {

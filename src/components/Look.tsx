@@ -76,6 +76,43 @@ function ThingArt({ thing, tint }: { thing: Thing; tint: Tint }) {
       </>
     )
   }
+  if (thing === 'bus') {
+    return (
+      <>
+        <path d="M12 20h72q9 0 10 9l1 36q0 7-7 7H12q-7 0-7-7V27q0-7 7-7z" fill={fill} {...line} />
+        {[12, 32, 52].map((x) => (
+          <rect key={x} x={x} y={28} width={16} height={17} rx={3} fill="#CFEBFA" />
+        ))}
+        <path d="M73 28h11q4 0 4 4l1 27H73z" fill="#CFEBFA" />
+        <path d="M6 53h62" stroke={edge} strokeWidth={3} opacity={0.6} />
+        {[27, 73].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy={73} r={11} fill="#2E2E38" />
+            <circle cx={x} cy={73} r={4.5} fill="#D5DAE5" />
+          </g>
+        ))}
+      </>
+    )
+  }
+  if (thing === 'hat') {
+    return (
+      <>
+        <ellipse cx={50} cy={72} rx={43} ry={12} fill={fill} {...line} />
+        <path d="M26 70 30 26q1-8 20-8t20 8l4 44q-24 10-48 0z" fill={fill} {...line} />
+        <path d="M27 58q23 9 46 0l1 11q-24 10-48 0z" fill={tint === 'yellow' ? '#8A5A2B' : '#FFE58A'} />
+      </>
+    )
+  }
+  if (thing === 'cup') {
+    return (
+      <>
+        <path d="M70 38h8q14 0 14 14t-14 14h-9" fill="none" stroke={edge} strokeWidth={11} strokeLinecap="round" />
+        <path d="M70 38h8q14 0 14 14t-14 14h-9" fill="none" stroke={fill} strokeWidth={5.5} strokeLinecap="round" />
+        <path d="M14 26h58v40q0 18-18 18H32q-18 0-18-18z" fill={fill} {...line} />
+        <ellipse cx={43} cy={27} rx={29} ry={7} fill="#fff" stroke={edge} strokeWidth={3} />
+      </>
+    )
+  }
   return (
     <>
       <path d="M22 16h52q6 0 6 6v58q0 6-6 6H22z" fill={fill} {...line} />

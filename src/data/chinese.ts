@@ -10,7 +10,7 @@
 import type { EmojiId } from './emoji'
 
 /** The things that are drawn in a colour of their own. */
-export type Thing = 'flower' | 'car' | 'book'
+export type Thing = 'flower' | 'car' | 'book' | 'bus' | 'hat' | 'cup'
 export type Tint = 'red' | 'yellow' | 'blue' | 'green' | 'white' | 'black'
 
 /** What a word looks like: a picture, how many, which way, how big, or in which colour. */

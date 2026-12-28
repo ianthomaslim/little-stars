@@ -5355,7 +5355,7 @@ p {
     filter 0.2s;
 }
 
-.spy-spot img {
+.spy-spot .spy-thing {
   position: absolute;
   left: 13%;
   top: 2%;
@@ -5369,12 +5369,12 @@ p {
     opacity 0.15s;
 }
 
-.spy-spot.up img {
+.spy-spot.up .spy-thing {
   opacity: 1;
   transform: none;
 }
 
-.spy-spot.up.named img {
+.spy-spot.up.named .spy-thing {
   animation: spy-hop 0.55s ease-out;
 }
 
@@ -5384,7 +5384,7 @@ p {
   }
 }
 
-.spy-spot.found img {
+.spy-spot.found .spy-thing {
   opacity: 0;
   transform: translateY(110%) scale(0.3);
   transition:
@@ -5392,8 +5392,44 @@ p {
     opacity 0.15s 0.4s;
 }
 
-.spy-spot.lit img {
+.spy-spot.lit .spy-thing {
   filter: drop-shadow(0 0 0.25rem #fff3b0) drop-shadow(0 0 0.6rem #ffc531) drop-shadow(0 0 0.6rem #ffc531);
+}
+
+/* A card with as many dots as there are sounds, in a row: they light up one by one as the word is said. */
+.spy-spot .spy-dots {
+  left: 2%;
+  top: 22%;
+  width: 96%;
+  height: 52%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  padding: 0 5%;
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 rgba(60, 90, 40, 0.18);
+}
+
+.spy-dots i {
+  width: 19%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #7b6cf0;
+  transition:
+    background 0.12s,
+    transform 0.12s;
+}
+
+.spy-dots i.lit {
+  background: #ffb52e;
+  transform: scale(1.12);
+}
+
+.spy-spot .spy-dots.right {
+  box-shadow: 0 0 0 0.3rem #6bbf59;
 }
 
 .spy-spots.tired .spy-spot {
@@ -5421,6 +5457,19 @@ p {
   position: relative;
   width: clamp(4rem, 17vmin, 6rem);
   aspect-ratio: 1;
+}
+
+.spy-glass.asks {
+  width: clamp(6.2rem, 29vmin, 9.5rem);
+}
+
+.spy-glass img {
+  position: absolute;
+  left: 18%;
+  top: 18%;
+  width: 48%;
+  height: 48%;
+  object-fit: contain;
 }
 
 .spy-glass svg {
@@ -5617,7 +5666,7 @@ p {
 }
 
 .robot-letter {
-  min-width: calc(46cqw / var(--parts));
+  min-width: calc(56cqw / var(--parts));
   padding: 0 1cqw;
   display: grid;
   place-items: center;
@@ -5635,6 +5684,46 @@ p {
 .robot-letter.lit {
   background: #ffd54a;
   transform: scale(1.12);
+}
+
+/* A magic e and its vowel belong together: the same line runs under both. */
+.robot-letter.magic {
+  color: #b3369b;
+  box-shadow: inset 0 -1cqw 0 #e79ad8;
+}
+
+/* Two words, each read as a whole. */
+.robot-words {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2cqw;
+}
+
+.robot-word {
+  height: 86%;
+  padding: 0 1.6cqw;
+  display: flex;
+  align-items: center;
+  border-radius: 2.6cqw;
+  background: #fff;
+  box-shadow: 0 0.6cqw 0 rgba(40, 60, 110, 0.18);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: 12.5cqw;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.robot-word span {
+  border-radius: 1.6cqw;
+  transition: background 0.12s;
+}
+
+.robot-word span.lit {
+  background: #ffd54a;
 }
 
 .pick-grid {
@@ -6006,6 +6095,7 @@ p {
 }
 
 .pick-card .bus-look,
+.pick-card .robot-look,
 .pick-card .dragon-look {
   width: 78%;
   height: 78%;

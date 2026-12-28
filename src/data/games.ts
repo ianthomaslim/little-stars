@@ -239,7 +239,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#E8743B',
     shade: '#BC5420',
     skill:
-      'Hearing the sounds inside words: which one a word starts with, then which one it ends with. This comes before reading, and needs no letters.',
+      'Hearing the sounds inside words: which one a word starts with, then which one it ends with, words that rhyme, and how many sounds a word has. This comes before reading, and needs no letters.',
     start: 1,
     levels: [
       'Three pictures: which starts with the sound?',
@@ -248,6 +248,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Five pictures, some with sounds that are nearly the same (p and b, s and sh)',
       'Three pictures: which ends with the sound?',
       'Five pictures: which ends with the sound?',
+      'Which rhymes with cat?',
+      'Which has the sound in the middle? (cat, pig, sun)',
+      'Which starts with these two sounds? (fr, sn, cl)',
+      'How many sounds does the word have: 2, 3 or 4?',
     ],
   },
   fishing: {
@@ -278,7 +282,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#7A6FF0',
     shade: '#5A4ED0',
     skill:
-      'Putting sounds together to make a word: "c, a, t" is cat. First by ear, then with the letters, and then reading short words without help.',
+      'Putting sounds together to make a word: "c, a, t" is cat. First by ear, then with the letters, then reading words without help, and at last two together.',
     start: 1,
     levels: [
       'Hear the sounds, pick the picture (3 very different words)',
@@ -288,6 +292,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Read words with two letters for one sound (ship, moon, duck)',
       'Read longer words (frog, tent, train)',
       'Read words of every kind, among words that look alike',
+      'Read words with two consonants together at the start, the end or both (hand, flag, shrimp)',
+      'Read words with a magic e (cake, kite, nose)',
+      'Read two words together (red bus, big dog)',
     ],
   },
   bus: {
