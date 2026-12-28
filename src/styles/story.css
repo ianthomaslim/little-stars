@@ -1,0 +1,493 @@
+/* Story Time */
+.story-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.story-book {
+  flex: 1 1 58%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.story-below {
+  flex: 1 1 42%;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* The book: a white page on a coloured cover. Its picture is 4 by 3, and the words go under it. */
+.book-open,
+.book-cover {
+  --w: min(96cqw, (96cqh - 6.2rem) * 4 / 3, 44rem);
+  position: relative;
+  width: var(--w);
+  box-sizing: border-box;
+  border-radius: 1.2rem;
+  background: #fffdf6;
+  box-shadow:
+    0 0 0 0.4rem var(--game),
+    0 0.45rem 0 0.4rem var(--game-shade);
+}
+
+.book-open {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: page-turn 0.45s ease-out;
+  transform-origin: 0 50%;
+}
+
+.book-open > .scenery-box {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+@keyframes page-turn {
+  from {
+    transform: perspective(60rem) rotateY(70deg);
+    opacity: 0.2;
+  }
+}
+
+.book-words {
+  min-height: 5.6rem;
+  display: block;
+  padding: 0.6rem 0.9rem 0.7rem;
+  text-align: center;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 5cqw, 1.75rem);
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.book-words span {
+  padding: 0.08em 0.12em;
+  border-radius: 0.4em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 0.2s;
+}
+
+.book-words .now {
+  background: #ffe88f;
+}
+
+.book-cover {
+  aspect-ratio: 4 / 3.6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--game) 70%, #fff), var(--game));
+  color: #fff;
+  text-align: center;
+  animation: pop 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.book-cover::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 1.1rem;
+  width: 0.3rem;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+.book-cover img {
+  width: 42%;
+  filter: drop-shadow(0 0.3rem 0.2rem rgba(30, 20, 60, 0.3));
+}
+
+.book-cover strong {
+  font-size: clamp(1.5rem, 8cqw, 2.8rem);
+  line-height: 1.15;
+}
+
+/* What they do on the page, over and over, gently. */
+.stuck-art.book-hop {
+  animation: book-hop 1.5s cubic-bezier(0.3, 0, 0.5, 1) infinite;
+}
+.stuck-art.book-wiggle {
+  animation: book-wiggle 1.2s ease-in-out infinite;
+}
+.stuck-art.book-spin {
+  animation: book-spin 5s linear infinite;
+}
+.stuck-art.book-walk {
+  animation: book-walk 2.4s ease-in-out infinite;
+}
+.stuck-art.book-float {
+  animation: book-float 3s ease-in-out infinite;
+}
+
+@keyframes book-hop {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-14%);
+  }
+}
+@keyframes book-wiggle {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes book-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes book-walk {
+  0%,
+  100% {
+    transform: translateX(-9%) rotate(4deg);
+  }
+  50% {
+    transform: translateX(9%) rotate(-4deg);
+  }
+}
+@keyframes book-float {
+  0%,
+  100% {
+    transform: translateY(-6%);
+  }
+  50% {
+    transform: translateY(6%);
+  }
+}
+
+/* Turning the page: how far the book has got, and a big arrow. */
+.story-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 2.4rem;
+}
+
+.story-dots {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.story-dots i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--edge);
+}
+
+.story-dots i.on {
+  background: var(--game);
+}
+
+.story-arrow {
+  width: 5.4rem;
+  height: 5.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 0.35rem 0 #d99a00;
+  transition: opacity 0.25s;
+}
+
+.story-arrow .icon {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.story-turn.asleep .story-arrow {
+  opacity: 0.35;
+}
+
+.story-turn.ready .story-arrow {
+  animation: beat 1.3s ease-in-out infinite;
+}
+
+/* Putting the pages back: numbered places in the book, and the pages that blew about. */
+.story-frames {
+  --gap: 0.6rem;
+  --cols: 2;
+  --rows: 2;
+  --w: min(
+    (100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols),
+    ((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows)) * 4 / 3,
+    20rem
+  );
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--w));
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.story-frames li {
+  aspect-ratio: 4 / 3;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  border: 0.2rem dashed color-mix(in srgb, var(--game) 45%, #fff);
+  background: rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+}
+
+.story-frames b {
+  font-family: var(--learn);
+  font-size: 2.6rem;
+  color: color-mix(in srgb, var(--game) 55%, #fff);
+}
+
+.story-frames .next {
+  border-color: var(--game);
+  background: #fff;
+}
+
+.story-frames .next b {
+  color: var(--game);
+}
+
+.story-frames .full {
+  border: 0.2rem solid var(--game);
+  animation: drop-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.story-frames .scenery-box,
+.story-pages .scenery-box {
+  width: 100%;
+  height: 100%;
+}
+
+.story-pages {
+  --gap: 0.8rem;
+  --cols: 2;
+  --rows: 2;
+  --w: min(
+    (100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols),
+    ((100cqh - (var(--rows) - 1) * var(--gap)) / var(--rows) - 0.4rem) * 4 / 3,
+    17rem
+  );
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--w));
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.story-pages button {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border-radius: 0.9rem;
+  border: 0.25rem solid #fff;
+  box-sizing: border-box;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+  rotate: calc((var(--i) * 37 % 9 - 4) * 1deg);
+  animation: blown 0.8s calc(var(--i) * 0.09s) cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+.story-pages button > .scenery-box {
+  border-radius: 0.7rem;
+}
+
+@keyframes blown {
+  from {
+    transform: translate(-60vw, -30vh) rotate(-260deg) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.story-pages .gone {
+  visibility: hidden;
+}
+
+.story-pages .shake,
+.story-choices .shake {
+  animation: shake 0.45s;
+}
+
+.story-pages.asleep button,
+.story-choices.asleep button:not(.lit) {
+  filter: opacity(0.75);
+}
+
+.story-pages .lit,
+.story-choices .lit {
+  box-shadow:
+    0 0.3rem 0 var(--edge),
+    0 0 0 0.28rem #ffd54a,
+    0 0 1rem 0.3rem rgba(255, 213, 74, 0.8);
+}
+
+/* Sentences to put in order take a whole line each. */
+.story-frames:has(.story-line),
+.lines .story-frames,
+.story-pages.lines {
+  --cols: 1;
+  grid-template-columns: min(100cqw, 40rem);
+  align-content: center;
+}
+
+.lines .story-frames li,
+.story-pages.lines button {
+  aspect-ratio: auto;
+  min-height: 3.4rem;
+  padding: 0.35rem 0.8rem;
+  rotate: none;
+}
+
+.story-line {
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1rem, 4.4cqmin, 1.4rem);
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* The answers */
+.story-choices {
+  --gap: 0.7rem;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, min((100cqw - 2 * var(--gap)) / 3, 12rem));
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.story-choices button {
+  position: relative;
+  min-width: 0;
+  padding: 0.7rem 0.4rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 1.2rem;
+  background: var(--card);
+  box-shadow: 0 0.35rem 0 var(--edge);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(0.95rem, 4.4cqw, 1.35rem);
+  line-height: 1.15;
+  text-align: center;
+  transition: opacity 0.25s;
+}
+
+.story-choices button:active {
+  transform: translateY(0.2rem);
+}
+
+.story-choices img,
+.story-choices .feeling {
+  width: min(82%, 46cqh);
+  aspect-ratio: 1;
+}
+
+.story-choices .scenery-box {
+  width: min(100%, 60cqh);
+  aspect-ratio: 4 / 3;
+  border-radius: 0.8rem;
+}
+
+.story-choices .right {
+  background: #e3f8e6;
+  animation: cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.story-choices .gone {
+  opacity: 0.25;
+}
+
+/* Answers that are whole sentences are rows, with the picture in front. */
+.story-choices.long,
+.story-choices.words {
+  grid-template-columns: min(100cqw, 34rem);
+}
+
+.story-choices.long button,
+.story-choices.words button {
+  min-height: min(4rem, 27cqh);
+  padding: 0.3rem 1rem;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 0.9rem;
+  font-size: clamp(1.1rem, 5cqw, 1.6rem);
+  text-align: left;
+}
+
+.story-choices.words button {
+  justify-content: center;
+}
+
+.story-choices.long img {
+  flex: none;
+  width: min(3.2rem, 22cqh);
+}
+
+/* Sideways the book is on the left, and what to do on the right. */
+@media (orientation: landscape) {
+  .story-body {
+    flex-direction: row;
+  }
+  .story-book {
+    flex: 1 1 56%;
+  }
+  .story-below {
+    flex: 1 1 44%;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 30rem) {
+  .book-open {
+    --w: min(96cqw, (96cqh - 4.4rem) * 4 / 3);
+  }
+  .book-words {
+    min-height: 3.9rem;
+    padding: 0.3rem 0.7rem 0.4rem;
+    font-size: clamp(0.95rem, 4.4cqw, 1.2rem);
+    line-height: 1.25;
+  }
+  .story-arrow {
+    width: 4.4rem;
+    height: 4.4rem;
+  }
+  .story-choices img,
+  .story-choices .feeling {
+    width: min(82%, 38cqh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stuck-art[class*='book-'],
+  .book-open {
+    animation: none;
+  }
+}
+
+.story .words-hand {
+  width: 3.2rem;
+  right: -0.4rem;
+  bottom: -1.3rem;
+}

@@ -3,6 +3,7 @@ import { bridgeSay, makeBridgeRound, solve, total, tryPlank, wrongPlankSay, type
 import { makeBagRound, notThatSay, packedSay } from '../games/bag'
 import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
+import { lookAgainSay, makeStoryRound, NOT_YET, orderSay, WIND } from '../games/story'
 import { evenly } from '../lib/adapt'
 import { pick, type Rng } from '../lib/random'
 
@@ -81,4 +82,30 @@ export function gardenSays(level: number, rng: Rng): string[] {
     ),
     ...(garden.leaves.length > 0 ? [lostSay(garden, { cells: [], by: [], end: 'leaf' })] : []),
   ])
+}
+
+export function storySays(level: number, rng: Rng): string[] {
+  return [
+    'You read it to me!',
+    'Turn the page.',
+    'Now the story is whole again.',
+    `${WIND} ${orderSay(0)}`,
+    `${NOT_YET} ${orderSay(0)}`,
+    `${NOT_YET} ${orderSay(1)}`,
+    orderSay(1),
+    ...makeStoryRound(level, rng, evenly).flatMap(({ book, guess, jobs }) => [
+      `${book.title}.`,
+      ...book.pages.map((page) => page.text),
+      ...[...(guess ? [guess] : []), ...jobs].flatMap((job) =>
+        job.kind === 'order'
+          ? []
+          : [
+              job.say,
+              job.tell,
+              ...job.choices.map((choice) => choice.label),
+              ...job.choices.map((_, at) => lookAgainSay(job, at)),
+            ],
+      ),
+    ]),
+  ]
 }

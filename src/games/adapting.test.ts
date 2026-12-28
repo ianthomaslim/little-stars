@@ -24,6 +24,7 @@ import { makeParty } from './party'
 import { makeStories } from './peekaboo'
 import { makePopRound, makeSumRound } from './pop'
 import { makePuppetRound } from './puppets'
+import { makeStoryRound } from './story'
 import { makeRobotRound } from './robot'
 import { makePicnics } from './share'
 import { makeSales } from './shop'
@@ -47,6 +48,8 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   treasure: (level, rng, weigh) => makeTreasureMap(level, rng, weigh).clues.map((c) => c.key),
   party: (level, rng, weigh) => makeParty(level, rng, weigh).questions.map((q) => q.key),
   peekaboo: (level, rng, weigh) => makeStories(level, rng, weigh).map((story) => story.key),
+  story: (level, rng, weigh) =>
+    makeStoryRound(level, rng, weigh).flatMap(({ guess, jobs }) => (guess ? [guess, ...jobs] : jobs).map((j) => j.key)),
   ladybird: (level, rng, weigh) => makeGardenRound(level, rng, weigh).map((g) => g.key),
   bag: (level, rng, weigh) => makeBagRound(level, rng, weigh).map((b) => b.key),
   bridge: (level, rng, weigh) => makeBridgeRound(level, rng, weigh).map((b) => b.key),
@@ -62,6 +65,8 @@ for (const game of QUIZ_GAME_IDS) {
 }
 
 const GAMES_CHECKED = Object.keys(ROUNDS) as GameId[]
+/** A story is asked about in the order it is told, and some of its questions come every time. */
+const IN_STORY_ORDER: GameId[] = ['story']
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
 const quiz = (game: GameId) => (QUIZ_GAME_IDS as readonly string[]).includes(game)
 const levelsOf = (game: GameId) => GAMES[game].levels.map((_, i) => i + 1)
@@ -101,14 +106,14 @@ describe.each(GAMES_CHECKED)('%s', (game) => {
       }
       // Two kinds of question share the last level of Numbers, so a round there may now and then miss it.
       expect(missing, shaky).toBeLessThanOrEqual(2)
-      expect(first, shaky).toBe(0)
+      if (!IN_STORY_ORDER.includes(game)) expect(first, shaky).toBe(0)
     }
   })
 
   it('gives what is shaky half of a round at most, however much of it there is', () => {
     for (const level of levelsOf(game)) {
       const keys = keysOf(game, level)
-      if (keys.length < 7) continue
+      if (keys.length < 7 || IN_STORY_ORDER.includes(game)) continue
       const shaky = keys.slice(0, keys.length - 4)
       let hard = 0
       let asked = 0

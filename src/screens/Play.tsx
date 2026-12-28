@@ -34,6 +34,7 @@ import { SateGame } from './SateGame'
 import { ShareGame } from './ShareGame'
 import { ShopGame } from './ShopGame'
 import { SpyGame } from './SpyGame'
+import { StoryGame } from './StoryGame'
 import { TracingGame } from './TracingGame'
 import { WordsGame } from './WordsGame'
 
@@ -135,6 +136,8 @@ export function Play({ game, onBreak }: Props) {
         <HopGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'words' ? (
         <WordsGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'story' ? (
+        <StoryGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'ladybird' ? (
         <LadybirdGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bag' ? (
