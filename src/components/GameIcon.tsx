@@ -402,6 +402,21 @@ export function GameIcon({ game }: { game: GameId }) {
           <rect x={33} y={52} width={34} height={11} rx={5} fill="#2c7fb5" />
         </svg>
       )
+    case 'town':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M8 64h84" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+          <g stroke="#fff" strokeWidth={2.4} strokeLinejoin="round">
+            <path d="M12 34h30v28H12z" fill="#ffd166" />
+            <path d="M8 34L27 12L46 34z" fill="#ef5f6b" />
+            <path d="M23 46h9v16h-9z" fill="#9a6a44" />
+            <path d="M54 30v32h16V30z" fill="#4db6e8" />
+            <path d="M54 30a8 8 0 0 1 16 0z" fill="#ff9f43" />
+            <path d="M70 46h20v16H70z" fill="#6cc76a" />
+            <path d="M70 46a20 20 0 0 1 20 -20v20z" fill="#f08cc0" />
+          </g>
+        </svg>
+      )
     case 'bridge':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

@@ -35,6 +35,7 @@ import { ShareGame } from './ShareGame'
 import { ShopGame } from './ShopGame'
 import { SpyGame } from './SpyGame'
 import { StoryGame } from './StoryGame'
+import { TownGame } from './TownGame'
 import { TracingGame } from './TracingGame'
 import { WordsGame } from './WordsGame'
 
@@ -132,6 +133,8 @@ export function Play({ game, onBreak }: Props) {
         <DotsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'puzzle' ? (
         <PuzzleGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'town' ? (
+        <TownGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'hop' ? (
         <HopGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'words' ? (

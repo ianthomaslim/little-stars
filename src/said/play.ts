@@ -4,6 +4,15 @@ import { makeBagRound, notThatSay, packedSay } from '../games/bag'
 import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
 import { lookAgainSay, makeStoryRound, NOT_YET, orderSay, WIND } from '../games/story'
+import {
+  TOWN_DONE,
+  madeSay,
+  makeTownRound,
+  nameOf,
+  showSay as townShowSay,
+  turnSay,
+  wrongSay as wrongShapeSay,
+} from '../games/town'
 import { evenly } from '../lib/adapt'
 import { pick, type Rng } from '../lib/random'
 
@@ -106,6 +115,24 @@ export function storySays(level: number, rng: Rng): string[] {
               ...job.choices.map((_, at) => lookAgainSay(job, at)),
             ],
       ),
+    ]),
+  ]
+}
+
+export function townSays(level: number, rng: Rng): string[] {
+  return [
+    TOWN_DONE,
+    ...makeTownRound(level, rng).flatMap((task) => [
+      task.say,
+      madeSay(task),
+      ...task.pieces.flatMap((piece, i) => [
+        nameOf(piece),
+        townShowSay(task, i),
+        ...(task.turning ? [turnSay(task, i)] : []),
+        wrongShapeSay(task, i, 'no'),
+        wrongShapeSay(task, i, 'turn'),
+        ...(task.kind === 'shadow' || task.kind === 'big' ? [wrongShapeSay(task, i, 'hole')] : []),
+      ]),
     ]),
   ]
 }
