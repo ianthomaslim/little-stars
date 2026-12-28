@@ -56,6 +56,14 @@ const COUNTING: Record<string, string> = {
   '-10': 'Counting back in tens',
   'past-ten': 'Counting on past a ten (39, 40, 41)',
   'tens-from-any': 'Counting in tens from any number (13, 23, 33)',
+  'odd-twos': 'Counting on in twos from an odd number (7, 9, 11)',
+  'back-past-ten': 'Counting back past a ten (31, 30, 29)',
+  '-5': 'Counting back in fives',
+  'tens-back-from-any': 'Counting back in tens from any number (97, 87, 77)',
+  hundred: 'Counting on past a hundred (99, 100, 101)',
+  'hundred-ten': 'Counting on past a hundred and ten (109, 110, 111)',
+  'hundred-fives': 'Counting in fives past a hundred',
+  'hundred-tens': 'Counting in tens past a hundred',
 }
 
 function clockLabel(minutes: number): string {

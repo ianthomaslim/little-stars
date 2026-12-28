@@ -10,7 +10,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl } from '../data/emoji'
-import { HOPS, SLIPS_ALLOWED, crossedSay, makeHopRound, splashHint, type Crossing } from '../games/hop'
+import { HOPS, SLIPS_ALLOWED, crossedSay, makeHopRound, splashHint, togetherSay, type Crossing } from '../games/hop'
 import { useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -21,7 +21,6 @@ type Props = {
   onHome: () => void
 }
 
-const GUIDE = 'hop'
 /** With no hop: the rule again, then the pad to hop on lights up. */
 const IDLE_MS = [10000, 11000]
 /** This many splashes in a round, and it was hopping anywhere to see what happens: no stars for that. */
@@ -127,20 +126,18 @@ export function HopGame({ onFinish, onHome }: Props) {
     s.at = 0
     s.slips = 0
     s.busy = false
+    s.firstTime = needsGuide(round[i].guide)
     setIndex(i)
     setAt(0)
     setSunk([])
     setSplash(null)
     setGlow(false)
     setGuiding(s.firstTime)
-    void say(round[i].say)
+    void say(s.firstTime && round[i].guide !== 'hop' ? togetherSay(round[i]) : round[i].say)
     wait()
   }
 
-  useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
-    start(0)
-  })
+  useMount(() => start(0))
 
   const finish = () => {
     const s = now.current
@@ -185,7 +182,7 @@ export function HopGame({ onFinish, onHome }: Props) {
     const number = crossing().rows[row][col]
     if (col === crossing().rights[row]) {
       if (s.firstTime) {
-        markGuided(GUIDE)
+        markGuided(crossing().guide)
         s.firstTime = false
         setGuiding(false)
       }

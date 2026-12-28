@@ -599,7 +599,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#1F9D63',
     shade: '#147A4A',
     skill: 'Number patterns: counting on and back in ones, twos, fives and tens, by hopping a frog across a pond.',
-    primary: 'Number patterns and counting to 100; counting in twos, fives and tens.',
+    primary: 'Number patterns and counting to 100 and a little beyond; counting on and back in twos, fives and tens.',
     start: 1,
     levels: [
       'Count on in ones, up to 20',
@@ -610,6 +610,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Count on in ones past each ten, to 100',
       'Count back in twos and in tens',
       'Ten more each time, from any number (7, 17, 27...)',
+      'Count on in twos from an odd number (7, 9, 11...)',
+      'Count back in ones past each ten (32, 31, 30, 29...)',
+      'Count back in fives, and in tens from any number (97, 87, 77...)',
+      'Over a hundred, to 120: in ones, fives and tens',
     ],
   },
   sumpop: {
