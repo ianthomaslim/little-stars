@@ -20,6 +20,47 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M57 68c2-7 6-11 11-9 3 5-2 9-11 9z" fill="#2b2a4c" />
         </svg>
       )
+    case 'ispy':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M60 46 80 64" stroke="#8a5a2b" strokeWidth={10} strokeLinecap="round" />
+          <circle cx={45} cy={31} r={25} fill="#EAF7FF" stroke="#fff" strokeWidth={6} />
+          <text x={45} y={43} textAnchor="middle" className="game-icon-text" fontSize={36} style={{ fill: '#2b2a4c' }}>
+            ?
+          </text>
+          <path d="M29 24q4-10 13-11" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+        </svg>
+      )
+    case 'fishing':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M28 35C16 20 8 16 5 20c-3 5 3 10 3 15s-6 10-3 15c3 4 11 0 23-15z" fill="#EBAE2B" />
+          <path d="M50 12c6-10 18-10 22 0z" fill="#EBAE2B" />
+          <ellipse cx={60} cy={36} rx={36} ry={26} fill="#FFD166" />
+          <circle cx={53} cy={37} r={19} fill="#fff" />
+          <text x={53} y={46} textAnchor="middle" className="game-icon-text" fontSize={30} style={{ fill: '#2b2a4c' }}>
+            s
+          </text>
+          <circle cx={83} cy={30} r={5} fill="#fff" />
+          <circle cx={84.5} cy={30.5} r={2.8} fill="#2b2a4c" />
+        </svg>
+      )
+    case 'robot':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M50 14V6" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+          <circle cx={50} cy={6} r={5} fill="#FFD166" />
+          <rect x={10} y={30} width={8} height={18} rx={3} fill="#fff" />
+          <rect x={82} y={30} width={8} height={18} rx={3} fill="#fff" />
+          <rect x={18} y={13} width={64} height={52} rx={14} fill="#fff" />
+          <rect x={25} y={20} width={50} height={38} rx={9} fill="#23224a" />
+          <circle cx={39} cy={34} r={5.5} fill="#7CF5E4" />
+          <circle cx={61} cy={34} r={5.5} fill="#7CF5E4" />
+          {[38, 44, 50, 56, 62].map((x) => (
+            <rect key={x} x={x - 1.8} y={45} width={3.6} height={7} rx={1.8} fill="#7CF5E4" />
+          ))}
+        </svg>
+      )
     case 'letters':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

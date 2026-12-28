@@ -1,6 +1,6 @@
 # Little Stars
 
-Learning games for a child in kindergarten, and for the year after. Twenty-one games: fifteen for getting ready for primary school and six more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, jigsaw puzzles, memory cards and a paint box. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, comparing, shapes, patterns and sorting, then letters and early writing. The later six go on to counting in twos, fives and tens, sums in the head, spelling, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
+Learning games for a child in kindergarten, and for the year after. Twenty-four games: eighteen for getting ready for primary school and six more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, jigsaw puzzles, memory cards and a paint box. Three of them teach the start of reading: the sounds in words, the sound of each letter, and putting sounds together. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, comparing, shapes, patterns and sorting, then letters and early writing. The later six go on to counting in twos, fives and tens, sums in the head, spelling, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
 
 The games open one after another, and the home screen shows only a few at a time, so there is never much to choose from and always one clear thing to do next.
 
@@ -12,6 +12,11 @@ It is a web app that installs to the home screen of an Android phone or tablet (
   <img src="docs/feed.png" width="150" alt="Feed Munch: a purple creature asks for six oranges, and three are on its plate" />
   <img src="docs/dots.png" width="150" alt="Dot to Dot: numbered dots, joined as far as nine" />
   <img src="docs/puzzle.png" width="150" alt="Puzzles: a cat with some of its pieces in place" />
+</p>
+<p>
+  <img src="docs/ispy.png" width="150" alt="I Spy: four pictures behind bushes, a magnifying glass, and a basket of things already found" />
+  <img src="docs/fishing.png" width="150" alt="Sound Fishing: Twinkle in a boat, and fish with letters on them swimming below" />
+  <img src="docs/robot.png" width="150" alt="Robot Talk: a robot with c, a, t on its screen, and three pictures to choose from" />
 </p>
 <p>
   <img src="docs/hop.png" width="150" alt="Frog Hop: a frog counting on in twos across a pond of lily pads" />
@@ -36,14 +41,17 @@ For kindergarten, in the order they open:
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Bubble Pop       | Pop the bubbles that show what Twinkle asks for as they float up: a colour, a number, a number of dots, a letter, the number that comes next                    | 7      |
 | Feed Munch       | Count out exactly what a hungry creature asks for onto its plate, then hand it over: up to 10, two kinds at once, one more or one less, how many more           | 6      |
+| I Spy            | Find the picture that starts with a sound ("I spy something that starts with sss"), then two of them, then the one that ends with it                            | 6      |
 | Numbers          | Count to 10, then 20; find a number by name; what comes next; one more and one less; first, second, third in a line; ten and some more; counting in tens to 100 | 11     |
 | Dot to Dot       | Join the dots in order to find a hidden picture: 1 to 5, up to 1 to 20, then A B C, then counting in twos and in tens                                           | 7      |
 | Shapes & Colours | Find a colour, a shape, both at once ("the blue triangle"), then shapes by their number of sides                                                                | 6      |
 | Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                             | 7      |
+| Sound Fishing    | Catch the fish with the letter that makes the sound: a few letters at a time, then sounds written with two letters (sh, ee, ai)                                 | 7      |
 | More or Less     | Biggest and smallest, more and fewer, most and fewest, the same number, bigger and smaller numbers                                                              | 7      |
 | Puzzles          | Drag the pieces of a picture to their places: twenty jigsaws of 5 to 13 pieces, at first with each place tinted, at last with only the picture's shadow         | 4      |
 | Patterns         | Choose what comes next in a row, or what is missing from the middle                                                                                             | 6      |
 | Letters          | Match letters, find a letter by name, pair capitals with small letters, first letters of words                                                                  | 8      |
+| Robot Talk       | A robot says a word one sound at a time ("c, a, t"): pick the picture. First by ear, then with the letters, then reading the word alone                         | 7      |
 | Trace & Write    | Follow lines, numbers, letters and their own name with a finger                                                                                                 | 4 sets |
 | Odd One Out      | Find the one that does not belong: by kind, by colour or shape, by number                                                                                       | 6      |
 | Number Bonds     | See a number as two parts (5 is 2 and 3), find the missing part, make 10                                                                                        | 6      |
@@ -63,10 +71,13 @@ For the year after (Primary 1):
 
 Paint & Draw has three kinds of painting. **My picture** is a blank page with nine colours, a rainbow brush, three brush sizes, an eraser and sticker stamps (the stickers won in the other games). **Colouring pictures**: twenty line drawings (a superhero, a princess, a spider, a castle, a snowflake, a crown, a robot, a rainbow and more) to colour in freely with a finger; with the paint pot, a tap colours a whole part instead (the tool last used is kept for next time). **By numbers**: every part of a picture carries a number and every number has a colour; on the last level the parts carry little sums instead, so `2 + 1` is painted with the colour for 3. Undo takes back one step at a time, even a cleared page, and an unfinished picture is still there next time.
 
-Four of the games are there to be played, and the practice is inside the play.
+Seven of the games are there to be played, and the practice is inside the play.
 
 - **Bubble Pop.** Bubbles float up and she pops the right ones; three right pops finish each thing asked, and five things make a round. A wrong bubble does not pop: it wobbles, says what it is ("That is 4"), and the bubbles go quiet for a moment.
 - **Feed Munch.** Munch, a round purple creature, asks for "5 apples" (or "2 pears and 3 buns", or "one more than 4"). She taps food onto a plate laid out as a ten frame, takes back what is too many, and taps the green button when it is ready. The game never stops her at the right number: knowing when to stop is the point. A plate that is not right is explained and can be put right; after two tries they count it out together.
+- **I Spy.** Pictures pop up from behind the bushes and are named one by one, then Twinkle spies something that starts with a sound. What she finds goes into a basket, and the magnifying glass shows the letter for that sound. A wrong picture says its own sound ("dog starts with d"). It is all listening: there are no letters to read.
+- **Sound Fishing.** Twinkle sits in a boat and fish swim by with letters on them. She hears a sound and taps a fish that makes it; the line drops down and pulls it up. Two catches for each sound, five sounds a round. A sound she has not met before is shown first, big, with a picture that has it. A wrong fish stays in the water and says its own sound.
+- **Robot Talk.** Beep the robot can only say a word one sound at a time. A light, or later a letter, shows with each sound, and she picks the picture of the word. After a wrong one the robot says it again, a little closer together. On the reading levels it says nothing by itself: she reads the letters, and taps one when she wants to hear it. Five words a round, from about seventy.
 - **Dot to Dot.** Thirty-four pictures drawn for the app, from a kite with four dots to a robot, a palace and a dinosaur with sixteen to eighteen. Dots are joined by tapping each one or by drawing from one to the next, and each number is said as it is joined. Only the next dot joins.
 - **Puzzles.** The twenty colouring pictures, taken apart. Pieces are dragged from a tray (or tapped, then their place tapped) and are the shapes that show in the picture, so a part that lies behind another has a bite out of it, as on a real jigsaw. A piece only stays where it belongs. Pieces that look the same, such as balloons of one size, fit each other's places.
 
@@ -74,7 +85,7 @@ The six games for the year after are all play, with the sums inside.
 
 - **Frog Hop.** A sign by the pond gives the rule (`+2`), and the frog sits on the number to start from. Each row has three lily pads and only one carries on the count. A wrong pad sinks with a splash and a hint that does not give the answer away ("Count on in twos. What comes after 10?"). Five hops cross a pond; three ponds make a round.
 - **Sum Pop.** Bubble Pop grown up: the bubbles carry sums such as `3 + 4` and `9 − 2`, and she pops the ones that make the number asked for. A wrong one says what it makes ("3 plus 5 makes 8").
-- **Word Train.** A picture and its word, said aloud. Each letter goes in a wagon, in order. A wrong letter is named and the word said again (one slip in a word costs nothing); the last levels mix in letters that do not belong. When the word is spelled the train puffs away. Five words a round, from about a hundred.
+- **Word Train.** A picture and its word, said aloud. Each letter goes in a wagon, in order. A word that is spelled as it sounds is loaded sound by sound ("c, a, t, cat"); any other goes by the names of its letters. A wrong letter is named and the word said again (one slip in a word costs nothing); the last levels mix in letters that do not belong. When the word is spelled the train puffs away. Five words a round, from about a hundred.
 - **Star Shop.** A fox sells toys for star coins (pretend money: only the numbers 1, 5, 10, 20 and 50 matter). She puts coins on the tray, takes back what is too much and taps the green button to pay. The fox counts what she gave, biggest coins first ("10, 15, 16, 17"). Five things to buy a round.
 - **Fair Shares.** Animal friends at a picnic and a pile of food. She gives it out one piece at a time, then taps the green button; plates that are not equal are explained ("The rabbit has 4 and the bear has 2"). Later the game asks for equal groups: "give each friend 3". Five picnics a round.
 - **Tick Tock.** A big clock and a time to make. She drags a hand round, or taps the arrows to wind it on and back, then taps the green button. A wrong time is read back to her ("That says 4 o'clock"). Five clocks a round.
@@ -83,14 +94,14 @@ A new player starts a little way in (counting to 10, not to 5). The easiest leve
 
 ## One game at a time
 
-A small child shown twenty-one tiles taps whichever is brightest and never comes back to the rest. So the home screen shows six big tiles to a page: five games, and Paint & Draw, which is on every page.
+A small child shown twenty-four tiles taps whichever is brightest and never comes back to the rest. So the home screen shows six big tiles to a page: five games, and Paint & Draw, which is on every page.
 
 - **A game opens when a round of the one before it is won**: a round good enough for a sticker. The card at the end of that round shows the new game, and the home screen turns to its page.
 - **A locked tile is grey and wears a padlock.** Tapping it says which game to win first, and that game lights up (the home screen turns to its page if it is on another one).
 - **The next game to win has a gold ring** round it.
 - **A new page appears when its first game opens.** Until then there are no arrows and nothing to swipe to. With more than one page, turn with the arrows or by swiping.
 - **Paint & Draw is always open.** So is any game already played before the locks came in.
-- **Play and questions take turns** along the path, and the harder maths comes last: Bubble Pop, Feed Munch, Numbers, Dot to Dot, Shapes & Colours, Memory, More or Less, Puzzles, Patterns, Letters, Trace & Write, Odd One Out, Number Bonds, Add & Take Away, then the six for the year after.
+- **Play and questions take turns** along the path, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Patterns, Letters, Robot Talk, Trace & Write, Odd One Out, Number Bonds, Add & Take Away, then the six for the year after.
 - **A grown-up can open everything** with one switch in the grown-ups' area, and switch it back.
 
 ## Always clear what to do
@@ -135,16 +146,30 @@ Singapore primary schools teach each idea in three steps: with real things, then
 | Equal groups and sharing equally                 | Fair Shares, all levels                                                                    |
 | Telling the time                                 | Tick Tock, all levels                                                                      |
 | Spelling short words (English)                   | Word Train, all levels                                                                     |
+| Letter sounds and reading short words (English)  | I Spy, Sound Fishing and Robot Talk, all levels                                            |
 
-Not covered yet: real notes and coins (Star Shop uses pretend coins, so the dollars and cents of a country are still to learn), measuring length, picture graphs, story sums, half and quarter circles, 3D shapes, and times tables. In English: the sounds of the letters and blending them into words (the games teach letter names, first letters and spelling), common words such as "the" and "is", and reading a sentence. No other language is taught.
+Not covered yet: real notes and coins (Star Shop uses pretend coins, so the dollars and cents of a country are still to learn), measuring length, picture graphs, story sums, half and quarter circles, 3D shapes, and times tables. In English: common words that are not written as they sound, such as "the" and "said", the second ways of writing a sound (`ay` in play, `igh` in night), and reading a sentence. No other language is taught.
 
 This mapping was written from general knowledge of the Ministry of Education's primary mathematics syllabus and its pre-school numeracy framework. It has not been checked line by line against the official documents, so treat it as a guide and go by the school's own scheme of work.
+
+## Learning to read, by sounds
+
+English primary schools start reading with the sounds the letters make, and expect a child to know many of them already. The three sound games take the steps in the usual order.
+
+1. **Hear the sounds in a word.** I Spy: which one starts with "mmm"? Which one ends with "t"?
+2. **Know the sound of each letter.** Sound Fishing: s, a, t, i, p, n first, because they make the most short words, then the other single letters, then two letters that make one sound (sh, ch, th, ai, ee, oa, oo ...). Forty in all.
+3. **Put the sounds together.** Robot Talk: "c, a, t" is cat. By ear, then with the letters lighting up, then reading alone: cat, then ship and moon, then frog and train.
+4. **Take a word apart again**, to spell it: Word Train.
+
+The names of the letters are in Letters, Bubble Pop and Trace & Write. The grown-ups' area has a list of all the sounds to listen to, which helps to say them the same way at home.
+
+The sounds are recordings, because a device's own voice says "ess" for `s`. How they were made, and how to replace any of them with your own voice, is in [`scripts/voice/`](scripts/voice/README.md).
 
 ## How it is designed for a four-year-old
 
 - **Nothing needs reading.** Every question is spoken aloud by a friendly star called Twinkle.
 - **Nobody loses.** There are no crosses and no scores to fail. A wrong answer leads to help, and every round finishes.
-- **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. (Memory and painting by numbers keep their sticker back in the same way when the cards or parts are tried at random.) The play games have short rounds of their own: five things to pop or to feed, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped.
+- **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. (Memory and painting by numbers keep their sticker back in the same way when the cards or parts are tried at random.) The play games have short rounds of their own: five things to pop, to feed, to find or to catch, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped.
 - **Plenty to collect.** The sticker book has 200 stickers, one for each round won, never the same one twice.
 - **Pictures can be kept.** A finished painting is shown on the reward card, and a grown-up can save or share it from there. It goes nowhere unless they do.
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Letters, numbers and words have to be learned one by one, so a level that teaches them is not left behind until most of them have come up, and the rest come back a question at a time.
@@ -216,24 +241,25 @@ src/
   paint/        the paint box: brush strokes and stickers, the pictures to colour, paint by numbers
   screens/      one file per screen
   components/   shared pieces: pictures, ten frames and number bonds, the pointing hand, the mascot, the reward card
-  lib/          saved progress and which games are open, speech, sound effects, navigation, installing
+  lib/          saved progress and which games are open, speech, recordings, sound effects, navigation, installing
   styles/       one stylesheet
-  assets/       pictures and fonts
-scripts/        fetch the pictures, draw the app icon
+  assets/       pictures, fonts and the recorded sounds
+scripts/        fetch the pictures, draw the app icon, and about the recorded voice
 ```
 
-The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order the games open in is the order of `GAME_IDS` there, and `HOME_PAGE_SIZE` is how many share a page of the home screen. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
+The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order the games open in is the order of `GAME_IDS` there, and `HOME_PAGE_SIZE` is how many share a page of the home screen. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a word to the sound games, add it to `src/data/sounds.ts` and record it (see `scripts/voice/`). To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`.
 
 ## Good to know
 
-- **The voice is the device's own.** Questions are read by the text-to-speech voice built into the phone or tablet, so how it sounds depends on the device. The app picks the most natural voice it can tell apart by name, leaves its pitch alone, and otherwise uses the voice set up in the device's own settings. Choose the accent, and on devices that name their voices the voice itself, in the grown-ups' area. If it sounds like a machine, install a better voice on the device: on an iPad or iPhone, an Enhanced or Premium English voice under Settings › Accessibility (Voices, in the spoken content settings); on Android, Google's English voice under Settings › Text-to-speech. If a device has no voice, listening questions show the answer to match instead.
-- **Letter names, not phonics sounds.** Built-in voices cannot say single letter sounds reliably, so the app teaches letter names and first sounds through whole words ("B is for ball"). It complements phonics at school and does not replace it.
+- **The voice is the device's own**, except in the sound games (see above). Questions are read by the text-to-speech voice built into the phone or tablet, so how it sounds depends on the device. The app picks the most natural voice it can tell apart by name, leaves its pitch alone, and otherwise uses the voice set up in the device's own settings. Choose the accent, and on devices that name their voices the voice itself, in the grown-ups' area. If it sounds like a machine, install a better voice on the device: on an iPad or iPhone, an Enhanced or Premium English voice under Settings › Accessibility (Voices, in the spoken content settings); on Android, Google's English voice under Settings › Text-to-speech. If a device has no voice, listening questions show the answer to match instead.
+- **The sounds are British**, and were made by a speech model, not recorded by a teacher. Listen through the list in the grown-ups' area once; if one does not sound right to you, it can be replaced by your own voice.
 - **English only** for now, with British spellings and words by default.
 - **Progress stays on the device.** It is not backed up or shared between devices, and clearing the browser's data for the site clears it. The same goes for a painting in progress.
 
 ## Credits
 
+- Letter sounds, and the words and phrases of the sound games: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0.
 - Pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT licence.
 - Fonts: [Andika](https://software.sil.org/andika/) by SIL International and [Fredoka](https://fonts.google.com/specimen/Fredoka) by the Fredoka Project Authors, both under the SIL Open Font License 1.1.
 
-The licence texts are in [`public/licenses/`](public/licenses) and ship with the app.
+The licence texts of the pictures and fonts are in [`public/licenses/`](public/licenses) and ship with the app.

@@ -1,6 +1,6 @@
 /**
- * Sound effects, made on the fly with the Web Audio API so the app ships no
- * audio files. Every sound is short and soft: nothing here should startle.
+ * Sound effects, made on the fly with the Web Audio API, so they need no
+ * files. Every sound is short and soft: nothing here should startle.
  */
 import { getState } from './store'
 
@@ -8,7 +8,9 @@ type Wave = OscillatorType
 
 let ctx: AudioContext | null = null
 
-function audio(): AudioContext | null {
+/** The browser's sound system, shared with the recorded voice (see clips.ts), or null where there is none. */
+export function audio(): AudioContext | null {
+  if (typeof window === 'undefined') return null
   if (ctx) return ctx
   const Ctor =
     window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext

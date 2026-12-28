@@ -2,7 +2,9 @@
 import { useState } from 'react'
 import { Icon } from '../components/Icon'
 import { ParentGate } from '../components/ParentGate'
+import { emojiName } from '../data/emoji'
 import { GAMES, GAME_IDS, MAX_LEVEL, PATH, STAGES, STAGE_NAMES } from '../data/games'
+import { SOUND_SETS, soundClip, wordClip } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
 import { deviceKind, inSafari, install, isInstalled, useCanInstall } from '../lib/install'
 import { needsPractice } from '../lib/practice'
@@ -20,6 +22,7 @@ import {
   useStore,
   type VoiceLang,
 } from '../lib/store'
+import { useClips } from '../lib/talk'
 
 const ACCENTS: { id: VoiceLang; label: string }[] = [
   { id: 'en-GB', label: 'British' },
@@ -42,6 +45,7 @@ export function Parents() {
   const stickers = useStore((s) => s.stickers)
   const voices = useVoiceNames(settings.lang)
   const canInstall = useCanInstall()
+  const { tell } = useClips()
 
   if (!unlocked) {
     return (
@@ -135,6 +139,8 @@ export function Parents() {
           </button>
           <p className="hint">
             The voice is one built into this phone or tablet{voices.length > 1 ? ': pick the one you like best' : ''}.
+            Only the letter sounds, further down, are recorded: a device's own voice says "ess" where a child needs to
+            hear "sss".
           </p>
           <p className="hint">
             Does it sound like a machine? Then the device needs a better voice. On an iPad or iPhone, open Settings ›
@@ -289,6 +295,38 @@ export function Parents() {
         </section>
 
         <section className="panel">
+          <h2>Letter sounds</h2>
+          <p className="hint">
+            Reading starts with the sound a letter makes, not its name: "mmm" rather than "em". Tap one to hear it, and
+            the word that goes with it. Sound Fishing brings them in this order, a few at a time.
+          </p>
+          {SOUND_SETS.map((set, i) => (
+            <div key={i} className="sound-set">
+              {set.map(({ letters, sound, picture }) => (
+                <button
+                  key={letters}
+                  disabled={!settings.voice}
+                  onClick={() => void tell([soundClip(sound), 350, soundClip(sound), 350, wordClip(picture)])}
+                >
+                  <b>{letters}</b>
+                  <small>{emojiName(picture)}</small>
+                </button>
+              ))}
+            </div>
+          ))}
+          <ul className="tips">
+            <li>
+              <strong>Keep it short and clean.</strong> Say "t", not "tuh", and "mmm", not "muh". "c, a, t" runs
+              together into "cat"; "cuh, a, tuh" does not.
+            </li>
+            <li>
+              <strong>Play it anywhere.</strong> "I spy something that starts with sss." Or talk like the robot: "Put on
+              your h… a… t."
+            </li>
+          </ul>
+        </section>
+
+        <section className="panel">
           <h2>Worth practising together</h2>
           {practice.length === 0 ? (
             <p className="hint">
@@ -429,7 +467,7 @@ export function Parents() {
             <a href="licenses/fredoka-OFL.txt" target="_blank" rel="noreferrer">
               Open Font License
             </a>
-            ).
+            ). The letter sounds were made with Kokoro-82M, an open speech model (Apache 2.0).
           </p>
         </footer>
       </main>

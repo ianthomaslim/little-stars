@@ -3,6 +3,9 @@
  * word. She taps the letters in order to load the wagons; when the word is
  * spelled the train drives off and the next one rolls in.
  *
+ * A word that is spelled as it sounds is loaded by its sounds: "c... a...
+ * t... cat". Any other word goes by the names of its letters.
+ *
  * A letter that does not come next stays where it is and is named. After a
  * second miss on the same wagon the right letter lights up.
  */
@@ -10,13 +13,17 @@ import { useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl } from '../data/emoji'
+import { letterSoundsOf, phraseClip, soundClip, wordClip, type PhraseId } from '../data/sounds'
 import { yes } from '../games/phrases'
+import { GAPS } from '../games/robot'
 import { makeWordRound, spelledSay, type Spelling } from '../games/words'
+import { clipsOn, loadLines, type Line } from '../lib/clips'
 import { useLater, useMount } from '../lib/hooks'
+import { pick } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { voiceOn } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
-import { useIdle, useSay } from '../lib/talk'
+import { useClips, useIdle, useSay } from '../lib/talk'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -30,6 +37,13 @@ const IDLE_MS = [12000, 12000]
 const WILD = 8
 /** One wrong letter in a word is a slip, and costs nothing: the word's star goes with the second. */
 const SLIPS_ALLOWED = 1
+const PRAISE: PhraseId[] = ['yes', 'well', 'gotit', 'brilliant', 'right']
+
+/** "c... a... t... cat", for a word that is spelled as it sounds, or null for any other. */
+function soundedOut({ picture }: Spelling): Line | null {
+  const sounds = clipsOn() ? letterSoundsOf(picture) : null
+  return sounds && [...sounds.flatMap((one) => [soundClip(one), GAPS[1]]), 60, wordClip(picture)]
+}
 
 function Engine() {
   return (
@@ -61,7 +75,10 @@ export function WordsGame({ onFinish, onHome }: Props) {
   const [glow, setGlow] = useState(false)
   const [guiding, setGuiding] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const { say, talking, caption } = useSay()
+  const { say: speak, ...spoken } = useSay()
+  const { tell, hush, ...played } = useClips()
+  /** Which of the two voices spoke last: the bubble shows its words. */
+  const [recorded, setRecorded] = useState(false)
   const { watch, rest } = useIdle()
   const later = useLater()
 
@@ -81,6 +98,17 @@ export function WordsGame({ onFinish, onHome }: Props) {
     marks: round.map(() => null) as (boolean | null)[],
     shakes: 0,
   })
+
+  /** The device's voice, in place of a recording that may still be playing. */
+  const say = (text: string, shown = false) => {
+    hush()
+    setRecorded(false)
+    return speak(text, shown)
+  }
+  const sound = (...told: Parameters<typeof tell>) => {
+    setRecorded(true)
+    return tell(...told)
+  }
 
   const spelling = () => round[now.current.index]
   const nextLetter = () => spelling().word[now.current.loaded.length]
@@ -121,6 +149,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
 
   useMount(() => {
     now.current.firstTime = needsGuide(GUIDE)
+    loadLines([...round.map((word) => soundedOut(word) ?? []), PRAISE.map(phraseClip)])
     start(0)
   })
 
@@ -128,6 +157,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
     const s = now.current
     s.done = true
     rest()
+    hush()
     const clean = s.marks.filter(Boolean).length
     const wild = s.wrong >= WILD
     onFinish({
@@ -156,12 +186,25 @@ export function WordsGame({ onFinish, onHome }: Props) {
     setGlow(false)
     sfx.correct()
     buzz()
-    void say(`${yes(Math.random)} ${spelledSay(spelling().word)}`, true)
-    later(() => setLeaving(true), 1900)
-    later(() => {
+    const next = () => {
       if (s.index + 1 < round.length) start(s.index + 1)
       else finish()
-    }, 3100)
+    }
+    const line = soundedOut(spelling())
+    if (line) {
+      // Off it goes with the "Well done!", once the whole word has been heard.
+      void sound([...line, 260, phraseClip(pick(Math.random, PRAISE))], spelling().word, (at) => {
+        if (at > line.length) setLeaving(true)
+      }).then((current) => {
+        if (!current) return
+        setLeaving(true)
+        later(next, 700)
+      })
+      return
+    }
+    void say(`${yes(Math.random)} ${spelledSay(spelling().word)}`, true)
+    later(() => setLeaving(true), 1900)
+    later(next, 3100)
   }
 
   const tap = (tile: number) => {
@@ -178,7 +221,9 @@ export function WordsGame({ onFinish, onHome }: Props) {
       if (s.loaded.length >= spelling().word.length) {
         depart()
       } else {
-        void say(letter.toUpperCase())
+        const sounds = clipsOn() ? letterSoundsOf(spelling().picture) : null
+        if (sounds) void sound([soundClip(sounds[s.loaded.length - 1])])
+        else void say(letter.toUpperCase())
         wait()
       }
       return
@@ -198,7 +243,8 @@ export function WordsGame({ onFinish, onHome }: Props) {
   }
 
   const replay = () => {
-    if (now.current.done) return
+    // Not while the word is being spelled out: the train leaves when that has been heard.
+    if (now.current.done || now.current.busy) return
     unlockAudio()
     void say(spelling().say)
   }
@@ -224,9 +270,9 @@ export function WordsGame({ onFinish, onHome }: Props) {
       <TopBar
         onHome={onHome}
         prompt={current.text}
-        caption={caption}
+        caption={recorded ? played.caption : spoken.caption}
         onReplay={replay}
-        talking={talking}
+        talking={played.talking || spoken.talking}
         onShowMe={showMe}
         marks={marks}
         current={index}

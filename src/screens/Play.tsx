@@ -10,14 +10,17 @@ import { finishRound, getState, type RoundResult as Result, type RoundReward } f
 import { ClockGame } from './ClockGame'
 import { DotsGame } from './DotsGame'
 import { FeedGame } from './FeedGame'
+import { FishGame } from './FishGame'
 import { HopGame } from './HopGame'
 import { MemoryGame } from './MemoryGame'
 import { PaintGame } from './PaintGame'
 import { PopGame } from './PopGame'
 import { PuzzleGame } from './PuzzleGame'
 import { QuizGame } from './QuizGame'
+import { RobotGame } from './RobotGame'
 import { ShareGame } from './ShareGame'
 import { ShopGame } from './ShopGame'
+import { SpyGame } from './SpyGame'
 import { TracingGame } from './TracingGame'
 import { WordsGame } from './WordsGame'
 
@@ -73,6 +76,12 @@ export function Play({ game, onBreak }: Props) {
         <PopGame key={roundNo} game={game} onFinish={finish} onHome={home} />
       ) : game === 'feed' ? (
         <FeedGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'ispy' ? (
+        <SpyGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'fishing' ? (
+        <FishGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'robot' ? (
+        <RobotGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'dots' ? (
         <DotsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'puzzle' ? (

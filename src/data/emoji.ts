@@ -86,6 +86,7 @@ const ENTRIES = {
   spider: { name: 'spider' },
   worm: { name: 'worm' },
   caterpillar: { name: 'caterpillar' },
+  insect: { name: 'insect' },
   // sea animals
   fish: { name: 'fish', plural: 'fish' },
   octopus: { name: 'octopus', plural: 'octopuses' },
@@ -131,6 +132,7 @@ const ENTRIES = {
   doughnut: { name: 'doughnut' },
   icecream: { name: 'ice cream' },
   cake: { name: 'cake' },
+  pie: { name: 'pie' },
   pizza: { name: 'pizza' },
   lollipop: { name: 'lollipop' },
   candy: { name: 'sweet' },
@@ -271,6 +273,7 @@ const ENTRIES = {
   glowstar: { name: 'shining star' },
   wand: { name: 'magic wand' },
   gem: { name: 'gem' },
+  coin: { name: 'coin' },
   locked: { name: 'lock' },
   gear: { name: 'settings', as: 'many' },
   speaker: { name: 'speaker' },

@@ -1,5 +1,6 @@
 /** What the newer games share: saying things aloud, and noticing when nothing has happened for a while. */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { clipsOn, playLine, stopClips, type Line } from './clips'
 import { useAlive } from './hooks'
 import { speak, voiceOn } from './speech'
 
@@ -40,6 +41,50 @@ export function useSay(): {
     [alive],
   )
   return { say, talking, caption }
+}
+
+/**
+ * The same with the recorded voice. `caption` is what the line says in
+ * words, for a grown-up; it stands in for the voice when that is off.
+ */
+export function useClips(): {
+  tell: (line: Line, caption?: string | null, onPart?: (at: number) => void) => Promise<boolean>
+  hush: () => void
+  talking: boolean
+  caption: string | null
+} {
+  const [talking, setTalking] = useState(false)
+  const [caption, setCaption] = useState<string | null>(null)
+  const alive = useAlive()
+  const turn = useRef(0)
+  const tell = useCallback(
+    (line: Line, words: string | null = null, onPart?: (at: number) => void) => {
+      const mine = ++turn.current
+      const current = () => alive() && turn.current === mine
+      setTalking(true)
+      setCaption(words)
+      const heard = clipsOn()
+      const told = heard
+        ? playLine(line, onPart && ((at) => current() && onPart(at)))
+        : words
+          ? pause(readingMs(words))
+          : Promise.resolve()
+      return told.then(() => {
+        if (current()) setTalking(false)
+        return current()
+      })
+    },
+    [alive],
+  )
+  const hush = useCallback(() => {
+    turn.current++
+    stopClips()
+    setTalking(false)
+    setCaption(null)
+  }, [])
+  // A recording does not go on talking after its game has closed.
+  useEffect(() => hush, [hush])
+  return { tell, hush, talking, caption }
 }
 
 /**

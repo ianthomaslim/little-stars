@@ -6,10 +6,13 @@ import { itemLabel } from '../lib/practice'
 import { seededRng, type Rng } from '../lib/random'
 import { makeClockRound } from './clock'
 import { makeOrders } from './feed'
+import { makeFishRound } from './fishing'
 import { makeHopRound } from './hop'
 import { makeRound } from './index'
+import { makeSpyRound } from './ispy'
 import { buildDeck } from './memory'
 import { makePopRound, makeSumRound } from './pop'
+import { makeRobotRound } from './robot'
 import { makePicnics } from './share'
 import { makeSales } from './shop'
 import { makeWordRound } from './words'
@@ -21,6 +24,9 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   pop: (level, rng, weigh) => makePopRound(level, rng, true, weigh).map((t) => t.key),
   sumpop: (level, rng, weigh) => makeSumRound(level, rng, weigh).map((t) => t.key),
   feed: (level, rng, weigh) => makeOrders(level, rng, weigh).map((t) => t.key),
+  ispy: (level, rng, weigh) => makeSpyRound(level, rng, true, weigh).map((t) => t.key),
+  fishing: (level, rng, weigh) => makeFishRound(level, rng, true, weigh).map((t) => t.key),
+  robot: (level, rng, weigh) => makeRobotRound(level, rng, true, weigh).map((t) => t.key),
   hop: (level, rng, weigh) => makeHopRound(level, rng, weigh).map((t) => t.key),
   words: (level, rng, weigh) => makeWordRound(level, rng, true, weigh).map((t) => t.key),
   shop: (level, rng, weigh) => makeSales(level, rng, weigh).map((t) => t.key),

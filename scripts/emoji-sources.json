@@ -247,5 +247,8 @@
   "broom": "Broom",
   "hammer": "Hammer",
   "pumpkin": "Jack-o-lantern",
-  "spoon": "Spoon"
+  "spoon": "Spoon",
+  "insect": "Beetle",
+  "coin": "Coin",
+  "pie": "Pie"
 }

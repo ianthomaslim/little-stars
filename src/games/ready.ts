@@ -13,6 +13,7 @@ import { MAX_LEVEL, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/
 import { evenly, oneByOne } from '../lib/adapt'
 import { seededRng } from '../lib/random'
 import type { ItemStat } from '../lib/store'
+import { makeFishRound } from './fishing'
 import { makeRound } from './index'
 import { makePopRound } from './pop'
 import { makeWordRound } from './words'
@@ -43,6 +44,7 @@ export function thingsAt(game: GameId, level: number): readonly string[] {
 function roundKeys(game: GameId, level: number, seed: number): (string | undefined)[] {
   const rng = seededRng(seed)
   if (game === 'pop') return makePopRound(level, rng).map((target) => target.key)
+  if (game === 'fishing') return makeFishRound(level, rng).map((target) => target.key)
   if (game === 'words') return makeWordRound(level, rng).map((spelling) => spelling.key)
   if (!(QUIZ_GAME_IDS as readonly string[]).includes(game)) return []
   // The first question is a warm-up from the level below.

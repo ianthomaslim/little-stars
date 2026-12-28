@@ -48,6 +48,16 @@ export function itemLabel(key: string): string {
       return value === '0' ? 'Shapes with no corners' : `Shapes with ${value} sides`
     case 'sound':
       return `Words starting with ${value}`
+    case 'says':
+      return `The sound of ${value}`
+    case 'first':
+      return `Hearing ${value === 'k' ? 'c or k' : value} at the start of a word`
+    case 'last':
+      return `Hearing ${value === 'k' ? 'c or k' : value} at the end of a word`
+    case 'blend':
+      return `Putting sounds together: ${value}`
+    case 'read':
+      return `Reading: ${value}`
     case 'word':
       return `Spelling: ${value}`
     case 'bond':
