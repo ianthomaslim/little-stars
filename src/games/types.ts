@@ -39,7 +39,7 @@ export type Part = {
   picture?: EmojiId
 }
 
-/** 'bar' is a rectangle with sharp corners and 'pill' one with round ends; 'corner' is a triangle that is half a square. */
+/** 'bar' is a rectangle with sharp corners, 'tile' one with soft corners and 'pill' one with round ends; 'corner' is a triangle that is half a square. */
 export type PartShape =
   | 'circle'
   | 'triangle'
@@ -50,6 +50,7 @@ export type PartShape =
   | 'heart' /** An arrow that points up. */
   | 'arrow'
   | 'bar'
+  | 'tile'
   | 'pill'
   | 'text'
   | 'picture'
@@ -179,8 +180,11 @@ export type Question = {
   topic: string
   /** Choices are large groups: give them the whole screen. */
   wide?: boolean
-  /** Choices to be compared by length stay one under the other, by height side by side, on every screen. */
-  lay?: 'rows' | 'columns'
+  /**
+   * Choices to be compared by length stay one under the other, by height side by side, on every screen.
+   * 'large' gives the choices most of the room: what is above them (a number, or a picture that helps) is small.
+   */
+  lay?: 'rows' | 'columns' | 'large'
 }
 
 export type GenContext = {

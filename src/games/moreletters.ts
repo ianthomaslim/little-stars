@@ -9,6 +9,7 @@ import { BY_LETTERS, WORD_PARTS, soundAlike, soundClip, wordClip } from '../data
 import type { Line } from '../lib/clips'
 import { pick, sample, shuffle } from '../lib/random'
 import { choose } from './choose'
+import { named } from './drawings'
 import { range } from './numerals'
 import { yes } from './phrases'
 import { emoji, glyph, type Choice, type GenContext, type Question, type Visual } from './types'
@@ -163,12 +164,12 @@ export function middleVowel(ctx: GenContext): Question {
     sounds: slowly(picture),
     coach: {
       intro: `Say it slowly. ${name}.`,
-      reveal: `${name} has ${vowel.toUpperCase()} in the middle. Tap the letter ${vowel.toUpperCase()}.`,
+      reveal: `${vowel.toUpperCase()} is in the middle of ${name}. Tap the letter ${vowel.toUpperCase()}.`,
     },
     stimulus: { kind: 'spelled', picture, letters: [...name], gap: name.indexOf(vowel) },
     choices: choices.map((c) => ({ ...c, aid: letterWithPicture(c.key, VOWELS[c.key].picture) })),
     answer,
-    correctSay: `${yes(ctx.rng)} ${name} has ${vowel.toUpperCase()} in the middle.`,
+    correctSay: `${yes(ctx.rng)} ${vowel.toUpperCase()} is in the middle of ${name}.`,
     itemKey: `vowel:${vowel}`,
     topic: `vowel:${picture}`,
   }
@@ -203,27 +204,9 @@ const NEARLY = [
 export const nearlyRhyme = (a: string, b: string): boolean => NEARLY.some((g) => g.includes(a) && g.includes(b))
 
 /** A picture with its name, the end of the name lit up. */
-function withName(picture: EmojiId, end: string): Visual {
-  const name = emojiName(picture)
-  return {
-    kind: 'drawing',
-    name,
-    width: 100,
-    height: 100,
-    parts: [
-      { shape: 'picture', x: 19, y: 0, w: 62, h: 62, fill: '#ffffff', picture },
-      {
-        shape: 'text',
-        x: 0,
-        y: 66,
-        w: 100,
-        h: name.length > 6 ? 25 : 30,
-        fill: '#2b2350',
-        text: name,
-        mark: [name.length - end.length, name.length],
-      },
-    ],
-  }
+const withEnd = (picture: EmojiId, end: string): Visual => {
+  const { length } = emojiName(picture)
+  return named(picture, [length - end.length, length])
 }
 
 /** Which one rhymes with cat? All the names are said, so nothing hangs on what a picture is called. */
@@ -254,11 +237,11 @@ export function rhyming(ctx: GenContext): Question {
       reveal: `${emojiName(right)} rhymes with ${name}. Tap the ${emojiName(right)}.`,
     },
     stimulus: { kind: 'visual', visual: emoji(target) },
-    aid: { kind: 'visual', visual: withName(target, family.end) },
+    aid: { kind: 'visual', visual: withEnd(target, family.end) },
     choices: all.map((w) => ({
       key: w.id,
       visual: emoji(w.id),
-      aid: withName(w.id, w.end),
+      aid: withEnd(w.id, w.end),
       wrongSay: `${name}, ${emojiName(w.id)}. They do not rhyme.`,
     })),
     answer: all.findIndex((w) => w.id === right),

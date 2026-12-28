@@ -243,6 +243,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Sort by closer kinds (fruit and vegetables, land and sea animals)',
       'Sort by colour or shape',
       'Sort by number: which group has a different amount?',
+      'Sort by what things are for (drawing, giving light, making music)',
+      'Sort by where they live or go (farm, sea, road, sky)',
+      'Which one does not make 5? (dots, dice, blocks and sums)',
+      'Which one starts with a different sound?',
     ],
   },
   letters: {

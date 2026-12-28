@@ -280,6 +280,15 @@ p {
   }
 }
 
+/* On a tablet held sideways the bubble shares its row with the stars, and is narrower than on a phone. */
+@media (min-width: 600px) and (min-height: 600px) and (orientation: landscape) {
+  .prompt-caption {
+    font-size: 0.86rem;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
 .prompt-speaker {
   flex: none;
   width: 2.1rem;
@@ -392,6 +401,32 @@ p {
   display: grid;
   place-items: center;
   padding: 0.3rem 0.9rem 0.5rem;
+}
+
+/* What can stand there instead: a small picture, or a number. Its room is kept from the start. */
+.listen-strip.roomy {
+  height: calc(clamp(5.6rem, 16vh, 9rem) + 0.8rem);
+}
+
+.strip-picture {
+  height: clamp(5.6rem, 16vh, 9rem);
+  aspect-ratio: 10 / 7;
+  border-radius: 11% / 16%;
+  overflow: hidden;
+  animation: pop 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@media (orientation: landscape) {
+  .listen-strip.roomy {
+    width: calc(clamp(8rem, 15vw, 11rem) + 1.2rem);
+    height: auto;
+    padding-inline: 0.6rem;
+  }
+
+  .strip-picture {
+    width: clamp(8rem, 15vw, 11rem);
+    height: auto;
+  }
 }
 
 .listen {

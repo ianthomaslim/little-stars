@@ -1,10 +1,11 @@
 /** Drawings put together out of plain shapes: things to measure, and numbers shown in different ways. */
+import { emojiName, type EmojiId } from '../data/emoji'
 import type { ColorId } from '../data/shapes'
 import type { Part, Visual } from './types'
 
-type Drawing = Extract<Visual, { kind: 'drawing' }>
+export type Drawing = Extract<Visual, { kind: 'drawing' }>
 
-const drawing = (name: string, width: number, height: number, parts: Part[]): Drawing => ({
+export const drawing = (name: string, width: number, height: number, parts: Part[]): Drawing => ({
   kind: 'drawing',
   name,
   width,
@@ -121,4 +122,89 @@ export function numberInBlocks(n: number): Drawing {
     ...Array.from({ length: tens }, (_, i) => stick(i)).flat(),
     ...Array.from({ length: ones }, (_, i) => cube(i)),
   ])
+}
+
+/** About how wide a word is, for letters that are one high. */
+const wide = (word: string) =>
+  [...word].reduce((sum, l) => sum + (/[mw]/.test(l) ? 1 : /[fijlrt ]/.test(l) ? 0.42 : 0.64), 0)
+
+/** A picture with its name under it. The letters from `mark[0]` up to `mark[1]` are lit up. */
+export function named(picture: EmojiId, mark?: [number, number]): Drawing {
+  const name = emojiName(picture)
+  return drawing(name, 100, 100, [
+    { shape: 'picture', x: 19, y: 0, w: 62, h: 62, fill: '#ffffff', picture },
+    { shape: 'text', x: 0, y: 66, w: 100, h: Math.min(30, 96 / wide(name)), fill: '#2b2350', text: name, mark },
+  ])
+}
+
+// ------------------------------------------------- a small number in many ways
+
+/** Room for a number shown in dots, and the room under it for the same number in a frame. */
+const WIDE = 120
+const HIGH = 72
+
+const RED: ColorId = 'red'
+const BLUE: ColorId = 'blue'
+
+/** Frames of five: one for a number up to 5, two for more. */
+function frame(n: number, top: number, high: number): Part[] {
+  const rows = n > 5 ? 2 : 1
+  const cell = 22
+  const left = (WIDE - cell * 5) / 2
+  const y = top + (high - cell * rows) / 2
+  return Array.from({ length: rows * 5 }, (_, i): Part[] => {
+    const at = { x: left + (i % 5) * cell, y: y + Math.floor(i / 5) * cell }
+    const box: Part = { shape: 'bar', ...at, w: cell, h: cell, fill: '#ffffff' }
+    return i < n ? [box, { shape: 'circle', x: at.x + 3, y: at.y + 3, w: 16, h: 16, fill: 'green' }] : [box]
+  }).flat()
+}
+
+/** Where the dots sit on a dice, on a three by three grid. */
+const PIPS: Record<number, number[]> = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8] }
+const SIX = [0, 2, 3, 5, 6, 8]
+
+function dice(n: number): Part[] {
+  const each = n > 6 ? [5, n - 5] : [n]
+  const size = n > 6 ? 54 : 60
+  const left = (WIDE - each.length * size - (each.length - 1) * 8) / 2
+  return each.flatMap((dots, d): Part[] => {
+    const x = left + d * (size + 8)
+    const y = (HIGH - size) / 2
+    const step = size / 3.6
+    const pip = (at: number): Part => ({
+      shape: 'circle',
+      x: x + size / 2 + ((at % 3) - 1) * step - 5.5,
+      y: y + size / 2 + (Math.floor(at / 3) - 1) * step - 5.5,
+      w: 11,
+      h: 11,
+      fill: '#ffffff',
+    })
+    return [{ shape: 'tile', x, y, w: size, h: size, fill: 'purple' }, ...(dots === 6 ? SIX : PIPS[dots]).map(pip)]
+  })
+}
+
+/** Red blocks and blue blocks, each in a row of their own. */
+function blocks(a: number, b: number): Part[] {
+  const size = 20
+  const left = (WIDE - Math.max(a, b) * size) / 2
+  const row = (count: number, y: number, fill: ColorId) =>
+    Array.from({ length: count }, (_, i): Part => ({ shape: 'bar', x: left + i * size, y, w: size, h: size, fill }))
+  return [...row(a, 14, RED), ...row(b, 38, BLUE)]
+}
+
+/** The ways a number can be shown: dots in a frame, on dice, two rows of blocks, a sum, or the fingers of a hand. */
+export type Way = 'frame' | 'dice' | 'blocks' | 'sum' | 'hand'
+
+/** A number shown one way. With `framed`, the same number is laid out in a frame under it, to compare. */
+export function numberAs(way: Way, n: number, a: number, framed = false): Drawing {
+  const parts = {
+    frame: () => frame(n, 0, HIGH),
+    dice: () => dice(n),
+    blocks: () => blocks(a, n - a),
+    sum: (): Part[] => [{ shape: 'text', x: 0, y: 16, w: WIDE, h: 40, fill: '#2b2350', text: `${a} + ${n - a}` }],
+    hand: (): Part[] => [{ shape: 'picture', x: 26, y: 2, w: 68, h: 68, fill: '#ffffff', picture: 'hand' }],
+  }[way]()
+  const name = way === 'sum' ? `${a} + ${n - a}` : way === 'hand' ? 'a hand' : `${n} on ${way}`
+  if (!framed || way === 'frame') return drawing(name, WIDE, HIGH, parts)
+  return drawing(name, WIDE, HIGH + 50, [...parts, ...frame(n, HIGH, 50)])
 }

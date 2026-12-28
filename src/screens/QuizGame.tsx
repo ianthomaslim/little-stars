@@ -53,6 +53,8 @@ const LISTEN_MS = [700, 3000]
 const WRONG_PAUSE_MS = 2000
 const HURRIED_PAUSE_MS = 3400
 const SLOW_DOWN = 'Slow down. Look first.'
+/** What the bubble holds in its three lines on the smallest phone. */
+const BUBBLE = 98
 const ONCE_MORE = "Let's try this one again."
 
 /** What is said when these things have been counted: "first, second" in a line, "ten, twenty" for sticks of ten. */
@@ -189,14 +191,15 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   const pause = (ms: number) => new Promise<void>((resolve) => later(resolve, ms))
 
   /**
-   * Says something. Help and explanations are also shown as words (`shown`),
-   * and with the voice off they stay up long enough to be read aloud. The
-   * recordings in `line` are heard after the words.
+   * Says something. Help and explanations are also shown as words (`shown`:
+   * the same words, or the ones given there), and with the voice off they stay
+   * up long enough to be read aloud. The recordings in `line` are heard after
+   * the words.
    */
-  const say = (text: string, shown = false, line?: Line) => {
+  const say = (text: string, shown: boolean | string = false, line?: Line) => {
     const mine = ++voice.current
     setTalking(true)
-    setCaption(shown ? text : null)
+    setCaption(typeof shown === 'string' ? shown : shown ? text : null)
     const read = shown && !voiceOn() ? pause(Math.min(4500, 1000 + text.length * 45)) : Promise.resolve()
     const heard = speak(text).then(() => (line && alive() && voice.current === mine ? playLine(line) : undefined))
     return Promise.all([heard, read]).then(() => {
@@ -365,8 +368,11 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     sleep(hurried ? HURRIED_PAUSE_MS : WRONG_PAUSE_MS)
     const stuck = nowWrong.length >= 2 || nowWrong.length === question.choices.length - 1
     explain()
-    const why = `${hurried ? `${SLOW_DOWN} ` : ''}${question.choices[i].wrongSay ?? tryAgain(Math.random)}`
-    void say(stuck ? why : `${why} ${question.hint}`, true, stuck ? undefined : question.sounds).then(() => {
+    const why = question.choices[i].wrongSay ?? tryAgain(Math.random)
+    const help = stuck ? why : `${why} ${question.hint}`
+    const said = hurried ? `${SLOW_DOWN} ${help}` : help
+    // When there is no room for all of it, the words that explain are the ones to show.
+    void say(said, said.length > BUBBLE ? help : said, stuck ? undefined : question.sounds).then(() => {
       if (!live(id)) return
       if (stuck) {
         state.helped = true
@@ -409,7 +415,9 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     void coach()
   }
 
-  const split = question.stimulus.kind !== 'none'
+  // Pictures to look at closely get the room: what is above them is small.
+  const large = question.lay === 'large'
+  const split = question.stimulus.kind !== 'none' && !large
   // Nothing to look at: a big "hear it again" button stands where the picture would be.
   const listen = !split && !question.wide
   const layout = split ? 'quiz-split' : listen ? 'quiz-listen' : 'quiz-full'
@@ -450,7 +458,17 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
             )}
           </section>
         )}
-        {listen && <section className="listen-strip">{hearAgain}</section>}
+        {listen && (
+          <section className={`listen-strip ${large ? 'roomy' : ''}`}>
+            {stimulus.kind === 'visual' ? (
+              <div className="strip-picture">
+                <VisualView visual={stimulus.visual} />
+              </div>
+            ) : (
+              hearAgain
+            )}
+          </section>
+        )}
         <section className={`choices n${question.choices.length} ${lay}`}>
           <div className={`choices-grid ${nudges > 0 ? `nudge-${nudges % 2}` : ''} ${awake || solved ? '' : 'asleep'}`}>
             {question.choices.map((choice, i) => {

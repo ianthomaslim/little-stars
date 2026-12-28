@@ -55,8 +55,9 @@ export function Piece({ part }: { part: Part }) {
   if (shape === 'picture') {
     return part.picture ? <image href={emojiUrl(part.picture)} x={x} y={y} width={w} height={h} /> : null
   }
-  if (shape === 'pill') {
-    return <rect {...look} x={x} y={y} width={w} height={h} rx={Math.min(w, h) / 2} transform={turned || undefined} />
+  if (shape === 'pill' || shape === 'tile') {
+    const round = Math.min(w, h) * (shape === 'pill' ? 0.5 : 0.16)
+    return <rect {...look} x={x} y={y} width={w} height={h} rx={round} transform={turned || undefined} />
   }
   if (shape === 'star' || shape === 'heart') {
     // These two are drawn with a little room round them: 8 to 92 of 100 or so.

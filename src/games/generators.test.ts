@@ -3,14 +3,16 @@ import { EMOJI_IDS, emojiName, type EmojiId } from '../data/emoji'
 import { GAMES, QUIZ_GAME_IDS, ROUND_LENGTH } from '../data/games'
 import { LETTER_PICTURES, numberWord } from '../data/letters'
 import { JOINED, PICTURE, SHAPE_PICTURES, SHAPE_THINGS, countedAs } from '../data/shapeThings'
-import { BY_LETTERS, soundAlike } from '../data/sounds'
+import { BY_LETTERS, firstSound, soundAlike } from '../data/sounds'
 import { evenly } from '../lib/adapt'
 import { hasClip } from '../lib/clips'
 import { seededRng } from '../lib/random'
 import { countOf, sceneFor } from '../components/scenes'
 import { GENERATORS, makeRound } from './index'
+import { mightStart, mistakable } from './ispy'
 import { buildDeck } from './memory'
 import { RHYMES, nearlyRhyme } from './moreletters'
+import { PLACES, USES, type Belonging } from './moreodd'
 import { repeats } from './patterns'
 import { visualKey, type Question, type Visual } from './types'
 
@@ -938,6 +940,91 @@ describe('odd one out', () => {
       expect(Math.max(...sizes)).toBeLessThanOrEqual(6)
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(1)
     }
+  })
+})
+
+describe('odd one out by an idea', () => {
+  const GROUPS: [string, Record<string, Belonging>][] = [
+    ['uses', USES],
+    ['places', PLACES],
+  ]
+
+  it.each(GROUPS)('has no odd one that belongs after all: %s', (_, groups) => {
+    for (const { items, odd } of Object.values(groups)) {
+      expect(new Set(items).size).toBeGreaterThanOrEqual(3)
+      expect(new Set(odd).size).toBeGreaterThanOrEqual(3)
+      expect(items.filter((id) => odd.includes(id))).toEqual([])
+    }
+  })
+
+  it.each([
+    [7, USES],
+    [8, PLACES],
+  ] as [number, Record<string, Belonging>][])(
+    'level %i says what to think of and has one that is not in the group',
+    (level, groups) => {
+      for (const q of rounds('oddone', level)) {
+        const { items, odd, ask } = groups[q.itemKey.split(':')[1]]
+        expect(q.say).toContain(ask)
+        expect(q.choices).toHaveLength(4)
+        q.choices.forEach((c, i) => {
+          expect((i === q.answer ? odd : items).includes(c.key as EmojiId)).toBe(true)
+        })
+        expect(q.coach.reveal).toContain(`Tap the ${emojiName(q.choices[q.answer].key as EmojiId)}`)
+      }
+    },
+  )
+
+  /** What a drawing of a number adds up to: its dots or blocks, its sum, or the fingers of a hand. */
+  function shown(v: Visual): number {
+    if (v.kind !== 'drawing') return NaN
+    const sum = v.parts.find((part) => part.shape === 'text')?.text
+    if (sum) return sum.split(' + ').reduce((total, part) => total + Number(part), 0)
+    if (v.parts.some((part) => part.picture === 'hand')) return 5
+    const coloured = v.parts.filter((part) => part.shape === 'bar' && part.fill !== '#ffffff')
+    return coloured.length || v.parts.filter((part) => part.shape === 'circle').length
+  }
+
+  it('shows a number in three ways, and one that is one more or one less', () => {
+    for (const q of rounds('oddone', 9)) {
+      const n = Number(q.itemKey.split(':')[1])
+      expect(q.text).toContain(String(n))
+      const values = q.choices.map((c) => shown(c.visual))
+      values.forEach((value, i) => {
+        if (i === q.answer) expect(Math.abs(value - n)).toBe(1)
+        else expect(value).toBe(n)
+        expect(value).toBeLessThanOrEqual(10)
+        // The frame that comes with the hint shows the same number.
+        const aid = q.choices[i].aid
+        const dots = aid?.kind === 'drawing' ? aid.parts.filter((part) => part.fill === 'green').length : NaN
+        expect(dots).toBe(value)
+      })
+      // Every choice looks different.
+      expect(new Set(q.choices.map((c) => visualKey(c.visual))).size).toBe(4)
+    }
+  })
+
+  it('has three words with the same first sound, and one that starts with quite another', () => {
+    const keys = new Set<string>()
+    for (const q of rounds('oddone', 10)) {
+      keys.add(q.itemKey)
+      const ids = q.choices.map((c) => c.key as EmojiId)
+      const sound = q.itemKey.split(':')[1]
+      ids.forEach((id, i) => {
+        if (i === q.answer) {
+          expect(soundAlike(firstSound(id), sound)).toBe(false)
+          expect(mightStart(id, sound)).toBe(false)
+        } else {
+          expect(firstSound(id)).toBe(sound)
+          expect(emojiName(id).slice(0, sound.length)).toBe(sound === 'k' ? 'c' : sound)
+        }
+        // All of them are named, and can be heard.
+        expect(q.say).toContain(emojiName(id))
+      })
+      expect(ids.some((a) => ids.some((b) => mistakable(a, b)))).toBe(false)
+      for (const clip of q.sounds ?? []) if (typeof clip === 'string') expect(hasClip(clip), clip).toBe(true)
+    }
+    expect(keys.size).toBeGreaterThanOrEqual(14)
   })
 })
 

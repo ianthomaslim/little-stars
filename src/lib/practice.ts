@@ -13,6 +13,24 @@ const SORTING: Record<string, string> = {
   number: 'Odd one out by number',
 }
 
+const BELONGING: Record<string, string> = {
+  'for:draw': 'things to draw and paint with',
+  'for:light': 'things that give light',
+  'for:music': 'things to make music with',
+  'for:feet': 'things to wear on your feet',
+  'for:play': 'things to play with',
+  'for:eat': 'things to eat',
+  'for:warm': 'things to keep you warm',
+  'lives:farm': 'animals that live on a farm',
+  'lives:wild': 'animals that live in the wild',
+  'lives:sea': 'animals that live in the sea',
+  'lives:cold': 'animals that live in ice and snow',
+  'lives:air': 'things that fly',
+  'lives:water': 'things that go on the water',
+  'lives:road': 'things that go on the road',
+  'lives:sky': 'things in the sky',
+}
+
 const TWO_WORDS: Record<string, string> = {
   count: 'Reading how many in Bahasa (dua kucing)',
   colour: 'Reading a colour in Bahasa (bunga merah)',
@@ -210,6 +228,11 @@ export function itemLabel(key: string): string {
       return SORTING[value] ?? key
     case 'kind':
       return `What belongs together: ${CATEGORY_BY_ID[value as CategoryId]?.noun ?? value}`
+    case 'for':
+    case 'lives':
+      return BELONGING[key] ? `Odd one out: ${BELONGING[key]}` : key
+    case 'shows':
+      return `Different ways to show ${value}`
     case 'hop':
       return COUNTING[value] ?? key
     case 'pay':
