@@ -4,34 +4,52 @@
  * button when the clock shows the time. Only then is it looked at: the clock
  * never stops her at the right time.
  *
+ * On one level there is a sky behind the clock, where the sun and the moon
+ * go by: 7 o'clock comes twice a day. On the last there are two clocks, and
+ * the question is how long it is from the one to the other.
+ *
  * A clock that is not right is read out ("That says 9 o'clock") and can be
- * put right. After two tries, or with "show me", they wind it together.
+ * put right. After two tries, or with "show me", they do it together.
  */
-import { useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Hand } from '../components/Hand'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl } from '../data/emoji'
-import { FACE, draggedTo, makeClockRound, onFace, timeWords, wrongTimeSay, type ClockTask } from '../games/clock'
+import {
+  DAY,
+  LONGS,
+  LONG_WORDS,
+  draggedTo,
+  halfOfDay,
+  makeClockRound,
+  onDay,
+  onFace,
+  readOut,
+  timeWords,
+  wayTo,
+  wrongTimeSay,
+  type ClockTask,
+} from '../games/clock'
 import { yes } from '../games/phrases'
-import { useLater, useMount } from '../lib/hooks'
-import { buzz, sfx, unlockAudio } from '../lib/sfx'
-import { speak } from '../lib/speech'
-import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
-import { useIdle, useSay } from '../lib/talk'
+import { useAlive, useLater } from '../lib/hooks'
+import { sfx, unlockAudio } from '../lib/sfx'
+import { speak, voiceOn } from '../lib/speech'
+import { getState, itemWeight, type RoundResult } from '../lib/store'
+import { useNap } from '../lib/talk'
+import { useJob, useJobs, type JobProps, type Say } from '../lib/task'
 
 type Props = {
   onFinish: (result: RoundResult) => void
   onHome: () => void
 }
 
-const GUIDE = 'clock'
-/** With nothing done: the time again, then winding together. */
-const IDLE_MS = [13000, 15000]
-/** This many clocks handed over wrong in a round, and it was guessing: no stars for that. */
-const WILD = 6
-/** The first time, if the opening words were cut short: how soon the hand comes anyway. */
-const FIRST_SHOW_MS = 5000
+/** Each kind of clock is done together the first time. */
+function guideOf(task: ClockTask): string {
+  if (task.kind !== 'set') return `clock-${task.kind}`
+  if (task.inNumbers) return 'clock-numbers'
+  return task.key.startsWith('before') ? 'clock-before' : 'clock'
+}
 
 const NUMBERS = Array.from({ length: 12 }, (_, i) => i + 1)
 const TICKS = Array.from({ length: 60 }, (_, i) => i)
@@ -42,154 +60,164 @@ const spot = (degrees: number, radius: number) => ({
 
 export function ClockGame({ onFinish, onHome }: Props) {
   const [round] = useState<ClockTask[]>(() => makeClockRound(getState().games.clock.level, Math.random, itemWeight))
-  const [index, setIndex] = useState(0)
-  /** Minutes on the clock. It is not kept to one turn of the face, so the hands never spin back the long way. */
-  const [time, setTime] = useState(round[0].start)
-  const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
-  const [mood, setMood] = useState<'wait' | 'happy' | 'no'>('wait')
-  /** Winding together: a hand shows the arrow to tap, and nothing else answers. */
-  const [coaching, setCoaching] = useState(false)
-  const [pulling, setPulling] = useState(false)
-  const { say, talking, caption } = useSay()
-  const { watch, rest } = useIdle()
-  const later = useLater()
+  const jobs = useJobs(round.length, onHome, onFinish)
+  const task = round[jobs.index]
+  const Clock = task.kind === 'long' ? HowLong : SetClock
+  return <Clock key={jobs.index} task={task} {...jobs} />
+}
 
-  const now = useRef({
-    index: 0,
-    time: round[0].start,
-    marks: round.map(() => null) as (boolean | null)[],
-    clean: true,
-    firstTime: false,
-    coaching: false,
-    pulling: false,
-    /** The right time is being cheered, or the next clock is on its way. */
-    busy: false,
-    done: false,
-    tries: 0,
-    wrong: 0,
-  })
+type ClockProps = JobProps & { task: ClockTask }
+
+/** The part of a turn the long hand has gone through, from one time to another, as a slice of the face. */
+function Slice({ from, to }: { from: number; to: number }) {
+  const turn = to - from
+  if (turn <= 0) return null
+  const whole = Math.floor(turn / 60)
+  const rest = turn % 60
+  const a = spot(from * 6, 78)
+  const b = spot(to * 6, 78)
+  return (
+    <g className="clock-slice">
+      {Array.from({ length: whole }, (_, i) => (
+        <circle key={i} cx={100} cy={100} r={78} />
+      ))}
+      {rest > 0 && <path d={`M100 100L${a.x} ${a.y}A78 78 0 ${rest > 30 ? 1 : 0} 1 ${b.x} ${b.y}Z`} />}
+    </g>
+  )
+}
+
+type FaceProps = {
+  time: number
+  label: string
+  className?: string
+  /** The numbers for the long hand, 5 to 60, stand round the clock: always leaves room for them. */
+  minutes?: 'room' | 'shown'
+  /** Pale hands: where it began. */
+  from?: number
+  /** Behind the hands. */
+  children?: ReactNode
+  onPointerDown?: (event: PointerEvent<SVGSVGElement>) => void
+  onPointerMove?: (event: PointerEvent<SVGSVGElement>) => void
+  onPointerUp?: () => void
+}
+
+function Face({ time, label, className, minutes, from, children, ...pointer }: FaceProps) {
+  const hand = (kind: 'hour' | 'minute', at: number, ghost = false) => (
+    <g
+      className={`clock-hand ${kind} ${ghost ? 'ghost' : ''}`}
+      style={{ transform: `rotate(${at * (kind === 'hour' ? 0.5 : 6)}deg)` }}
+    >
+      {kind === 'hour' ? <line x1={100} y1={108} x2={100} y2={56} /> : <line x1={100} y1={110} x2={100} y2={24} />}
+    </g>
+  )
+  return (
+    <svg
+      className={`clock-face ${className ?? ''}`}
+      viewBox={minutes ? '-17 -17 234 234' : '0 0 200 200'}
+      role="img"
+      aria-label={label}
+      {...pointer}
+      onPointerCancel={pointer.onPointerUp}
+    >
+      <circle cx={100} cy={100} r={95} className="clock-rim" />
+      {TICKS.map((i) => {
+        const a = spot(i * 6, 88)
+        const b = spot(i * 6, i % 5 === 0 ? 80 : 84)
+        return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={i % 5 === 0 ? 'tick big' : 'tick'} />
+      })}
+      {children}
+      {NUMBERS.map((n) => {
+        const at = spot(n * 30, 67)
+        return (
+          <text key={n} x={at.x} y={at.y} className="clock-number" textAnchor="middle" dominantBaseline="central">
+            {n}
+          </text>
+        )
+      })}
+      {minutes === 'shown' &&
+        NUMBERS.map((n) => {
+          const at = spot(n * 30, 108)
+          return (
+            <text key={n} x={at.x} y={at.y} className="clock-minutes" textAnchor="middle" dominantBaseline="central">
+              {n * 5}
+            </text>
+          )
+        })}
+      {from !== undefined && hand('hour', from, true)}
+      {from !== undefined && hand('minute', from, true)}
+      {hand('hour', time)}
+      {hand('minute', time)}
+      <circle cx={100} cy={100} r={6.5} className="clock-pin" />
+    </svg>
+  )
+}
+
+/** Where the sun or the moon stands: up behind the clock from one side to the other in half a day. */
+function skySpot(minutes: number, rises: number): CSSProperties {
+  const up = onDay(minutes - rises) / (DAY / 2)
+  const angle = Math.PI * up
+  return { left: `${50 - 44 * Math.cos(angle)}%`, top: `${52 - 44 * Math.sin(angle)}%` }
+}
+
+function Sky({ time }: { time: number }) {
+  const hour = Math.floor(onDay(time) / 60)
+  const part = hour < 5 || hour >= 20 ? 'night' : hour < 7 ? 'dawn' : hour < 18 ? 'day' : 'dusk'
+  return (
+    <div className={`clock-sky ${part}`} aria-hidden="true">
+      <i />
+      <img src={emojiUrl('sun')} alt="" style={skySpot(time, DAY / 4)} draggable={false} />
+      <img src={emojiUrl('moon')} alt="" style={skySpot(time, (3 * DAY) / 4)} draggable={false} />
+    </div>
+  )
+}
+
+/** Setting the hands. */
+function SetClock({ task, ...round }: ClockProps) {
+  /** Minutes on the clock. It is not kept to one turn of the face, so the hands never spin back the long way. */
+  const [time, setTime] = useState(task.start)
+  const [pulling, setPulling] = useState(false)
+  /** After a wrong try there is more to see: the minutes round the clock, or where the hands began. */
+  const [helped, setHelped] = useState(false)
+  const at = useRef({ time: task.start, pulling: false })
 
   const keep = (next: number) => {
-    now.current.time = next
+    at.current.time = next
     setTime(next)
   }
-  const task = () => round[now.current.index]
 
-  /** Which way to wind from here: 1 forwards, -1 back, or null when the clock is right. */
-  const way = (of: ClockTask, at: number): 1 | -1 | null => {
-    const ahead = onFace(of.target - at)
-    return ahead === 0 ? null : ahead <= FACE / 2 ? 1 : -1
-  }
-
-  const wait = (stage = 0, ms = IDLE_MS[Math.min(stage, IDLE_MS.length - 1)]) => {
-    watch(() => {
-      const s = now.current
-      if (s.done || s.busy || s.coaching || s.pulling) return
-      if (stage >= 1) {
-        coach()
+  const { now, mood, coaching, say, wait, rest, enjoy, slip, bar } = useJob(
+    { ...task, guide: guideOf(task) },
+    round,
+    (say) => {
+      setHelped(true)
+      at.current.pulling = false
+      setPulling(false)
+      const goal = readOut(task, task.target)
+      if (wayTo(task, at.current.time) === null) {
+        void say(`${goal}. Now tap the green button.`, true)
         return
       }
-      void say(task().say)
-      wait(stage + 1)
-    }, ms)
-  }
-
-  /** Winds with her: a hand shows the arrow to tap, each time is read out, then the button. */
-  function coach() {
-    const s = now.current
-    if (s.done || s.busy) return
-    rest()
-    if (!s.firstTime) s.clean = false
-    s.coaching = true
-    setCoaching(true)
-    setMood('wait')
-    if (way(task(), s.time) === null) {
-      void say(`${timeWords(task().target)}. Now tap the green button.`, true)
-    } else {
-      void say(
-        `Let's set it together. The short hand shows the hour. Tap the arrow the hand shows, up to ${timeWords(task().target)}.`,
-        true,
-      )
-    }
-  }
-
-  const start = (i: number) => {
-    const s = now.current
-    s.index = i
-    s.clean = true
-    s.tries = 0
-    s.busy = false
-    s.coaching = false
-    setIndex(i)
-    setCoaching(false)
-    setMood('wait')
-    keep(round[i].start)
-    void say(round[i].say).then((current) => {
-      if (s.done || !s.firstTime || s.index !== i || s.coaching) return
-      if (current) coach()
-      // The opening words were cut short (the speaker was tapped): it is still shown, a little later.
-      else wait(1, FIRST_SHOW_MS)
-    })
-    if (!s.firstTime) wait()
-  }
-
-  useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
-    start(0)
-  })
-
-  const finish = () => {
-    const s = now.current
-    s.done = true
-    const clean = s.marks.filter(Boolean).length
-    const wild = s.wrong >= WILD
-    onFinish({
-      asked: round.length,
-      firstTry: clean,
-      stars: wild ? 0 : clean,
-      outcome: outcomeFor(round.length, clean),
-      earned: !wild && clean * 5 >= round.length * 3,
-    })
-  }
-
-  const cheer = () => {
-    const s = now.current
-    s.busy = true
-    rest()
-    s.coaching = false
-    setCoaching(false)
-    setMood('happy')
-    s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
-    setMarks(s.marks)
-    if (s.firstTime) {
-      markGuided(GUIDE)
-      s.firstTime = false
-    } else {
-      recordItem(round[s.index].key, !s.clean)
-    }
-    sfx.correct()
-    buzz()
-    const pause = new Promise<void>((resolve) => later(resolve, 2200))
-    void Promise.all([say(`${yes(Math.random)} ${timeWords(task().target)}.`, true), pause]).then(() => {
-      if (s.done) return
-      later(() => {
-        if (s.index + 1 < round.length) start(s.index + 1)
-        else finish()
-      }, 500)
-    })
-  }
+      if (task.kind === 'day') {
+        void say("Let's set it together. Watch the sky, and tap the arrow the hand shows.", true)
+        return
+      }
+      const look = task.inNumbers ? 'The long hand counts in fives.' : 'The short hand shows the hour.'
+      void say(`Let's set it together. ${look} Tap the arrow the hand shows, up to ${goal}.`, true)
+    },
+  )
 
   const wind = (by: 1 | -1) => {
     const s = now.current
-    if (s.done || s.busy) return
+    if (s.busy) return
     unlockAudio()
-    if (s.coaching && way(task(), s.time) !== by) return
-    keep(s.time + by * task().step)
+    if (s.coaching && wayTo(task, at.current.time) !== by) return
+    keep(at.current.time + by * task.step)
     sfx.tap()
     if (s.coaching) {
       // Winding together, every stop on the way is read out.
-      if (way(task(), s.time) === null) void say(`${timeWords(s.time)}. Now tap the green button.`, true)
-      else void speak(timeWords(s.time))
+      const words = readOut(task, at.current.time)
+      if (wayTo(task, at.current.time) === null) void say(`${words}. Now tap the green button.`, true)
+      else void speak(words)
       return
     }
     wait()
@@ -204,129 +232,80 @@ export function ClockGame({ onFinish, onHome }: Props) {
   }
 
   const pull = (event: PointerEvent<SVGSVGElement>) => {
-    const s = now.current
-    if (s.done || s.busy || s.coaching) return
-    const next = draggedTo(s.time, angle(event), task().step)
-    if (next === s.time) return
+    if (now.current.busy || now.current.coaching) return
+    const next = draggedTo(at.current.time, angle(event), task.step)
+    if (next === at.current.time) return
     keep(next)
     sfx.tap()
   }
 
   const grab = (event: PointerEvent<SVGSVGElement>) => {
-    const s = now.current
-    if (s.done || s.busy || s.coaching) return
+    if (now.current.busy || now.current.coaching) return
     unlockAudio()
     event.currentTarget.setPointerCapture?.(event.pointerId)
-    s.pulling = true
+    at.current.pulling = true
     setPulling(true)
     rest()
     pull(event)
   }
 
   const letGo = () => {
-    const s = now.current
-    if (!s.pulling) return
-    s.pulling = false
+    if (!at.current.pulling) return
+    at.current.pulling = false
     setPulling(false)
-    if (!s.done && !s.busy && !s.coaching) wait()
+    if (!now.current.busy && !now.current.coaching) wait()
   }
 
   const check = () => {
     const s = now.current
-    if (s.done || s.busy) return
+    if (s.busy) return
     unlockAudio()
-    if (s.coaching && way(task(), s.time) !== null) return
-    if (way(task(), s.time) === null) {
-      cheer()
+    if (s.coaching && wayTo(task, at.current.time) !== null) return
+    if (wayTo(task, at.current.time) === null) {
+      enjoy(`${yes(Math.random)} ${task.done}`, 2200)
       return
     }
-    if (!s.firstTime) s.clean = false
-    s.tries++
-    s.wrong++
-    setMood('no')
-    sfx.wrong()
-    later(() => {
-      if (!now.current.busy) setMood('wait')
-    }, 1600)
-    const stuck = s.tries >= 2
-    void say(wrongTimeSay(task(), s.time), true).then((current) => {
-      if (current && stuck && !now.current.busy) coach()
-    })
-    if (!stuck) wait()
+    setHelped(true)
+    void slip(wrongTimeSay(task, at.current.time))
   }
 
-  const replay = () => {
-    if (now.current.done || now.current.busy) return
-    unlockAudio()
-    void say(task().say)
-  }
-
-  const showMe = () => {
-    unlockAudio()
-    coach()
-  }
-
-  const current = round[index]
-  const pointed = coaching ? way(current, time) : null
+  const pointed = coaching ? wayTo(task, time) : null
   const pointDone = coaching && pointed === null
+  const day = task.kind === 'day'
 
   return (
     <div className="screen clock">
-      <TopBar
-        onHome={onHome}
-        prompt={current.text}
-        caption={caption}
-        onReplay={replay}
-        talking={talking}
-        onShowMe={showMe}
-        marks={marks}
-        current={index}
-      />
+      <TopBar prompt={task.text} {...bar} />
       <main className="clock-body">
-        <div className="clock-stage">
-          <svg
-            className={`clock-face ${mood} ${pulling ? 'pulling' : ''}`}
-            viewBox="0 0 200 200"
-            role="img"
-            aria-label={`The clock says ${timeWords(time)}`}
+        <div className={`clock-stage ${day ? 'day' : ''}`}>
+          {day && <Sky time={time} />}
+          <Face
+            className={`${mood} ${pulling ? 'pulling' : ''}`}
+            time={time}
+            label={`The clock says ${readOut(task, time)}`}
+            minutes={task.inNumbers ? (helped ? 'shown' : 'room') : undefined}
+            from={helped ? task.from : undefined}
             onPointerDown={grab}
-            onPointerMove={(event) => now.current.pulling && pull(event)}
+            onPointerMove={(event) => at.current.pulling && pull(event)}
             onPointerUp={letGo}
-            onPointerCancel={letGo}
           >
-            <circle cx={100} cy={100} r={95} className="clock-rim" />
-            {TICKS.map((i) => {
-              const a = spot(i * 6, 88)
-              const b = spot(i * 6, i % 5 === 0 ? 80 : 84)
-              return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={i % 5 === 0 ? 'tick big' : 'tick'} />
-            })}
-            {NUMBERS.map((n) => {
-              const at = spot(n * 30, 67)
-              return (
-                <text key={n} x={at.x} y={at.y} className="clock-number" textAnchor="middle" dominantBaseline="central">
-                  {n}
-                </text>
-              )
-            })}
-            <g className="clock-hand hour" style={{ transform: `rotate(${time * 0.5}deg)` }}>
-              <line x1={100} y1={108} x2={100} y2={56} />
-            </g>
-            <g className="clock-hand minute" style={{ transform: `rotate(${time * 6}deg)` }}>
-              <line x1={100} y1={110} x2={100} y2={24} />
-            </g>
-            <circle cx={100} cy={100} r={6.5} className="clock-pin" />
-          </svg>
+            {day && (
+              <text x={100} y={136} className="clock-half" textAnchor="middle" dominantBaseline="central">
+                {halfOfDay(time)}
+              </text>
+            )}
+          </Face>
         </div>
         <div className="clock-side">
-          <button className="clock-scene" onClick={replay} aria-label={current.text}>
-            <img
-              key={index}
-              className={mood === 'happy' ? 'glad' : ''}
-              src={emojiUrl(current.scene)}
-              alt=""
-              draggable={false}
-            />
-            {current.digital && <b>{current.digital}</b>}
+          <button className="clock-scene" onClick={bar.onReplay} aria-label={task.text}>
+            <img className={mood === 'happy' ? 'glad' : ''} src={emojiUrl(task.scene)} alt="" draggable={false} />
+            {task.digital && (
+              <b className={day ? 'of-day' : ''}>
+                {task.digital.split(' ').map((part) => (
+                  <span key={part}>{part}</span>
+                ))}
+              </b>
+            )}
           </button>
           <div className="clock-controls">
             <button className="clock-wind" onClick={() => wind(-1)} aria-label="Wind back">
@@ -342,6 +321,141 @@ export function ClockGame({ onFinish, onHome }: Props) {
               {pointed === 1 && <Hand className="feed-hand" />}
             </button>
           </div>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+/** How far the hands go at a time while she watches, in minutes, and how often. */
+const SWEEP_STEP = 5
+const SWEEP_MS = 130
+
+const capital = (words: string) => words[0].toUpperCase() + words.slice(1)
+
+/** A clock for the start and a clock for the end: how long is it? */
+function HowLong({ task, ...round }: ClockProps) {
+  const gap = onFace(task.target - task.start)
+  /** The first clock runs on to the end while she watches. */
+  const [time, setTime] = useState(task.start)
+  /** The answer being read out, or the one the hand points at. */
+  const [read, setRead] = useState<number | null>(null)
+  const [shown, setShown] = useState(false)
+  const [shaken, setShaken] = useState<{ gap: number; k: number } | null>(null)
+  const { asleep, dozing, sleep, wake } = useNap()
+  const later = useLater()
+  const alive = useAlive()
+  /** Counts what is being shown, so that a new showing stops the one before. */
+  const showing = useRef(0)
+
+  /** The hands go from the start to the end, and the way the long hand has gone is coloured in. */
+  const run = (then: () => void) => {
+    const mine = ++showing.current
+    setTime(task.start)
+    const go = (step: () => void, ms: number) => later(() => showing.current === mine && step(), ms)
+    const on = (at: number) => {
+      setTime(at)
+      if (at - task.start < gap) go(() => on(at + SWEEP_STEP), SWEEP_MS)
+      else go(then, 1500)
+    }
+    go(() => on(task.start + SWEEP_STEP), 600)
+  }
+
+  /** Each answer in turn, for a child who cannot read them. */
+  const readOutAnswers = (say: Say) => {
+    if (!voiceOn()) {
+      wake()
+      return
+    }
+    const mine = ++showing.current
+    const next = (i: number) => {
+      if (showing.current !== mine) return
+      if (i === LONGS.length) {
+        setRead(null)
+        wake()
+        return
+      }
+      setRead(LONGS[i])
+      void say(`${i === LONGS.length - 1 ? 'or ' : ''}${LONG_WORDS[LONGS[i]]}?`).then(() => alive() && next(i + 1))
+    }
+    next(0)
+  }
+
+  const { now, mood, enjoy, slip, bar } = useJob(
+    { ...task, guide: guideOf(task), asked: readOutAnswers },
+    round,
+    (say) => {
+      sleep(Infinity)
+      setRead(null)
+      setShown(false)
+      void say('Watch the long hand. Half way round is half an hour, and all the way round is one hour.', true)
+      run(() => {
+        setShown(true)
+        wake()
+        void say(`That is ${LONG_WORDS[gap]}. Tap ${LONG_WORDS[gap]}.`, true)
+      })
+    },
+  )
+
+  const choose = (answer: number) => {
+    const s = now.current
+    if (s.busy || dozing()) return
+    unlockAudio()
+    if (answer === gap) {
+      showing.current++
+      setShown(false)
+      setTime(task.start + gap)
+      enjoy(`${yes(Math.random)} ${task.done}`)
+      return
+    }
+    if (s.coaching) return
+    setShaken({ gap: answer, k: Date.now() })
+    sleep(3000)
+    run(() => setTime(task.start))
+    void slip(`Not ${LONG_WORDS[answer]}. ${task.hint}`)
+  }
+
+  return (
+    <div className="screen clock">
+      <TopBar prompt={task.text} {...bar} />
+      <main className="clock-body long">
+        <div className="clock-pair">
+          <div className="clock-small">
+            <Face
+              className={mood}
+              time={time}
+              label={time === task.start ? `It starts at ${timeWords(task.start)}` : `Now it is ${timeWords(time)}`}
+            >
+              <Slice from={task.start} to={time} />
+            </Face>
+          </div>
+          <span className="clock-between">
+            <img className={mood === 'happy' ? 'glad' : ''} src={emojiUrl(task.scene)} alt="" draggable={false} />
+            <Icon name="next" />
+          </span>
+          <div className="clock-small">
+            <Face className={mood} time={task.start + gap} label={`It ends at ${timeWords(task.target)}`} />
+          </div>
+        </div>
+        <div className={`clock-longs ${asleep && read === null ? 'asleep' : ''} ${mood === 'happy' ? 'solved' : ''}`}>
+          {LONGS.map((long) => (
+            <button
+              key={shaken?.gap === long ? `${long}-${shaken.k}` : long}
+              className={`clock-long ${shaken?.gap === long ? 'shake' : ''} ${read === long || (shown && long === gap) ? 'lit' : ''} ${mood === 'happy' && long === gap ? 'right' : ''}`}
+              onClick={() => choose(long)}
+            >
+              <span className="clock-pies">
+                {(long === 120 ? [60, 60] : [long]).map((part, i) => (
+                  <svg key={i} viewBox="0 0 200 200" aria-hidden="true">
+                    <circle cx={100} cy={100} r={92} className="pie-rim" />
+                    <Slice from={0} to={part} />
+                  </svg>
+                ))}
+              </span>
+              <b>{capital(LONG_WORDS[long])}</b>
+              {shown && long === gap && <Hand className="words-hand" />}
+            </button>
+          ))}
         </div>
       </main>
     </div>

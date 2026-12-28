@@ -17,11 +17,11 @@ import { TopBar } from '../components/TopBar'
 import { emojiName, emojiPlural, emojiUrl, type EmojiId } from '../data/emoji'
 import { NUMBER_WORDS } from '../data/letters'
 import { PLACES, PLATE_MOST, checkGroups, checkGuests, checkPlates, makePicnics, type Picnic } from '../games/share'
-import { useAlive, useLater, useMount } from '../lib/hooks'
-import { buzz, sfx, unlockAudio } from '../lib/sfx'
+import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
-import { useIdle, useNap, useSay } from '../lib/talk'
+import { getState, itemWeight, type RoundResult } from '../lib/store'
+import { useNap } from '../lib/talk'
+import { useJob, useJobs, type JobProps, type Say } from '../lib/task'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -35,12 +35,6 @@ const GUIDES: Record<Picnic['kind'], string> = {
   friends: 'share-friends',
   times: 'share-times',
 }
-/** With nothing done: what to do again, then doing it together. */
-const IDLE_MS = [13000, 15000]
-/** This many picnics handed over wrong in a round, and it was guessing: no stars for that. */
-const WILD = 6
-/** The first time, if the opening words were cut short: how soon the hand comes anyway. */
-const FIRST_SHOW_MS = 5000
 /** A tap this soon after a piece lands on the same plate is the end of a double tap. */
 const DOUBLE_TAP_MS = 450
 /** How soon one friend is served after another. */
@@ -49,172 +43,14 @@ const SERVE_MS = 520
 const sum = (plates: readonly number[]): number => plates.reduce((a, b) => a + b, 0)
 const count = (n: number): string => NUMBER_WORDS[n] ?? String(n)
 
-type Say = ReturnType<typeof useSay>['say']
-
-/** What every picnic needs to know about the round it is in. */
-type TableProps = {
-  picnic: Picnic
-  index: number
-  marks: (boolean | null)[]
-  onHome: () => void
-  /** Handed over wrong. */
-  onWrong: () => void
-  /** It is right: `alone` when she needed no help. */
-  onRight: (alone: boolean) => void
-  /** The cheering is over: the next picnic, or the end. */
-  onNext: () => void
-}
+type TableProps = JobProps & { picnic: Picnic }
 
 export function ShareGame({ onFinish, onHome }: Props) {
   const [round] = useState<Picnic[]>(() => makePicnics(getState().games.share.level, Math.random, itemWeight))
-  const [index, setIndex] = useState(0)
-  const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
-  const now = useRef({ marks, wrong: 0 })
-
-  const finish = () => {
-    const clean = now.current.marks.filter(Boolean).length
-    const wild = now.current.wrong >= WILD
-    onFinish({
-      asked: round.length,
-      firstTry: clean,
-      stars: wild ? 0 : clean,
-      outcome: outcomeFor(round.length, clean),
-      earned: !wild && clean * 5 >= round.length * 3,
-    })
-  }
-
-  const table: TableProps = {
-    picnic: round[index],
-    index,
-    marks,
-    onHome,
-    onWrong: () => now.current.wrong++,
-    onRight: (alone) => {
-      now.current.marks = now.current.marks.map((m, i) => (i === index ? alone : m))
-      setMarks(now.current.marks)
-    },
-    onNext: () => (index + 1 < round.length ? setIndex(index + 1) : finish()),
-  }
-  switch (round[index].kind) {
-    case 'friends':
-      return <GuestTable key={index} {...table} />
-    case 'times':
-      return <GroupTable key={index} {...table} />
-    default:
-      return <PlateTable key={index} {...table} />
-  }
-}
-
-/**
- * What the three kinds of picnic share: asking, waiting, doing it together,
- * and what follows when it is right or wrong. `coach` sets the table up to be
- * done together.
- */
-function useTable({ picnic, onWrong, onRight, onNext }: TableProps, coach: (say: Say) => void) {
-  const guide = GUIDES[picnic.kind]
-  const [mood, setMood] = useState<'wait' | 'happy' | 'no'>('wait')
-  /** Doing it together: a hand shows what to tap, and nothing else answers. */
-  const [coaching, setCoaching] = useState(false)
-  const talk = useSay()
-  const { say } = talk
-  const { watch, rest } = useIdle()
-  const later = useLater()
-  const alive = useAlive()
-  const now = useRef({ clean: true, firstTime: false, coaching: false, busy: false, tries: 0, ask: picnic.say })
-
-  const wait = (stage = 0, ms = IDLE_MS[Math.min(stage, IDLE_MS.length - 1)]) => {
-    watch(() => {
-      const s = now.current
-      if (s.busy || s.coaching) return
-      if (stage >= 1) {
-        together()
-        return
-      }
-      void say(s.ask)
-      wait(stage + 1)
-    }, ms)
-  }
-
-  function together() {
-    const s = now.current
-    if (s.busy) return
-    rest()
-    if (!s.firstTime) s.clean = false
-    s.coaching = true
-    setCoaching(true)
-    setMood('wait')
-    coach(say)
-  }
-
-  useMount(() => {
-    const s = now.current
-    s.firstTime = needsGuide(guide)
-    void say(picnic.say).then((current) => {
-      if (!alive() || !s.firstTime || s.coaching) return
-      if (current) together()
-      // The opening words were cut short (the speaker was tapped): it is still shown, a little later.
-      else wait(1, FIRST_SHOW_MS)
-    })
-    if (!s.firstTime) wait()
-  })
-
-  /** It is right: the friends cheer, and the sum is said. */
-  const enjoy = (words = picnic.done) => {
-    const s = now.current
-    s.busy = true
-    rest()
-    s.coaching = false
-    setCoaching(false)
-    setMood('happy')
-    onRight(s.clean || s.firstTime)
-    if (s.firstTime) markGuided(guide)
-    else recordItem(picnic.key, !s.clean)
-    sfx.correct()
-    buzz()
-    const pause = new Promise<void>((resolve) => later(resolve, 2600))
-    void Promise.all([say(words, true), pause]).then(() => later(onNext, 500))
-  }
-
-  /** It is wrong: she hears why, and after the second time they do it together. */
-  const slip = (why: string) => {
-    const s = now.current
-    if (!s.firstTime) s.clean = false
-    s.tries++
-    onWrong()
-    setMood('no')
-    sfx.wrong()
-    later(() => {
-      if (!now.current.busy) setMood('wait')
-    }, 1600)
-    const stuck = s.tries >= 2
-    if (!stuck) wait()
-    return say(why, true).then((current) => {
-      if (current && stuck && !now.current.busy) together()
-      return current
-    })
-  }
-
-  /** The second half of the same picnic: another question, with its own two tries. */
-  const goOn = (ask: string) => {
-    rest()
-    now.current.tries = 0
-    now.current.ask = ask
-  }
-
-  const bar = {
-    caption: talk.caption,
-    talking: talk.talking,
-    onReplay: () => {
-      if (now.current.busy) return
-      unlockAudio()
-      void say(now.current.ask)
-    },
-    onShowMe: () => {
-      unlockAudio()
-      together()
-    },
-  }
-  return { now, mood, coaching, say, wait, rest, later, alive, enjoy, slip, goOn, bar }
+  const jobs = useJobs(round.length, onHome, onFinish)
+  const picnic = round[jobs.index]
+  const Table = picnic.kind === 'friends' ? GuestTable : picnic.kind === 'times' ? GroupTable : PlateTable
+  return <Table key={jobs.index} picnic={picnic} {...jobs} />
 }
 
 /** The green button, with a hand on it when it is time to tap it. */
@@ -232,7 +68,7 @@ const Sentence = ({ text }: { text: string }) => <p className="share-sentence">{
 
 /** Sharing the pile out, or giving each friend a set number: one piece at a tap. */
 function PlateTable(props: TableProps) {
-  const { picnic, index, marks, onHome } = props
+  const { picnic } = props
   /** How many pieces each friend has. */
   const [plates, setPlates] = useState<number[]>(() => picnic.friends.map(() => 0))
   /** The friends who have less than they should, after plates were handed over wrong. */
@@ -253,10 +89,14 @@ function PlateTable(props: TableProps) {
     return least >= picnic.each ? null : on.current.indexOf(least)
   }
 
-  const { now, mood, coaching, say, wait, enjoy, slip, bar } = useTable(props, (say) => {
-    keep(picnic.friends.map(() => 0))
-    void say("Let's do it together. One for each friend in turn: tap the friend the hand shows.", true)
-  })
+  const { now, mood, coaching, say, wait, enjoy, slip, bar } = useJob(
+    { ...picnic, guide: GUIDES[picnic.kind] },
+    props,
+    (say) => {
+      keep(picnic.friends.map(() => 0))
+      void say("Let's do it together. One for each friend in turn: tap the friend the hand shows.", true)
+    },
+  )
 
   const give = (friend: number) => {
     const s = now.current
@@ -308,7 +148,7 @@ function PlateTable(props: TableProps) {
     const result = checkPlates(picnic, on.current, left())
     if (result.ok) {
       setShort([])
-      enjoy()
+      enjoy(picnic.done)
       return
     }
     setShort(result.short)
@@ -321,7 +161,7 @@ function PlateTable(props: TableProps) {
 
   return (
     <div className="screen share">
-      <TopBar onHome={onHome} prompt={picnic.text} marks={marks} current={index} {...bar} />
+      <TopBar prompt={picnic.text} {...bar} />
       <main className="share-body">
         <section
           className={`share-friends of-${picnic.friends.length}`}
@@ -383,7 +223,7 @@ function PlateTable(props: TableProps) {
  * pile runs out, or there is some left, or it is just right.
  */
 function GuestTable(props: TableProps) {
-  const { picnic, index, marks, onHome } = props
+  const { picnic } = props
   /** Who has sat down, by place. */
   const [here, setHere] = useState<boolean[]>(() => picnic.friends.map(() => false))
   /** How many friends have their food: those who sit first are served first. */
@@ -400,13 +240,17 @@ function GuestTable(props: TableProps) {
   }
   const guests = () => at.current.here.filter(Boolean).length
 
-  const { now, mood, coaching, say, wait, rest, later, enjoy, slip, bar } = useTable(props, (say) => {
-    at.current.serving = false
-    setServing(false)
-    setInGroups(true)
-    seat(picnic.friends.map(() => false))
-    void say(`Let's do it together. Here are groups of ${picnic.each}: one friend for each group.`, true)
-  })
+  const { now, mood, coaching, say, wait, rest, later, enjoy, slip, bar } = useJob(
+    { ...picnic, guide: GUIDES[picnic.kind] },
+    props,
+    (say) => {
+      at.current.serving = false
+      setServing(false)
+      setInGroups(true)
+      seat(picnic.friends.map(() => false))
+      void say(`Let's do it together. Here are groups of ${picnic.each}: one friend for each group.`, true)
+    },
+  )
 
   const tap = (place: number) => {
     const s = now.current
@@ -458,7 +302,7 @@ function GuestTable(props: TableProps) {
     if (!at.current.serving) return
     const result = checkGuests(picnic, guests())
     if (result.ok) {
-      enjoy()
+      enjoy(picnic.done)
       return
     }
     void slip(result.say).then((current) => {
@@ -479,7 +323,7 @@ function GuestTable(props: TableProps) {
 
   return (
     <div className="screen share">
-      <TopBar onHome={onHome} prompt={picnic.text} marks={marks} current={index} {...bar} />
+      <TopBar prompt={picnic.text} {...bar} />
       <main className="share-body">
         <section className="share-friends share-seats">
           {picnic.friends.map((friend, i) => (
@@ -566,7 +410,7 @@ function Pack({ food, n }: { food: EmojiId; n: number }) {
  * that makes. A group on the table is taken away with a tap.
  */
 function GroupTable(props: TableProps) {
-  const { picnic, index, marks, onHome } = props
+  const { picnic } = props
   /** The size of each group on the table. */
   const [groups, setGroups] = useState<number[]>([])
   /** Building the groups, or saying how many that makes. */
@@ -586,14 +430,18 @@ function GroupTable(props: TableProps) {
     setGroups(next)
   }
 
-  const { now, mood, coaching, say, wait, alive, enjoy, slip, goOn, bar } = useTable(props, (say) => {
-    if (at.current.step === 'total') {
-      countUp(say)
-      return
-    }
-    keep([])
-    void say(`Let's do it together. Tap the box of ${picnic.each}, ${picnic.many} times.`, true)
-  })
+  const { now, mood, coaching, say, wait, alive, enjoy, slip, goOn, bar } = useJob(
+    { ...picnic, guide: GUIDES[picnic.kind] },
+    props,
+    (say) => {
+      if (at.current.step === 'total') {
+        countUp(say)
+        return
+      }
+      keep([])
+      void say(`Let's do it together. Tap the box of ${picnic.each}, ${picnic.many} times.`, true)
+    },
+  )
 
   const add = (size: number) => {
     const s = now.current
@@ -684,7 +532,7 @@ function GroupTable(props: TableProps) {
     if (n === total) {
       setShown(false)
       setCounted(picnic.many)
-      enjoy()
+      enjoy(picnic.done)
       return
     }
     if (s.coaching) return
@@ -699,13 +547,7 @@ function GroupTable(props: TableProps) {
   const pointBox = coaching && building && groups.length < picnic.many
   return (
     <div className="screen share">
-      <TopBar
-        onHome={onHome}
-        prompt={building ? picnic.text : `How many ${things} altogether?`}
-        marks={marks}
-        current={index}
-        {...bar}
-      />
+      <TopBar prompt={building ? picnic.text : `How many ${things} altogether?`} {...bar} />
       <main className="share-body times">
         <section className="share-friends share-seats">
           {Array.from({ length: PLACES }, (_, i) => {

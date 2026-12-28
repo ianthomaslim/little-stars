@@ -151,6 +151,14 @@ export function itemLabel(key: string): string {
       return `${value.replace('x', ' groups of ')}`
     case 'clock':
       return clockLabel(Number(value))
+    case 'before':
+      return value === '60' ? 'Clock: one hour before' : 'Clock: half an hour before'
+    case 'digital':
+      return `Clock in numbers: 7:${value.padStart(2, '0')}`
+    case 'day':
+      return value === 'am' ? 'Clock: in the morning (a.m.)' : 'Clock: afternoon and evening (p.m.)'
+    case 'long':
+      return value === '30' ? 'How long: half an hour' : value === '60' ? 'How long: one hour' : 'How long: two hours'
     case 'later':
       return value === '60' ? 'Clock: one hour later' : 'Clock: half an hour later'
     default:

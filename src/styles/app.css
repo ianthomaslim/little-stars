@@ -5203,6 +5203,253 @@ p {
   }
 }
 
+.clock-minutes {
+  font-family: var(--learn);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #2b6fd9;
+}
+
+/* Where the hands began. */
+.clock-hand.ghost {
+  opacity: 0.22;
+}
+
+.clock-half {
+  font-family: var(--learn);
+  font-size: 17px;
+  font-weight: 700;
+  fill: #6b6a85;
+}
+
+/* The sky behind the clock, where the sun and the moon go by. */
+.clock-stage.day {
+  position: relative;
+}
+
+.clock-stage.day .clock-face {
+  position: relative;
+  width: min(80cqw, 76cqh);
+  height: min(80cqw, 76cqh);
+}
+
+.clock-sky {
+  isolation: isolate;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(#8fd3ff, #dff3ff);
+  transition: background-color 0.4s;
+}
+
+.clock-sky.dawn {
+  background: linear-gradient(#9fc4ee, #ffd9b0);
+}
+
+.clock-sky.dusk {
+  background: linear-gradient(#6f6bb8, #ffab84);
+}
+
+.clock-sky.night {
+  background: linear-gradient(#1c2352, #3b4691);
+}
+
+/* The ground, behind which they set. */
+.clock-sky i {
+  position: absolute;
+  inset: 78% 0 0;
+  z-index: 1;
+  background: #8ccf74;
+}
+
+.clock-sky.dusk i,
+.clock-sky.dawn i {
+  background: #79b36c;
+}
+
+.clock-sky.night i {
+  background: #3f6b52;
+}
+
+.clock-sky img {
+  position: absolute;
+  width: min(17cqw, 17cqh);
+  height: min(17cqw, 17cqh);
+  translate: -50% -50%;
+  transition:
+    left 0.35s,
+    top 0.35s;
+}
+
+.clock-scene b span + span {
+  margin-left: 0.3em;
+}
+
+/* Two clocks, and how long it is from the one to the other. */
+.clock-body.long {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.clock-pair {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.clock-small {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.clock-small .clock-face {
+  cursor: default;
+}
+
+.clock-small .clock-hand {
+  transition: none;
+}
+
+.clock-between {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  color: var(--game);
+}
+
+.clock-between img {
+  width: clamp(2.6rem, 15vmin, 5.5rem);
+  height: clamp(2.6rem, 15vmin, 5.5rem);
+}
+
+.clock-between .icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.clock-slice circle,
+.clock-slice path {
+  fill: var(--gold);
+  fill-opacity: 0.55;
+}
+
+.clock-longs {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  transition: opacity 0.25s;
+}
+
+.clock-longs.asleep:not(.solved) {
+  opacity: 0.45;
+}
+
+.clock-long {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.25rem 0.55rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+
+.clock-long b {
+  font-size: clamp(0.95rem, 4.4vmin, 1.5rem);
+}
+
+.clock-long.shake {
+  animation: shake 0.45s;
+  background: #ffe3e3;
+}
+
+.clock-long.lit {
+  animation: lit-up 1s ease-in-out infinite;
+}
+
+.clock-long.right {
+  background: #dff5e6;
+  box-shadow:
+    0 0.3rem 0 var(--go-shade),
+    inset 0 0 0 0.22rem var(--go);
+}
+
+.clock-longs.solved .clock-long:not(.right) {
+  opacity: 0.35;
+}
+
+.clock-long .words-hand {
+  right: 2%;
+  bottom: -6%;
+  width: 3rem;
+}
+
+.clock-pies {
+  height: clamp(3rem, 15vmin, 6rem);
+  display: flex;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.clock-pies svg {
+  flex: 0 1 auto;
+  height: 100%;
+  min-width: 0;
+  max-width: 48%;
+}
+
+.clock-pies svg:only-child {
+  max-width: 100%;
+}
+
+/* On an upright screen the end is below the start. */
+@media (orientation: portrait) {
+  .clock-pair {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .clock-small {
+    width: 100%;
+  }
+  .clock-between {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .clock-between .icon {
+    rotate: 90deg;
+  }
+}
+
+.clock-pies .pie-rim {
+  fill: #fbf7ee;
+  stroke: var(--game);
+  stroke-width: 10;
+}
+
+.clock-pies .clock-slice circle,
+.clock-pies .clock-slice path {
+  fill-opacity: 1;
+}
+
+@media (orientation: portrait) and (max-width: 26rem) {
+  .clock-scene b.of-day span {
+    display: block;
+    margin: 0;
+  }
+}
+
 /* With less movement asked for, the game to play next keeps a still ring in place of its glow. */
 @media (prefers-reduced-motion: reduce) {
   .tile.tile-next,

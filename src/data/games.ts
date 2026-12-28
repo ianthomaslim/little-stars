@@ -691,7 +691,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#2B8FD9',
     shade: '#1B6FB0',
     skill: 'Telling the time: setting the hands of a clock to the time asked for.',
-    primary: 'Telling the time to the half hour, then to five minutes; one hour and half an hour later.',
+    primary:
+      'Telling the time to the half hour, then to five minutes; a.m. and p.m.; lasting one hour or half an hour.',
     start: 1,
     levels: [
       "Something o'clock",
@@ -699,6 +700,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Quarter past and quarter to',
       'Any five minutes (twenty past, ten to)',
       'One hour later, or half an hour later',
+      'One hour or half an hour before',
+      'The time in numbers: set the hands to 4:35',
+      'Morning or evening: a.m. and p.m., with the sky to go by',
+      'How long is it? Half an hour, one hour or two hours, from start to end',
     ],
   },
 }

@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import { GAMES } from '../data/games'
 import { seededRng } from '../lib/random'
-import { CLOCKS, FACE, digitalTime, draggedTo, makeClockRound, onFace, timeWords } from './clock'
+import {
+  CLOCKS,
+  DAY,
+  FACE,
+  LONGS,
+  LONG_WORDS,
+  dayWords,
+  digitalTime,
+  draggedTo,
+  halfOfDay,
+  makeClockRound,
+  onFace,
+  timeWords,
+  wayTo,
+  wrongTimeSay,
+} from './clock'
 
 describe('Tick Tock', () => {
   it('says the time as it is said', () => {
@@ -26,10 +41,24 @@ describe('Tick Tock', () => {
       expect(new Set(round.map((t) => t.scene)).size).toBe(CLOCKS)
       for (const task of round) {
         expect(task.target).toBeGreaterThanOrEqual(0)
-        expect(task.target).toBeLessThan(FACE)
+        expect(task.target).toBeLessThan(task.kind === 'day' ? DAY : FACE)
         expect(task.start).not.toBe(task.target)
         expect(onFace(task.target - task.start) % task.step).toBe(0)
-        expect(task.say).toContain(level >= 5 ? 'later' : timeWords(task.target))
+        expect(task.say).toContain(
+          level === 5
+            ? 'later'
+            : level === 6
+              ? timeWords(task.start)
+              : task.inNumbers
+                ? digitalTime(task.target)
+                : timeWords(task.target),
+        )
+        // Winding the way the hand shows ends at the right time.
+        let time = task.start
+        let winds = 0
+        for (let by = wayTo(task, time); by !== null && winds < 200; by = wayTo(task, time), winds++)
+          time += by * task.step
+        expect(wayTo(task, time)).toBeNull()
       }
     }
   })
@@ -61,5 +90,54 @@ describe('Tick Tock', () => {
     expect(draggedTo(3 * 60 + 45, 0, 15)).toBe(4 * 60)
     expect(draggedTo(4 * 60, 270, 15)).toBe(3 * 60 + 45)
     expect(draggedTo(3 * 60 + 55, 30, 5)).toBe(4 * 60 + 5)
+  })
+
+  const many = (level: number) => Array.from({ length: 60 }, (_, i) => makeClockRound(level, seededRng(i + 1))).flat()
+
+  it('winds back for "before" and on for "later"', () => {
+    const tasks = many(6)
+    expect(new Set(tasks.map((t) => t.key))).toEqual(new Set(['later:30', 'later:60', 'before:30', 'before:60']))
+    for (const task of tasks) {
+      const gap = Number(task.key.split(':')[1])
+      const before = task.key.startsWith('before')
+      expect(onFace(before ? task.from! - task.target : task.target - task.from!)).toBe(gap)
+      expect(task.say).toContain(before ? 'before.' : 'later.')
+    }
+  })
+
+  it('reads every five minutes in numbers, and never gives the time in words there', () => {
+    const tasks = many(7)
+    expect(new Set(tasks.map((t) => t.target % 60)).size).toBe(11)
+    for (const task of tasks) {
+      expect(task.digital).toBe(digitalTime(task.target))
+      expect(`${task.say} ${wrongTimeSay(task, task.start)}`).not.toMatch(/past|quarter|\d to \d/)
+    }
+  })
+
+  it('tells the morning from the evening', () => {
+    expect(dayWords(7 * 60)).toBe("7 o'clock in the morning")
+    expect(dayWords(19 * 60)).toBe("7 o'clock in the evening")
+    expect(dayWords(DAY + 13 * 60)).toBe("1 o'clock in the afternoon")
+    expect(dayWords(-60)).toBe("11 o'clock at night")
+    expect(dayWords(12 * 60)).toBe('12 noon')
+    expect(dayWords(0)).toBe('12 midnight')
+    for (const task of many(8)) {
+      expect(task.key).toBe(halfOfDay(task.target) === 'a.m.' ? 'day:am' : 'day:pm')
+      expect(task.digital).toBe(`${digitalTime(task.target)} ${halfOfDay(task.target)}`)
+      // The same hands in the other half of the day are not right.
+      expect(wayTo(task, task.target + FACE)).not.toBeNull()
+      expect(wayTo(task, task.target + DAY)).toBeNull()
+    }
+  })
+
+  it('has one right answer to how long it is', () => {
+    const tasks = many(9)
+    expect(new Set(tasks.map((t) => t.key)).size).toBe(LONGS.length)
+    for (const task of tasks) {
+      const gap = onFace(task.target - task.start)
+      expect(LONGS).toContain(gap)
+      expect(task.done).toContain(LONG_WORDS[gap])
+      expect(task.say).not.toContain(LONG_WORDS[gap])
+    }
   })
 })
