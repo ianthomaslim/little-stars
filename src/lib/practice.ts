@@ -151,6 +151,14 @@ export function itemLabel(key: string): string {
         : value === 'ten'
           ? 'The number between, past a ten (39, 40, 41)'
           : 'The number between, to 100'
+    case 'kinds':
+      return 'Counting out three kinds of food at once'
+    case 'twice':
+      return `Double ${value}`
+    case 'rest':
+      return `Two kinds that make ${value}: 3 of one, and the rest?`
+    case 'tens':
+      return `Counting out ${value} in tens and ones`
     case 'tenmore':
       return value === 'more' ? '10 more than a number' : '10 less than a number'
     case 'make':

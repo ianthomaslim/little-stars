@@ -509,7 +509,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     shade: '#5C8A0C',
     skill:
       'Counting out an exact number of things and knowing when to stop, which is harder than counting what is there.',
-    primary: 'Counting out to 10; one more and one less; how many more make a number.',
+    primary: 'Counting out to 10; one more and one less; how many more make a number; doubles; tens and ones.',
     start: 1,
     levels: [
       'Give Munch 1 to 3 things',
@@ -518,6 +518,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Two kinds of food at once',
       'One more or one less than a number',
       'Some are on the plate already: how many more?',
+      'Three kinds of food at once',
+      'Twice as many: double 3',
+      '7 altogether: 3 apples, and the rest bananas',
+      'Tens and ones: 14 is a box of ten and 4 more',
     ],
   },
   dots: {
