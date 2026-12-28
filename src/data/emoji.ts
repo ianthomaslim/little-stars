@@ -252,6 +252,8 @@ const ENTRIES = {
   mouth: { name: 'mouth' },
   hand: { name: 'hand' },
   person: { name: 'person', plural: 'people' },
+  boy: { name: 'boy' },
+  girl: { name: 'girl' },
   man: { name: 'man', plural: 'men' },
   woman: { name: 'woman', plural: 'women' },
   grandpa: { name: 'grandpa' },

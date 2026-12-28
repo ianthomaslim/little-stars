@@ -23,6 +23,7 @@ import { PaintGame } from './PaintGame'
 import { PartyGame } from './PartyGame'
 import { PeekabooGame } from './PeekabooGame'
 import { PopGame } from './PopGame'
+import { PuppetGame } from './PuppetGame'
 import { PuzzleGame } from './PuzzleGame'
 import { QuizGame } from './QuizGame'
 import { RobotGame } from './RobotGame'
@@ -131,6 +132,8 @@ export function Play({ game, onBreak }: Props) {
         <HopGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'words' ? (
         <WordsGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'puppets' ? (
+        <PuppetGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'shop' ? (
         <ShopGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'share' ? (

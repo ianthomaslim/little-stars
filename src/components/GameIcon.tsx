@@ -349,6 +349,17 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M4 58h92" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
         </svg>
       )
+    case 'puppets':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={6} y={6} width={88} height={52} rx={6} fill="rgba(255,255,255,0.28)" />
+          <path d="M6 6h26q0 34 -26 46z" fill="#e4576b" />
+          <path d="M94 6H68q0 34 26 46z" fill="#e4576b" />
+          <path d="M50 44v20" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+          <image href={emojiUrl('frog')} x={33} y={14} width={34} height={34} />
+          <rect x={2} y={56} width={96} height={11} rx={5} fill="#ffc531" />
+        </svg>
+      )
     case 'shop':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

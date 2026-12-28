@@ -262,5 +262,7 @@
   "hand": "Hand with fingers splayed/Default",
   "raincloud": "Cloud with rain",
   "lantern": "Red paper lantern",
-  "person": "Person standing/Default"
+  "person": "Person standing/Default",
+  "boy": "Boy/Default",
+  "girl": "Girl/Default"
 }

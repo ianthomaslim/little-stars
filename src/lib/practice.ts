@@ -60,6 +60,14 @@ function clockLabel(minutes: number): string {
   return minutes < 30 ? `Clock: ${minutes} past` : `Clock: ${60 - minutes} to`
 }
 
+const SENTENCES: Record<string, string> = {
+  who: 'Sentences: who it is about',
+  one: 'Sentences: one frog',
+  more: 'Sentences: two frogs, with an s',
+  order4: 'Putting four words in order',
+  order6: 'Putting six words in order',
+}
+
 /** Turns a tracking key such as "l:b" into words a parent can read. */
 export function itemLabel(key: string): string {
   const [kind, value] = key.split(':')
@@ -90,6 +98,8 @@ export function itemLabel(key: string): string {
       return `Reading: ${value}`
     case 'word':
       return `Spelling: ${value}`
+    case 'sen':
+      return SENTENCES[value] ?? `Sentences: the word "${value}"`
     case 'zh': {
       const word = WORDS.find((w) => w.hanzi === value)
       return `Chinese word: ${word ? gloss(word) : value}`

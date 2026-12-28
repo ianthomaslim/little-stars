@@ -20,6 +20,7 @@ import { makeLanternRound } from './lanterns'
 import { makeParty } from './party'
 import { makeStories } from './peekaboo'
 import { makePopRound, makeSumRound } from './pop'
+import { makePuppetRound } from './puppets'
 import { makeRobotRound } from './robot'
 import { makePicnics } from './share'
 import { makeSales } from './shop'
@@ -44,6 +45,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   party: (level, rng, weigh) => makeParty(level, rng, weigh).questions.map((q) => q.key),
   peekaboo: (level, rng, weigh) => makeStories(level, rng, weigh).map((story) => story.key),
   hop: (level, rng, weigh) => makeHopRound(level, rng, weigh).map((t) => t.key),
+  puppets: (level, rng, weigh) => makePuppetRound(level, rng, true, weigh).flatMap((t) => (t.key ? [t.key] : [])),
   words: (level, rng, weigh) => makeWordRound(level, rng, true, weigh).map((t) => t.key),
   shop: (level, rng, weigh) => makeSales(level, rng, weigh).map((t) => t.key),
   share: (level, rng, weigh) => makePicnics(level, rng, weigh).map((t) => t.key),
