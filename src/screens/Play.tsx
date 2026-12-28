@@ -10,6 +10,7 @@ import { goHome, goInstead } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, getState, type RoundResult as Result, type RoundReward } from '../lib/store'
+import { keepPicture } from '../paint/wall'
 import { AngklungGame } from './AngklungGame'
 import { BagGame } from './BagGame'
 import { BridgeGame } from './BridgeGame'
@@ -69,8 +70,9 @@ export function Play({ game, onBreak }: Props) {
   const [tip, setTip] = useState(() => tipFor(game))
   const info = GAMES[game]
 
-  /** A painting comes with its picture, to show in the celebration. */
+  /** A painting comes with its picture, to show in the celebration and to hang on her wall. */
   const finish = (result: Result, picture?: string) => {
+    if (picture) void keepPicture(picture, Date.now())
     const { games, items } = getState()
     // A good round goes up a level, unless that would leave behind letters or words she has not met yet.
     const stay = result.outcome === 'up' && !readyToGoUp(game, games[game].level, items)

@@ -271,6 +271,13 @@ p {
   overflow: hidden;
 }
 
+.prompt-caption.long {
+  font-size: 0.76rem;
+  line-height: 1.1;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
 /* Room to spare on a tablet or a phone held sideways. */
 @media (min-width: 600px) {
   .prompt-caption {
@@ -278,11 +285,18 @@ p {
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
+  .prompt-caption.long {
+    font-size: 0.86rem;
+    line-height: 1.15;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
 }
 
 /* On a tablet held sideways the bubble shares its row with the stars, and is narrower than on a phone. */
 @media (min-width: 600px) and (min-height: 600px) and (orientation: landscape) {
-  .prompt-caption {
+  .prompt-caption,
+  .prompt-caption.long {
     font-size: 0.86rem;
     -webkit-line-clamp: 3;
     line-clamp: 3;

@@ -8,7 +8,11 @@ on:
     inputs:
       letters:
         description: How much to read, in thousands of letters
-        default: '160'
+        default: '200'
+      again:
+        description: Read everything again, and not only what is new
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,7 +33,7 @@ jobs:
       - run: npm ci
         working-directory: .
       - run: npm ci
-      - run: node plan.mjs plan.json ${{ inputs.letters }}
+      - run: node plan.mjs plan.json ${{ inputs.letters }} ${{ inputs.again && 'all' || '' }}
       - uses: actions/cache@v6
         with:
           path: scripts/voice/english/models

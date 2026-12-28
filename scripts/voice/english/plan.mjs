@@ -1,18 +1,22 @@
 /**
- * node plan.mjs <plan.json> [thousand letters] [rounds] : decides what to read out.
+ * node plan.mjs <plan.json> [thousand letters] [all] : decides what to read out.
  *
  * It plays the games' own code to hear everything they can say (src/said), and chooses the pieces to record: all
  * that are needed to say everything, and then as many whole sentences as there is room for, the most heard first.
  * Every piece is cut out of a sentence that is really said, so the plan is a list of sentences to read, and where to
  * cut them.
+ *
+ * With recordings there already, only what they cannot say is planned, to be added to them. "all" starts afresh.
  */
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { idOfPart } from './cut.mjs'
 import { split } from './split.mjs'
 
-const [out, budget = '160', rounds = '40'] = process.argv.slice(2)
+const [out, budget = '160', all] = process.argv.slice(2)
+/** Rounds of every level that are listened to. */
+const ROUNDS = 150
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const server = await createServer({
   root,
@@ -23,14 +27,22 @@ const server = await createServer({
 })
 const load = (path) => server.ssrLoadModule(path)
 const { said } = await load('/src/said/rounds.ts')
-const { aloud, clausesOf, pieceName } = await load('/src/lib/pieces.ts')
+const { aloud, clausesOf, pieceName, piecesFor } = await load('/src/lib/pieces.ts')
 const { EMOJI_IDS, emojiName, emojiPlural } = await load('/src/data/emoji.ts')
 const { PAGES } = await load('/src/paint/pages.ts')
 const { PLACES } = await load('/src/data/places.ts')
 const { COLOR_IDS, SHAPE_IDS } = await load('/src/data/shapes.ts')
 const { PLAYER_NAME } = await load('/src/lib/store.ts')
-const texts = said(Number(rounds))
+const recorded = JSON.parse(readFileSync(new URL('../../../src/assets/speech/contents.json', import.meta.url)))
+const have = new Set(
+  all === 'all'
+    ? []
+    : recorded.packs.flatMap(({ pieces }) => pieces.map(([id]) => id.replaceAll('{name}', PLAYER_NAME))),
+)
+const has = (id) => have.has(id)
+const texts = new Map([...said(ROUNDS), ...said(2, 900)].filter(([text]) => !piecesFor(text, has)))
 await server.close()
+if (texts.size === 0) throw Error('nothing to add: everything the games say has been recorded')
 
 // The words that change from one sentence to the next: a cut goes on either side of them.
 const things = new Set([
@@ -77,6 +89,7 @@ function atomsOf(clauseWords) {
   return cuts
 }
 
+const MARK = { o: '', c: ',', f: '.', q: '?' }
 const clauses = new Map()
 const sentences = new Map()
 for (const [text, times] of texts) {
@@ -84,7 +97,9 @@ for (const [text, times] of texts) {
     if (!/[a-z0-9]/i.test(sentence)) continue
     const keys = clausesOf(sentence.trim()).map(({ words, end }) => {
       const key = `${pieceName(words)}|${end}`
-      const clause = clauses.get(key) ?? { words, end, times: 0, atoms: atomsOf(words), parts: atomsOf(words) }
+      const known = piecesFor(`${words.join(' ')}${MARK[end]}`, has) !== null
+      const cuts = () => (known ? [[0, words.length]] : atomsOf(words))
+      const clause = clauses.get(key) ?? { words, end, known, times: 0, atoms: cuts(), parts: cuts() }
       clause.times += times
       clauses.set(key, clause)
       // The same clause may be written "three" in one sentence and "3" in another.
@@ -98,7 +113,9 @@ const idOf = (clause, [from, to]) =>
 /** What a piece costs: its letters, and a little for being one more. */
 const costOf = (id) => id.length + 3
 
-const pieces = new Set([...clauses.values()].flatMap((clause) => clause.atoms.map((cut) => idOf(clause, cut))))
+/** What has to be recorded for these cuts: not what is there already. */
+const fresh = (clause, cuts) => (clause.known ? [] : cuts.map((cut) => idOf(clause, cut)).filter((id) => !has(id)))
+const pieces = new Set([...clauses.values()].flatMap((clause) => fresh(clause, clause.atoms)))
 let letters = [...pieces].reduce((sum, id) => sum + costOf(id), 0)
 function report(when) {
   const all = [...clauses.values()]
@@ -121,7 +138,7 @@ for (let round = 0; round < 400; round++) {
     for (let i = 0; i < parts.length; i++) {
       for (let j = i + 1; j < parts.length; j++) {
         const id = idOf(clause, [parts[i][0], parts[j][1]])
-        const gain = gains.get(id) ?? { win: 0, cost: pieces.has(id) ? 0.1 : costOf(id) }
+        const gain = gains.get(id) ?? { win: 0, cost: pieces.has(id) || has(id) ? 0.1 : costOf(id) }
         gain.win += (j - i) * times * (i === 0 && j === parts.length - 1 ? 1.4 : 1)
         gains.set(id, gain)
       }
@@ -132,7 +149,7 @@ for (let round = 0; round < 400; round++) {
   for (const [id, { cost }] of best) {
     if (letters + cost > Number(budget) * 1000) continue
     taken.add(id)
-    if (pieces.has(id)) continue
+    if (pieces.has(id) || has(id)) continue
     pieces.add(id)
     letters += costOf(id)
   }
@@ -152,7 +169,7 @@ for (let round = 0; round < 400; round++) {
 // Some of what was chosen on the way was swallowed by something longer.
 pieces.clear()
 for (const clause of clauses.values())
-  for (const cut of [...clause.atoms, ...clause.parts]) pieces.add(idOf(clause, cut))
+  for (const id of fresh(clause, [...clause.atoms, ...clause.parts])) pieces.add(id)
 letters = [...pieces].reduce((sum, id) => sum + costOf(id), 0)
 report('planned')
 
@@ -168,8 +185,8 @@ const ways = [...sentences].flatMap(([text, keys]) =>
   })),
 )
 const worth = (way) => {
-  const fresh = new Set(way.clauses.flatMap(({ ids }) => ids).filter((id) => missing.has(id)))
-  return fresh.size / (way.text.length + 12)
+  const gained = new Set(way.clauses.flatMap(({ ids }) => ids).filter((id) => missing.has(id)))
+  return gained.size / (way.text.length + 12)
 }
 const plan = []
 let queue = ways.map((way) => ({ way, value: worth(way) }))
@@ -195,5 +212,5 @@ const cut = new Set(plan.flatMap((entry) => split(entry).map((part, i, all) => i
 const lost = [...pieces].filter((id) => !cut.has(id))
 if (lost.length > 0) throw Error(`cannot be cut: ${lost.slice(0, 10).join(', ')}`)
 console.log(`${plan.length} sentences to read, ${plan.reduce((sum, { text }) => sum + text.length, 0)} letters`)
-writeFileSync(out, JSON.stringify({ name: PLAYER_NAME, pieces: [...pieces], plan }))
+writeFileSync(out, JSON.stringify({ name: PLAYER_NAME, adding: have.size > 0, pieces: [...pieces], plan }))
 process.exit(0)

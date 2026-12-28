@@ -1,6 +1,7 @@
 /**
  * Paint & Draw: choose a blank page, a picture to colour, or painting by
- * numbers. Choosing is by picture, since the child cannot read yet.
+ * numbers. Choosing is by picture, since the child cannot read yet. Finished
+ * paintings hang on a wall, which she can visit from here.
  */
 import { useState } from 'react'
 import { TopBar } from '../components/TopBar'
@@ -12,23 +13,36 @@ import { NumberPainter } from '../paint/NumberPainter'
 import { PageArt } from '../paint/PageArt'
 import { PAGES, type Page } from '../paint/pages'
 import { Painter } from '../paint/Painter'
+import { PictureWall } from '../paint/PictureWall'
+import { loadWall } from '../paint/wall'
 
 type Props = {
   onFinish: (result: RoundResult, picture?: string) => void
   onHome: () => void
 }
 
-type Choice = { kind: 'free' } | { kind: 'numbers' } | { kind: 'colour'; page: Page }
+type Choice = { kind: 'free' } | { kind: 'numbers' } | { kind: 'colour'; page: Page } | { kind: 'wall' }
 
 const ASK = 'What shall we paint?'
 
 export function PaintGame({ onFinish, onHome }: Props) {
   const [choice, setChoice] = useState<Choice | null>(null)
+  const [wall] = useState(loadWall)
 
   useMount(() => {
     void speak(ASK)
   })
 
+  if (choice?.kind === 'wall')
+    return (
+      <PictureWall
+        pictures={wall}
+        onBack={() => {
+          setChoice(null)
+          void speak(ASK)
+        }}
+      />
+    )
   if (choice?.kind === 'numbers') return <NumberPainter onFinish={onFinish} onHome={onHome} />
   if (choice)
     return <Painter page={choice.kind === 'colour' ? choice.page : null} onFinish={onFinish} onHome={onHome} />
@@ -69,6 +83,12 @@ export function PaintGame({ onFinish, onHome }: Props) {
           </svg>
           <span className="paint-option-label">By numbers</span>
         </button>
+        {wall.length > 0 && (
+          <button className="paint-option" onClick={() => start({ kind: 'wall' })} aria-label="My wall">
+            <img className="paint-wall-newest" src={wall[0].src} alt="" draggable={false} />
+            <span className="paint-option-label">My wall</span>
+          </button>
+        )}
         {PAGES.map((page) => (
           <button
             key={page.id}

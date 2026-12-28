@@ -1,6 +1,7 @@
 /**
  * node pack.mjs <plan.json> : cuts the pieces of the plan out of what has been read, compresses them with ffmpeg,
- * and writes them to src/assets/speech, a few hundred kilobytes to a file.
+ * and writes them to src/assets/speech, a few hundred kilobytes to a file. A plan that only adds to the recordings
+ * leaves the files that are there as they are.
  *
  * A piece in a file is: its length in tenths of a millisecond (two bytes), then the packets of an Opus stream,
  * each after its size (one byte, or 255 and one more). src/lib/recorded.ts reads them.
@@ -87,9 +88,12 @@ for (const id of plan.pieces) {
   pack.size += data.length
 }
 fs.mkdirSync(OUT, { recursive: true })
-for (const name of fs.readdirSync(OUT)) if (/^\d+\.bin$/.test(name)) fs.unlinkSync(new URL(name, OUT))
-packs.forEach((pack, i) => fs.writeFileSync(new URL(`${i + 1}.bin`, OUT), Buffer.concat(pack.data)))
-const contents = { packs: packs.map(({ pieces }, i) => ({ file: `${i + 1}.bin`, pieces })) }
+const kept = plan.adding ? JSON.parse(fs.readFileSync(new URL('contents.json', OUT))).packs : []
+if (kept.length === 0)
+  for (const name of fs.readdirSync(OUT)) if (/^\d+\.bin$/.test(name)) fs.unlinkSync(new URL(name, OUT))
+const fileOf = (i) => `${kept.length + i + 1}.bin`
+packs.forEach((pack, i) => fs.writeFileSync(new URL(fileOf(i), OUT), Buffer.concat(pack.data)))
+const contents = { packs: [...kept, ...packs.map(({ pieces }, i) => ({ file: fileOf(i), pieces }))] }
 fs.writeFileSync(new URL('contents.json', OUT), `${JSON.stringify(contents)}\n`)
 const size = packs.reduce((sum, pack) => sum + pack.size, 0)
 console.log(`${plan.pieces.length} pieces, ${(size / 1e6).toFixed(1)} MB in ${packs.length} files`)

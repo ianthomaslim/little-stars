@@ -26,6 +26,7 @@ import {
   togetherSay as together,
   wrongSay as wrongPart,
 } from '../paint/task'
+import { WALL_SAY } from '../paint/wall'
 import { GLYPHS } from '../tracing/glyphs'
 import { LITTLE_WORDS, PICTURE_WORDS } from '../tracing/words'
 import { ANSWERS } from './answers'
@@ -68,6 +69,7 @@ const ALWAYS = [
   'A new page.',
   'Paint a little more first.',
   'What a lovely picture!',
+  ...Object.values(WALL_SAY),
   // Stickers
   'Play a game to win your first sticker!',
   'There is no more room. Put a sticker back first!',

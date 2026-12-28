@@ -545,8 +545,8 @@ export function Parents() {
           {confirmReset ? (
             <div className="confirm">
               <p>
-                Clear all levels, stars, stickers and scenes? The name and settings are kept. If it was a mistake, "Keep
-                a copy" can change it back.
+                Clear all levels, stars, stickers, scenes and the wall of paintings? The name and settings are kept. If
+                it was a mistake, "Keep a copy" can change it back, except for the paintings.
               </p>
               <button
                 className="text-btn danger"
@@ -588,8 +588,13 @@ export function Parents() {
             <a href="licenses/fredoka-OFL.txt" target="_blank" rel="noreferrer">
               Open Font License
             </a>
-            ). The recorded voices were made by a computer: the letter sounds and the Chinese words with Kokoro-82M
-            (Apache 2.0), and Bahasa Indonesia with Supertonic 3 by Supertone (OpenRAIL-M). Chinese font: LXGW WenKai (
+            ). The recorded voices were made by a computer: Twinkle&apos;s voice, the letter sounds and the Chinese
+            words with Kokoro-82M (Apache 2.0), and Bahasa Indonesia with Supertonic 3 by Supertone (OpenRAIL-M). They
+            are played with opus-decoder by Ethan Halsall and Opus by Xiph.Org and others (
+            <a href="licenses/opus.txt" target="_blank" rel="noreferrer">
+              MIT and BSD licences
+            </a>
+            ). Chinese font: LXGW WenKai (
             <a href="licenses/lxgw-wenkai-OFL.txt" target="_blank" rel="noreferrer">
               Open Font License
             </a>

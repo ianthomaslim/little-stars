@@ -11,8 +11,13 @@ const CHINESE = /[\u4e00-\u9fff]/
 const asWritten = (text: string) =>
   text.replace(/(^|[a-z][.!?] )([a-z])(?=[a-z])/g, (_, before: string, first: string) => before + first.toUpperCase())
 
+/** A hint with more letters than this is written smaller, so that all of it is there to read. */
+const LONG = 88
+
 type Props = {
   onHome: () => void
+  /** On a page within a game: the first button leads back into the game, and not home. */
+  back?: boolean
   /** The instruction shown in the bubble. Tapping it says it again. */
   prompt?: string
   /** Shown in place of the instruction while a hint or an explanation is being said. */
@@ -29,13 +34,24 @@ type Props = {
   children?: ReactNode
 }
 
-export function TopBar({ onHome, prompt, caption, onReplay, talking, onShowMe, marks, current, children }: Props) {
+export function TopBar({
+  onHome,
+  back,
+  prompt,
+  caption,
+  onReplay,
+  talking,
+  onShowMe,
+  marks,
+  current,
+  children,
+}: Props) {
   // Some hard ones in a row of stars: a wave of the hand says that help is there.
   const inviting = (marks?.filter((mark) => mark === false).length ?? 0) >= 2
   return (
     <header className={`topbar ${onShowMe ? 'with-help' : ''}`}>
-      <button className="round-btn" onClick={onHome} aria-label="Home">
-        <Icon name="home" />
+      <button className="round-btn" onClick={onHome} aria-label={back ? 'Back' : 'Home'}>
+        <Icon name={back ? 'back' : 'home'} />
       </button>
       {marks && (
         <div className="marks" role="img" aria-label={`Question ${(current ?? 0) + 1} of ${marks.length}`}>
@@ -53,7 +69,7 @@ export function TopBar({ onHome, prompt, caption, onReplay, talking, onShowMe, m
         <button className="prompt" onClick={onReplay} aria-label={`${prompt}. Tap to hear it again.`}>
           <Mascot className="prompt-mascot" />
           <span
-            className={`prompt-text ${caption ? 'prompt-caption' : ''} ${CHINESE.test(caption || prompt) ? 'kai' : ''}`}
+            className={`prompt-text ${caption ? 'prompt-caption' : ''} ${caption && caption.length > LONG ? 'long' : ''} ${CHINESE.test(caption || prompt) ? 'kai' : ''}`}
           >
             {asWritten(caption || prompt)}
           </span>

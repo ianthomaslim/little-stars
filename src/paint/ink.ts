@@ -240,10 +240,11 @@ export function exportPicture(shot: Snapshot, longSide = 1200): string {
 
 /** Hands the picture to the device: its share sheet where there is one, otherwise a download. */
 export async function sharePicture(dataUrl: string): Promise<void> {
-  const name = 'little-stars-painting.png'
+  const type = dataUrl.startsWith('data:image/jpeg') ? 'image/jpeg' : 'image/png'
+  const name = `little-stars-painting.${type === 'image/jpeg' ? 'jpg' : 'png'}`
   try {
     const blob = await (await fetch(dataUrl)).blob()
-    const file = new File([blob], name, { type: 'image/png' })
+    const file = new File([blob], name, { type })
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file], title: 'My painting' })
       return
