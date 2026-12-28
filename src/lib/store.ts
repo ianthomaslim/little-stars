@@ -5,10 +5,11 @@
  */
 import { useSyncExternalStore } from 'react'
 import type { EmojiId } from '../data/emoji'
-import { ALWAYS_OPEN, GAME_IDS, HOME_PAGES, MAX_LEVEL, PATH, START_LEVEL, type GameId } from '../data/games'
+import { ALWAYS_THERE, GAME_IDS, MAX_LEVEL, START_LEVEL, type GameId } from '../data/games'
 import { PLACE_IDS, PLACES, stickersToOpen, type PlaceId } from '../data/places'
 import { STICKERS } from '../data/stickers'
 import { afterAnswer, weightOf } from './adapt'
+import { pastJourney, REMEMBERED, travelled, type Journey } from './journey'
 import { pick, type Rng } from './random'
 import { readScenes, type Placed, type Scenes } from './scene'
 
@@ -21,8 +22,12 @@ export type GameProgress = {
   /** Current level. Level 1 is the easiest; new players start a little above it. */
   level: number
   rounds: number
-  /** Rounds played well enough to win their sticker. The first one opens the next game. */
+  /** Rounds played well enough to win their sticker. */
   wins: number
+  /** Rounds in a row that were not, up to now. */
+  stuck: number
+  /** How much of the last round went right first time, from 0 to 1. */
+  went: number
   /** Questions answered, and how many were right on the first try. */
   asked: number
   firstTry: number
@@ -50,12 +55,12 @@ export type Save = {
     breakMins: number
     /** The tool last used on a picture to colour, so it is still in hand next time. */
     colouring: Colouring
-    /** True when a grown-up has opened every game; otherwise they open one after another. */
+    /** True when a grown-up has opened every place for the stickers; otherwise they open one after another. */
     allOpen: boolean
-    /** The page of the home screen last looked at (0 is the first). */
-    homePage: number
   }
   games: Record<GameId, GameProgress>
+  /** What she has played lately, from which the next game is chosen (see journey.ts). */
+  journey: Journey
   /** How each letter, number, sum and so on has gone, e.g. "L:B" or "n:7". */
   items: Record<string, ItemStat>
   /** How many times each kind of task has been walked through ("show me how"), e.g. "count" or "memory". */
@@ -83,7 +88,9 @@ const KEY = 'little-stars/v1'
 
 function freshGames(): Record<GameId, GameProgress> {
   const games = {} as Record<GameId, GameProgress>
-  for (const id of GAME_IDS) games[id] = { level: START_LEVEL[id], rounds: 0, wins: 0, asked: 0, firstTry: 0, last: 0 }
+  for (const id of GAME_IDS) {
+    games[id] = { level: START_LEVEL[id], rounds: 0, wins: 0, stuck: 0, went: 1, asked: 0, firstTry: 0, last: 0 }
+  }
   return games
 }
 
@@ -99,9 +106,9 @@ export function defaultSave(): Save {
       breakMins: 0,
       colouring: 'brush',
       allOpen: false,
-      homePage: 0,
     },
     games: freshGames(),
+    journey: { recent: [], since: 0 },
     items: {},
     guides: {},
     stickers: [],
@@ -149,6 +156,14 @@ function readItems(raw: unknown): Record<string, ItemStat> {
   return items
 }
 
+/** The journey so far. A save from before there was one gets the order in which the games were last played. */
+function readJourney(raw: unknown, games: Record<GameId, GameProgress>): Journey {
+  const { recent, since } = (raw ?? {}) as Partial<Journey>
+  if (!Array.isArray(recent) || !isCount(since)) return pastJourney(games)
+  const played = (id: unknown): id is GameId => GAME_IDS.includes(id as GameId) && games[id as GameId].rounds > 0
+  return { recent: recent.filter(played).slice(0, REMEMBERED), since }
+}
+
 /** Fills in anything missing so an older or damaged save still loads. */
 export function normalise(raw: unknown): Save {
   const base = defaultSave()
@@ -174,6 +189,7 @@ export function normalise(raw: unknown): Save {
     profile: readLike(base.profile, r.profile),
     settings: readLike(base.settings, r.settings),
     games,
+    journey: readJourney(r.journey, games),
     items: readItems(r.items),
     guides: readCounts(r.guides),
     stickers,
@@ -268,43 +284,6 @@ export function recordItem(key: string | undefined, missed: boolean): void {
   setState((s) => ({ ...s, items: { ...s.items, [key]: afterAnswer(s.items[key], missed) } }))
 }
 
-/**
- * The game to win a round of before this one opens, or null when it is open.
- * Games open one after another along the path; one she has already played
- * stays open, and painting always is.
- */
-export function lockedBy(save: Save, game: GameId): GameId | null {
-  if (save.settings.allOpen || ALWAYS_OPEN.includes(game) || save.games[game].rounds > 0) return null
-  const at = PATH.indexOf(game)
-  if (at <= 0 || save.games[PATH[at - 1]].wins > 0) return null
-  // Send her to the game to win next on the way here: the nearest one before it that is open.
-  return lockedBy(save, PATH[at - 1]) ?? PATH[at - 1]
-}
-
-/** The next game to win on the path: the first one that is open and has no win yet. */
-export function nextToWin(save: Save): GameId | null {
-  return PATH.find((id) => save.games[id].wins === 0 && lockedBy(save, id) === null) ?? null
-}
-
-/**
- * How many pages of the home screen she has reached: up to the page of the
- * furthest game that is open. The pages after that are not shown yet.
- */
-export function pagesReached(save: Save): number {
-  for (let page = HOME_PAGES.length - 1; page > 0; page--) {
-    if (HOME_PAGES[page].some((id) => !ALWAYS_OPEN.includes(id) && lockedBy(save, id) === null)) return page + 1
-  }
-  return 1
-}
-
-/** The page of the home screen a game is on (painting is on all of them: the first). */
-export function homePageOf(game: GameId): number {
-  return Math.max(
-    0,
-    HOME_PAGES.findIndex((ids) => ids.includes(game)),
-  )
-}
-
 /** True until this kind of task has been walked through once. */
 export function needsGuide(kind: string): boolean {
   return !state.guides[kind]
@@ -343,8 +322,6 @@ export type RoundReward = {
   sticker: EmojiId | null
   levelBefore: number
   levelAfter: number
-  /** The game this round opened, if it opened one. */
-  opened: GameId | null
 }
 
 /** Level changes for the quiz games: mostly right moves up, mostly stuck moves down. */
@@ -360,12 +337,11 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
   const before = state.games[game]
   const earned = result.earned !== false
   // A round that wins no sticker was a hard one, so the next is a little easier:
-  // that way a game cannot stay just out of reach, with the one after it shut.
+  // that way a game cannot stay just out of reach.
   const step = !earned || result.outcome === 'down' ? -1 : result.outcome === 'up' ? 1 : 0
   const levelAfter = clampLevel(game, before.level + step)
   const missing = STICKERS.filter((id) => !state.stickers.includes(id))
   const sticker = earned && missing.length > 0 ? pick(rng, missing) : null
-  const lockedBefore = PATH.filter((id) => lockedBy(state, id) !== null)
   setState((s) => ({
     ...s,
     stars: s.stars + result.stars,
@@ -375,20 +351,17 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
       [game]: {
         level: levelAfter,
         rounds: before.rounds + 1,
-        wins: (before.wins ?? 0) + (earned ? 1 : 0),
+        wins: before.wins + (earned ? 1 : 0),
+        stuck: earned ? 0 : before.stuck + 1,
+        went: result.asked > 0 ? Math.min(1, result.firstTry / result.asked) : 1,
         asked: before.asked + result.asked,
         firstTry: before.firstTry + result.firstTry,
         last: Date.now(),
       },
     },
+    journey: ALWAYS_THERE.includes(game) ? s.journey : travelled(s.journey, game, before.rounds === 0),
   }))
-  const opened = lockedBefore.find((id) => lockedBy(state, id) === null) ?? null
-  // The home screen turns to the page of a game that has just opened.
-  if (opened && homePageOf(opened) !== state.settings.homePage) {
-    const page = homePageOf(opened)
-    setState((s) => ({ ...s, settings: { ...s.settings, homePage: page } }))
-  }
-  return { stars: result.stars, earned, sticker, levelBefore: before.level, levelAfter, opened }
+  return { stars: result.stars, earned, sticker, levelBefore: before.level, levelAfter }
 }
 
 export type TracingSequence = 'numbers' | 'upper' | 'lower' | 'hanzi'

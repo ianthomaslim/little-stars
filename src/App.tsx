@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { GAMES } from './data/games'
+import { nextUp } from './lib/journey'
 import { goHome, resetToHome, useRoute } from './lib/router'
 import { startSession } from './lib/session'
 import { sfx, unlockAudio } from './lib/sfx'
 import { speak } from './lib/speech'
-import { getState, lockedBy, placeOpen, playerName } from './lib/store'
+import { getState, placeOpen, playerName } from './lib/store'
 import { nowAt } from './lib/update'
 import { Break } from './screens/Break'
 import { Home } from './screens/Home'
@@ -29,7 +31,7 @@ export default function App() {
       // This tap is what allows sound: speak from inside it so phones let the voice through.
       unlockAudio()
       sfx.tap()
-      void speak(`Hello ${playerName(getState())}! What shall we play?`)
+      void speak(`Hello ${playerName(getState())}! Let's play ${GAMES[nextUp(getState())].say}!`)
       startSession()
       resetToHome()
       setStarted(true)
@@ -48,8 +50,6 @@ export default function App() {
 
   switch (route.screen) {
     case 'play':
-      // A game that has not opened yet cannot be reached by its address either.
-      if (lockedBy(getState(), route.game)) return <Home />
       return <Play key={route.game} game={route.game} onBreak={() => setOnBreak(true)} />
     case 'stickers':
       return <Stickers />

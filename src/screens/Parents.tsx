@@ -7,7 +7,7 @@ import { KataText } from '../components/Suku'
 import { KATA_SETS, SUKU_SETS, written } from '../data/bahasa'
 import { CHARACTER_SETS, WORD_SETS } from '../data/chinese'
 import { emojiName } from '../data/emoji'
-import { GAMES, MAX_LEVEL, PATH, STAGES, STAGE_NAMES } from '../data/games'
+import { ALWAYS_THERE, GAMES, MAX_LEVEL, STAGES, STAGE_NAMES } from '../data/games'
 import { SOUND_SETS, soundClip, wordClip } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
 import { sukuTwice } from '../games/angklung'
@@ -15,14 +15,14 @@ import { said as wordLine, saidTwice } from '../games/chinese'
 import { spelledOut } from '../games/sate'
 import { setAside } from '../lib/backup'
 import { deviceKind, inSafari, install, isInstalled, useCanInstall } from '../lib/install'
+import { nextUp } from '../lib/journey'
 import { needsPractice } from '../lib/practice'
-import { goHome } from '../lib/router'
+import { goHome, goInstead } from '../lib/router'
 import { speak, speechSupported, useVoiceNames } from '../lib/speech'
 import {
   PLAYER_NAME,
   copyDue,
   getState,
-  lockedBy,
   playerName,
   resetProgress,
   roundsPlayed,
@@ -72,7 +72,7 @@ export function Parents() {
   const practice = needsPractice(items)
   const played = roundsPlayed(getState())
   const testVoice = () => void speak(`Hello ${said}! Can you find the letter B?`)
-  const save = getState()
+  const next = nextUp(getState())
   const device = deviceKind()
 
   return (
@@ -227,22 +227,26 @@ export function Parents() {
         {!copyFirst && <KeepCopy key={cleared} />}
 
         <section className="panel">
-          <h2>Games open one at a time</h2>
+          <h2>What comes next</h2>
+          <p className="hint">
+            Your child does not choose a game: the app does. The home screen shows the one that comes next, with Paint
+            &amp; Draw and the sticker book always beside it, and after every round there are two buttons, home and keep
+            going. New games come one at a time, the kindergarten ones first. In between, games they know come back:
+            soon after the first time, then less often, and sooner when one went badly. A round that did not go well is
+            played again a little easier, and if it is still too hard something else comes first.
+          </p>
+          <p className="hint">
+            Want to play a particular game together? Tap the play button beside it in the list below. After it, the app
+            carries on by itself.
+          </p>
           <label className="switch">
             <input
               type="checkbox"
               checked={settings.allOpen}
               onChange={(e) => setSetting('allOpen', e.target.checked)}
             />
-            <span>Open every game now</span>
+            <span>Open every place for the stickers now</span>
           </label>
-          <p className="hint">
-            A game wears a lock until a round of the game before it has been won: a round good enough for a sticker. The
-            home screen shows five games and Paint &amp; Draw at a time, and its next page appears when the first game
-            on it opens. The kindergarten games come first and lead on to the ones for the year after. Paint &amp; Draw
-            is always open, and a game already played stays open. Switch this on to open every game, every page and
-            every place for the stickers; switch it off again to go back to one at a time.
-          </p>
         </section>
 
         <section className="panel">
@@ -265,12 +269,18 @@ export function Parents() {
                   const g = games[id]
                   const max = MAX_LEVEL[id]
                   const accuracy = g.asked > 0 ? Math.round((g.firstTry / g.asked) * 100) : null
-                  // What opens it is a win in the game just before it on the path.
-                  const before = lockedBy(save, id) ? PATH[PATH.indexOf(id) - 1] : null
+                  const waiting = id === next ? 'Next' : ALWAYS_THERE.includes(id) ? 'Not played yet' : 'Comes later'
                   return (
                     <li key={id} style={{ ['--game' as string]: info.color }}>
                       <div className="progress-head">
                         <strong>{info.title}</strong>
+                        <button
+                          className="progress-play"
+                          onClick={() => goInstead(`/play/${id}`)}
+                          aria-label={`Play ${info.title} now`}
+                        >
+                          <Icon name="play" filled />
+                        </button>
                         {max > 1 && (
                           <span className="stepper">
                             <button
@@ -297,11 +307,9 @@ export function Parents() {
                       <p className="hint">{info.skill}</p>
                       {info.primary && <p className="hint primary-link">In Primary 1: {info.primary}</p>}
                       <p className="progress-stats">
-                        {before
-                          ? `Locked: opens after a win in ${GAMES[before].title}`
-                          : g.rounds === 0
-                            ? 'Not played yet'
-                            : `${g.rounds} ${g.rounds === 1 ? 'round' : 'rounds'}${accuracy !== null && id !== 'tracing' && id !== 'paint' && id !== 'puzzle' ? ` · ${accuracy}% right first time` : ''}`}
+                        {g.rounds === 0
+                          ? waiting
+                          : `${g.rounds} ${g.rounds === 1 ? 'round' : 'rounds'}${accuracy !== null && id !== 'tracing' && id !== 'paint' && id !== 'puzzle' ? ` · ${accuracy}% right first time` : ''}`}
                       </p>
                     </li>
                   )

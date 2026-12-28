@@ -1,0 +1,106 @@
+/**
+ * What comes next.
+ *
+ * She does not choose a game: the app does, one at a time, and the home
+ * screen shows only that one (with painting and her stickers beside it).
+ * Two things take turns. New games come in the order of the path, a few at
+ * first and then further apart. In between come games she knows, so that
+ * what was learned is met again just before it fades: soon after the first
+ * time, then less and less often, and sooner for one that went badly. That
+ * is also how the levels climb.
+ *
+ * A round that was not won is played again, a little easier. After a second
+ * one she plays something she can do and then comes back to it; after a
+ * fourth it is left for later, so that one hard game never blocks the way.
+ */
+import { MAX_LEVEL, PATH, SUBJECT, type GameId } from '../data/games'
+import type { GameProgress } from './store'
+
+export type Journey = {
+  /** The games played, the latest first. Painting is not one of them: it is there whenever she likes. */
+  recent: GameId[]
+  /** Rounds played since a game last came up for the first time. */
+  since: number
+}
+
+/** The part of the save this needs. */
+export type Travelled = { games: Record<GameId, GameProgress>; journey: Journey }
+
+/** How many of the latest rounds are remembered: more than there are games. */
+export const REMEMBERED = 80
+
+/** Rounds not won, one after another, before a game is left for later. */
+export const LEAVE_AFTER = 4
+
+/** And how many rounds it is then left for. */
+const LEFT_FOR = 12
+
+/** How many games she knows are played between two new ones, by how many she has met. */
+export function between(met: number): number {
+  return met < 3 ? 0 : met < 10 ? 1 : met < 20 ? 2 : 3
+}
+
+/** After how many rounds a game should come back, by how often it has been won. */
+const COMES_BACK = [3, 3, 6, 9, 14] as const
+
+export const isNew = (save: Travelled, game: GameId): boolean => save.games[game].rounds === 0
+
+/** Rounds since the game was last played: 0 for the one just played. */
+function roundsAgo({ journey }: Travelled, game: GameId): number {
+  const at = journey.recent.indexOf(game)
+  return at < 0 ? REMEMBERED : at
+}
+
+/** How much a game she knows is due: 1 is just in time. */
+function due(save: Travelled, game: GameId): number {
+  const { wins, went, level, stuck } = save.games[game]
+  if (stuck >= LEAVE_AFTER) return roundsAgo(save, game) / LEFT_FOR
+  let wait: number = COMES_BACK[Math.min(wins, COMES_BACK.length - 1)]
+  if (went < 0.8) wait /= 2
+  if (level >= MAX_LEVEL[game]) wait *= 1.6
+  const is = roundsAgo(save, game) / wait
+  // The first time back matters most, so then it goes before all the others.
+  return is >= 1 && wins <= 1 ? is + REMEMBERED : is
+}
+
+/** The game to play next. The same progress always gives the same answer, so what the home screen shows is what she gets. */
+export function nextUp(save: Travelled): GameId {
+  const { recent, since } = save.journey
+  const last = recent.at(0)
+  const stuck = (id: GameId) => save.games[id].stuck
+
+  if (last && stuck(last) % 2 === 1 && stuck(last) < LEAVE_AFTER) return last
+  const back = recent.slice(1, 5).find((id) => id !== last && stuck(id) > 0 && stuck(id) < LEAVE_AFTER)
+  if (back) return back
+
+  const met = PATH.filter((id) => !isNew(save, id))
+  const fresh = PATH.find((id) => isNew(save, id))
+  // Straight after hard rounds comes something she can do, not something new.
+  const others = met.filter((id) => id !== last && (stuck(id) === 0 || stuck(id) >= LEAVE_AFTER))
+  const breather = last !== undefined && stuck(last) > 0 && others.length > 0
+  if (fresh && since >= between(met.length) && !breather) return fresh
+
+  // Another kind of thing than the last one if there is a choice: sums after sums is a long morning.
+  const change = others.filter((id) => !last || SUBJECT[id] !== SUBJECT[last])
+  let best = fresh ?? last ?? PATH[0]
+  let most = -1
+  for (const id of change.length > 0 ? change : others) {
+    const is = due(save, id)
+    if (is > most) [best, most] = [id, is]
+  }
+  return best
+}
+
+/** The journey after one more round. */
+export function travelled(journey: Journey, game: GameId, first: boolean): Journey {
+  return {
+    recent: [game, ...journey.recent].slice(0, REMEMBERED),
+    since: first ? 0 : journey.since + 1,
+  }
+}
+
+/** For progress from before the app chose the games: the order they were last played in is all there is to go by. */
+export function pastJourney(games: Record<GameId, GameProgress>): Journey {
+  const played = PATH.filter((id) => games[id].rounds > 0).sort((a, b) => games[b].last - games[a].last)
+  return { recent: played, since: between(PATH.length) }
+}

@@ -1,9 +1,10 @@
-/** Runs one game: the game itself, then the celebration, then again or home. */
+/** Runs one game: the game itself, then the celebration, then on to the next one or home. */
 import { useState, type CSSProperties } from 'react'
 import { RoundResult } from '../components/RoundResult'
-import { GAMES, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/games'
+import { ALWAYS_THERE, GAMES, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/games'
 import { readyToGoUp } from '../games/ready'
-import { goHome } from '../lib/router'
+import { isNew, nextUp } from '../lib/journey'
+import { goHome, goInstead } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, getState, type RoundResult as Result, type RoundReward } from '../lib/store'
@@ -38,9 +39,18 @@ type Props = {
   onBreak: () => void
 }
 
+type Finished = {
+  reward: RoundReward
+  outOf: number
+  picture?: string
+  /** What comes after this, and whether she has never played it. */
+  next: GameId
+  fresh: boolean
+}
+
 export function Play({ game, onBreak }: Props) {
   const [roundNo, setRoundNo] = useState(0)
-  const [finished, setFinished] = useState<{ reward: RoundReward; outOf: number; picture?: string } | null>(null)
+  const [finished, setFinished] = useState<Finished | null>(null)
   const info = GAMES[game]
 
   /** A painting comes with its picture, to show in the celebration. */
@@ -49,7 +59,9 @@ export function Play({ game, onBreak }: Props) {
     // A good round goes up a level, unless that would leave behind letters or words she has not met yet.
     const stay = result.outcome === 'up' && !readyToGoUp(game, games[game].level, items)
     const reward = finishRound(game, stay ? { ...result, outcome: 'same' } : result)
-    setFinished({ reward, outOf: result.asked, picture })
+    // After a painting comes another painting: she went there by herself, and her way waits on the home screen.
+    const next = ALWAYS_THERE.includes(game) ? game : nextUp(getState())
+    setFinished({ reward, outOf: result.asked, picture, next, fresh: isNew(getState(), next) })
   }
 
   const home = () => {
@@ -64,7 +76,12 @@ export function Play({ game, onBreak }: Props) {
       carryOn()
     }
   }
-  const again = () => {
+  const onward = () => {
+    if (finished && finished.next !== game) {
+      stopSpeaking()
+      goInstead(`/play/${finished.next}`)
+      return
+    }
     setFinished(null)
     setRoundNo((n) => n + 1)
   }
@@ -128,7 +145,10 @@ export function Play({ game, onBreak }: Props) {
           reward={finished.reward}
           outOf={finished.outOf}
           picture={finished.picture}
-          onAgain={afterRound(again)}
+          game={game}
+          next={finished.next}
+          fresh={finished.fresh}
+          onNext={afterRound(onward)}
           onHome={afterRound(home)}
         />
       )}

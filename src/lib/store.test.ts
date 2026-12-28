@@ -1,26 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import {
-  ALWAYS_OPEN,
-  GAMES,
-  GAME_IDS,
-  HOME_PAGES,
-  HOME_PAGE_SIZE,
-  MAX_LEVEL,
-  PATH,
-  STAGES,
-  START_LEVEL,
-} from '../data/games'
+import { GAME_IDS, MAX_LEVEL, START_LEVEL } from '../data/games'
 import { STICKERS } from '../data/stickers'
 import {
   PLAYER_NAME,
   defaultSave,
   finishRound,
   getState,
-  homePageOf,
   itemWeight,
-  lockedBy,
-  nextToWin,
-  pagesReached,
   normalise,
   placeJustOpened,
   placeOpen,
@@ -29,7 +15,6 @@ import {
   resetProgress,
   setLevel,
   setScene,
-  setSetting,
   type Save,
 } from './store'
 
@@ -172,114 +157,6 @@ describe("the player's name", () => {
     expect(playerName(defaultSave())).toBe(PLAYER_NAME)
     expect(playerName(normalise({ v: 2, profile: { name: '   ' } }))).toBe(PLAYER_NAME)
     expect(playerName(normalise({ v: 2, profile: { name: 'Mia' } }))).toBe('Mia')
-  })
-})
-
-describe('games open one after another', () => {
-  const won = (save: Save, ...ids: (typeof GAME_IDS)[number][]): Save => {
-    const games = { ...save.games }
-    for (const id of ids) games[id] = { ...games[id], rounds: 1, wins: 1 }
-    return { ...save, games }
-  }
-
-  it('shows five games of the path and painting on each page of the home screen', () => {
-    expect(HOME_PAGES.flatMap((ids) => ids.filter((id) => !ALWAYS_OPEN.includes(id)))).toEqual(PATH)
-    for (const ids of HOME_PAGES) {
-      expect(ids.at(-1)).toBe('paint')
-      expect(ids.length).toBeLessThanOrEqual(HOME_PAGE_SIZE + 1)
-    }
-    expect(PATH).toHaveLength(GAME_IDS.length - ALWAYS_OPEN.length)
-    // The kindergarten games all come before the ones for the year after.
-    expect(STAGES.flat()).toEqual([...GAME_IDS])
-    expect(STAGES[1].every((id) => GAMES[id].stage === 2)).toBe(true)
-    const firstLater = PATH.findIndex((id) => GAMES[id].stage === 2)
-    expect(PATH.slice(firstLater).every((id) => GAMES[id].stage === 2)).toBe(true)
-  })
-
-  it('starts with only the first game and painting open', () => {
-    const save = defaultSave()
-    const open = GAME_IDS.filter((id) => lockedBy(save, id) === null)
-    expect(open).toEqual([PATH[0], 'paint'])
-    // Every locked game sends her to the one game there is to win.
-    for (const id of PATH.slice(1)) expect(lockedBy(save, id)).toBe(PATH[0])
-    expect(nextToWin(save)).toBe(PATH[0])
-  })
-
-  it('opens the next game with a win, all the way along', () => {
-    let save = defaultSave()
-    for (let i = 0; i < PATH.length - 1; i++) {
-      expect(lockedBy(save, PATH[i + 1])).toBe(PATH[i])
-      save = won(save, PATH[i])
-      expect(lockedBy(save, PATH[i + 1])).toBeNull()
-      expect(nextToWin(save)).toBe(PATH[i + 1])
-    }
-    expect(nextToWin(won(save, PATH.at(-1)!))).toBeNull()
-  })
-
-  it('does not open the next game for a round that was played but not won', () => {
-    const save = defaultSave()
-    const games = { ...save.games, [PATH[0]]: { ...save.games[PATH[0]], rounds: 3, wins: 0 } }
-    expect(lockedBy({ ...save, games }, PATH[1])).toBe(PATH[0])
-  })
-
-  it('keeps open what was played before there were locks, and counts it as won', () => {
-    const save = normalise({
-      v: 2,
-      games: { memory: { level: 3, rounds: 4, asked: 12, firstTry: 9, last: 1 }, sums: { level: 2, rounds: 1 } },
-    })
-    expect(save.games.memory.wins).toBe(1)
-    expect(save.games.pop.wins).toBe(0)
-    expect(lockedBy(save, 'memory')).toBeNull()
-    expect(lockedBy(save, 'sums')).toBeNull()
-    // The game after one she has played is open too; the rest still wait their turn.
-    expect(lockedBy(save, PATH[PATH.indexOf('memory') + 1])).toBeNull()
-    expect(lockedBy(save, 'feed')).toBe('pop')
-    // A locked game points at the nearest open game before it, not back at the very first.
-    expect(lockedBy(save, PATH[PATH.indexOf('memory') + 2])).toBe(PATH[PATH.indexOf('memory') + 1])
-    expect(lockedBy(save, PATH[PATH.indexOf('memory') + 4])).toBe(PATH[PATH.indexOf('memory') + 1])
-    expect(lockedBy(save, 'paint')).toBeNull()
-  })
-
-  it('shows a page of the home screen only once a game on it is open', () => {
-    let save = defaultSave()
-    expect(pagesReached(save)).toBe(1)
-    save = won(save, ...PATH.slice(0, HOME_PAGE_SIZE - 1))
-    expect(pagesReached(save)).toBe(1)
-    // Winning the last game of a page opens the first of the next, and with it the page.
-    save = won(save, PATH[HOME_PAGE_SIZE - 1])
-    expect(pagesReached(save)).toBe(2)
-    expect(homePageOf(PATH[HOME_PAGE_SIZE])).toBe(1)
-    expect(homePageOf('paint')).toBe(0)
-    // A game played before there were locks brings its page with it.
-    expect(pagesReached(normalise({ v: 2, games: { bonds: { level: 2, rounds: 1 } } }))).toBe(homePageOf('bonds') + 1)
-    expect(pagesReached({ ...defaultSave(), settings: { ...defaultSave().settings, allOpen: true } })).toBe(
-      HOME_PAGES.length,
-    )
-  })
-
-  it('opens everything when a grown-up says so', () => {
-    const save = defaultSave()
-    const all = { ...save, settings: { ...save.settings, allOpen: true } }
-    expect(GAME_IDS.every((id) => lockedBy(all, id) === null)).toBe(true)
-  })
-
-  it('tells the end of a round which game it opened', () => {
-    resetProgress()
-    setSetting('allOpen', false)
-    const round = { asked: 5, firstTry: 5, stars: 5, outcome: 'same' as const }
-    const lost = finishRound(PATH[0], { ...round, earned: false }, () => 0)
-    expect(lost.opened).toBeNull()
-    expect(getState().games[PATH[0]].wins).toBe(0)
-    const first = finishRound(PATH[0], round, () => 0)
-    expect(first.opened).toBe(PATH[1])
-    expect(getState().games[PATH[0]].wins).toBe(1)
-    // A second win opens nothing new.
-    expect(finishRound(PATH[0], round, () => 0).opened).toBeNull()
-    expect(finishRound('paint', round, () => 0).opened).toBeNull()
-    // Winning the last game of a page turns the home screen to the next page.
-    expect(getState().settings.homePage).toBe(0)
-    for (const id of PATH.slice(1, HOME_PAGE_SIZE)) finishRound(id, round, () => 0)
-    expect(getState().settings.homePage).toBe(1)
   })
 })
 

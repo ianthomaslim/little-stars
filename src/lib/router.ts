@@ -84,6 +84,16 @@ export function go(path: `/${string}`): void {
   show(parseRoute(path))
 }
 
+/** Shows another screen in place of this one, so that Back leads to where she was before both. */
+export function goInstead(path: `/${string}`): void {
+  try {
+    window.history.replaceState({ depth }, '', `#${path}`)
+  } catch {
+    // Not allowed here: the screen in memory is what counts.
+  }
+  show(parseRoute(path))
+}
+
 export function goHome(): void {
   const steps = depth
   depth = 0

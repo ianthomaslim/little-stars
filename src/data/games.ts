@@ -1,10 +1,9 @@
 /** The list of games, how they look on the home screen, and what each level practises. */
 
 /**
- * In home-screen order, which is also the order the games open in: winning a
- * round of one opens the next. Play and questions take turns, the easier
- * ideas come first, and the kindergarten games lead on to what she will meet
- * in Primary 1.
+ * In the order they come up for the first time. Play and questions take
+ * turns, the easier ideas come first, and the kindergarten games lead on to
+ * what she will meet in Primary 1.
  */
 export const GAME_IDS = [
   // kindergarten
@@ -52,7 +51,7 @@ export type QuizGameId = (typeof QUIZ_GAME_IDS)[number]
 export type GameInfo = {
   id: GameId
   title: string
-  /** Said aloud when the tile is tapped. */
+  /** Said aloud when the game is up next. */
   say: string
   /** Who it is for: 1 for kindergarten, 2 for the year after (Primary 1). */
   stage: 1 | 2
@@ -712,21 +711,49 @@ export const STAGES: GameId[][] = [1, 2].map((stage) => GAME_IDS.filter((id) => 
 /** What a grown-up would call each stage. */
 export const STAGE_NAMES = ['Kindergarten', 'The year after (Primary 1)']
 
-/** Never locked: there is nothing to win first before painting. */
-export const ALWAYS_OPEN: readonly GameId[] = ['paint']
+/** Not part of the way: painting is there whenever she likes. */
+export const ALWAYS_THERE: readonly GameId[] = ['paint']
 
-/** The games that open one after another, in order. */
-export const PATH: GameId[] = GAME_IDS.filter((id) => !ALWAYS_OPEN.includes(id))
+/** The games in the order they come up for the first time. `journey.ts` decides what is next. */
+export const PATH: GameId[] = GAME_IDS.filter((id) => !ALWAYS_THERE.includes(id))
 
-/**
- * The home screen shows a few games at a time, so there is never much to
- * take in: five from the path on each page, and painting on every page.
- */
-export const HOME_PAGE_SIZE = 5
-export const HOME_PAGES: GameId[][] = Array.from({ length: Math.ceil(PATH.length / HOME_PAGE_SIZE) }, (_, page) => [
-  ...PATH.slice(page * HOME_PAGE_SIZE, (page + 1) * HOME_PAGE_SIZE),
-  ...ALWAYS_OPEN,
-])
+export type Subject = 'maths' | 'thinking' | 'english' | 'chinese' | 'bahasa'
+
+/** What each game is about, so that two of a kind do not follow each other. */
+export const SUBJECT: Record<GameId, Subject> = {
+  pop: 'maths',
+  feed: 'maths',
+  ispy: 'english',
+  numbers: 'maths',
+  bus: 'chinese',
+  dots: 'maths',
+  shapes: 'thinking',
+  memory: 'thinking',
+  fishing: 'english',
+  compare: 'maths',
+  puzzle: 'thinking',
+  angklung: 'bahasa',
+  patterns: 'thinking',
+  lanterns: 'chinese',
+  letters: 'english',
+  robot: 'english',
+  tracing: 'english',
+  satay: 'bahasa',
+  oddone: 'thinking',
+  party: 'maths',
+  dragon: 'chinese',
+  bonds: 'maths',
+  treasure: 'bahasa',
+  sums: 'maths',
+  peekaboo: 'maths',
+  paint: 'thinking',
+  hop: 'maths',
+  sumpop: 'maths',
+  words: 'english',
+  shop: 'maths',
+  share: 'maths',
+  clock: 'maths',
+}
 
 /** Questions in one round of a quiz game. Short enough for a four-year-old's attention. */
 export const ROUND_LENGTH = 6

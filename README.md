@@ -2,12 +2,12 @@
 
 Learning games for a child in kindergarten, and for the year after. Thirty-two games: twenty-six for getting ready for primary school and six more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, jigsaw puzzles, memory cards and a paint box. Three of them teach the start of reading: the sounds in words, the sound of each letter, and putting sounds together. Three more teach first words and characters of Chinese (Mandarin), and three teach reading in Bahasa Indonesia, by syllables. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, sums told as a story, picture graphs, comparing, shapes, patterns and sorting, then letters and early writing. The later six go on to counting in twos, fives and tens, sums in the head, spelling, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
 
-The games open one after another, and the home screen shows only a few at a time, so there is never much to choose from and always one clear thing to do next.
+The app chooses what to play next, so the home screen shows one big game to tap, with painting and the sticker book beside it. New games come one at a time, and the ones a child knows come back in between.
 
 It is a web app that installs to the home screen of an Android phone or tablet (and iPad or iPhone) straight from a link. No app store, no developer account, no adverts, no sign-in. Once installed it works without the internet, and nothing a child does ever leaves the device.
 
 <p>
-  <img src="docs/home.png" width="150" alt="Home screen: six big tiles, two games open, the next one ringed in gold and two still locked" />
+  <img src="docs/home.png" width="150" alt="Home screen: one big game to play next, a road to the next prize, and painting and stickers below" />
   <img src="docs/pop.png" width="150" alt="Bubble Pop: numbered bubbles float up the screen" />
   <img src="docs/feed.png" width="150" alt="Feed Munch: a purple creature asks for six oranges, and three are on its plate" />
   <img src="docs/dots.png" width="150" alt="Dot to Dot: numbered dots, joined as far as nine" />
@@ -48,7 +48,7 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 
 ## The games
 
-For kindergarten, in the order they open:
+For kindergarten, in the order they come:
 
 | Game             | What a child does                                                                                                                                                        | Levels |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
@@ -117,15 +117,17 @@ A new player starts a little way in (counting to 10, not to 5). The easiest leve
 
 ## One game at a time
 
-A small child shown thirty-two tiles taps whichever is brightest and never comes back to the rest. So the home screen shows six big tiles to a page: five games, and Paint & Draw, which is on every page.
+A small child shown thirty-two tiles taps whichever is brightest and never comes back to the rest. So she does not choose: the home screen shows the one game that comes next, as a big picture. Beside it are always Paint & Draw and the sticker book, and between them a road to the next place for her stickers.
 
-- **A game opens when a round of the one before it is won**: a round good enough for a sticker. The card at the end of that round shows the new game, and the home screen turns to its page.
-- **A locked tile is grey and wears a padlock.** Tapping it says which game to win first, and that game lights up (the home screen turns to its page if it is on another one).
-- **The next game to win has a gold ring** round it.
-- **A new page appears when its first game opens.** Until then there are no arrows and nothing to swipe to. With more than one page, turn with the arrows or by swiping.
-- **Paint & Draw is always open.** So is any game already played before the locks came in.
-- **Play and questions take turns** along the path, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Panda Bus, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Angklung, Patterns, Lantern Night, Letters, Robot Talk, Trace & Write, Fruit Satay, Odd One Out, Party Time, Dragon Dance, Number Bonds, Treasure Map, Add & Take Away, Peekaboo, then the six for the year after.
-- **A grown-up can open everything** with one switch in the grown-ups' area, and switch it back.
+- **New games come in order**, the kindergarten ones first: three to begin with, then one new game after one, two and later three that she knows.
+- **Games she knows come back** just before they fade: about three rounds after the first time, then six, nine, fourteen. One that went badly comes back in half the time, and one played to its last level later. Two of a kind (sums after sums) do not follow each other if there is a choice. That is how the levels climb.
+- **A round that was not won is played again**, a level easier. After a second one comes something she can do, then the hard one again; after a fourth it is left for a dozen rounds. So no game can block the way.
+- **After every round there are two buttons**: home, and keep going, which shows the game it leads to.
+- **A grown-up can start any game** from the list in the grown-ups' area. Afterwards the app carries on by itself.
+
+- **Play and questions take turns** among the new ones, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Panda Bus, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Angklung, Patterns, Lantern Night, Letters, Robot Talk, Trace & Write, Fruit Satay, Odd One Out, Party Time, Dragon Dance, Number Bonds, Treasure Map, Add & Take Away, Peekaboo, then the six for the year after.
+
+The rules are in `src/lib/journey.ts`, and its test plays hundreds of rounds with players of different kinds.
 
 ## Always clear what to do
 
@@ -241,7 +243,7 @@ At the top of the sticker book are six places for the stickers she has won: a fa
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Letters, numbers and words have to be learned one by one, so a level that teaches them is not left behind until most of them have come up, and the rest come back a question at a time.
 - **More of what is hard.** Whatever is missed (a letter, a number, a sum, a word, half past) comes up more often, in every game that uses it: a 7 missed in Bubble Pop also turns up in Numbers. It gets up to half of a round, with steadier things in between and one of those first, and takes two to four right answers running to clear. Something still shaky from an earlier level comes back too. Memory deals the shaky letters and numbers, and Trace & Write adds them to the set. Dot to Dot, Puzzles and Paint & Draw do not follow single things; there only the level moves.
 - **Big targets.** Everything is sized for small fingers on a phone or a tablet, upright or sideways.
-- **For grown-ups**, behind a times-table question: the child's name, voice and accent, sound effects, an optional "time for a break" timer, how to install the app on the device in hand, a copy of the progress to keep, a switch to open every game, each game's level and progress, what is worth practising together, and a reset.
+- **For grown-ups**, behind a times-table question: the child's name, voice and accent, sound effects, an optional "time for a break" timer, how to install the app on the device in hand, a copy of the progress to keep, a list of the games to start any of them, with its level and progress, what is worth practising together, and a reset.
 
 Letter and number shapes use Andika, a typeface designed for early readers, so `a` and `g` look the way children are taught to write them. Chinese characters are in LXGW WenKai, which has the shapes of brush and pencil writing, as in a first reader.
 
@@ -283,7 +285,7 @@ npm run dev        # start it at http://localhost:5173
 Other commands:
 
 ```sh
-npm test           # check the question makers, the play games' rules, the order games open in, saved progress, voice choice, tracing shapes and paint-by-numbers
+npm test           # check the question makers, the play games' rules, how the next game is chosen, saved progress, voice choice, tracing shapes and paint-by-numbers
 npm run lint       # look for mistakes in the code
 npm run build      # make the installable app in dist/
 npm run preview    # serve dist/ to try the built app
@@ -318,7 +320,7 @@ src/
   paint/        the paint box: brush strokes and stickers, the pictures to colour, paint by numbers
   screens/      one file per screen
   components/   shared pieces: pictures, ten frames and number bonds, the pointing hand, the mascot, the reward card
-  lib/          saved progress and which games are open, speech, recordings, sound effects, navigation, installing and
+  lib/          saved progress, what comes next, speech, recordings, sound effects, navigation, installing and
                 updating
   sw.ts         keeps every file on the device, for playing with no connection
   styles/       one stylesheet
@@ -326,7 +328,7 @@ src/
 scripts/        fetch the pictures, draw the app icon, and about the recorded voice
 ```
 
-The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order the games open in is the order of `GAME_IDS` there, and `HOME_PAGE_SIZE` is how many share a page of the home screen. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a word to the sound games, add it to `src/data/sounds.ts` and record it (see `scripts/voice/`). To add a Chinese word, add it to `src/data/chinese.ts`, record it, and make the font again with `scripts/chinese-font.mjs`: the font in the app holds only the characters it shows. To add a word of Bahasa Indonesia, add it to `src/data/bahasa.ts`, syllable by syllable, and record it with any syllable that is new. To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`. To make it a sticker as well, list it in `src/data/stickers.ts` and give it a part to play in `src/data/cast.ts`.
+The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one can be typed in the grown-ups' area. To change what a level asks, look in `src/games/` and the level descriptions and starting levels in `src/data/games.ts`. The order in which new games come is the order of `GAME_IDS` there; `src/lib/journey.ts` decides when. To add a picture to colour, draw it from a few closed shapes in `src/paint/pages.ts`; it becomes a puzzle too. To add a word to the sound games, add it to `src/data/sounds.ts` and record it (see `scripts/voice/`). To add a Chinese word, add it to `src/data/chinese.ts`, record it, and make the font again with `scripts/chinese-font.mjs`: the font in the app holds only the characters it shows. To add a word of Bahasa Indonesia, add it to `src/data/bahasa.ts`, syllable by syllable, and record it with any syllable that is new. To add a dot-to-dot picture, list its corners in `src/games/dots.ts`. To add a picture for the games, add it to `scripts/emoji-sources.json` and `src/data/emoji.ts`, then run `npm run emoji`. To make it a sticker as well, list it in `src/data/stickers.ts` and give it a part to play in `src/data/cast.ts`.
 
 ## Good to know
 

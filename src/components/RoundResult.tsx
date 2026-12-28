@@ -1,7 +1,7 @@
-/** The celebration at the end of every round: stars, a new sticker, and what to do next. */
+/** The celebration at the end of every round: stars, a new sticker, and the choice of going home or keeping going. */
 import { useEffect, useState } from 'react'
 import { oneOf } from '../data/emoji'
-import { GAMES } from '../data/games'
+import { GAMES, type GameId } from '../data/games'
 import { PLACES } from '../data/places'
 import { cheer } from '../games/phrases'
 import { useLater } from '../lib/hooks'
@@ -22,14 +22,18 @@ type Props = {
   outOf: number
   /** The painting just finished (a PNG), shown in place of the mascot and offered to a grown-up to keep. */
   picture?: string
-  onAgain: () => void
+  /** The game just played, the one that comes next, and whether that one is new to her. */
+  game: GameId
+  next: GameId
+  fresh: boolean
+  onNext: () => void
   onHome: () => void
 }
 
 /** Said, and shown for a grown-up, after a round that was tapped through rather than worked out. */
 const NEXT_TIME = 'Look and listen first. Then choose.'
 
-export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) {
+export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext, onHome }: Props) {
   const [shown, setShown] = useState(0)
   const [gate, setGate] = useState(false)
   const later = useLater()
@@ -41,13 +45,13 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
       sfx.win()
       const name = playerName(getState())
       const sticker = reward.sticker ? ` You won a sticker: ${oneOf(reward.sticker)}!` : ''
-      const opened = reward.opened ? ` And a new game is open: ${GAMES[reward.opened].say}!` : ''
       const somewhere = place ? ` You can play with your stickers ${PLACES[place].where} now!` : ''
-      void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}${somewhere}${opened}`)
+      const after = next === game ? '' : fresh ? ` A new game: ${GAMES[next].say}!` : ` Next: ${GAMES[next].say}!`
+      void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}${somewhere}${after} Shall we keep going?`)
     } else {
       // No cheering for a round of guesses: only what will win the sticker next time.
       sfx.tap()
-      void speak(`Let's play again. ${NEXT_TIME}`)
+      void speak(next === game ? `Let's play again. ${NEXT_TIME}` : `Next: ${GAMES[next].say}! ${NEXT_TIME}`)
     }
     // Pop the stars in one at a time.
     for (let i = 1; i <= reward.stars; i++) {
@@ -59,7 +63,7 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
         500 + i * 220,
       )
     }
-  }, [reward, place, later])
+  }, [reward, place, later, game, next, fresh])
 
   return (
     <div className="result" role="dialog" aria-label="Round finished">
@@ -91,27 +95,27 @@ export function RoundResult({ reward, outOf, picture, onAgain, onHome }: Props) 
             </span>
           </div>
         )}
-        {reward.opened && (
-          <div
-            className="result-opened"
-            style={{
-              ['--game' as string]: GAMES[reward.opened].color,
-              ['--game-shade' as string]: GAMES[reward.opened].shade,
-            }}
-          >
-            <GameIcon game={reward.opened} />
-            <span>
-              New game!
-              <b>{GAMES[reward.opened].title}</b>
-            </span>
-          </div>
-        )}
         <div className="result-actions">
-          <button className="big-btn big-btn-quiet" onClick={onHome} aria-label="Home">
+          <button className="result-home" onClick={onHome}>
             <Icon name="home" />
+            <span>Home</span>
           </button>
-          <button className="big-btn big-btn-go" onClick={onAgain} aria-label="Play again">
-            <Icon name="replay" />
+          <button
+            className={`result-next tile-${next}`}
+            style={{ ['--game' as string]: GAMES[next].color, ['--game-shade' as string]: GAMES[next].shade }}
+            onClick={onNext}
+          >
+            <GameIcon game={next} />
+            <span>
+              <b>Keep going</b>
+              <small>
+                {fresh && <em>New</em>}
+                {GAMES[next].title}
+              </small>
+            </span>
+            <span className="result-arrow">
+              <Icon name="play" filled />
+            </span>
           </button>
         </div>
         {picture && (
