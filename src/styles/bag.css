@@ -1,0 +1,291 @@
+/* School Bag */
+.bag-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+}
+.bag-side {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+}
+.bag-stand {
+  flex: 0 1 20rem;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  animation: bag-in 0.45s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+.bag-stand.leaving {
+  animation: bag-out 0.7s 1.6s ease-in both;
+}
+.school-bag {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bag-hop,
+.bag-thing,
+.bag-flap {
+  transform-box: fill-box;
+}
+.bag-thing {
+  animation: bag-thing 0.42s cubic-bezier(0.4, 0, 0.5, 1.25) both;
+}
+.bag-things {
+  transition: transform 0.35s ease-in;
+}
+.bag-flap {
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform 0.28s 0.18s ease-out,
+    opacity 0.05s 0.18s;
+}
+.school-bag.shut .bag-things {
+  transform: translateY(48px);
+}
+.school-bag.shut .bag-flap {
+  transform: none;
+  opacity: 1;
+}
+.school-bag.shut .bag-hop {
+  transform-origin: 50% 100%;
+  animation: bag-hop 0.45s 0.5s ease-in-out 3;
+}
+
+@keyframes bag-in {
+  from {
+    opacity: 0;
+    transform: translateX(-40vw);
+  }
+}
+@keyframes bag-out {
+  to {
+    opacity: 0;
+    transform: translateX(60vw);
+  }
+}
+@keyframes bag-thing {
+  from {
+    transform: translateY(-60px) scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes bag-hop {
+  50% {
+    transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+/* The table with the things on it. */
+.desk {
+  --size: clamp(3.4rem, 19vmin, 7.4rem);
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(var(--across, 4), var(--size));
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.8rem 0.9rem;
+  margin-bottom: 0.6rem;
+  border-radius: 1.4rem;
+  background: #edc793;
+  box-shadow:
+    0 0.45rem 0 #c9985a,
+    inset 0 0 0 0.16rem #f6dcb4;
+}
+.desk.of-5,
+.desk.of-6 {
+  --across: 3;
+  --size: clamp(3.4rem, 22vmin, 7.8rem);
+}
+.thing {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  padding: 0.35rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.62);
+  transition: opacity 0.2s;
+}
+.thing img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.thing:active {
+  transform: scale(0.94);
+}
+.thing.gone {
+  visibility: hidden;
+}
+.thing.lit {
+  background: #fffbe6;
+  box-shadow:
+    0 0 0 0.26rem #ffd54a,
+    0 0 1rem 0.3rem rgba(255, 213, 74, 0.85);
+}
+.desk.asleep .thing:not(.gone) {
+  opacity: 0.72;
+}
+.thing-hand {
+  position: absolute;
+  right: -18%;
+  bottom: -26%;
+  z-index: 2;
+  width: 62%;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* A list to read, on a sheet from a notebook. */
+.bag-note {
+  flex: none;
+  margin: 0;
+  padding: 0.5rem 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 1.6rem;
+  list-style: none;
+  border-radius: 0.8rem;
+  border-left: 0.5rem solid #ff9aa8;
+  background: var(--card);
+  box-shadow: 0 0.28rem 0 var(--edge);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 8.4vmin, 3rem);
+  line-height: 1.25;
+}
+.bag-note .ticked {
+  color: #3f9149;
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+/* The list in pictures, for when the voice is off. */
+.bag-drawn {
+  flex: none;
+  margin: 0;
+  padding: 0.4rem 0.8rem;
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  counter-reset: step;
+  border-radius: 0.9rem;
+  background: var(--card);
+  box-shadow: 0 0.28rem 0 var(--edge);
+}
+.bag-drawn li {
+  position: relative;
+  width: clamp(2.4rem, 11vmin, 4rem);
+  aspect-ratio: 1;
+}
+.bag-drawn img {
+  width: 100%;
+  height: 100%;
+}
+.bag-drawn.ordered li {
+  counter-increment: step;
+  margin-left: 0.7rem;
+}
+.bag-drawn.ordered li::before {
+  content: counter(step);
+  position: absolute;
+  left: -0.7rem;
+  top: -0.1rem;
+  font-family: var(--learn);
+  font-weight: 700;
+}
+.bag-drawn .not::after {
+  content: '';
+  position: absolute;
+  inset: -0.1rem;
+  border-radius: 50%;
+  border: 0.24rem solid #e5484d;
+  background: linear-gradient(
+    45deg,
+    transparent calc(50% - 0.13rem),
+    #e5484d calc(50% - 0.13rem) calc(50% + 0.13rem),
+    transparent calc(50% + 0.13rem)
+  );
+}
+
+/* Monday to Friday, and what each day needs. */
+.timetable {
+  flex: none;
+  width: 100%;
+  max-width: 40rem;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+}
+.timetable > div {
+  min-width: 0;
+  padding: 0.3rem 0.1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  border-radius: 0.7rem;
+  background: var(--card);
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+.timetable b {
+  font-family: var(--learn);
+  font-size: clamp(0.64rem, 3vmin, 1.25rem);
+  line-height: 1.2;
+}
+.timetable img {
+  width: clamp(1.7rem, 8vmin, 3rem);
+  height: clamp(1.7rem, 8vmin, 3rem);
+}
+.timetable .today {
+  background: #dff3ff;
+  box-shadow: inset 0 0 0 0.16rem #4aa8e0;
+}
+.timetable .lit {
+  background: #fff6cf;
+  box-shadow:
+    0 0 0 0.22rem #ffd54a,
+    0 0 0.8rem 0.2rem rgba(255, 213, 74, 0.8);
+}
+
+@media (orientation: landscape) {
+  .bag-body {
+    flex-direction: row;
+  }
+  .bag-side {
+    height: 100%;
+  }
+  .desk,
+  .desk.of-5,
+  .desk.of-6 {
+    --size: min(18vmin, 9.4vw, 8rem);
+    margin-right: 0.4rem;
+  }
+  .timetable b {
+    font-size: min(3.1vmin, 1.6vw);
+  }
+  .desk.of-4 {
+    --across: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bag-things,
+  .bag-flap {
+    transition-duration: 0.01s;
+  }
+}

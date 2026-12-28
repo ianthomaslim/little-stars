@@ -9,6 +9,7 @@ import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, getState, type RoundResult as Result, type RoundReward } from '../lib/store'
 import { AngklungGame } from './AngklungGame'
+import { BagGame } from './BagGame'
 import { BridgeGame } from './BridgeGame'
 import { BusGame } from './BusGame'
 import { ClockGame } from './ClockGame'
@@ -133,6 +134,8 @@ export function Play({ game, onBreak }: Props) {
         <HopGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'words' ? (
         <WordsGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'bag' ? (
+        <BagGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bridge' ? (
         <BridgeGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'puppets' ? (

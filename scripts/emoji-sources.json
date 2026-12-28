@@ -264,5 +264,14 @@
   "lantern": "Red paper lantern",
   "person": "Person standing/Default",
   "boy": "Boy/Default",
-  "girl": "Girl/Default"
+  "girl": "Girl/Default",
+  "pen": "Pen",
+  "ruler": "Straight ruler",
+  "notebook": "Notebook",
+  "goggles": "Goggles",
+  "swimsuit": "One-piece swimsuit",
+  "trainers": "Running shoe",
+  "paintbrush": "Paintbrush",
+  "lunchbox": "Bento box",
+  "flute": "Flute"
 }

@@ -349,6 +349,20 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M4 58h92" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
         </svg>
       )
+    case 'bag':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M38 16q0 -12 12 -12t12 12" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+          <image href={emojiUrl('pencil')} x={26} y={6} width={24} height={24} />
+          <image href={emojiUrl('book')} x={50} y={6} width={24} height={24} />
+          <path d="M22 26q0 -4 5 -4h46q5 0 5 4v28q0 14 -14 14H36q-14 0 -14 -14z" fill="#4aa8e0" />
+          <path d="M22 26q0 -4 5 -4h46q5 0 5 4v3H22z" fill="#2c7fb5" />
+          <circle cx={42} cy={39} r={3} fill="#2b2a4c" />
+          <circle cx={58} cy={39} r={3} fill="#2b2a4c" />
+          <path d="M44 45q6 5 12 0" fill="none" stroke="#2b2a4c" strokeWidth={2.4} strokeLinecap="round" />
+          <rect x={33} y={52} width={34} height={11} rx={5} fill="#2c7fb5" />
+        </svg>
+      )
     case 'bridge':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
