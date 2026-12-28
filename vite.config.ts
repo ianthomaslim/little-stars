@@ -26,6 +26,9 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         disable: single,
         registerType: 'autoUpdate',
+        strategies: 'injectManifest',
+        srcDir: 'src',
+        filename: 'sw.ts',
         includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
         manifest: {
           name: 'Little Stars',
@@ -47,10 +50,9 @@ export default defineConfig(({ mode }) => {
             { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
-        workbox: {
+        injectManifest: {
           // Store everything on the device at install, so every game works with no connection.
           globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,txt}'],
-          cleanupOutdatedCaches: true,
         },
       }),
     ],

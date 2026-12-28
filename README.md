@@ -252,7 +252,7 @@ The built app is a folder of plain files (`dist/`), so any static web host will 
 
 On a free GitHub account, Pages needs the repository to be public. To keep the code private, connect the repository to Cloudflare Pages, Netlify or Vercel instead: build command `npm run build`, output folder `dist`.
 
-Installed copies update themselves: the next time the app is opened with a connection, it fetches the new version in the background.
+Installed copies update themselves: the next time the app is opened with a connection, it fetches the new version in the background. It changes over on the start screen, or while the app is out of sight, and never in the middle of a game.
 
 ## How the code is laid out
 
@@ -265,7 +265,9 @@ src/
   paint/        the paint box: brush strokes and stickers, the pictures to colour, paint by numbers
   screens/      one file per screen
   components/   shared pieces: pictures, ten frames and number bonds, the pointing hand, the mascot, the reward card
-  lib/          saved progress and which games are open, speech, recordings, sound effects, navigation, installing
+  lib/          saved progress and which games are open, speech, recordings, sound effects, navigation, installing and
+                updating
+  sw.ts         keeps every file on the device, for playing with no connection
   styles/       one stylesheet
   assets/       pictures, fonts and the recorded sounds
 scripts/        fetch the pictures, draw the app icon, and about the recorded voice

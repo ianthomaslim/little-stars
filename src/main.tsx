@@ -1,15 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import { initSpeech } from './lib/speech'
 import { getState } from './lib/store'
+import { keepUpToDate } from './lib/update'
 import './styles/app.css'
 
 initSpeech()
 
 // Keep the app available offline, and pick up new versions quietly.
-registerSW({ immediate: true })
+keepUpToDate()
 
 // Once she has stickers, ask the browser not to clear them away when it is short of room.
 if (getState().stickers.length > 0) void navigator.storage?.persist?.().catch(() => {})

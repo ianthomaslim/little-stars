@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { goHome, resetToHome, useRoute } from './lib/router'
 import { startSession } from './lib/session'
 import { sfx, unlockAudio } from './lib/sfx'
 import { speak } from './lib/speech'
 import { getState, lockedBy, playerName } from './lib/store'
+import { nowAt } from './lib/update'
 import { Break } from './screens/Break'
 import { Home } from './screens/Home'
 import { Parents } from './screens/Parents'
@@ -15,6 +16,10 @@ export default function App() {
   const [started, setStarted] = useState(false)
   const [onBreak, setOnBreak] = useState(false)
   const route = useRoute()
+  const playing = route.screen === 'play'
+
+  // A new version waits until it does not interrupt anything.
+  useEffect(() => nowAt(!started ? 'start' : playing && !onBreak ? 'playing' : 'between'), [started, playing, onBreak])
 
   if (!started) {
     const start = () => {
