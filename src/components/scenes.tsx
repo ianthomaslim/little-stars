@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { COLORS } from '../data/shapes'
 import type { Counters, Stimulus } from '../games/types'
+import { barScene, lineScene } from './measureScenes'
 import {
   blocksScene,
   counterThings,
@@ -288,6 +289,10 @@ export function sceneFor(stimulus: Stimulus, solved: boolean): Scene | null {
       return hundredScene(stimulus, solved)
     case 'word':
       return wordScene(stimulus)
+    case 'line':
+      return lineScene(stimulus, solved)
+    case 'bar':
+      return barScene(stimulus)
     default:
       return null
   }

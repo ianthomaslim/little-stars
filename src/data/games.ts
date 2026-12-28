@@ -159,8 +159,9 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 1,
     color: '#9B5DE5',
     shade: '#7B3FC4',
-    skill: 'Comparing sizes, amounts and numbers, and the words biggest, smallest, more, fewer and the same.',
-    primary: 'Comparing and ordering numbers; more than, fewer than, the same as.',
+    skill: 'Comparing sizes, lengths, amounts and numbers, and words such as biggest, fewer, longest and between.',
+    primary:
+      'Comparing and ordering numbers to 100; more than, fewer than, the same as; comparing and measuring length.',
     start: 2,
     levels: [
       'Which one is the biggest or the smallest?',
@@ -170,6 +171,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Which number is bigger or smaller? (1 to 10)',
       'Which of three numbers is the biggest or smallest? (1 to 20)',
       'Which two-digit number is bigger or smaller?',
+      'Which of three two-digit numbers is the biggest or smallest?',
+      'Which number is more than, less than, or between?',
+      'Longest, shortest and tallest, when they do not start together',
+      'Measuring in blocks: which one is 2 blocks longer?',
     ],
   },
   shapes: {

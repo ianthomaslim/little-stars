@@ -48,10 +48,11 @@ export function Board({ scene, counted, onCount, label }: Props) {
         const cx = t.x + w / 2
         const cy = t.y + h / 2
         // Something thin is easier to tap, and to cross out, with a little room around it.
-        const room = t.block ? t.size * 0.28 : 0
+        const thin = t.block !== undefined && t.size < 30
+        const room = thin ? t.size * 0.28 : 0
         // A stick of ten wears its number at the top, a pair of counters between the two.
-        const badge = t.block ? { cy: t.y + t.size / 2, r: t.size * 0.74 } : t.pair ? { cy, r: t.size * 0.32 } : null
-        const cross = t.block ? { x: cx - t.size * 0.9, y: cy - t.size * 0.9, size: t.size * 1.8 } : t
+        const badge = thin ? { cy: t.y + t.size / 2, r: t.size * 0.74 } : t.pair ? { cy, r: t.size * 0.32 } : null
+        const cross = thin ? { x: cx - t.size * 0.9, y: cy - t.size * 0.9, size: t.size * 1.8 } : t
         return (
           <g
             key={i}

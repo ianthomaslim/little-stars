@@ -170,6 +170,14 @@ export function itemLabel(key: string): string {
       return `Numbers: ${value}`
     case 'number100':
       return `Numbers to 100: ${value}`
+    case 'length':
+      return `Lengths: ${value} of three`
+    case 'height':
+      return `Heights: ${value} of three`
+    case 'than':
+      return value === 'between' ? 'Numbers to 100: between two numbers' : `Numbers to 100: ${value} than a number`
+    case 'blocks':
+      return `Measuring in blocks: ${value}`
     case 'pattern':
       return `Patterns like ${value.split('').join(' ')}`
     case 'sort':

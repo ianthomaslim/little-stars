@@ -13,6 +13,28 @@ export type Visual =
   | { kind: 'group'; item: Visual; count: number; cols?: number; rows?: number }
   /** One thing drawn at a fraction of full size, for bigger and smaller. */
   | { kind: 'sized'; item: Visual; scale: number }
+  /** Something put together out of plain shapes. `name` is what it is called, and tells one drawing from another. */
+  | { kind: 'drawing'; name: string; width: number; height: number; parts: Part[] }
+
+/** One piece of a drawing, stretched to fill its box. */
+export type Part = {
+  shape: PartShape
+  x: number
+  y: number
+  w: number
+  h: number
+  fill: ColorId | `#${string}`
+  /** Degrees clockwise, about the middle of its box. */
+  turn?: number
+  /** Only an outline: the place where something goes. */
+  dashed?: boolean
+  /** With the shape 'text': what is written, as high as its box. */
+  text?: string
+}
+
+/** 'bar' is a rectangle with sharp corners and 'pill' one with round ends; 'corner' is a triangle that is half a square. */
+export type PartShape =
+  'circle' | 'triangle' | 'corner' | 'half circle' | 'quarter circle' | 'star' | 'heart' | 'bar' | 'pill' | 'text'
 
 /** What sits above the choices. */
 export type Stimulus =
@@ -51,6 +73,10 @@ export type Stimulus =
   | { kind: 'sentence'; tokens: string[]; gap: number; under?: Under }
   /** Four numbers in a row up to 100, one of them missing; the part of the hundred square they come from can be drawn under it. */
   | { kind: 'hundred'; row: number[]; missing: number; square: boolean }
+  /** A piece of the number line. `side` colours the part to look in, and `answer` is put on it at the end. */
+  | { kind: 'line'; from: number; to: number; marks: number[]; answer: number; side?: 'more' | 'less' | 'between' }
+  /** Something measured in blocks; `change` more blocks are drawn as empty places, or taken off at the end. */
+  | { kind: 'bar'; n: number; change: number }
   /** A word to read. The letters from `mark[0]` up to `mark[1]` are lit up. */
   | { kind: 'word'; text: string; mark?: [number, number] }
 
@@ -120,6 +146,8 @@ export type Question = {
   topic: string
   /** Choices are large groups: give them the whole screen. */
   wide?: boolean
+  /** Choices to be compared by length stay one under the other, by height side by side, on every screen. */
+  lay?: 'rows' | 'columns'
 }
 
 export type GenContext = {
@@ -157,5 +185,7 @@ export function visualKey(v: Visual): string {
       return `n:${v.count}x${visualKey(v.item)}`
     case 'sized':
       return `z:${v.scale}x${visualKey(v.item)}`
+    case 'drawing':
+      return `d:${v.name}`
   }
 }

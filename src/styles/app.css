@@ -370,6 +370,12 @@ p {
   }
 }
 
+@media (orientation: portrait) {
+  .quiz-split .quiz-body:has(.stimulus-low) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
 /* A question that is only heard: a big button to hear it again, then the choices. */
 .quiz-listen .quiz-body {
   grid-template-rows: auto minmax(0, 1fr);
@@ -442,13 +448,15 @@ p {
 }
 
 .quiz-split .quiz-body:has(.sequence) .stimulus,
-.stimulus.stimulus-row {
+.stimulus.stimulus-row,
+.stimulus.stimulus-low {
   container-type: normal;
   padding: clamp(0.3rem, 1.4vmin, 1rem);
 }
 
 /* The picture takes its height from its own shape, up to about a third of the screen. */
-.stimulus-row .board {
+.stimulus-row .board,
+.stimulus-low .board {
   height: auto;
   max-height: 34vh;
 }
@@ -669,6 +677,65 @@ p {
   fill: var(--ink);
 }
 
+/* A piece of the number line. */
+.line-road {
+  stroke: var(--ink-soft);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.line-tick {
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+}
+
+.line-side {
+  fill: var(--gold);
+  opacity: 0.75;
+}
+
+.board-numbers text {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+
+.line-mark rect {
+  fill: var(--game);
+}
+
+.line-mark path {
+  fill: var(--game);
+}
+
+.board-numbers .line-mark text {
+  fill: #fff;
+}
+
+.line-mark.found rect,
+.line-mark.found path {
+  fill: var(--go-shade);
+}
+
+/* Drawings put together out of plain shapes. */
+.piece {
+  stroke: rgba(20, 20, 50, 0.22);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.piece-empty {
+  fill: none;
+  stroke: var(--game);
+  stroke-width: 3;
+  stroke-dasharray: 8 7;
+}
+
+.piece-text {
+  font-family: var(--learn);
+  font-weight: 700;
+}
+
 /* A word to read. The letters to look at are lit up when she needs help. */
 .board-word {
   font-family: var(--learn);
@@ -882,6 +949,21 @@ p {
   }
 }
 
+/* Lengths are compared one under the other, and heights side by side, on every screen. */
+.choices-rows.n3 .choices-grid {
+  --cols: 1;
+  --rows: 3;
+  --w: min(var(--fit-w), 34rem);
+  --h: min(var(--fit-h), 8rem);
+}
+
+.choices-columns.n3 .choices-grid {
+  --cols: 3;
+  --rows: 1;
+  --w: min(var(--fit-w), 12rem);
+  --h: min(var(--fit-h), 26rem);
+}
+
 /* After a long wait the choices hop, one after another: "tap one of these". */
 :where(.nudge-0, .nudge-1) .choice {
   animation: hop-a 0.55s ease-in-out 2;
@@ -976,6 +1058,11 @@ p {
   pointer-events: none;
   filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
   animation: tap-here 1.1s ease-in-out infinite;
+}
+
+.choices-columns .choice-hand {
+  height: 24%;
+  bottom: -5%;
 }
 
 /* ------------------------------------------------------------ home */

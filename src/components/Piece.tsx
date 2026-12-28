@@ -1,0 +1,60 @@
+/** One piece of a drawing that is put together out of plain shapes. */
+import { COLORS, SHAPE_PATHS, type ColorId } from '../data/shapes'
+import type { Part } from '../games/types'
+
+/** The outline of a piece that fills its box from edge to edge. */
+function outline({ shape, x, y, w, h }: Part): string {
+  const right = x + w
+  const bottom = y + h
+  switch (shape) {
+    case 'circle':
+      return `M${x} ${y + h / 2}A${w / 2} ${h / 2} 0 1 1 ${right} ${y + h / 2}A${w / 2} ${h / 2} 0 1 1 ${x} ${y + h / 2}Z`
+    case 'triangle':
+      return `M${x + w / 2} ${y}L${right} ${bottom}H${x}Z`
+    case 'corner':
+      return `M${x} ${y}L${right} ${bottom}H${x}Z`
+    case 'half circle':
+      return `M${x} ${bottom}A${w / 2} ${h} 0 0 1 ${right} ${bottom}Z`
+    case 'quarter circle':
+      return `M${x} ${y}A${w} ${h} 0 0 1 ${right} ${bottom}H${x}Z`
+    default:
+      return `M${x} ${y}H${right}V${bottom}H${x}Z`
+  }
+}
+
+export function Piece({ part }: { part: Part }) {
+  const { shape, x, y, w, h, turn } = part
+  const fill = part.fill.startsWith('#') ? part.fill : COLORS[part.fill as ColorId]
+  const look = part.dashed ? { className: 'piece-empty' } : { className: 'piece', fill }
+  const turned = turn ? `rotate(${turn} ${x + w / 2} ${y + h / 2})` : ''
+  if (shape === 'text') {
+    return (
+      <text
+        className="piece-text"
+        x={x + w / 2}
+        y={y + h / 2}
+        fontSize={h}
+        fill={fill}
+        textAnchor="middle"
+        dominantBaseline="central"
+      >
+        {part.text}
+      </text>
+    )
+  }
+  if (shape === 'pill') {
+    return <rect {...look} x={x} y={y} width={w} height={h} rx={Math.min(w, h) / 2} transform={turned || undefined} />
+  }
+  if (shape === 'star' || shape === 'heart') {
+    // These two are drawn with a little room round them: 8 to 92 of 100 or so.
+    const scale = Math.min(w, h) / 84
+    return (
+      <path
+        {...look}
+        d={SHAPE_PATHS[shape]}
+        transform={`${turned} translate(${x + w / 2 - 50 * scale} ${y + h / 2 - 50 * scale}) scale(${scale})`}
+      />
+    )
+  }
+  return <path {...look} d={outline(part)} transform={turned || undefined} />
+}

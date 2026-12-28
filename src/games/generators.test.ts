@@ -353,6 +353,87 @@ describe('numbers to 100', () => {
   })
 })
 
+describe('comparing', () => {
+  const numbersOf = (q: Question) => q.choices.map((c) => Number(c.key))
+
+  it('asks for the biggest or smallest of three two-digit numbers, often with the same tens', () => {
+    let same = 0
+    const all = rounds('compare', 8)
+    for (const q of all) {
+      const values = numbersOf(q)
+      expect(new Set(values).size).toBe(3)
+      for (const n of values) expect(n).toBeGreaterThan(9)
+      expect(answerOf(q)).toBe(q.text.includes('biggest') ? Math.max(...values) : Math.min(...values))
+      for (const c of q.choices) expect(c.aid).toBeDefined()
+      const tens = values.map((n) => Math.floor(n / 10))
+      if (tens.filter((t) => t === Math.floor(answerOf(q) / 10)).length > 1) same++
+    }
+    expect(same).toBeGreaterThan(all.length / 3)
+  })
+
+  it('has one number that is more than, less than or between, and never the number itself', () => {
+    for (const q of rounds('compare', 9)) {
+      if (q.stimulus.kind !== 'line') throw new Error('expected a number line')
+      const { marks, from, to, answer } = q.stimulus
+      const fits = (n: number) =>
+        q.kind === 'than-more'
+          ? n > marks[0]
+          : q.kind === 'than-less'
+            ? n < marks[0]
+            : n > Math.min(...marks) && n < Math.max(...marks)
+      const values = numbersOf(q)
+      expect(values.filter(fits)).toEqual([answerOf(q)])
+      expect(answer).toBe(answerOf(q))
+      for (const n of [...values, ...marks]) {
+        expect(n).toBeGreaterThan(from)
+        expect(n).toBeLessThan(to)
+      }
+      for (const n of values) expect(marks).not.toContain(n)
+    }
+  })
+
+  it('cannot be answered from one end only when things do not start together', () => {
+    for (const q of rounds('compare', 10)) {
+      const sizes = q.choices.map((c) => Number(c.key.split('-')[1]))
+      const most = !q.text.includes('shortest')
+      expect(sizes[q.answer]).toBe(most ? Math.max(...sizes) : Math.min(...sizes))
+      // How far each one reaches: to the right when it lies down, up when it stands.
+      const reach = q.choices.map(({ visual }) => {
+        if (visual.kind !== 'drawing') throw new Error('expected a drawing')
+        const things = visual.parts.filter((p) => p.fill !== 'brown' && p.fill !== '#d9c4a3')
+        return q.lay === 'rows'
+          ? Math.max(...things.map((p) => p.x + p.w))
+          : visual.height - Math.min(...things.map((p) => p.y))
+      })
+      const others = reach.filter((_, i) => i !== q.answer)
+      expect(others.some((r) => (most ? r > reach[q.answer] : r < reach[q.answer]))).toBe(true)
+      for (const c of q.choices) {
+        for (const visual of [c.visual, c.aid]) {
+          if (visual?.kind !== 'drawing') throw new Error('expected a drawing')
+          for (const p of visual.parts) {
+            expect(p.x).toBeGreaterThanOrEqual(0)
+            expect(p.y).toBeGreaterThanOrEqual(0)
+            expect(p.x + p.w).toBeLessThanOrEqual(visual.width)
+            expect(p.y + p.h).toBeLessThanOrEqual(visual.height)
+          }
+        }
+      }
+    }
+  })
+
+  it('measures in blocks', () => {
+    for (const q of rounds('compare', 11)) {
+      if (q.stimulus.kind !== 'bar' || q.aid?.kind !== 'bar') throw new Error('expected blocks')
+      const [, by, word] = q.text.match(/is (\d) blocks? (longer|shorter)/) ?? []
+      expect(q.aid.change).toBe(word === 'longer' ? Number(by) : -Number(by))
+      const right = q.stimulus.n + q.aid.change
+      expect(q.choices[q.answer].key).toBe(`blocks-${right}`)
+      expect(countedTo(q)).toBe(String(right))
+      for (const c of q.choices) expect(Number(c.key.slice(7))).toBeGreaterThan(0)
+    }
+  })
+})
+
 describe('number bonds', () => {
   it('asks for the number that completes the bond', () => {
     for (const level of [1, 2, 3, 4, 5, 6]) {

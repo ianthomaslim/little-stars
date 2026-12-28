@@ -414,7 +414,11 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     </button>
   )
   // A long, low picture (a line of animals, a bare number sentence) gets the full width, above the choices.
-  const row = stimulus.kind === 'queue' || (stimulus.kind === 'equation' && !stimulus.counters)
+  const row =
+    stimulus.kind === 'queue' || stimulus.kind === 'line' || (stimulus.kind === 'equation' && !stimulus.counters)
+  // A measured bar is long and low too, but stands beside its choices on a wide screen, so that they can be tall enough.
+  const place = row ? 'stimulus-row' : stimulus.kind === 'bar' ? 'stimulus-low' : ''
+  const lay = `${question.wide ? 'choices-wide' : ''} ${question.lay ? `choices-${question.lay}` : ''}`
 
   return (
     <div className={`screen quiz ${layout}`}>
@@ -430,7 +434,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
       />
       <main className="quiz-body">
         {split && (
-          <section className={row ? 'stimulus stimulus-row' : 'stimulus'}>
+          <section className={`stimulus ${place}`}>
             {scene ? (
               <Board scene={scene} counted={counted} onCount={count} label={question.text} />
             ) : stimulus.kind === 'listen' ? (
@@ -441,7 +445,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
           </section>
         )}
         {listen && <section className="listen-strip">{hearAgain}</section>}
-        <section className={`choices n${question.choices.length} ${question.wide ? 'choices-wide' : ''}`}>
+        <section className={`choices n${question.choices.length} ${lay}`}>
           <div className={`choices-grid ${nudges > 0 ? `nudge-${nudges % 2}` : ''} ${awake || solved ? '' : 'asleep'}`}>
             {question.choices.map((choice, i) => {
               const isAnswer = i === question.answer
