@@ -3306,6 +3306,7 @@ p {
 }
 
 .puzzle-stage {
+  position: relative;
   min-width: 0;
   min-height: 0;
   display: grid;
@@ -3338,6 +3339,49 @@ p {
 
 .puzzle-cell.finished .puzzle-board {
   animation: cheer 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* The finished picture in small, for the levels with an empty board. */
+.puzzle-stage.with-model {
+  /* As big as the room over the board allows. */
+  --model: clamp(4.6rem, max(18cqh, 100cqh - 100cqw - 1.4rem), 11rem);
+}
+
+.with-model .puzzle-model {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: var(--model);
+  height: var(--model);
+  border: 0.2rem solid var(--game);
+  border-radius: 0.8rem;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.with-model .puzzle-cell {
+  width: min(100cqw, 100cqh - var(--model) - 0.95rem);
+  height: min(100cqw, 100cqh - var(--model) - 0.95rem);
+  margin-top: calc(var(--model) + 0.5rem);
+}
+
+/* Where a square goes, and the lines between the squares that are in. */
+.puzzle-gap {
+  fill: #f3eee4;
+  stroke: #cfc4ae;
+  stroke-width: 0.7;
+  stroke-dasharray: 2 1.6;
+}
+
+.puzzle-seam {
+  fill: none;
+  stroke: rgba(43, 42, 76, 0.45);
+  stroke-width: 0.6;
+}
+
+.puzzle-seam.done {
+  stroke: rgba(43, 42, 76, 0.16);
 }
 
 .puzzle-extras.faint {
@@ -3475,6 +3519,20 @@ p {
   }
   .puzzle-stage {
     align-self: stretch;
+  }
+  .puzzle-stage.with-model {
+    --model: clamp(5rem, 17cqw, 11rem);
+  }
+  .with-model .puzzle-model {
+    top: 0;
+    left: 0;
+    translate: none;
+  }
+  .with-model .puzzle-cell {
+    width: min(100cqw - var(--model) - 0.6rem, 100cqh - 0.45rem);
+    height: min(100cqw - var(--model) - 0.6rem, 100cqh - 0.45rem);
+    margin-top: 0;
+    margin-left: calc(var(--model) + 0.6rem);
   }
   .puzzle-tray {
     width: min(30vw, 44vh);

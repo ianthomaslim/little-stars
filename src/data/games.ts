@@ -567,6 +567,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       '7 or 8 pieces',
       '8 pieces or more',
       'Any picture, with only its shadow to go by',
+      'An empty board, and the finished picture in small to look at',
+      'A picture cut into 9 squares',
+      'A picture cut into 16 squares',
     ],
   },
   memory: {
