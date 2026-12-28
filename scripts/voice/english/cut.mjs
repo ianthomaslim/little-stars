@@ -11,7 +11,7 @@ const NUMBERS =
 const DIGITS = new Map(NUMBERS.map((word, i) => [word, String(i)]))
 
 /** The name of a piece, as `pieceName` and the ends in src/lib/pieces.ts give it. */
-function idOfPart(part, last) {
+export function idOfPart(part, last) {
   const words = part
     .split(/\s+/)
     .filter((word) => /[\p{L}\d]/u.test(word))

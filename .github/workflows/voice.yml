@@ -8,7 +8,7 @@ on:
     inputs:
       letters:
         description: How much to read, in thousands of letters
-        default: '95'
+        default: '160'
 
 permissions:
   contents: read

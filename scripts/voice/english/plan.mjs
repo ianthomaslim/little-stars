@@ -9,8 +9,10 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
+import { idOfPart } from './cut.mjs'
+import { split } from './split.mjs'
 
-const [out, budget = '95', rounds = '40'] = process.argv.slice(2)
+const [out, budget = '160', rounds = '40'] = process.argv.slice(2)
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const server = await createServer({
   root,
@@ -85,7 +87,8 @@ for (const [text, times] of texts) {
       const clause = clauses.get(key) ?? { words, end, times: 0, atoms: atomsOf(words), parts: atomsOf(words) }
       clause.times += times
       clauses.set(key, clause)
-      return key
+      // The same clause may be written "three" in one sentence and "3" in another.
+      return { key, words }
     })
     sentences.set(sentence.trim(), keys)
   }
@@ -158,9 +161,9 @@ const missing = new Set(pieces)
 const ways = [...sentences].flatMap(([text, keys]) =>
   ['parts', 'atoms'].map((way) => ({
     text,
-    clauses: keys.map((key) => {
+    clauses: keys.map(({ key, words }) => {
       const clause = clauses.get(key)
-      return { words: clause.words, cuts: clause[way], ids: clause[way].map((cut) => idOf(clause, cut)) }
+      return { words, cuts: clause[way], ids: clause[way].map((cut) => idOf(clause, cut)) }
     }),
   })),
 )
@@ -187,6 +190,10 @@ while (missing.size > 0) {
   queue = later
 }
 if (missing.size > 0) throw Error(`no sentence for: ${[...missing].slice(0, 10).join(', ')}`)
+// Every piece has to come out under its own name when these sentences are cut.
+const cut = new Set(plan.flatMap((entry) => split(entry).map((part, i, all) => idOfPart(part, i === all.length - 1))))
+const lost = [...pieces].filter((id) => !cut.has(id))
+if (lost.length > 0) throw Error(`cannot be cut: ${lost.slice(0, 10).join(', ')}`)
 console.log(`${plan.length} sentences to read, ${plan.reduce((sum, { text }) => sum + text.length, 0)} letters`)
 writeFileSync(out, JSON.stringify({ name: PLAYER_NAME, pieces: [...pieces], plan }))
 process.exit(0)
