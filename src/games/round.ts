@@ -28,7 +28,11 @@ export function movedAbout(question: Question, rng: Rng): Question {
  * herself, the first time or when it came back; the sticker for two in every
  * three. A round of hurried guesses earns neither, however many came out right.
  */
-export function roundScore(asked: number, alone: number, hurried: number): { stars: number; earned: boolean } {
-  if (hurried >= RUSH_LIMIT) return { stars: 0, earned: false }
+export function roundScore(
+  asked: number,
+  alone: number,
+  hurried: number,
+): { stars: number; earned: boolean; wild?: boolean } {
+  if (hurried >= RUSH_LIMIT) return { stars: 0, earned: false, wild: true }
   return { stars: alone, earned: asked > 0 && alone >= Math.ceil((asked * 2) / 3) }
 }

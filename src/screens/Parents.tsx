@@ -8,6 +8,7 @@ import { KATA_SETS, SUKU_SETS, written } from '../data/bahasa'
 import { CHARACTER_SETS, WORD_SETS } from '../data/chinese'
 import { emojiName } from '../data/emoji'
 import { ALWAYS_THERE, GAMES, MAX_LEVEL, STAGES, STAGE_NAMES } from '../data/games'
+import { TIPS } from '../data/tips'
 import { SOUND_SETS, soundClip, wordClip } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
 import { sukuTwice } from '../games/angklung'
@@ -316,6 +317,9 @@ export function Parents() {
                         )}
                       </div>
                       <p className="progress-now">{info.levels[Math.min(g.level, max) - 1]}</p>
+                      <p className="progress-tip">
+                        <b>Tip:</b> {TIPS[id][Math.min(g.level, max) - 1]}
+                      </p>
                       <p className="hint">{info.skill}</p>
                       {info.primary && <p className="hint primary-link">In Primary 1: {info.primary}</p>}
                       <p className="progress-stats">

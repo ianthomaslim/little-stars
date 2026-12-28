@@ -121,6 +121,12 @@ export const sfx = {
       { freq: 300, to: 130, dur: 0.07, wave: 'triangle', gain: 0.16 },
       { freq: 260, to: 110, at: 0.11, dur: 0.07, wave: 'triangle', gain: 0.13 },
     ]),
+  /** A camera: click-clack. */
+  shutter: () =>
+    play([
+      { freq: 1900, to: 700, dur: 0.035, wave: 'triangle', gain: 0.14 },
+      { freq: 1300, to: 420, at: 0.075, dur: 0.05, wave: 'triangle', gain: 0.14 },
+    ]),
   /** Something falls in the water. */
   splash: () =>
     play([

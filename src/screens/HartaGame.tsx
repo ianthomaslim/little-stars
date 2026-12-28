@@ -242,6 +242,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
       asked: clues.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(clues.length, clean),
       earned: !wild && clean >= (asks ? NEEDED_OF_TWO : NEEDED),
     })

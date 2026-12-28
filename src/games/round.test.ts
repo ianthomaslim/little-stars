@@ -42,7 +42,7 @@ describe('what a round earns', () => {
 
   it('is nothing for a round of hurried guesses, however many came out right', () => {
     expect(roundScore(6, 6, RUSH_LIMIT - 1)).toEqual({ stars: 6, earned: true })
-    expect(roundScore(6, 6, RUSH_LIMIT)).toEqual({ stars: 0, earned: false })
+    expect(roundScore(6, 6, RUSH_LIMIT)).toEqual({ stars: 0, earned: false, wild: true })
   })
 
   it('is nothing for a round with no questions in it', () => {

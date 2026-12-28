@@ -146,6 +146,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
       asked: round.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(round.length, clean),
       // The sticker is for two pictures in three joined in order, and never for tapping every dot in sight.
       earned: !wild && clean * 3 >= round.length * 2,

@@ -168,6 +168,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
       asked: round.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(round.length, clean),
       earned: !wild && clean * 5 >= round.length * 3,
     })

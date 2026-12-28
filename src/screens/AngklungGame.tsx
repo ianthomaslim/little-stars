@@ -103,6 +103,8 @@ export function AngklungGame({ onFinish, onHome }: Props) {
   const later = useLater()
 
   const now = useRef({
+    /** The new word was asked for once more. */
+    again: false,
     index: 0,
     clean: true,
     firstTime: false,
@@ -175,6 +177,7 @@ export function AngklungGame({ onFinish, onHome }: Props) {
   const start = (i: number) => {
     const s = now.current
     s.index = i
+    s.again = false
     s.clean = true
     s.misses = 0
     s.busy = true
@@ -210,6 +213,7 @@ export function AngklungGame({ onFinish, onHome }: Props) {
       asked: round.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(round.length, clean),
       earned: !wild && clean * 5 >= round.length * 3,
     })
@@ -285,7 +289,9 @@ export function AngklungGame({ onFinish, onHome }: Props) {
     if (s.done || ringing) return
     unlockAudio()
     if (meeting) {
-      meet()
+      // Once more is fine, but tapping on and on must not keep her here.
+      if (!s.again) meet()
+      s.again = true
       return
     }
     if (s.busy) return

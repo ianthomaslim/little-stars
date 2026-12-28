@@ -5,6 +5,7 @@ import { GAMES, GAME_IDS } from '../data/games'
 import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
 import { PLACES, PLACE_IDS } from '../data/places'
 import { STICKERS } from '../data/stickers'
+import { TIPS } from '../data/tips'
 import { makeDotRound } from '../games/dots'
 import { crossedSay, makeHopRound, splashHint, togetherSay } from '../games/hop'
 import { buildDeck, MEMORY_SAY } from '../games/memory'
@@ -34,9 +35,13 @@ const levelsOf = (game: keyof typeof GAMES) => GAMES[game].levels.map((_, i) => 
 
 /** Said the same way every time. */
 const ALWAYS = [
+  'Here is a tip!',
+  ...Object.values(TIPS).flat(),
   `Hello ${PLAYER_NAME}! Can you find the letter B?`,
   `Time for a break, ${PLAYER_NAME}! Twinkle is having a rest. See you soon!`,
   "Let's play again. Look and listen first. Then choose.",
+  `We did it together! Well done, ${PLAYER_NAME}!`,
+  "Let's play again!",
   'Shall we keep going?',
   'What shall we paint?',
   'What shall we trace?',

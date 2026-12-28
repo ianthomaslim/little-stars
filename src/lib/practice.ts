@@ -2,6 +2,7 @@ import { KATA_BY_ID, SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, COMPOUNDS, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, emojiName, withArticle, type CategoryId } from '../data/emoji'
 import { numberWord } from '../data/letters'
+import { clueLabel } from '../data/nature'
 import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
@@ -258,6 +259,8 @@ export function itemLabel(key: string): string {
       return BOOKS[value] ?? key
     case 'way':
       return PLANNING[value] ?? `Which way: ${value}`
+    case 'nature':
+      return clueLabel(value) ?? key
     case 'bag':
       return PACKING[value] ?? key
     case 'week':

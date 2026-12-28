@@ -1,7 +1,9 @@
 /** Runs one game: the game itself, then the celebration, then on to the next one or home. */
 import { useState, type CSSProperties } from 'react'
 import { RoundResult } from '../components/RoundResult'
+import { Tip } from '../components/Tip'
 import { ALWAYS_THERE, GAMES, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/games'
+import { TIPS } from '../data/tips'
 import { readyToGoUp } from '../games/ready'
 import { isNew, nextUp } from '../lib/journey'
 import { goHome, goInstead } from '../lib/router'
@@ -30,6 +32,7 @@ import { PuppetGame } from './PuppetGame'
 import { PuzzleGame } from './PuzzleGame'
 import { QuizGame } from './QuizGame'
 import { RobotGame } from './RobotGame'
+import { SafariGame } from './SafariGame'
 import { SateGame } from './SateGame'
 import { ShareGame } from './ShareGame'
 import { ShopGame } from './ShopGame'
@@ -54,9 +57,16 @@ type Finished = {
   fresh: boolean
 }
 
+/** What gets her unstuck, when her last round of this game was too hard. */
+function tipFor(game: GameId): string | null {
+  const { level, stuck } = getState().games[game]
+  return stuck > 0 ? (TIPS[game][level - 1] ?? null) : null
+}
+
 export function Play({ game, onBreak }: Props) {
   const [roundNo, setRoundNo] = useState(0)
   const [finished, setFinished] = useState<Finished | null>(null)
+  const [tip, setTip] = useState(() => tipFor(game))
   const info = GAMES[game]
 
   /** A painting comes with its picture, to show in the celebration. */
@@ -89,11 +99,20 @@ export function Play({ game, onBreak }: Props) {
       return
     }
     setFinished(null)
+    setTip(tipFor(game))
     setRoundNo((n) => n + 1)
   }
 
   const theme = { '--game': info.color, '--game-shade': info.shade } as CSSProperties
   const isQuiz = (QUIZ_GAME_IDS as readonly string[]).includes(game)
+
+  if (tip !== null) {
+    return (
+      <div className="play" style={theme}>
+        <Tip key={roundNo} game={game} tip={tip} onGo={() => setTip(null)} onHome={home} />
+      </div>
+    )
+  }
 
   return (
     <div className="play" style={theme}>
@@ -145,6 +164,8 @@ export function Play({ game, onBreak }: Props) {
         <LadybirdGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bag' ? (
         <BagGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'safari' ? (
+        <SafariGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bridge' ? (
         <BridgeGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'puppets' ? (

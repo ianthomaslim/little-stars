@@ -164,6 +164,9 @@ export function puppetLevel(level: number): Level {
   }
 }
 
+/** A bird is in a tree, not on it, so there is no tree to be on. */
+const propFor = (where: Where, rng: Rng): Prop => pick(rng, where === 'on' ? PROPS.filter((p) => p !== 'tree') : PROPS)
+
 /** Puts the right card somewhere among the others. */
 function deal(right: Card, others: Card[], rng: Rng): { cards: Card[]; at: number } {
   const cards = shuffle(rng, [right, ...others])
@@ -243,8 +246,8 @@ function makeShow(level: number, about: string, rng: Rng, voice: boolean, used: 
     }
     case 'where': {
       const [who] = fresh(PUPPETS)
-      const prop = pick(rng, PROPS)
       const where = about as Where
+      const prop = propFor(where, rng)
       const card = (one: Where): Card => ({
         text: one,
         look: pictures ? { where: one } : undefined,
@@ -343,8 +346,8 @@ function makeShow(level: number, about: string, rng: Rng, voice: boolean, used: 
     case 'order': {
       const [who] = fresh(PUPPETS)
       const act = freshAct()
-      const prop = pick(rng, PROPS)
       const where = pick(rng, ['in', 'on', 'under', 'behind'] as const)
+      const prop = propFor(where, rng)
       const words = long
         ? ['The', emojiName(who), 'is', where, 'the', `${prop}.`]
         : ['The', emojiName(who), 'is', `${act}.`]
@@ -385,7 +388,7 @@ export function ownShow(rng: Rng, voice = true): Show {
   const who = sample(rng, PUPPETS, 3)
   const acts = sample(rng, ACTS, 3)
   const places = shuffle(rng, WHERES).slice(0, 3)
-  const prop = pick(rng, PROPS)
+  const prop = propFor('on', rng)
   return {
     kind: 'own',
     key: null,

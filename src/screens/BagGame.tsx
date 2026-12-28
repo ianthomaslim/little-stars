@@ -108,6 +108,7 @@ export function BagGame({ onFinish, onHome }: Props) {
       asked: BAGS,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(BAGS, clean),
       earned: !wild && clean * 5 >= BAGS * 3,
     })

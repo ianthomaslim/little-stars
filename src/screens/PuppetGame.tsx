@@ -127,6 +127,7 @@ export function PuppetGame({ onFinish, onHome }: Props) {
       asked: SHOWS,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(SHOWS, clean),
       earned: !wild && clean * 5 >= SHOWS * 3,
     })

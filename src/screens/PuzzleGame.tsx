@@ -320,6 +320,7 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
       stars,
       outcome: outcomeFor(STARS, stars),
       // The sticker is for fitting pieces by their shape, not for trying each one everywhere.
+      wild: s.wrong >= wildAt(count),
       earned: stars >= 2,
     })
   }

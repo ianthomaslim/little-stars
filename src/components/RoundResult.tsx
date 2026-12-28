@@ -32,10 +32,15 @@ type Props = {
 
 /** Said, and shown for a grown-up, after a round that was tapped through rather than worked out. */
 const NEXT_TIME = 'Look and listen first. Then choose.'
+/** And after one that needed a lot of help: nothing went wrong there. */
+const TOGETHER = 'We did it together!'
+/** The buttons sleep this long: a last tap in the game must not land on them. */
+const AWAKE_MS = 1100
 
 export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext, onHome }: Props) {
   const [shown, setShown] = useState(0)
   const [gate, setGate] = useState(false)
+  const [awake, setAwake] = useState(false)
   const later = useLater()
   const levelUp = reward.levelAfter > reward.levelBefore
   const [place] = useState(() => (reward.sticker && !reward.golden ? placeJustOpened(getState()) : null))
@@ -50,11 +55,17 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
       const somewhere = place ? ` You can play with your stickers ${PLACES[place].where} now!` : ''
       const after = next === game ? '' : fresh ? ` A new game: ${GAMES[next].say}!` : ` Next: ${GAMES[next].say}!`
       void speak(`${cheer(Math.random)} Well done, ${name}!${sticker}${somewhere}${after} Shall we keep going?`)
+    } else if (!reward.wild) {
+      sfx.star()
+      void speak(
+        `${TOGETHER} Well done, ${playerName(getState())}!${next === game ? " Let's play again!" : ` Next: ${GAMES[next].say}!`}`,
+      )
     } else {
       // No cheering for a round of guesses: only what will win the sticker next time.
       sfx.tap()
       void speak(next === game ? `Let's play again. ${NEXT_TIME}` : `Next: ${GAMES[next].say}! ${NEXT_TIME}`)
     }
+    later(() => setAwake(true), AWAKE_MS)
     // Pop the stars in one at a time.
     for (let i = 1; i <= reward.stars; i++) {
       later(
@@ -74,7 +85,7 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
         {picture ? (
           <img className="result-picture" src={picture} alt="Your painting" draggable={false} />
         ) : (
-          <Mascot mood={reward.earned ? 'cheer' : 'think'} className="result-mascot" />
+          <Mascot mood={reward.earned ? 'cheer' : reward.wild ? 'think' : 'happy'} className="result-mascot" />
         )}
         <div
           className="result-stars"
@@ -87,7 +98,7 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
           ))}
         </div>
         {levelUp && <p className="result-level">Level {reward.levelAfter}!</p>}
-        {!reward.earned && <p className="result-note">{NEXT_TIME}</p>}
+        {!reward.earned && <p className="result-note">{reward.wild ? NEXT_TIME : TOGETHER}</p>}
         {reward.sticker && (
           <div className={reward.golden ? 'result-sticker golden' : 'result-sticker'}>
             <VisualView visual={{ kind: 'emoji', id: reward.sticker }} />
@@ -97,8 +108,8 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
             </span>
           </div>
         )}
-        <div className="result-actions">
-          <button className="result-home" onClick={onHome}>
+        <div className={awake ? 'result-actions' : 'result-actions resting'}>
+          <button className="result-home" onClick={onHome} disabled={!awake}>
             <Icon name="home" />
             <span>Home</span>
           </button>
@@ -106,6 +117,7 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
             className={`result-next tile-${next}`}
             style={{ ['--game' as string]: GAMES[next].color, ['--game-shade' as string]: GAMES[next].shade }}
             onClick={onNext}
+            disabled={!awake}
           >
             <GameIcon game={next} />
             <span>

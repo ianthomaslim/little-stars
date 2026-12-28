@@ -120,6 +120,7 @@ export function BridgeGame({ onFinish, onHome }: Props) {
       asked: BRIDGES,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(BRIDGES, clean),
       earned: !wild && clean * 5 >= BRIDGES * 3,
     })

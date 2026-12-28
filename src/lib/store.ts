@@ -318,14 +318,18 @@ export type RoundResult = {
   /** Stars to add to her total. */
   stars: number
   outcome: RoundOutcome
-  /** False when the round was tapped through rather than worked out: it wins no sticker. */
+  /** False when there was too much help or guessing in it to win a sticker. */
   earned?: boolean
+  /** True when the round was tapped through rather than worked out. */
+  wild?: boolean
 }
 
 export type RoundReward = {
   stars: number
-  /** False when the round was tapped through rather than worked out. */
+  /** Whether it won a sticker. */
   earned: boolean
+  /** True when the round was tapped through rather than worked out. */
+  wild: boolean
   /** The sticker won, or null when none was earned or every one of them is gold. */
   sticker: EmojiId | null
   /** The book was full, so one that she had turned to gold. */
@@ -345,10 +349,13 @@ export function outcomeFor(asked: number, firstTry: number): RoundOutcome {
 
 export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.random): RoundReward {
   const before = state.games[game]
-  const earned = result.earned !== false
-  // A round that wins no sticker was a hard one, so the next is a little easier:
-  // that way a game cannot stay just out of reach.
-  const step = !earned || result.outcome === 'down' ? -1 : result.outcome === 'up' ? 1 : 0
+  const managed = result.earned !== false
+  const wild = result.wild === true
+  // The first round of a new game is for finding out how it goes, and always wins, unless it was only tapped through.
+  const earned = managed || (before.rounds === 0 && !wild)
+  // A round that was too hard makes the next a little easier: that way a game
+  // cannot stay just out of reach.
+  const step = !managed || result.outcome === 'down' ? -1 : result.outcome === 'up' ? 1 : 0
   const levelAfter = clampLevel(game, before.level + step)
   const missing = STICKERS.filter((id) => !state.stickers.includes(id))
   const golden = missing.length === 0
@@ -364,8 +371,8 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
       [game]: {
         level: levelAfter,
         rounds: before.rounds + 1,
-        wins: before.wins + (earned ? 1 : 0),
-        stuck: earned ? 0 : before.stuck + 1,
+        wins: before.wins + (managed ? 1 : 0),
+        stuck: managed ? 0 : before.stuck + 1,
         went: result.asked > 0 ? Math.min(1, result.firstTry / result.asked) : 1,
         asked: before.asked + result.asked,
         firstTry: before.firstTry + result.firstTry,
@@ -377,6 +384,7 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
   return {
     stars: result.stars,
     earned,
+    wild,
     sticker,
     golden: sticker !== null && golden,
     levelBefore: before.level,

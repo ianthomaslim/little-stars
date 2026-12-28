@@ -153,6 +153,27 @@ describe('the end of a round', () => {
   })
 })
 
+describe('the first round of a new game', () => {
+  const hard = { asked: 5, firstTry: 0, stars: 0, outcome: 'down' as const, earned: false }
+
+  it('wins its sticker even with a lot of help, and only the first', () => {
+    resetProgress()
+    const first = finishRound('shop', hard, () => 0)
+    expect(first.earned).toBe(true)
+    expect(first.sticker).not.toBeNull()
+    // It was hard all the same: the next round starts with a tip.
+    expect(getState().games.shop.stuck).toBe(1)
+    const second = finishRound('shop', hard, () => 0)
+    expect(second).toMatchObject({ earned: false, sticker: null, wild: false })
+    expect(getState().games.shop.stuck).toBe(2)
+  })
+
+  it('wins nothing when it was only tapped through', () => {
+    resetProgress()
+    expect(finishRound('shop', { ...hard, wild: true }, () => 0)).toMatchObject({ earned: false, wild: true })
+  })
+})
+
 describe('golden stickers', () => {
   const win = () => finishRound('paint', { asked: 1, firstTry: 1, stars: 1, outcome: 'same' }, () => 0)
 

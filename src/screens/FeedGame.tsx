@@ -207,6 +207,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
       asked: round.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(round.length, clean),
       earned: !wild && clean * 5 >= round.length * 3,
     })
@@ -319,7 +320,12 @@ export function FeedGame({ onFinish, onHome }: Props) {
   const replay = () => {
     if (now.current.done) return
     unlockAudio()
-    void say(order().say)
+    const id = voice.current + 1
+    void say(order().say).then(() => {
+      if (!alive() || voice.current !== id || now.current.done || now.current.busy) return
+      if (now.current.firstTime) coach()
+      else watch()
+    })
   }
 
   const showMe = () => {

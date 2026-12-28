@@ -1,0 +1,436 @@
+/* Animal Safari */
+.safari-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  border-radius: 1.6rem 1.6rem 0 0;
+  overflow: hidden;
+  background: linear-gradient(#aee0f7, #e4f5ee 46%, #c9dd8c 47%);
+}
+.safari-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 260%;
+  height: 84%;
+  transform: translateX(calc(var(--stop) * -10%));
+  transition: transform 1s cubic-bezier(0.4, 0, 0.4, 1);
+}
+.safari-hills > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.safari-hills > .safari-tree {
+  inset: auto;
+  width: calc(clamp(4rem, 17vmin, 9rem) * var(--tree));
+  height: auto;
+  transform: translateX(-50%);
+}
+.head-up {
+  transform: rotate(180deg);
+}
+.safari-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.spots-box {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.spots {
+  --across: 2;
+  --down: 3;
+  --spot: min(76cqw / var(--across), 78cqh / var(--down), 13rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: calc(var(--spot) * 0.2) calc(var(--spot) * 0.22);
+  width: calc(var(--across) * var(--spot) * 1.24);
+  transition:
+    transform 0.9s cubic-bezier(0.4, 0, 0.7, 1),
+    opacity 0.9s;
+}
+.spots.of-4 {
+  --down: 2;
+}
+@container (min-aspect-ratio: 4/5) {
+  .spots {
+    --across: 3;
+    --down: 2;
+  }
+  .spots.of-4 {
+    --across: 2;
+  }
+}
+@container (min-aspect-ratio: 2/1) {
+  .spots {
+    --down: 1;
+    --across: 5;
+  }
+  .spots.of-4 {
+    --down: 1;
+    --across: 4;
+  }
+  .spots.of-6 {
+    --across: 6;
+  }
+}
+.spots.passing,
+.signpost.passing {
+  transform: translateX(-110%);
+  opacity: 0.4;
+}
+.spot {
+  position: relative;
+  width: var(--spot);
+  height: calc(var(--spot) * 1.06);
+  padding: 0;
+  border-radius: 26%;
+  background: none;
+}
+.spot:nth-child(even) {
+  top: calc(var(--spot) * 0.09);
+}
+.spot-animal img {
+  display: block;
+  width: 100%;
+}
+.spot-animal {
+  position: absolute;
+  left: 9%;
+  top: 0;
+  width: 82%;
+  animation: look-out 0.55s calc(var(--nth) * 0.13s + 0.1s) cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.spot-cover {
+  position: absolute;
+  left: -4%;
+  bottom: 0;
+  width: 108%;
+  height: auto;
+}
+.spot:active .spot-animal {
+  transform: scale(0.95);
+}
+.spots.asleep .spot:not(.snapped) .spot-animal {
+  filter: saturate(0.75) brightness(1.06);
+  opacity: 0.8;
+}
+.spot.lit::before {
+  content: '';
+  position: absolute;
+  inset: -4% -4% 8%;
+  border-radius: 40%;
+  background: rgba(255, 246, 190, 0.85);
+  box-shadow:
+    0 0 0 0.26rem #ffd54a,
+    0 0 1.1rem 0.4rem rgba(255, 213, 74, 0.9);
+}
+.spot-hand {
+  position: absolute;
+  right: -14%;
+  bottom: -16%;
+  z-index: 2;
+  width: 52%;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+/* The corners of the camera's picture. */
+.viewfinder {
+  position: absolute;
+  inset: -3% -3% 4%;
+  --c: 0.3rem;
+  --l: 26%;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / var(--l) var(--c),
+    linear-gradient(#fff, #fff) 0 0 / var(--c) var(--l),
+    linear-gradient(#fff, #fff) 100% 0 / var(--l) var(--c),
+    linear-gradient(#fff, #fff) 100% 0 / var(--c) var(--l),
+    linear-gradient(#fff, #fff) 0 100% / var(--l) var(--c),
+    linear-gradient(#fff, #fff) 0 100% / var(--c) var(--l),
+    linear-gradient(#fff, #fff) 100% 100% / var(--l) var(--c),
+    linear-gradient(#fff, #fff) 100% 100% / var(--c) var(--l);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0.1rem 0.15rem rgba(20, 20, 50, 0.45));
+  animation: focus 0.25s ease-out both;
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: flash 0.45s ease-out both;
+}
+
+/* The riddle, on a wooden board. */
+.signpost {
+  flex: none;
+  margin: 0.7rem 0 0;
+  padding: 0.5rem 1.2rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.9rem;
+  background: #b98350;
+  box-shadow:
+    0 0.35rem 0 #8d5f35,
+    inset 0 0 0 0.18rem #d5a573;
+  color: #fff;
+  font-family: var(--learn);
+  font-size: clamp(1.35rem, 6vmin, 2.4rem);
+  line-height: 1.3;
+  text-align: center;
+  z-index: 1;
+  transition:
+    transform 0.9s cubic-bezier(0.4, 0, 0.7, 1),
+    opacity 0.9s;
+}
+
+/* The photo she has just taken. */
+.photo {
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.3rem;
+  background: #fff;
+  border-radius: 0.5rem;
+  box-shadow: 0 0.4rem 1.2rem rgba(20, 30, 60, 0.35);
+  text-align: center;
+}
+.photo-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  padding: 6%;
+  border-radius: 0.3rem;
+  background: linear-gradient(#bfe7ff 62%, #a6cf6c 62%);
+}
+.photo-picture img {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+}
+.photo.has-2 .photo-picture img {
+  width: 48%;
+}
+.photo figcaption {
+  padding-top: 0.15rem;
+  color: var(--ink);
+  font-family: var(--learn);
+  font-size: clamp(1rem, 4.6vmin, 1.7rem);
+  line-height: 1.35;
+}
+.photo-table {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: rgba(30, 50, 40, 0.28);
+  animation: photo-dim 0.3s both;
+}
+.photo-table .photo {
+  width: min(62vw, 46vh, 20rem);
+  animation: photo-up 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.photo-table .photo.has-2 {
+  width: min(78vw, 62vh, 28rem);
+}
+.photo-table.stored {
+  background: none;
+}
+.photo-table.stored .photo {
+  animation: photo-store 0.48s ease-in both;
+}
+.photo-wall {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 0.9rem 1rem;
+}
+.photo-wall .photo {
+  width: min(38vw, 22vh, 13rem);
+  animation: photo-up 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.photo-wall .photo figcaption {
+  font-size: clamp(0.8rem, 3vmin, 1.2rem);
+  line-height: 1.2;
+}
+.photo-wall .photo:nth-child(2n) {
+  rotate: 3deg;
+  animation-delay: 0.12s;
+}
+.photo-wall .photo:nth-child(2n + 1) {
+  rotate: -3deg;
+}
+.photo-wall .photo:nth-child(n + 3) {
+  animation-delay: 0.24s;
+}
+
+/* The road: the jeep, and the album with a place for every photo. */
+.safari-road {
+  --road: clamp(4.9rem, min(15vh, 23vw), 8.4rem);
+  position: relative;
+  flex: none;
+  height: var(--road);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0 0.7rem max(0.5rem, env(safe-area-inset-bottom)) 0.4rem;
+  background: linear-gradient(transparent 34%, #d9b37c 34%, #cfa569);
+}
+.jeep {
+  position: relative;
+  flex: none;
+  height: 100%;
+  aspect-ratio: 170 / 108;
+}
+.jeep svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.jeep .jeep-driver {
+  inset: auto;
+  left: 31%;
+  top: 11%;
+  width: 34%;
+  height: auto;
+}
+.jeep.driving {
+  animation: jeep-bump 0.24s ease-in-out infinite alternate;
+}
+.jeep.driving .jeep-wheel {
+  animation: jeep-wheel 0.5s linear infinite;
+}
+.jeep-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.jeep-sign {
+  position: absolute;
+  left: calc(var(--road) * 1.12);
+  bottom: 74%;
+  width: clamp(3rem, 13vmin, 5rem);
+  aspect-ratio: 1;
+  padding: 0.4rem;
+  border-radius: 50% 50% 50% 12%;
+  background: #fff;
+  box-shadow: 0 0.2rem 0.5rem rgba(20, 30, 60, 0.3);
+  animation: photo-up 0.4s 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.jeep-sign img {
+  display: block;
+  width: 100%;
+}
+.album {
+  --slot: min(8.4vw, 9.5vh, 4.6rem);
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  display: flex;
+  gap: 0.28rem;
+  border-radius: 0.6rem;
+  background: #8c5b3a;
+  box-shadow: 0 0.25rem 0 #6b4227;
+}
+.album li {
+  width: var(--slot);
+  height: var(--slot);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.3rem;
+  background: rgba(255, 255, 255, 0.25);
+}
+.album li.full {
+  background: linear-gradient(#cdeeff 64%, #b2d980 64%);
+  box-shadow: inset 0 0 0 0.16rem #fff;
+  animation: photo-up 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.album img {
+  display: block;
+  min-width: 0;
+  width: 78%;
+}
+.album img:nth-last-child(2),
+.album img:nth-child(2) {
+  width: 46%;
+}
+
+@keyframes look-out {
+  from {
+    transform: translateY(58%) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes focus {
+  from {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+@keyframes flash {
+  from {
+    opacity: 0.85;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes photo-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes photo-up {
+  from {
+    transform: scale(0.3) rotate(-14deg);
+    opacity: 0;
+  }
+}
+@keyframes photo-store {
+  to {
+    transform: translate(18vw, 42vh) scale(0.14);
+    opacity: 0.6;
+  }
+}
+@keyframes jeep-bump {
+  to {
+    transform: translateY(-4%) rotate(-1deg);
+  }
+}
+@keyframes jeep-wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    display: none;
+  }
+}

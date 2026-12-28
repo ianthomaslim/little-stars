@@ -99,6 +99,8 @@ export function LanternGame({ onFinish, onHome }: Props) {
 
   // What the timers need to know when they fire.
   const now = useRef({
+    /** The new word was asked for once more. */
+    again: false,
     index: 0,
     lit: 0,
     sent: 0,
@@ -202,6 +204,7 @@ export function LanternGame({ onFinish, onHome }: Props) {
   const start = (i: number) => {
     const s = now.current
     s.index = i
+    s.again = false
     s.lit = 0
     s.clean = true
     s.othersInARow = 3
@@ -227,6 +230,7 @@ export function LanternGame({ onFinish, onHome }: Props) {
       asked: round.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(round.length, clean),
       earned: !wild && clean * 5 >= round.length * 3,
     })
@@ -343,8 +347,11 @@ export function LanternGame({ onFinish, onHome }: Props) {
     const s = now.current
     if (s.done) return
     unlockAudio()
-    if (meeting) meet()
-    else if (!s.changing) void tell(saidTwice(said(round[s.index].character)), written(round[s.index].character))
+    if (meeting) {
+      // Once more is fine, but tapping on and on must not keep her here.
+      if (!s.again) meet()
+      s.again = true
+    } else if (!s.changing) void tell(saidTwice(said(round[s.index].character)), written(round[s.index].character))
   }
 
   const showMe = () => {

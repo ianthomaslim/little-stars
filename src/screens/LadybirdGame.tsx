@@ -67,6 +67,8 @@ export function LadybirdGame({ onFinish, onHome }: Props) {
   const later = useLater()
 
   const now = useRef({
+    /** The plan with the mistake in it was walked to see where it leads. */
+    looked: false,
     index: 0,
     plan: [] as (Move | null)[],
     at: round[0].start,
@@ -109,6 +111,7 @@ export function LadybirdGame({ onFinish, onHome }: Props) {
     const s = now.current
     const one = round[i]
     s.index = i
+    s.looked = false
     s.plan = one.given ? [...one.given] : Array.from({ length: one.places }, () => null)
     s.at = one.start
     s.clean = true
@@ -145,6 +148,7 @@ export function LadybirdGame({ onFinish, onHome }: Props) {
       asked: GARDENS,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(GARDENS, clean),
       earned: !wild && clean * 5 >= GARDENS * 3,
     })
@@ -177,7 +181,9 @@ export function LadybirdGame({ onFinish, onHome }: Props) {
     const s = now.current
     const one = garden()
     // To see where the plan with the mistake in it leads is a good way to begin: that does not count.
-    const looking = one.given?.every((move, i) => move === s.plan[i]) === true && s.misses === 0
+    // Once: walking it again and again leads nowhere.
+    const looking = !s.looked && one.given?.every((move, i) => move === s.plan[i]) === true && s.misses === 0
+    s.looked = true
     if (!looking) {
       s.misses++
       s.wrong++

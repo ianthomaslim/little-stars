@@ -952,8 +952,15 @@ function Tag({ sticker, text, small, lang, tools, onSay, onSize, onFlip, onBack 
   const half = SIZES[sticker.size] * UNIT * 50
   const below = sticker.y < 0.46
   const edge = `${sticker.y * 100}% ${below ? '+' : '-'} ${half}cqmin`
+  // However long the name is, all of it stays inside the picture.
+  const tag = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const box = tag.current
+    if (box) box.style.setProperty('--half', `${box.offsetWidth / 2 + 4}px`)
+  }, [text, small, lang, tools])
   return (
     <div
+      ref={tag}
       className={`scene-tag ${below ? 'below' : 'above'} ${tools ? 'with-tools' : ''}`}
       style={{ '--x': `${sticker.x * 100}%`, '--y': `calc(${edge})` } as CSSProperties}
       onClick={(e) => e.stopPropagation()}

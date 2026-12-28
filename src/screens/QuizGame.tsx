@@ -279,12 +279,12 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   }
 
   /** Shows the way: counts or explains aloud, then points at the answer. */
-  const coach = async () => {
+  const coach = async (atOnce = false) => {
     const id = begin(true)
     rest()
     setCoaching(true)
     explain()
-    const steps = question.coach
+    const steps = atOnce ? { reveal: question.coach.reveal } : question.coach
     const picture = sceneFor(question.aid ?? question.stimulus, false)
     if (steps.intro) {
       await say(steps.intro, true, question.sounds)
@@ -404,6 +404,8 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     void say(question.say).then(() => {
       if (!live(id)) return
       if (pointing) remind()
+      // The first of its kind is still shown how it is done, just a little later.
+      else if (now.current.firstTime && !now.current.helped) void coach()
       else watch()
     })
   }
@@ -412,7 +414,8 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     if (now.current.solved) return
     unlockAudio()
     now.current.helped = true
-    void coach()
+    // Asked again while it is being shown: straight to the answer.
+    void coach(coaching || pointing)
   }
 
   // Pictures to look at closely get the room: what is above them is small.

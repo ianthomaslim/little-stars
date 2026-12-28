@@ -7,13 +7,14 @@ import { gridPattern, growing, numberPattern, turning } from './morepatterns'
 import { yes } from './phrases'
 import { emoji, shape, visualKey, type GenContext, type Generator, type Question, type Visual } from './types'
 
-type Token = { visual: Visual; name: string }
+/** `one` is how it is called in a sentence: "The red one comes next." */
+type Token = { visual: Visual; name: string; one?: string }
 
 /** Three different things to build a pattern from, all of one kind so only one feature changes. */
 function tokens(ctx: GenContext, count: number): Token[] {
   const theme = pick(ctx.rng, ['colours', 'shapes', 'pictures', 'pictures'] as const)
   if (theme === 'colours') {
-    return sample(ctx.rng, COLOR_IDS, count).map((c) => ({ visual: shape('circle', c), name: c }))
+    return sample(ctx.rng, COLOR_IDS, count).map((c) => ({ visual: shape('circle', c), name: c, one: `${c} one` }))
   }
   if (theme === 'shapes') {
     const colour = pick(ctx.rng, COLOR_IDS)
@@ -112,6 +113,7 @@ function repeating(level: number, ctx: GenContext): Question {
   const { length, gap } = layout(ctx, unit, gapInMiddle)
   const row = Array.from({ length }, (_, i) => all[unit[i % unit.length]])
   const right = row[gap]
+  const it = right.one ?? right.name
   // All three pieces are offered; in a two-part pattern the third is a newcomer.
   const choices = shuffle(ctx.rng, all)
 
@@ -132,14 +134,12 @@ function repeating(level: number, ctx: GenContext): Question {
       : 'Say the pattern out loud. Which part repeats?',
     coach: {
       intro: atEnd ? `Listen to the pattern. ${before}.` : `Listen to the pattern. ${whole}.`,
-      reveal: atEnd
-        ? `The ${right.name} comes next. Tap the ${right.name}.`
-        : `The ${right.name} is missing. Tap the ${right.name}.`,
+      reveal: atEnd ? `The ${it} comes next. Tap the ${it}.` : `The ${it} is missing. Tap the ${it}.`,
     },
     stimulus: { kind: 'sequence', items: row.map((t, i) => (i === gap ? null : t.visual)) },
     choices: choices.map((t) => ({ key: visualKey(t.visual), visual: t.visual })),
     answer: choices.indexOf(right),
-    correctSay: atEnd ? `${yes(ctx.rng)} ${right.name} comes next.` : `${yes(ctx.rng)} ${right.name} was missing.`,
+    correctSay: atEnd ? `${yes(ctx.rng)} The ${it} comes next.` : `${yes(ctx.rng)} The ${it} was missing.`,
     itemKey: keyOf(unit),
     topic: `pattern:${unit.join('')}:${all.map((t) => t.name).join('-')}`,
   }

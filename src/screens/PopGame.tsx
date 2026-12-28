@@ -281,6 +281,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
       asked: round.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(round.length, clean),
       // The sticker is for three in five with no wrong pop, and never for popping whatever floats by.
       earned: !wild && clean * 5 >= round.length * 3,

@@ -3,6 +3,7 @@ import { bridgeSay, makeBridgeRound, solve, total, tryPlank, wrongPlankSay, type
 import { makeBagRound, notThatSay, packedSay } from '../games/bag'
 import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
+import { ALBUM_SAY, makeSafari, ONE_MORE } from '../games/safari'
 import { lookAgainSay, makeStoryRound, NOT_YET, orderSay, titleSaid, WIND } from '../games/story'
 import {
   TOWN_DONE,
@@ -70,6 +71,14 @@ export function bagSays(level: number, rng: Rng): string[] {
       ...(bag.ordered ? [notThatSay(bag, [], bag.table.indexOf(bag.list[1]))] : []),
       ...(bag.kind === 'count' ? bag.table.map((_, at) => notThatSay(bag, [at], at)) : []),
     ]),
+  ]
+}
+
+export function safariSays(level: number, rng: Rng): string[] {
+  return [
+    ONE_MORE,
+    ALBUM_SAY,
+    ...makeSafari(level, rng, evenly).flatMap((sight) => [sight.say, sight.hint, ...sight.facts]),
   ]
 }
 

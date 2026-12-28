@@ -402,6 +402,17 @@ export function GameIcon({ game }: { game: GameId }) {
           <rect x={33} y={52} width={34} height={11} rx={5} fill="#2c7fb5" />
         </svg>
       )
+    case 'safari':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={31} y={5} width={20} height={9} rx={3} fill="#fff" />
+          <rect x={14} y={12} width={72} height={50} rx={9} fill="#fff" />
+          <circle cx={50} cy={37} r={22} fill="#2b2a4c" />
+          <circle cx={50} cy={37} r={18.5} fill="#bfe7ff" />
+          <image href={emojiUrl('giraffe')} x={36} y={23} width={28} height={28} />
+          <circle cx={77} cy={20} r={3.6} fill="#ffc531" />
+        </svg>
+      )
     case 'town':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

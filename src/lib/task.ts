@@ -47,6 +47,7 @@ export function useJobs(count: number, onHome: () => void, onFinish: (result: Ro
       asked: count,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(count, clean),
       earned: !wild && clean * 5 >= count * 3,
     })

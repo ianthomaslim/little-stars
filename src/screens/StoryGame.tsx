@@ -315,6 +315,7 @@ export function StoryGame({ onFinish, onHome }: Props) {
       asked: count,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(count, clean),
       earned: !wild && clean * 5 >= count * 3,
     })

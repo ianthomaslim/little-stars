@@ -140,6 +140,8 @@ export function FishGame({ onFinish, onHome }: Props) {
 
   // What the timers need to know when they fire.
   const now = useRef({
+    /** The new word was asked for once more. */
+    again: false,
     index: 0,
     caught: 0,
     /** The letters caught for this sound. */
@@ -246,6 +248,7 @@ export function FishGame({ onFinish, onHome }: Props) {
   const start = (i: number) => {
     const s = now.current
     s.index = i
+    s.again = false
     s.caught = 0
     s.names = []
     s.clean = true
@@ -273,6 +276,7 @@ export function FishGame({ onFinish, onHome }: Props) {
       asked: round.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(round.length, clean),
       earned: !wild && clean * 5 >= round.length * 3,
     })
@@ -382,8 +386,11 @@ export function FishGame({ onFinish, onHome }: Props) {
     const s = now.current
     if (s.done) return
     unlockAudio()
-    if (meeting) meet()
-    else if (!s.changing) void tell(twice(onFish(round[s.index].letters).sound))
+    if (meeting) {
+      // Once more is fine, but tapping on and on must not keep her here.
+      if (!s.again) meet()
+      s.again = true
+    } else if (!s.changing) void tell(twice(onFish(round[s.index].letters).sound))
   }
 
   const showMe = () => {

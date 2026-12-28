@@ -30,6 +30,8 @@ type Props = {
 }
 
 export function TopBar({ onHome, prompt, caption, onReplay, talking, onShowMe, marks, current, children }: Props) {
+  // Some hard ones in a row of stars: a wave of the hand says that help is there.
+  const inviting = (marks?.filter((mark) => mark === false).length ?? 0) >= 2
   return (
     <header className={`topbar ${onShowMe ? 'with-help' : ''}`}>
       <button className="round-btn" onClick={onHome} aria-label="Home">
@@ -61,7 +63,11 @@ export function TopBar({ onHome, prompt, caption, onReplay, talking, onShowMe, m
         </button>
       )}
       {onShowMe && (
-        <button className="round-btn show-me" onClick={onShowMe} aria-label="Show me how">
+        <button
+          className={`round-btn show-me ${inviting ? 'inviting' : ''}`}
+          onClick={onShowMe}
+          aria-label="Show me how"
+        >
           <Hand />
         </button>
       )}

@@ -149,6 +149,7 @@ export function HopGame({ onFinish, onHome }: Props) {
       asked: round.length,
       firstTry: clean,
       stars: wild ? 0 : clean,
+      wild,
       outcome: outcomeFor(round.length, clean),
       // The sticker is for two ponds in three crossed with hardly a splash.
       earned: !wild && clean * 3 >= round.length * 2,

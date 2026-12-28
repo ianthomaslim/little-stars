@@ -1756,6 +1756,14 @@ p {
   margin-top: 0.3rem;
 }
 
+/* A last tap in the game must not land on a button that has only just come. */
+.result-actions.resting {
+  opacity: 0.35;
+}
+.result-actions {
+  transition: opacity 0.25s;
+}
+
 .result-home,
 .result-next {
   min-height: 4.6rem;
@@ -2725,6 +2733,11 @@ p {
 
 .progress-now {
   font-size: 0.95rem;
+}
+
+.progress-tip {
+  color: var(--ink-soft);
+  font-size: 0.88rem;
 }
 
 .primary-link {
@@ -10315,8 +10328,8 @@ p {
 .scene-tools button {
   display: grid;
   place-items: center;
-  width: 2.7rem;
-  height: 2.7rem;
+  width: max(2.7rem, 44px);
+  height: max(2.7rem, 44px);
   border-radius: 50%;
   background: #fff;
 }
