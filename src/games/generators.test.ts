@@ -724,6 +724,88 @@ describe('patterns', () => {
   })
 })
 
+describe('patterns that change by a rule', () => {
+  const count = (v: Visual) => {
+    if (v.kind !== 'group') throw new Error('expected a group')
+    return v.count
+  }
+
+  it('grows or shrinks by the same number each time', () => {
+    for (const q of rounds('patterns', 7)) {
+      if (q.stimulus.kind !== 'sequence') throw new Error('expected a row')
+      const row = q.stimulus.items.map((v) => count(v ?? q.choices[q.answer].visual))
+      const steps = row.slice(1).map((n, i) => n - row[i])
+      expect(new Set(steps).size).toBe(1)
+      expect(Math.min(...row)).toBeGreaterThan(0)
+      expect(Math.max(...row)).toBeLessThan(10)
+      // The rule is written under the row only when she needs help.
+      expect(q.stimulus.notes?.shown).toBeFalsy()
+      expect(q.aid?.kind === 'sequence' && q.aid.notes?.shown).toBe(true)
+    }
+  })
+
+  it('turns an arrow a quarter each time, always the same way', () => {
+    for (const q of rounds('patterns', 8)) {
+      if (q.stimulus.kind !== 'sequence') throw new Error('expected a row')
+      const ways = q.stimulus.items.map((v) => {
+        const visual = v ?? q.choices[q.answer].visual
+        if (visual.kind !== 'drawing') throw new Error('expected an arrow')
+        return visual.parts[0].turn!
+      })
+      const steps = ways.slice(1).map((n, i) => (n - ways[i] + 360) % 360)
+      expect(new Set(steps).size).toBe(1)
+      expect([90, 270]).toContain(steps[0])
+      // Once round is always seen.
+      expect(new Set(ways.slice(0, -1)).size).toBe(4)
+    }
+  })
+
+  it('counts in steps, with one number that fits', () => {
+    const steps = new Set<number>()
+    for (const q of rounds('patterns', 9)) {
+      if (q.stimulus.kind !== 'sequence') throw new Error('expected a row')
+      const row = (n: string) =>
+        q.stimulus.kind === 'sequence' && q.stimulus.items.map((v) => Number(v?.kind === 'glyph' ? v.text : n))
+      const even = (n: string) => {
+        const numbers = row(n) || []
+        return new Set(numbers.slice(1).map((x, i) => x - numbers[i])).size === 1
+      }
+      expect(q.choices.filter((c) => even(c.key)).map((c) => c.key)).toEqual([q.choices[q.answer].key])
+      const [a, b] = row(q.choices[q.answer].key) || []
+      steps.add(b - a)
+    }
+    expect([...steps].sort((a, b) => a - b)).toEqual([-10, -2, -1, 2, 5, 10])
+  })
+
+  it('has one thing for the empty box that fits its row and its column', () => {
+    for (const level of [10, 11]) {
+      for (const q of rounds('patterns', level)) {
+        if (q.stimulus.kind !== 'grid') throw new Error('expected boxes')
+        const { cols, items } = q.stimulus
+        expect(items).toHaveLength(cols * cols)
+        const gap = items.indexOf(null)
+        const inner = (v: Visual) => {
+          const s = v.kind === 'group' ? v.item : v
+          if (s.kind !== 'shape') throw new Error('expected a shape')
+          return s
+        }
+        const across = (v: Visual) => `${inner(v).color} ${inner(v).scale} ${v.kind === 'group' ? v.count : 1}`
+        const others = items.flatMap((v, i) => (v && i !== gap ? [{ v, i }] : []))
+        const rowMate = others.find(({ i }) => Math.floor(i / cols) === Math.floor(gap / cols))!.v
+        const colMate = others.find(({ i }) => i % cols === gap % cols)!.v
+        const fits = q.choices.filter(
+          ({ visual }) => inner(visual).shape === inner(rowMate).shape && across(visual) === across(colMate),
+        )
+        expect(fits).toEqual([q.choices[q.answer]])
+        // Nothing is given away by being the only one: no two boxes are the same, and none is the answer.
+        const seen = others.map(({ v }) => visualKey(v))
+        expect(new Set(seen).size).toBe(seen.length)
+        expect(seen).not.toContain(visualKey(q.choices[q.answer].visual))
+      }
+    }
+  })
+})
+
 describe('compare', () => {
   it('picks the biggest or the smallest of three sizes', () => {
     for (const q of rounds('compare', 1)) {

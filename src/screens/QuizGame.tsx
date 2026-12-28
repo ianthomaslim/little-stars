@@ -471,6 +471,18 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   )
 }
 
+/** A curved arrow between two pictures: this way round. */
+function TurnMark({ left }: { left: boolean }) {
+  return (
+    <svg className="turn-mark" viewBox="0 0 40 26" aria-hidden="true">
+      <g transform={left ? 'translate(40 0) scale(-1 1)' : undefined}>
+        <path d="M6 21C6 8 26 3 31 14" fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="round" />
+        <path d="M22 13h17l-7 12Z" fill="currentColor" />
+      </g>
+    </svg>
+  )
+}
+
 function StimulusView({ stimulus, question, solved }: { stimulus: Stimulus; question: Question; solved: boolean }) {
   switch (stimulus.kind) {
     case 'visual':
@@ -484,7 +496,7 @@ function StimulusView({ stimulus, question, solved }: { stimulus: Stimulus; ques
         <div className="sequence" style={{ ['--n' as string]: stimulus.items.length }}>
           {stimulus.items.map((item, i) =>
             item ? (
-              <div className="sequence-item" key={i}>
+              <div className={`sequence-item ${item.kind === 'group' ? 'boxed' : ''}`} key={i}>
                 <VisualView visual={item} />
               </div>
             ) : (
@@ -493,8 +505,44 @@ function StimulusView({ stimulus, question, solved }: { stimulus: Stimulus; ques
               </div>
             ),
           )}
+          {stimulus.notes?.texts.map((text, i) => (
+            <span
+              className={`sequence-note ${stimulus.notes?.between ? 'between' : ''} ${stimulus.notes?.shown ? 'shown' : ''}`}
+              key={`note-${i}`}
+              aria-hidden={!stimulus.notes?.shown}
+            >
+              {text.startsWith('turn ') ? <TurnMark left={text === 'turn left'} /> : text}
+            </span>
+          ))}
         </div>
       )
+    case 'grid': {
+      const gap = stimulus.items.indexOf(null)
+      const { cols } = stimulus
+      const near = (i: number) => Math.floor(i / cols) === Math.floor(gap / cols) || i % cols === gap % cols
+      return (
+        <div className="grid-boxes" style={{ ['--n' as string]: cols }}>
+          {stimulus.items.map((item, i) => (
+            <div
+              className={
+                item
+                  ? `sequence-item boxed ${stimulus.lit && !near(i) ? 'back' : ''}`
+                  : `sequence-item sequence-gap ${solved ? 'filled' : ''}`
+              }
+              key={i}
+            >
+              {item ? (
+                <VisualView visual={item} />
+              ) : solved ? (
+                <VisualView visual={question.choices[question.answer].visual} />
+              ) : (
+                <span>?</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )
+    }
     default:
       return null
   }

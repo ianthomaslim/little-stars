@@ -863,6 +863,57 @@ p {
   animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
+/* Each group of things, and each of the boxes in a grid, has a line round it: where one ends has to be seen. */
+.sequence-item.boxed {
+  box-sizing: border-box;
+  padding: 7%;
+  border: 0.14rem solid var(--edge);
+  border-radius: 16%;
+}
+
+/* What is written under a row of pictures when she needs help. Its room is always there, so that nothing moves. */
+.sequence-note {
+  visibility: hidden;
+  justify-self: center;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.turn-mark {
+  display: block;
+  width: 2rem;
+  height: 1.55rem;
+}
+
+.sequence-note.shown {
+  visibility: visible;
+}
+
+.sequence-note.between {
+  position: relative;
+  left: calc(50% + clamp(0.12rem, 0.6vmin, 0.3rem));
+  padding: 0 0.35rem;
+  border-radius: 0.6rem;
+  background: var(--gold);
+}
+
+/* Boxes in rows and columns, one of them empty. */
+.grid-boxes {
+  --side: min(100cqw, 100cqh, 24rem);
+  width: var(--side);
+  height: var(--side);
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(0.25rem, 1.2vmin, 0.6rem);
+}
+
+.grid-boxes .sequence-item.back > * {
+  opacity: 0.25;
+}
+
 /*
  * Choices: always big, and all the same size. The space for them is measured
  * (it is a size container), the grid is chosen from its shape, and each button

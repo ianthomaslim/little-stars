@@ -210,7 +210,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#FFB020',
     shade: '#DB8E00',
     skill: 'Spotting what repeats and predicting what comes next: the start of mathematical thinking.',
-    primary: 'Making and completing patterns by colour, shape and size.',
+    primary: 'Completing patterns by colour, shape, size and number, and number patterns.',
     start: 2,
     levels: [
       'Two-part patterns (A B A B)',
@@ -219,6 +219,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Longer patterns (A A B B, A B A C)',
       'Find the missing piece in the middle',
       'Patterns where colour and shape both change',
+      'Groups that grow or shrink: 1, 2, 3 stars, and then?',
+      'An arrow that turns: up, right, down, left',
+      'Number patterns: 2, 4, 6 and then? (steps of 1, 2, 5 and 10)',
+      'Four boxes: each row and each column follows a rule',
+      'Nine boxes: each row and each column follows a rule',
     ],
   },
   oddone: {

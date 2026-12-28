@@ -188,6 +188,18 @@ export function itemLabel(key: string): string {
       return `Measuring in blocks: ${value}`
     case 'pattern':
       return `Patterns like ${value.split('').join(' ')}`
+    case 'grow':
+      return value === '2'
+        ? 'Groups that grow by two'
+        : value === '1'
+          ? 'Groups that grow by one'
+          : 'Groups that shrink by one'
+    case 'turns':
+      return `Arrows that turn to the ${value}`
+    case 'grid2':
+      return `Boxes in two rows: shape and ${value}`
+    case 'grid3':
+      return `Boxes in three rows: shape and ${value === 'count' ? 'how many' : value}`
     case 'sort':
       return SORTING[value] ?? key
     case 'kind':

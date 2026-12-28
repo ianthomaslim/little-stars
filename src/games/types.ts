@@ -37,7 +37,17 @@ export type Part = {
 
 /** 'bar' is a rectangle with sharp corners and 'pill' one with round ends; 'corner' is a triangle that is half a square. */
 export type PartShape =
-  'circle' | 'triangle' | 'corner' | 'half circle' | 'quarter circle' | 'star' | 'heart' | 'bar' | 'pill' | 'text'
+  | 'circle'
+  | 'triangle'
+  | 'corner'
+  | 'half circle'
+  | 'quarter circle'
+  | 'star'
+  | 'heart' /** An arrow that points up. */
+  | 'arrow'
+  | 'bar'
+  | 'pill'
+  | 'text'
 
 /** What sits above the choices. */
 export type Stimulus =
@@ -47,7 +57,9 @@ export type Stimulus =
   /** Things to count. Each can be tapped to count it aloud. */
   | { kind: 'count'; item: EmojiId; count: number }
   /** A row with one gap (null) to fill. */
-  | { kind: 'sequence'; items: (Visual | null)[] }
+  | { kind: 'sequence'; items: (Visual | null)[]; notes?: Notes }
+  /** Boxes in rows and columns with one empty (null). When `lit`, only its row and its column stay bright. */
+  | { kind: 'grid'; cols: number; items: (Visual | null)[]; lit?: boolean }
   /** Two groups to add together. */
   | { kind: 'sum'; item: EmojiId; a: number; b: number }
   /** A group with the last few crossed out: how many are left? */
@@ -96,6 +108,13 @@ export type Under =
 
 /** Counters of one colour, or empty places to count. `token` is the number in the sentence they stand for. */
 export type Counters = { count: number; look: 'red' | 'blue' | 'green' | 'empty'; token?: number; gone?: boolean }
+
+/**
+ * What is written under a row of pictures: under each one, or `between` it and
+ * the next. The room for it is kept from the start; it is written once she
+ * needs help (`shown`).
+ */
+export type Notes = { texts: string[]; between?: boolean; shown?: boolean }
 
 export type Choice = {
   visual: Visual
@@ -185,7 +204,7 @@ export function visualKey(v: Visual): string {
     case 'emoji':
       return `e:${v.id}`
     case 'shape':
-      return `s:${v.color}-${v.shape}${v.turn ? `-${v.turn}` : ''}`
+      return `s:${v.color}-${v.shape}${v.turn ? `-${v.turn}` : ''}${v.scale ? `@${v.scale}` : ''}`
     case 'group':
       return `n:${v.count}x${visualKey(v.item)}`
     case 'sized':

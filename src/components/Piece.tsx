@@ -17,6 +17,8 @@ function outline({ shape, x, y, w, h }: Part): string {
       return `M${x} ${bottom}A${w / 2} ${h} 0 0 1 ${right} ${bottom}Z`
     case 'quarter circle':
       return `M${x} ${y}A${w} ${h} 0 0 1 ${right} ${bottom}H${x}Z`
+    case 'arrow':
+      return `M${x + w / 2} ${y}L${right} ${y + h * 0.46}H${x + w * 0.7}V${bottom}H${x + w * 0.3}V${y + h * 0.46}H${x}Z`
     default:
       return `M${x} ${y}H${right}V${bottom}H${x}Z`
   }
