@@ -7,6 +7,9 @@ import { seededRng, type Rng } from '../lib/random'
 import { makeClockRound } from './clock'
 import { makeOrders } from './feed'
 import { makeAngklungRound } from './angklung'
+import { makeBagRound } from './bag'
+import { makeGardenRound } from './ladybird'
+import { makeBridgeRound } from './bridge'
 import { makeBusRound } from './bus'
 import { makeTreasureMap } from './harta'
 import { makeSateRound } from './sate'
@@ -20,6 +23,7 @@ import { makeLanternRound } from './lanterns'
 import { makeParty } from './party'
 import { makeStories } from './peekaboo'
 import { makePopRound, makeSumRound } from './pop'
+import { makePuppetRound } from './puppets'
 import { makeRobotRound } from './robot'
 import { makePicnics } from './share'
 import { makeSales } from './shop'
@@ -43,7 +47,11 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   treasure: (level, rng, weigh) => makeTreasureMap(level, rng, weigh).clues.map((c) => c.key),
   party: (level, rng, weigh) => makeParty(level, rng, weigh).questions.map((q) => q.key),
   peekaboo: (level, rng, weigh) => makeStories(level, rng, weigh).map((story) => story.key),
+  ladybird: (level, rng, weigh) => makeGardenRound(level, rng, weigh).map((g) => g.key),
+  bag: (level, rng, weigh) => makeBagRound(level, rng, weigh).map((b) => b.key),
+  bridge: (level, rng, weigh) => makeBridgeRound(level, rng, weigh).map((b) => b.key),
   hop: (level, rng, weigh) => makeHopRound(level, rng, weigh).map((t) => t.key),
+  puppets: (level, rng, weigh) => makePuppetRound(level, rng, true, weigh).flatMap((t) => (t.key ? [t.key] : [])),
   words: (level, rng, weigh) => makeWordRound(level, rng, true, weigh).map((t) => t.key),
   shop: (level, rng, weigh) => makeSales(level, rng, weigh).map((t) => t.key),
   share: (level, rng, weigh) => makePicnics(level, rng, weigh).map((t) => t.key),

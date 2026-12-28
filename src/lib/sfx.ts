@@ -121,6 +121,13 @@ export const sfx = {
       { freq: 300, to: 130, dur: 0.07, wave: 'triangle', gain: 0.16 },
       { freq: 260, to: 110, at: 0.11, dur: 0.07, wave: 'triangle', gain: 0.13 },
     ]),
+  /** Something falls in the water. */
+  splash: () =>
+    play([
+      { freq: 520, to: 120, dur: 0.16, wave: 'sine', gain: 0.16 },
+      { freq: 300, to: 700, at: 0.14, dur: 0.09, wave: 'sine', gain: 0.09 },
+      { freq: 420, to: 900, at: 0.22, dur: 0.08, wave: 'sine', gain: 0.07 },
+    ]),
   /** A spade in the sand, twice. */
   dig: () =>
     play([

@@ -1,0 +1,362 @@
+/* Bridge Builder. The scene is as wide as --scene, and the planks are drawn to the same scale. */
+.bridge {
+  --scene: min(100vw - 1.5rem, (100dvh - 24rem) * 1.68, 46rem);
+  /* The picture itself is 0.59 of its width. With room to spare there is more sky and more river. */
+  --tall: max(var(--scene) * 0.594, min(var(--scene), 100dvh - 28rem));
+}
+.bridge-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: var(--gap);
+}
+.bridge-view {
+  flex: none;
+  width: var(--scene);
+  height: var(--tall);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  box-shadow: 0 0.32rem 0 var(--edge);
+  animation: bridge-in 0.4s ease-out both;
+}
+.bridge-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.bridge-scene text {
+  font-family: var(--learn);
+  font-weight: 700;
+}
+.plank-label {
+  font-size: 15px;
+  fill: #4a2c0d;
+}
+.ruler-number {
+  fill: #4b3a06;
+}
+.told-number {
+  font-size: 17px;
+  fill: #3d2a72;
+}
+
+.bridge-cloud {
+  animation: bridge-drift 9s ease-in-out infinite alternate;
+}
+.bridge-fish {
+  animation: bridge-fish 5s ease-in-out infinite alternate;
+}
+.bridge-fish.late {
+  animation-duration: 7s;
+  animation-direction: alternate-reverse;
+}
+.bridge-waves {
+  animation: bridge-waves 3.4s ease-in-out infinite alternate;
+}
+.bridge-scene [class^='plank-']:not(text),
+.traveller-hop {
+  transform-box: fill-box;
+}
+.plank-drop {
+  animation: plank-drop 0.4s cubic-bezier(0.4, 0, 0.6, 1.2) both;
+}
+/* Too short: it slips between the banks, and the river takes it. */
+.plank-short {
+  transform-origin: 50% 50%;
+  animation: plank-short 1.9s ease-in both;
+}
+/* Too long: one end stays up on the bank. */
+.plank-long {
+  transform-origin: 0 100%;
+  animation: plank-long 1.9s ease-out both;
+}
+/* It fits, but then nothing goes with it. */
+.plank-stuck {
+  animation: plank-stuck 1.9s ease-out both;
+}
+.bridge-splash {
+  opacity: 0;
+  animation: bridge-splash 0.7s 0.85s ease-out both;
+}
+.bridge-mist {
+  opacity: 0.97;
+  transition: opacity 0.4s ease;
+}
+.bridge-mist.blown {
+  opacity: 0;
+}
+
+.traveller-hop {
+  transform-origin: 50% 100%;
+  animation: traveller-wait 1.4s calc(var(--nth) * 0.25s) ease-in-out infinite;
+}
+.traveller.going {
+  transform: translateX(var(--far));
+  transition: transform 1.35s calc(var(--nth) * 0.36s) ease-in-out;
+}
+.traveller.going .traveller-hop {
+  animation: traveller-hop 0.32s ease-in-out infinite;
+}
+
+@keyframes bridge-in {
+  from {
+    opacity: 0;
+    transform: translateX(3rem);
+  }
+}
+@keyframes bridge-drift {
+  to {
+    transform: translateX(46px);
+  }
+}
+@keyframes bridge-fish {
+  from {
+    transform: translate(18px, 3px);
+  }
+  to {
+    transform: translate(-18px, -3px);
+  }
+}
+@keyframes bridge-waves {
+  from {
+    transform: translate(-9px, 0);
+  }
+  to {
+    transform: translate(9px, 2px);
+  }
+}
+@keyframes plank-drop {
+  from {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+}
+@keyframes plank-short {
+  0% {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  22%,
+  34% {
+    transform: translateY(0);
+  }
+  48% {
+    transform: translateY(60px) rotate(14deg);
+  }
+  60% {
+    transform: translate(4px, 54px) rotate(-5deg);
+    opacity: 1;
+  }
+  85% {
+    transform: translate(16px, 58px) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(26px, 60px) rotate(0deg);
+    opacity: 0;
+  }
+}
+@keyframes plank-long {
+  0% {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  22%,
+  85% {
+    transform: rotate(var(--tilt));
+    opacity: 1;
+  }
+  28% {
+    transform: rotate(calc(var(--tilt) - 5deg));
+  }
+  34% {
+    transform: rotate(var(--tilt));
+  }
+  100% {
+    transform: translateY(-40px) rotate(var(--tilt));
+    opacity: 0;
+  }
+}
+@keyframes plank-stuck {
+  0% {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+  22%,
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+@keyframes bridge-splash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+@keyframes traveller-wait {
+  50% {
+    transform: scaleY(0.95);
+  }
+}
+@keyframes traveller-hop {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+/* The planks to choose from. */
+.planks {
+  flex: none;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem 0.9rem;
+  padding-bottom: 0.5rem;
+}
+.plank {
+  position: relative;
+  transition: opacity 0.2s;
+}
+.plank:active {
+  transform: translateY(0.2rem);
+}
+.plank.gone {
+  visibility: hidden;
+}
+.plank.tried {
+  opacity: 0.35;
+}
+.planks.asleep .plank:not(.gone) {
+  opacity: 0.72;
+}
+
+/* As long as they are. The button is taller than the wood, so that it is easy to hit. */
+.planks.drawn {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+}
+.planks.drawn .plank {
+  width: calc(var(--scene) * var(--share));
+  min-width: 2.75rem;
+  height: max(44px, 2.9rem);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+.planks.drawn .plank::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: calc(var(--scene) * var(--share));
+  height: calc(var(--scene) * 0.072);
+  box-sizing: border-box;
+  border: 0.14rem solid #9c6430;
+  border-radius: 0.4rem;
+  background:
+    linear-gradient(#c07f3e, #c07f3e) 0.5rem 28% / calc(100% - 1.3rem) 0.12rem no-repeat,
+    linear-gradient(#c07f3e, #c07f3e) 0.8rem 74% / calc(100% - 1.4rem) 0.12rem no-repeat,
+    #d99a55;
+  box-shadow: 0 0.25rem 0 var(--edge);
+}
+.planks.drawn .plank:has(i)::before {
+  display: none;
+}
+.plank i {
+  flex: none;
+  width: calc(var(--scene) * var(--share) / var(--blocks));
+  height: calc(var(--scene) * 0.068);
+  box-sizing: border-box;
+  border: 0.13rem solid #c9742a;
+  border-radius: 0.35rem;
+  background: #ff9f43;
+}
+.plank i:nth-of-type(even) {
+  background: #ffb84d;
+}
+.planks.drawn .plank.lit {
+  border-radius: 0.6rem;
+  box-shadow:
+    0 0 0 0.26rem #ffd54a,
+    0 0 1rem 0.3rem rgba(255, 213, 74, 0.8);
+}
+
+/* A number on a tag. */
+.planks.tags .plank {
+  min-width: 5rem;
+  min-height: 3.8rem;
+  padding: 0.3rem 1rem;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 0.32rem 0 var(--edge);
+  font-family: var(--learn);
+  font-size: clamp(1.7rem, 8vmin, 2.8rem);
+  line-height: 1.1;
+}
+.planks.tags .plank small {
+  font-size: 0.6em;
+  font-weight: 700;
+}
+.planks.tags .plank.lit {
+  box-shadow:
+    0 0.32rem 0 var(--edge),
+    0 0 0 0.28rem #ffd54a,
+    0 0 1rem 0.3rem rgba(255, 213, 74, 0.8);
+}
+.plank .plank-hand {
+  position: absolute;
+  z-index: 2;
+  width: 3rem;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+  right: -0.5rem;
+  bottom: -1.7rem;
+}
+
+/* On its side: the river on the left, the planks on the right. */
+@media (orientation: landscape) {
+  .bridge {
+    --scene: min(54vw, (100dvh - 5.5rem) * 1.68);
+    --tall: max(var(--scene) * 0.594, min(var(--scene) * 0.9, 100dvh - 9rem));
+  }
+  .bridge-body {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .planks {
+    flex: 1;
+    width: auto;
+    gap: 0.6rem 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traveller.going {
+    transition-duration: 0.01s;
+  }
+}

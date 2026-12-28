@@ -349,6 +349,66 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M4 58h92" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
         </svg>
       )
+    case 'ladybird':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path
+            d="M14 56h30V30h28"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={5}
+            strokeDasharray="1 11"
+            strokeLinecap="round"
+          />
+          <image href={emojiUrl('tulip')} x={66} y={6} width={30} height={30} />
+          <g transform="translate(20 50)">
+            <circle cy={-11} r={8} fill="#2b2a4c" />
+            <circle cy={3} r={15} fill="#e8384a" />
+            <path d="M0 -12V18" stroke="#2b2a4c" strokeWidth={2.4} />
+            <circle cx={-7} cy={-1} r={3} fill="#2b2a4c" />
+            <circle cx={7} cy={-1} r={3} fill="#2b2a4c" />
+            <circle cx={-6} cy={9} r={3} fill="#2b2a4c" />
+            <circle cx={6} cy={9} r={3} fill="#2b2a4c" />
+          </g>
+        </svg>
+      )
+    case 'bag':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M38 16q0 -12 12 -12t12 12" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+          <image href={emojiUrl('pencil')} x={26} y={6} width={24} height={24} />
+          <image href={emojiUrl('book')} x={50} y={6} width={24} height={24} />
+          <path d="M22 26q0 -4 5 -4h46q5 0 5 4v28q0 14 -14 14H36q-14 0 -14 -14z" fill="#4aa8e0" />
+          <path d="M22 26q0 -4 5 -4h46q5 0 5 4v3H22z" fill="#2c7fb5" />
+          <circle cx={42} cy={39} r={3} fill="#2b2a4c" />
+          <circle cx={58} cy={39} r={3} fill="#2b2a4c" />
+          <path d="M44 45q6 5 12 0" fill="none" stroke="#2b2a4c" strokeWidth={2.4} strokeLinecap="round" />
+          <rect x={33} y={52} width={34} height={11} rx={5} fill="#2c7fb5" />
+        </svg>
+      )
+    case 'bridge':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect y={52} width={100} height={18} fill="rgba(255,255,255,0.45)" />
+          <path d="M8 60q6 -5 12 0t12 0t12 0t12 0t12 0t12 0t12 0" fill="none" stroke="#fff" strokeWidth={3} />
+          <path d="M0 38h24v32H0zM76 38h24v32H76z" fill="#a9744a" />
+          <path d="M0 35h24v6H0zM76 35h24v6H76z" fill="#8be07a" />
+          <rect x={24} y={37} width={52} height={11} rx={3} fill="#ffc06b" stroke="#a9692e" strokeWidth={2} />
+          <path d="M50 38v9M37 38v9M63 38v9" stroke="#a9692e" strokeWidth={2} />
+          <image href={emojiUrl('rabbit')} x={35} y={5} width={31} height={31} />
+        </svg>
+      )
+    case 'puppets':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={6} y={6} width={88} height={52} rx={6} fill="rgba(255,255,255,0.28)" />
+          <path d="M6 6h26q0 34 -26 46z" fill="#e4576b" />
+          <path d="M94 6H68q0 34 26 46z" fill="#e4576b" />
+          <path d="M50 44v20" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+          <image href={emojiUrl('frog')} x={33} y={14} width={34} height={34} />
+          <rect x={2} y={56} width={96} height={11} rx={5} fill="#ffc531" />
+        </svg>
+      )
     case 'shop':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

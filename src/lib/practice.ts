@@ -60,6 +60,48 @@ function clockLabel(minutes: number): string {
   return minutes < 30 ? `Clock: ${minutes} past` : `Clock: ${60 - minutes} to`
 }
 
+const LENGTHS: Record<string, string> = {
+  fit: 'Length: finding what fits, by eye',
+  longest: 'Length: the longest',
+  shortest: 'Length: the shortest',
+  blocks: 'Length: counting blocks',
+  count: 'Length: how many blocks long',
+  ruler: 'Reading a ruler to 10 cm',
+  ruler20: 'Reading a ruler to 20 cm',
+  from: 'Measuring from another number than 0',
+  three: 'Three lengths together, to 20 cm',
+}
+
+const PLANNING: Record<string, string> = {
+  plan: 'Planning a few steps ahead',
+  stones: 'Planning a way around something',
+  leaf: 'Planning: first this, then that',
+  words: 'Reading left, right, up and down',
+  fix: 'Finding the mistake in a plan',
+  times: 'Planning with numbers of steps',
+  long: 'Planning a long way',
+  leaves: 'Planning a way past two things',
+}
+
+const PACKING: Record<string, string> = {
+  '2': 'Listening: two things to remember',
+  '3': 'Listening: three things to remember',
+  '4': 'Listening: four things to remember',
+  count: 'Listening: how many of each',
+  not: 'Listening: everything but one',
+  order: 'Listening: first, then, last',
+  before: 'Listening: before',
+  after: 'Listening: after',
+}
+
+const SENTENCES: Record<string, string> = {
+  who: 'Sentences: who it is about',
+  one: 'Sentences: one frog',
+  more: 'Sentences: two frogs, with an s',
+  order4: 'Putting four words in order',
+  order6: 'Putting six words in order',
+}
+
 /** Turns a tracking key such as "l:b" into words a parent can read. */
 export function itemLabel(key: string): string {
   const [kind, value] = key.split(':')
@@ -90,6 +132,16 @@ export function itemLabel(key: string): string {
       return `Reading: ${value}`
     case 'word':
       return `Spelling: ${value}`
+    case 'len':
+      return LENGTHS[value] ?? key
+    case 'way':
+      return PLANNING[value] ?? `Which way: ${value}`
+    case 'bag':
+      return PACKING[value] ?? key
+    case 'day':
+      return `Days of the week: ${value}`
+    case 'sen':
+      return SENTENCES[value] ?? `Sentences: the word "${value}"`
     case 'zh': {
       const word = WORDS.find((w) => w.hanzi === value)
       return `Chinese word: ${word ? gloss(word) : value}`
