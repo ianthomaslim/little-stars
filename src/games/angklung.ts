@@ -3,7 +3,7 @@
  * said, and she shakes the one that carries it. Every right one plays the
  * next line of a song. This file chooses the syllables and holds the songs.
  */
-import { SUKU, SUKU_SETS, sukuClip, idPhrase, kataClip, wordWith, written, type Kata } from '../data/bahasa'
+import { FIRST_SUKU, SUKU_SETS, sukuClip, idPhrase, kataClip, wordWith, written, type Kata } from '../data/bahasa'
 import { evenly, type Weigh } from '../lib/adapt'
 import type { Line } from '../lib/clips'
 import { pick, shuffle, type Rng } from '../lib/random'
@@ -43,22 +43,33 @@ export function angklungLevel(level: number): Level {
       return { pool: sets[5], rack: 4, meet: true, close: true }
     case 7:
       return { pool: sets[6], rack: 5, meet: false, close: false }
+    case 8:
+      return { pool: FIRST_SUKU, rack: 6, meet: false, close: true }
+    case 9:
+      return { pool: sets[7], rack: 5, meet: true, close: false }
+    case 10:
+      return { pool: [...sets[8], 'bah'], rack: 5, meet: true, close: false }
     default:
-      return { pool: SUKU, rack: 6, meet: false, close: true }
+      return { pool: sets[9], rack: 5, meet: true, close: false }
   }
 }
 
-/** "nyu" is ny and u; "bek" is b and ek. */
+/** "nyu" is ny and u; "bek" is b and ek; "pra" is pr and a. */
 export function parts(suku: string): [start: string, rest: string] {
-  const start = /^(ng|ny|[^aiueoə]?)/.exec(suku)![0]
+  const start = /^[^aiueoə]*/.exec(suku)![0]
   return [start, suku.slice(start.length)]
 }
 
 /** Starts that are hard to tell apart by ear. They are kept off the same rack until the levels that are about them. */
 const ALIKE = ['mn', 'bp', 'dt', 'kg', 'cj', 'bd', 'pt', 'td', 'gj', 'hw']
 const soundAlike = (a: string, b: string): boolean => {
-  const [x, restX] = parts(a)
-  const [y, restY] = parts(b)
+  // A short k and a short t at the end are nearly the same to the ear: lak and lat.
+  if (a !== b && /[kt]$/.test(a) && /[kt]$/.test(b) && a.slice(0, -1) === b.slice(0, -1)) return true
+  let [x, restX] = parts(a)
+  let [y, restY] = parts(b)
+  // Of two consonants the first one counts: pra and bra are as close as pa and ba.
+  if (x.length === 2 && y.length === 2 && /[rl]$/.test(x) && x[1] === y[1])
+    [x, restX, y, restY] = [x[0], x[1] + restX, y[0], y[1] + restY]
   if (restX !== restY || x === y) return false
   if (x.startsWith('n') && y.startsWith('n')) return true
   return ALIKE.some((pair) => pair === x + y || pair === y + x)
@@ -79,12 +90,16 @@ function besideSuku(rng: Rng, suku: string, pool: readonly string[], count: numb
   const sameStart = others.filter((other) => parts(other)[0] === start)
   const sameRest = others.filter((other) => parts(other)[1] === rest)
   const alike = close ? others.filter((other) => soundAlike(other, suku)) : []
+  // Of the short ones, those that differ in their last letter only.
+  const body = suku.slice(0, -1)
+  const sameBody = /[hkst]$/.test(suku) ? others.filter((other) => other.length > 2 && other.slice(0, -1) === body) : []
   const ending = endingOf(suku)
   const sameEnding = ending ? others.filter((other) => endingOf(other) === ending) : []
   const half = Math.ceil(count / 2)
   return [
     ...new Set([
       ...alike.slice(0, 2),
+      ...sameBody.slice(0, 2),
       ...sameStart.slice(0, half),
       ...sameRest.slice(0, count - 1),
       ...sameEnding.slice(0, 2),

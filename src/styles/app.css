@@ -6569,13 +6569,15 @@ p {
   grid-template-columns: 1fr 1fr;
 }
 
+/* The syllable and the word that has it get half of the card each, however long they are. */
 .suku-meet b {
   font-family: var(--learn);
-  font-size: min(27cqw, 66cqh);
+  font-size: min(27cqw, 66cqh, 72cqw / var(--letters));
 }
 
 .suku-meet b:only-child {
   grid-column: 1 / -1;
+  font-size: min(27cqw, 66cqh);
 }
 
 .suku-example {
@@ -6595,7 +6597,7 @@ p {
 }
 
 .suku-example .kata {
-  font-size: min(11cqw, 22cqh);
+  font-size: min(11cqw, 22cqh, 76cqw / var(--letters));
   line-height: 1.2;
 }
 
@@ -7015,7 +7017,8 @@ p {
 }
 
 .sate-bubble .kata {
-  font-size: min(15cqh, 9cqw);
+  /* A long word gets smaller letters, so that it stays inside the bubble. */
+  font-size: min(15cqh, 9cqw, (min(50cqw, 60cqh) - 1.8rem) / (var(--letters) * 0.57));
   line-height: 1.15;
   animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
@@ -7038,6 +7041,70 @@ p {
 
 .sate-stick.of-4 {
   --slots: 4.1;
+}
+
+/* Words of a sentence: each piece as wide as its word, all of them together as wide as the cart. */
+.sate-stick.long {
+  --letter: min(88cqw / (var(--letters) * 0.72 + 3.9), 11cqh, 2.6rem);
+  height: calc(var(--letter) * 2.3);
+  align-items: stretch;
+}
+
+.sate-stick.long .fruit,
+.sate-stick.long .sate-slot {
+  width: calc(var(--letter) * (var(--own) * 0.72 + 1.1));
+  height: 100%;
+  border-radius: calc(var(--letter) * 0.7);
+}
+
+.sate-stick.long .fruit b {
+  font-size: calc(var(--letter) * 1.18);
+}
+
+.sate-tray.long {
+  --cols: 2;
+  --rows: 2;
+  --wide: calc((100cqw - var(--gap)) / 2);
+}
+
+.sate-tray.long .fruit {
+  width: min(var(--wide), 15rem);
+  height: min(var(--piece), 5.5rem);
+  border-radius: 1.6rem;
+}
+
+.sate-tray.long .fruit b {
+  font-size: min(150cqw / (var(--longest) + 1), 62cqh);
+}
+
+.sate-tray.long {
+  max-width: none;
+}
+
+.sate-bubble .kata.whole {
+  font-size: min(7cqh, 5cqw);
+  white-space: normal;
+  text-align: center;
+}
+
+/* The dash of kupu-kupu, on the skewer between the two halves. */
+.sate-stick:has(.dashed) {
+  --slots: 4.7;
+}
+
+.sate-stick .dashed {
+  margin-right: calc(var(--piece) * 0.44);
+}
+
+.sate-stick .dashed::after {
+  content: '';
+  position: absolute;
+  left: 112%;
+  top: 42%;
+  width: 27%;
+  height: 16%;
+  border-radius: 0.3rem;
+  background: var(--ink);
 }
 
 .sate-skewer {
@@ -7229,6 +7296,84 @@ p {
 .harta-scroll .kata {
   font-size: min(150cqw / var(--letters), 60cqh);
   line-height: 1.1;
+}
+
+.harta-line {
+  display: block;
+}
+
+/* A riddle: two sentences, one under the other. */
+.harta-scroll.two {
+  height: clamp(4.6rem, 17vh, 8rem);
+}
+
+.harta-scroll.two .kata {
+  font-size: min(150cqw / var(--letters), 36cqh);
+  line-height: 1.25;
+}
+
+/* A question about a picture: the picture stands between the scroll and the two islands. */
+.harta-body.asks {
+  grid-template-rows: auto minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.harta-view {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.harta-view-look {
+  width: min(86cqw, 88cqh);
+  height: min(86cqw, 88cqh);
+  object-fit: contain;
+}
+
+.harta-sea.of-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) 2.4rem;
+}
+
+.island-sign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3em 0.6em;
+  border-radius: 0.6em;
+  background: #fff;
+  border: 0.14em solid #8a5524;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: min(15cqw, 24cqh);
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.island-sign svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.island-sign path {
+  fill: none;
+  stroke: #2f9e44;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.island-sign.tidak path {
+  stroke: #e03131;
+}
+
+.island.found .island-sign {
+  opacity: 0.4;
 }
 
 .harta-scroll.shine {
@@ -7427,6 +7572,17 @@ p {
   .harta-sea.of-6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr)) 1.6rem;
+  }
+  .harta-body.asks {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .harta-body.asks .harta-scroll {
+    grid-column: 1 / -1;
+  }
+  .harta-sea.of-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) 1.6rem;
   }
 }
 

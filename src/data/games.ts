@@ -408,6 +408,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       'ng and ny: nga, nyu',
       'Syllables with an ending: kan, cing, lur',
       'Any of them, with sound-alikes side by side: ba, da, pa',
+      'Two consonants together: pra, tri, kra, blu',
+      'Short endings side by side: las, lah, lak',
+      'ai and au: lai, mau, pai',
     ],
   },
   satay: {
@@ -428,6 +431,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Words with ng and ny: bu-nga, mo-nyet',
       'Longer words: be-ru-ang, je-ra-pah',
       'Any word, from its picture alone',
+      'Words with ai and au, and with -h, -k, -s and -t: pu-lau, ka-tak, ki-pas',
+      'What someone is doing, with me- and ber-: me-nu-lis, ber-la-ri',
+      'Words said twice, with a dash: kupu-kupu, lumba-lumba',
+      'A sentence from its words: Kucing makan ikan.',
     ],
   },
   treasure: {
@@ -438,7 +445,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#0E8A7D',
     shade: '#08655B',
     skill:
-      'Reading Bahasa Indonesia without hearing it: the scroll names a thing, and she sails to its island. Later two words, and "di atas" or "di bawah".',
+      'Reading Bahasa Indonesia without hearing it: the scroll names a thing, and she sails to its island. Later two words, "di atas" or "di bawah", and then whole sentences.',
     start: 1,
     levels: [
       'Words of two open syllables: baju, bola, buku',
@@ -448,6 +455,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Any word, beside others that look like it',
       'Two words: dua kucing, bunga merah, ikan besar',
       'Where it is: topi di atas buku, bola di bawah kado',
+      'A whole sentence: Kucing makan ikan.',
+      'A riddle of two sentences: Telingaku panjang. Aku suka wortel.',
+      'A question about a picture, ya or tidak: Apakah bola di dalam kotak?',
     ],
   },
   party: {
