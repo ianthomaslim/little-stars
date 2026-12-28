@@ -624,7 +624,7 @@ export function PartyGame({ onFinish, onHome }: Props) {
         marks={marks}
         current={voting ? 0 : index + 1}
       />
-      <main className="party-body">
+      <main className={`party-body ${party.pad > 10 ? 'deep' : ''}`}>
         <div className={`party-paper ${party.each === 2 ? 'keyed' : ''}`}>
           {party.each === 2 && (
             <div className="party-key" role="img" aria-label="One star is 2 friends">

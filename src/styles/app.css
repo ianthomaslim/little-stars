@@ -8623,6 +8623,11 @@ p {
   gap: var(--gap);
 }
 
+/* With numbers to 20 the pad needs more room. */
+.party-body.deep {
+  grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
 /* The graph, with what a star stands for above it. */
 .party-paper {
   min-width: 0;
@@ -9070,7 +9075,8 @@ p {
 }
 
 @media (orientation: landscape) {
-  .party-body {
+  .party-body,
+  .party-body.deep {
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     grid-template-rows: none;
   }
