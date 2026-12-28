@@ -244,7 +244,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#E8743B',
     shade: '#BC5420',
     skill:
-      'Hearing the sounds inside words: which one a word starts with, then which one it ends with. This comes before reading, and needs no letters.',
+      'Hearing the sounds inside words: which one a word starts with, then which one it ends with, words that rhyme, and how many sounds a word has. This comes before reading, and needs no letters.',
     start: 1,
     levels: [
       'Three pictures: which starts with the sound?',
@@ -253,6 +253,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Five pictures, some with sounds that are nearly the same (p and b, s and sh)',
       'Three pictures: which ends with the sound?',
       'Five pictures: which ends with the sound?',
+      'Which rhymes with cat?',
+      'Which has the sound in the middle? (cat, pig, sun)',
+      'Which starts with these two sounds? (fr, sn, cl)',
+      'How many sounds does the word have: 2, 3 or 4?',
     ],
   },
   fishing: {
@@ -273,6 +277,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Letters that look or sound alike (b and d, e and i)',
       'Sounds made by two letters: ai, oa, ie, ee, or, oo, ng',
       'All of those, with ch, sh, th, ou, oi, er and ar',
+      'Capital letters by their sound: S, A, T, I, P, N, C, K, E, H, R, M, D',
+      'All the capital letters, with ones that look alike (M and N, E and F)',
+      'Other ways to write a sound: ay, ea, igh, ow, ck, oy, ir',
+      'Magic e: the a-e of cake, the i-e of kite, the o-e of bone',
+      'Two fish for one sound: ai and ay, ee and ea, ie and igh',
     ],
   },
   robot: {
@@ -283,7 +292,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#7A6FF0',
     shade: '#5A4ED0',
     skill:
-      'Putting sounds together to make a word: "c, a, t" is cat. First by ear, then with the letters, and then reading short words without help.',
+      'Putting sounds together to make a word: "c, a, t" is cat. First by ear, then with the letters, then reading words without help, and at last two together.',
     start: 1,
     levels: [
       'Hear the sounds, pick the picture (3 very different words)',
@@ -293,6 +302,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Read words with two letters for one sound (ship, moon, duck)',
       'Read longer words (frog, tent, train)',
       'Read words of every kind, among words that look alike',
+      'Read words with two consonants together at the start, the end or both (hand, flag, shrimp)',
+      'Read words with a magic e (cake, kite, nose)',
+      'Read two words together (red bus, big dog)',
     ],
   },
   bus: {
@@ -314,6 +326,13 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Family and things: mum, dad, book, ball...',
       'Any of these, with six to choose from',
       'Two words together: three cats, a red flower',
+      'My body: eyes, nose, hand...',
+      'Eating and drinking: noodles, soup, water, grapes...',
+      'At school: teacher, chair, pencil, scissors...',
+      'Things we do: run, swim, sleep, sing...',
+      'Where it is: inside, on top, underneath, beside',
+      'Short sentences: the cat is inside (猫在里面)',
+      'Short sentences: the cat eats fish (猫吃鱼)',
     ],
   },
   lanterns: {
@@ -324,7 +343,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#3D4AA8',
     shade: '#28327A',
     skill:
-      'Her first forty Chinese characters: hear the word, and tap the lantern that carries its character. Each new character is shown with a picture first.',
+      'Her first sixty-five Chinese characters: hear the word, and tap the lantern that carries its character. Each new character is shown with a picture first.',
     start: 1,
     levels: [
       '一 二 三 四 五 (1 to 5)',
@@ -336,6 +355,13 @@ export const GAMES: Record<GameId, GameInfo> = {
       '爸 妈 花 车 书 (dad, mum, flower, car, book)',
       '红 黄 蓝 绿 白 (red, yellow, blue, green, white)',
       'All forty, with ones that look alike side by side',
+      '目 耳 牙 脚 心 (eye, ear, tooth, foot, heart)',
+      '天 地 田 草 石 (sky, ground, field, grass, stone)',
+      '门 灯 笔 伞 果 (door, light, pen, umbrella, fruit)',
+      '左 中 右 多 少 (left, middle, right, many, few)',
+      '吃 喝 看 走 飞 (eat, drink, look, walk, fly)',
+      'All sixty-five, with ones that look alike side by side',
+      'Words of two characters: 火车 train, 水果 fruit',
     ],
   },
   dragon: {
@@ -346,7 +372,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#C07A00',
     shade: '#8F5A00',
     skill:
-      'Reading the same forty characters without hearing them: which picture does this one mean? Later two together, such as 大鱼, a big fish.',
+      'Reading the same characters without hearing them: which picture does this one mean? Later two together, such as 大鱼, a big fish, and 火车, a train.',
     start: 1,
     levels: [
       '一 二 三 四 五 (1 to 5)',
@@ -359,6 +385,13 @@ export const GAMES: Record<GameId, GameInfo> = {
       '红 黄 蓝 绿 白 (red, yellow, blue, green, white)',
       'Any of the forty',
       'Two characters together: 大鱼 big fish, 红花 red flower',
+      '目 耳 牙 脚 心 (eye, ear, tooth, foot, heart)',
+      '天 地 田 草 石 (sky, ground, field, grass, stone)',
+      '门 灯 笔 伞 果 (door, light, pen, umbrella, fruit)',
+      '左 中 右 多 少 (left, middle, right, many, few)',
+      '吃 喝 看 走 飞 (eat, drink, look, walk, fly)',
+      'Any of the sixty-five',
+      'Words of two characters: 火车 train, 水果 fruit',
     ],
   },
   angklung: {
@@ -380,6 +413,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       'ng and ny: nga, nyu',
       'Syllables with an ending: kan, cing, lur',
       'Any of them, with sound-alikes side by side: ba, da, pa',
+      'Two consonants together: pra, tri, kra, blu',
+      'Short endings side by side: las, lah, lak',
+      'ai and au: lai, mau, pai',
     ],
   },
   satay: {
@@ -400,6 +436,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Words with ng and ny: bu-nga, mo-nyet',
       'Longer words: be-ru-ang, je-ra-pah',
       'Any word, from its picture alone',
+      'Words with ai and au, and with -h, -k, -s and -t: pu-lau, ka-tak, ki-pas',
+      'What someone is doing, with me- and ber-: me-nu-lis, ber-la-ri',
+      'Words said twice, with a dash: kupu-kupu, lumba-lumba',
+      'A sentence from its words: Kucing makan ikan.',
     ],
   },
   treasure: {
@@ -410,7 +450,7 @@ export const GAMES: Record<GameId, GameInfo> = {
     color: '#0E8A7D',
     shade: '#08655B',
     skill:
-      'Reading Bahasa Indonesia without hearing it: the scroll names a thing, and she sails to its island. Later two words, and "di atas" or "di bawah".',
+      'Reading Bahasa Indonesia without hearing it: the scroll names a thing, and she sails to its island. Later two words, "di atas" or "di bawah", and then whole sentences.',
     start: 1,
     levels: [
       'Words of two open syllables: baju, bola, buku',
@@ -420,6 +460,9 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Any word, beside others that look like it',
       'Two words: dua kucing, bunga merah, ikan besar',
       'Where it is: topi di atas buku, bola di bawah kado',
+      'A whole sentence: Kucing makan ikan.',
+      'A riddle of two sentences: Telingaku panjang. Aku suka wortel.',
+      'A question about a picture, ya or tidak: Apakah bola di dalam kotak?',
     ],
   },
   town: {
@@ -727,7 +770,8 @@ export const GAMES: Record<GameId, GameInfo> = {
     stage: 2,
     color: '#F08A24',
     shade: '#C96A0C',
-    skill: 'Spelling short words by their sounds: each letter goes in its own wagon, in order.',
+    skill:
+      'Spelling short words by their sounds: each letter goes in its own wagon, in order. Then sounds that take two letters, and the common words that are not written as they sound.',
     start: 1,
     levels: [
       'Three-letter words, with the letters to copy',
@@ -737,6 +781,10 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Four-letter words, with two letters that do not belong',
       'Five-letter words',
       'Five-letter words, with two letters that do not belong',
+      'A wagon for each sound, some with two letters: sh-i-p, m-oo-n',
+      'The same in longer words: t-r-ai-n, c-l-ou-d',
+      'Words that are not written as they sound, in a sentence: the, was, said. New ones are shown first',
+      'More of those, and longer: they, come, some, who',
     ],
   },
   story: {

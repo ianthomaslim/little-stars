@@ -3,8 +3,6 @@
  * say(['Give me ', 'two apples', ', please.']) gives the sound, and where each piece begins and ends.
  */
 import fs from 'node:fs'
-import ort from 'onnxruntime-node'
-import { phonemize } from 'phonemizer'
 
 export const RATE = 24000
 export const SPEED = 0.92
@@ -12,17 +10,22 @@ export const SPEED = 0.92
 const STEP = 600
 const DIR = new URL('./models/', import.meta.url)
 
+// Only when something is read out: with this loaded, node prints a page of code in place of what went wrong.
+let ort
+let phonemize
 let loaded
-function load() {
-  loaded ??= (async () => ({
+async function start() {
+  ort = (await import('onnxruntime-node')).default
+  phonemize = (await import('phonemizer')).phonemize
+  return {
     vocab: JSON.parse(fs.readFileSync(new URL('tokenizer.json', DIR))).model.vocab,
     voice: new Float32Array(new Uint8Array(fs.readFileSync(new URL('voice.bin', DIR))).buffer),
     session: await ort.InferenceSession.create(new URL('model.onnx', DIR).pathname, {
       intraOpNumThreads: Number(process.env.THREADS ?? 4),
     }),
-  }))()
-  return loaded
+  }
 }
+const load = () => (loaded ??= start())
 
 /** At the start of a sentence "A" is read as in "a cat", unless it is the letter: "A is for apple." */
 const LETTER_A = /^A(?= (is|says|starts|comes|spells|and [A-Z]\b))/

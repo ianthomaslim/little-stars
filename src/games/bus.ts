@@ -3,7 +3,19 @@
  * and she taps the one he means. This file decides who is called and who
  * else waits at the stop; the screen drives the bus.
  */
-import { BY_HANZI, WORD_SETS, WORDS, zhClip, zhPhrase, type Chinese, type Thing } from '../data/chinese'
+import {
+  BY_HANZI,
+  DOING,
+  FIRST_WORDS,
+  PLACED,
+  WORD_SETS,
+  WORDS,
+  zhClip,
+  zhPhrase,
+  type Chinese,
+  type Look,
+  type Thing,
+} from '../data/chinese'
 import { evenly, type Weigh } from '../lib/adapt'
 import type { Line } from '../lib/clips'
 import { sample, shuffle, type Rng } from '../lib/random'
@@ -77,11 +89,31 @@ const COLOURED: Rider[] = WORD_SETS[4].words
     }),
   )
 
-/** The recordings only used in two words together. */
-export const TOGETHER_CLIPS: string[] = [...new Set([...COUNTED, ...COLOURED].map((rider) => rider.line[0] as string))]
+/** Whole sentences, each said in one go: "The cat is inside", "The cat eats fish". */
+const PLACES: Rider[] = PLACED.map(asRider)
+const DOINGS: Rider[] = DOING.map(asRider)
 
-const keyOf = (rider: Rider): string =>
-  COUNTED.includes(rider) ? 'zhtwo:count' : COLOURED.includes(rider) ? 'zhtwo:colour' : wordKey(rider)
+type Together = { key: string; riders: Rider[] }
+const TOGETHER: Together[] = [
+  { key: 'zhtwo:count', riders: COUNTED },
+  { key: 'zhtwo:colour', riders: COLOURED },
+  { key: 'zhtwo:place', riders: PLACES },
+  { key: 'zhtwo:doing', riders: DOINGS },
+]
+const togetherOf = (rider: Rider) => TOGETHER.find(({ riders }) => riders.includes(rider))
+
+/** The recordings only used in words said together. */
+export const TOGETHER_CLIPS: string[] = [
+  ...new Set(TOGETHER.flatMap(({ riders }) => riders.map((rider) => rider.line[0] as string))),
+]
+
+const keyOf = (rider: Rider): string => togetherOf(rider)?.key ?? wordKey(rider)
+
+/** The two things to be heard: who or what, and how many, in which colour, where, or with what. */
+export const partsOf = ({ emoji, thing, count, tint, box, with: beside }: Look): [unknown, unknown] => [
+  emoji ?? thing,
+  count ?? tint ?? box ?? beside,
+]
 
 // ------------------------------------------------------------------- levels
 
@@ -96,29 +128,42 @@ export function busLevel(level: number): { pool: Rider[]; choices: number } {
     case 6:
       return { pool: riders(WORD_SETS[level - 1].words), choices: 4 }
     case 7:
-      return { pool: riders(WORDS), choices: 6 }
-    default:
+      return { pool: riders(FIRST_WORDS), choices: 6 }
+    case 8:
       return { pool: [...COUNTED, ...COLOURED], choices: 4 }
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+      return { pool: riders(WORD_SETS[level - 3].words), choices: 4 }
+    case 14:
+      return { pool: PLACES, choices: 4 }
+    default:
+      return { pool: DOINGS, choices: 4 }
   }
 }
 
-/** For two words together the others differ in one of the two, so that both have to be heard. */
-function besideTogether(rng: Rng, rider: Rider, count: number): Rider[] {
-  const all = COUNTED.includes(rider) ? COUNTED : COLOURED
-  const { look } = rider
-  const sameFirst = all.filter((r) => r !== rider && r.look.count === look.count && r.look.tint === look.tint)
-  const sameSecond = all.filter((r) => r !== rider && r.look.emoji === look.emoji && r.look.thing === look.thing)
-  const one = sample(rng, sameFirst, 1)[0]
-  const two = sample(rng, sameSecond, 1)[0]
+/** For words said together the others differ in one of the two, so that both have to be heard. */
+function besideTogether(rng: Rng, rider: Rider, { riders }: Together): Rider[] {
+  const [who, what] = partsOf(rider.look)
+  const others = riders.filter((r) => r !== rider)
+  const one = sample(
+    rng,
+    others.filter((r) => partsOf(r.look)[1] === what),
+    1,
+  )[0]
+  const two = sample(
+    rng,
+    others.filter((r) => partsOf(r.look)[0] === who),
+    1,
+  )[0]
   // The fourth has what the other two have, so nothing stands out: three cats, three dogs, two cats, two dogs.
-  const both = all.find(
-    (r) =>
-      r.look.count === two.look.count &&
-      r.look.tint === two.look.tint &&
-      r.look.emoji === one.look.emoji &&
-      r.look.thing === one.look.thing,
-  )!
-  return [one, two, both].slice(0, count)
+  const both = riders.find((r) => {
+    const [a, b] = partsOf(r.look)
+    return a === partsOf(one.look)[0] && b === partsOf(two.look)[1]
+  })!
+  return [one, two, both]
 }
 
 export function makeBusRound(level: number, rng: Rng, weigh: Weigh = evenly): BusTask[] {
@@ -126,11 +171,11 @@ export function makeBusRound(level: number, rng: Rng, weigh: Weigh = evenly): Bu
   const turns = roundWithNew(rng, pool, (rider) => weigh(keyOf(rider)), SEATS)
   const round = turns.map((turn) => turn.item)
   return turns.map(({ item, meet }) => {
-    const single = item.line.length === 1
-    const others = single
-      ? (othersOf(rng, item, round, pool, choices - 1) as Rider[])
-      : besideTogether(rng, item, choices - 1)
-    return { key: keyOf(item), rider: item, choices: shuffle(rng, [item, ...others]), meet: meet && single }
+    const together = togetherOf(item)
+    const others = together
+      ? besideTogether(rng, item, together)
+      : (othersOf(rng, item, round, pool, choices - 1) as Rider[])
+    return { key: keyOf(item), rider: item, choices: shuffle(rng, [item, ...others]), meet: meet && !together }
   })
 }
 

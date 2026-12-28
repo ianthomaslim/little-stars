@@ -1,8 +1,10 @@
 /**
  * Treasure Map: a clue is written on a scroll, nothing is said, and she
  * sails to the island with that thing on it. First one word, then two
- * ("dua kucing"), then which is on top of which. This file writes the clues
- * and says what lies on each island.
+ * ("dua kucing"), then which is on top of which. Then whole sentences, a
+ * riddle of two sentences, and at last a question about a picture, with an
+ * island for ya and one for tidak. This file writes the clues and says what
+ * lies on each island.
  */
 import {
   BESIDE,
@@ -16,14 +18,16 @@ import {
   OPEN_WORDS,
   TINTED,
   TINT_WORDS,
+  idPhrase,
   kataClip,
   type BesideId,
   type Kata,
 } from '../data/bahasa'
 import type { Look } from '../data/chinese'
+import { KALIMAT_SETS, QUESTIONS, RIDDLES, kalimatClip, riddleClip, type Question } from '../data/kalimat'
 import { chooseRound, evenly, isShaky, type Weigh } from '../lib/adapt'
 import type { Line } from '../lib/clips'
-import { sample, shuffle, type Rng } from '../lib/random'
+import { pick, sample, shuffle, type Rng } from '../lib/random'
 import { kataKey } from './sate'
 
 export type Clue = {
@@ -35,6 +39,10 @@ export type Clue = {
   look: Look
   /** The clue read out, for when it is found, or when she asks for help. */
   line: Line
+  /** For a riddle: what the answer is called. */
+  name?: { text: string; line: Line }
+  /** For a question: whether it is ya. The picture is then beside the scroll, not on an island. */
+  yes?: boolean
 }
 
 export type TreasureMap = {
@@ -44,7 +52,19 @@ export type TreasureMap = {
   islands: Clue[]
   /** The syllables are told apart by colour while she is new to it. */
   split: boolean
+  /** Questions: the islands are ya and tidak, and both stay in use. */
+  asks?: boolean
 }
+
+/** The island a clue leads to. */
+export const islandOf = ({ islands, asks }: TreasureMap, clue: Clue): Clue => (asks ? islands[clue.yes ? 0 : 1] : clue)
+
+/** What is said of an island she sails to by mistake: the thing on it, and not its riddle. */
+export const nameOf = (island: Clue): { text: string; line: Line } => island.name ?? island
+
+/** What the game does with her once, before she does one of the kind by herself. */
+export const treasureGuide = (map: TreasureMap): 'treasure' | 'treasure-teka' | 'treasure-tanya' =>
+  map.asks ? 'treasure-tanya' : map.clues[0].name ? 'treasure-teka' : 'treasure'
 
 /** Clues in a round. */
 export const CLUES = 5
@@ -156,7 +176,83 @@ function stacks(rng: Rng): Clue[] {
   )
 }
 
+// ---------------------------------------------------------------- sentences
+
+/** Two sets of sentences on a map, four islands each. */
+function sentenceMap(rng: Rng, weigh: Weigh): TreasureMap {
+  const keyOf = (set: (typeof KALIMAT_SETS)[number]) => `kalimat:${set[0].kind}`
+  const sets = shuffle(rng, KALIMAT_SETS).sort(
+    (a, b) => Number(isShaky(weigh(keyOf(b)))) - Number(isShaky(weigh(keyOf(a)))),
+  )
+  const first = sets[0]
+  const second = sets.find((set) => set[0].kind !== first[0].kind)!
+  const kinds = [first, second].map((set) => ({
+    key: keyOf(set),
+    clues: shuffle(rng, set).map(({ text, look }): Clue => ({
+      key: keyOf(set),
+      text,
+      look,
+      line: [kalimatClip(text)],
+    })),
+  }))
+  const islands = shuffle(
+    rng,
+    kinds.flatMap((kind) => kind.clues),
+  )
+  const turns = chooseRound(rng, kinds, (kind) => weigh(kind.key), CLUES, { again: true })
+  return { clues: turns.map((kind) => kind.clues.pop()!), islands, split: false }
+}
+
+function riddleMap(rng: Rng, weigh: Weigh): TreasureMap {
+  const targets = chooseRound(rng, RIDDLES, ({ answer }) => weigh(`teka:${answer}`), CLUES)
+  const others = shuffle(rng, RIDDLES).filter((riddle) => !targets.includes(riddle))
+  const all = [...targets, ...others.slice(0, ISLANDS - CLUES)].map(({ answer, lines }): Clue => ({
+    key: `teka:${answer}`,
+    text: lines.join(' '),
+    look: KATA_BY_ID[answer].look,
+    line: [riddleClip(answer)],
+    name: { text: answer, line: [kataClip(answer)] },
+  }))
+  return { clues: all.slice(0, CLUES), islands: shuffle(rng, all), split: false }
+}
+
+/** The two islands of a question. */
+const ANSWERS: Clue[] = [
+  { key: '', text: 'Ya', look: {}, line: [idPhrase('ya')] },
+  { key: '', text: 'Tidak', look: {}, line: [idPhrase('tidak')] },
+]
+
+/** Five questions of different kinds, two or three of them ya. */
+function questionMap(rng: Rng, weigh: Weigh): TreasureMap {
+  const kinds = [...new Set(QUESTIONS.map(({ kind }) => kind))]
+  const answers = shuffle(rng, [true, true, false, false, rng() < 0.5])
+  const left = shuffle(rng, QUESTIONS)
+  const clues = chooseRound(rng, kinds, (kind) => weigh(`tanya:${kind}`), CLUES, { again: true }).map(
+    (kind, i): Clue => {
+      const yes = answers[i]
+      const fits = (one: Question) => one.kind === kind && (yes ? one.yes : one.no).length > 0
+      const [question] = left.splice(left.findIndex(fits), 1)
+      return {
+        key: `tanya:${kind}`,
+        text: question.text,
+        look: pick(rng, yes ? question.yes : question.no),
+        line: [kalimatClip(question.text)],
+        yes,
+      }
+    },
+  )
+  return { clues, islands: ANSWERS, split: false, asks: true }
+}
+
+/** The levels after "di atas" and "di bawah". */
+export const SENTENCES = TWO_WORDS + 2
+export const TEKA = SENTENCES + 1
+export const TANYA = TEKA + 1
+
 export function makeTreasureMap(level: number, rng: Rng, weigh: Weigh = evenly): TreasureMap {
+  if (level === SENTENCES) return sentenceMap(rng, weigh)
+  if (level === TEKA) return riddleMap(rng, weigh)
+  if (level >= TANYA) return questionMap(rng, weigh)
   if (level <= WORD_LEVELS.length)
     return wordMap(rng, WORD_LEVELS[level - 1], level === 1 ? 6 : ISLANDS, level <= 2, weigh)
   if (level === TWO_WORDS) {

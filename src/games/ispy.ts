@@ -1,30 +1,54 @@
 /**
  * I Spy: pictures pop up from behind the bushes, and she finds the one that
- * starts (or ends) with a sound. It is a listening game: no letters to read.
+ * starts (or ends) with a sound; later on the one that rhymes, that has the
+ * sound in its middle or that starts with two sounds, and at last she counts
+ * the sounds of a word. It is a listening game: no letters to read.
  * This file chooses the sounds and the pictures.
  */
 import { emojiName, type EmojiId } from '../data/emoji'
 import {
+  GAPS,
+  MIDDLES,
+  RHYMES,
   RUN_TOGETHER,
+  SOUND_COUNTS,
   SPY_PICTURES,
+  TWO_STARTS,
+  WORD_PARTS,
   firstSound,
   lastSound,
+  middleSound,
   phraseClip,
+  rhymeOf,
   soundAlike,
   soundClip,
+  sounds as soundsOf,
+  twoSounds,
+  twoStart,
   wordClip,
 } from '../data/sounds'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import type { Line } from '../lib/clips'
-import { shuffle, type Rng } from '../lib/random'
+import { pick, shuffle, type Rng } from '../lib/random'
 import { twice } from './fishing'
+
+/**
+ * What she listens for: the first or the last sound, the end of a word that
+ * rhymes, the sound in the middle, the two sounds at the start, or how many
+ * sounds there are.
+ */
+export type SpyPlace = 'first' | 'last' | 'rhyme' | 'middle' | 'two' | 'count'
 
 export type SpyTask = {
   key: string
-  /** The sound to listen for, and where in the word it is. */
+  place: SpyPlace
+  /** What the right pictures share: a sound, two sounds, the name of a rhyme, or a number of sounds. */
   sound: string
-  place: 'first' | 'last'
+  /** The word that is asked about, shown in the glass: "what rhymes with cat?" */
+  asked: EmojiId | null
   pictures: EmojiId[]
+  /** To choose from in place of pictures: how many sounds there are. */
+  counts: number[]
   /** How many of the pictures have it. */
   want: number
   /** True when each picture is named as it pops up. */
@@ -39,7 +63,7 @@ export type SpyTask = {
 export const SPY_TASKS = 5
 
 type Level = {
-  place: 'first' | 'last'
+  place: SpyPlace
   sounds: string[]
   /** Pictures shown, and how many of them are right. */
   show: number
@@ -65,8 +89,16 @@ export function spyLevel(level: number): Level {
       return { place: 'first', sounds: ALL, show: 5, want: 1, close: true }
     case 5:
       return { place: 'last', sounds: LAST, show: 3, want: 1, close: false }
-    default:
+    case 6:
       return { place: 'last', sounds: LAST, show: 5, want: 1, close: true }
+    case 7:
+      return { place: 'rhyme', sounds: Object.keys(RHYMES), show: 4, want: 1, close: true }
+    case 8:
+      return { place: 'middle', sounds: Object.keys(MIDDLES), show: 4, want: 1, close: true }
+    case 9:
+      return { place: 'two', sounds: Object.keys(TWO_STARTS), show: 4, want: 1, close: true }
+    default:
+      return { place: 'count', sounds: Object.keys(SOUND_COUNTS), show: 0, want: 1, close: true }
   }
 }
 
@@ -92,6 +124,15 @@ const SAME_TO_HER: EmojiId[][] = [
   ['mouse', 'hippo'],
   ['house', 'door'],
   ['watermelon', 'pear', 'peach', 'apple'],
+  ['hand', 'clap'],
+  ['king', 'crown', 'princess'],
+  ['smile', 'clown'],
+  ['squid', 'octopus'],
+  ['swim', 'wave'],
+  ['bee', 'fly', 'insect', 'ant'],
+  ['sky', 'cloud', 'sun'],
+  ['sunflower', 'rose', 'plant', 'leaf', 'tree'],
+  ['swan', 'bird', 'duck', 'flamingo'],
 ]
 
 /**
@@ -202,13 +243,130 @@ export function apartFrom(chosen: EmojiId[], from: readonly EmojiId[], count: nu
   return out
 }
 
-export const spyKey = (place: 'first' | 'last', sound: string): string => `${place}:${sound}`
+const KEYS: Record<SpyPlace, string> = {
+  first: 'first',
+  last: 'last',
+  rhyme: 'rhyme',
+  middle: 'middle',
+  two: 'two',
+  count: 'parts',
+}
+export const spyKey = (place: SpyPlace, sound: string): string => `${KEYS[place]}:${sound}`
 
 /** How a sound is written, for the screen: the one sound with two letters is given both. */
 export const written = (sound: string): string => (sound === 'k' ? 'c or k' : sound)
 
+/** What a picture has at the place that is asked about. */
+function has(place: SpyPlace, id: EmojiId): string {
+  switch (place) {
+    case 'first':
+      return firstSound(id)
+    case 'last':
+      return lastSound(id)
+    case 'rhyme':
+      return rhymeOf(id)
+    case 'middle':
+      return middleSound(id)
+    case 'two':
+      return twoStart(id)
+    case 'count':
+      return String(WORD_PARTS[id]?.length ?? '')
+  }
+}
+
+/** Two sounds, one running into the other, and once more. */
+const twoTwice = (start: string): Line => {
+  const [one, two] = twoSounds(start).map(soundClip)
+  return [one, 30, two, 550, one, 30, two]
+}
+
+/** Pictures with a first sound that is heard: the one of two sounds is the first of them. */
+const startOf = (id: EmojiId): string => firstSound(id) || (twoStart(id) && twoSounds(twoStart(id))[0])
+
+/** The pictures of the three later levels, each in the group it has with others. */
+const GROUPS = { rhyme: RHYMES, middle: MIDDLES, two: TWO_STARTS }
+
+/**
+ * One right picture among wrong ones that take real listening: one that
+ * begins with the same sound as the right one, and for the rest whatever does
+ * not belong. No two of the wrong ones have the same thing in common, or they
+ * would look like the answer themselves.
+ */
+function makeGroupTask(
+  place: 'rhyme' | 'middle' | 'two',
+  sound: string,
+  { show, want }: Level,
+  rng: Rng,
+  voice: boolean,
+): SpyTask {
+  const group = shuffle(rng, GROUPS[place][sound])
+  const right = group[0]
+  const asked = place === 'rhyme' ? group[1] : null
+  const pool = shuffle(
+    rng,
+    place === 'two'
+      ? [...new Set([...SPY_PICTURES, ...Object.values(TWO_STARTS).flat()])].filter((id) => startOf(id) !== '')
+      : Object.values(GROUPS[place]).flat(),
+  ).filter(
+    (id) =>
+      has(place, id) !== sound &&
+      !(asked && mistakable(id, asked)) &&
+      !(place === 'two' && (mightStart(id, sound) || (sound === 'cr' && ['king', 'princess'].includes(id)))),
+  )
+  const oneEach = (ids: EmojiId[], chosen: EmojiId[]) =>
+    ids.filter(
+      (id, i) =>
+        !chosen.some((other) => has(place, other) === has(place, id) && has(place, id) !== '') &&
+        (has(place, id) === '' || ids.findIndex((first) => has(place, first) === has(place, id)) === i),
+    )
+  // For a rhyme it begins like the word that rhymes: cat, and then car. For two sounds it begins with the first of them.
+  const start = startOf(asked ?? right) || WORD_PARTS[asked ?? right]?.[0].sound
+  const begins = pool.filter((id) => (startOf(id) || WORD_PARTS[id]?.[0].sound) === start)
+  let chosen = apartFrom([right], begins, 1)
+  chosen = [...chosen, ...apartFrom([right, ...chosen], oneEach(pool, chosen), show - want - chosen.length)]
+  const line: Line =
+    place === 'rhyme'
+      ? [phraseClip('rhyme'), 60, wordClip(asked!)]
+      : place === 'middle'
+        ? [phraseClip('middle'), 200, ...twice(sound)]
+        : [phraseClip('twostart'), 200, ...twoTwice(sound)]
+  const plain = { rhyme: `What rhymes with ${asked && emojiName(asked)}?`, middle: '', two: '' }
+  if (place === 'middle') plain.middle = voice ? 'Find the sound in the middle' : `Find what has ${sound} in the middle`
+  if (place === 'two') plain.two = voice ? 'Find what starts with the two sounds' : `Find what starts with ${sound}`
+  return {
+    key: spyKey(place, sound),
+    place,
+    sound,
+    asked,
+    pictures: shuffle(rng, [right, ...chosen]),
+    counts: [],
+    want,
+    named: true,
+    text: plain[place],
+    line,
+  }
+}
+
+function makeCountTask(sound: string, rng: Rng): SpyTask {
+  const asked = pick(rng, SOUND_COUNTS[Number(sound)])
+  return {
+    key: spyKey('count', sound),
+    place: 'count',
+    sound,
+    asked,
+    pictures: [],
+    counts: Object.keys(SOUND_COUNTS).map(Number),
+    want: 1,
+    named: false,
+    text: `How many sounds are in ${emojiName(asked)}?`,
+    line: [phraseClip('count'), 60, wordClip(asked)],
+  }
+}
+
 function makeTask(sound: string, level: number, rng: Rng, voice: boolean): SpyTask {
   const { place, show, want, close } = spyLevel(level)
+  if (place === 'count') return makeCountTask(sound, rng)
+  if (place !== 'first' && place !== 'last') return makeGroupTask(place, sound, spyLevel(level), rng, voice)
   const at = place === 'first' ? firstSound : lastSound
   const other = place === 'first' ? lastSound : firstSound
   // At first only words with one clear consonant at the start.
@@ -248,7 +406,9 @@ function makeTask(sound: string, level: number, rng: Rng, voice: boolean): SpyTa
     key: spyKey(place, sound),
     sound,
     place,
+    asked: null,
     pictures: shuffle(rng, [...rights, ...chosen]),
+    counts: [],
     want,
     // The end of a word is only heard when the word is.
     named: show <= 4 || place === 'last',
@@ -263,8 +423,17 @@ function makeTask(sound: string, level: number, rng: Rng, voice: boolean): SpyTa
   }
 }
 
-export const hasSound = (task: SpyTask, id: EmojiId): boolean =>
-  (task.place === 'first' ? firstSound(id) : lastSound(id)) === task.sound
+export const hasSound = (task: SpyTask, id: EmojiId): boolean => has(task.place, id) === task.sound
+
+/** What pops up from behind the bushes: pictures, or cards with two, three or four dots. */
+export type Spot = EmojiId | number
+export const spotsOf = (task: SpyTask): Spot[] => (task.counts.length > 0 ? task.counts : task.pictures)
+export const isRight = (task: SpyTask, spot: Spot): boolean =>
+  typeof spot === 'number' ? String(spot) === task.sound : hasSound(task, spot)
+
+/** What the game does with her once, before she does one of the kind by herself. */
+export const spyGuide = ({ place }: SpyTask): string =>
+  place === 'first' || place === 'last' ? 'ispy' : `ispy-${place}`
 
 /** The things to find in one round at this level. */
 export function makeSpyRound(
@@ -280,12 +449,43 @@ export function makeSpyRound(
   )
 }
 
+/** A word in its sounds, "c - a - t", and then the word itself. */
+export function soundedOut(id: EmojiId, gap: number = GAPS[1]): { line: Line; caption: string } {
+  const parts = WORD_PARTS[id]!
+  return {
+    line: [...soundsOf(parts, gap), 200, wordClip(id)],
+    caption: `${parts.map((part) => (part.letters.includes('_') ? part.sound : part.letters)).join(' - ')}: ${emojiName(id)}`,
+  }
+}
+
+/** What is said about a spot she taps: its own sound, or the word that is being counted, slowly. */
+export const aboutSpot = (task: SpyTask, spot: Spot): { line: Line; caption: string } =>
+  typeof spot === 'number' ? soundedOut(task.asked!, 280) : ownSound(task, spot)
+
 /** What a picture's own sound is: "dog... starts with... d". A word whose ending has no letters is only named. */
 export function ownSound(task: SpyTask, id: EmojiId): { line: Line; caption: string } {
-  const sound = task.place === 'first' ? firstSound(id) : lastSound(id)
   const name = emojiName(id)
+  if (task.place === 'middle' || task.place === 'count') return soundedOut(id)
+  if (task.place === 'rhyme') {
+    const asked = emojiName(task.asked!)
+    // Said one after the other, two words that do not rhyme can be heard not to.
+    return hasSound(task, id)
+      ? {
+          line: [wordClip(id), 60, phraseClip('rhymes'), 60, wordClip(task.asked!)],
+          caption: `${name} rhymes with ${asked}`,
+        }
+      : { line: [wordClip(id), 260, wordClip(task.asked!)], caption: `${name}, ${asked}` }
+  }
+  if (task.place === 'two' && twoStart(id)) {
+    const [one, two] = twoSounds(twoStart(id)).map(soundClip)
+    return {
+      line: [wordClip(id), 80, phraseClip('starts'), 100, one, 30, two],
+      caption: `${name} starts with ${twoStart(id)}`,
+    }
+  }
+  const sound = task.place === 'last' ? lastSound(id) : firstSound(id)
   if (!sound || sound === 'z' || sound === 'x') return { line: [wordClip(id)], caption: name }
-  const phrase = task.place === 'first' ? 'starts' : 'ends'
+  const phrase = task.place === 'last' ? 'ends' : 'starts'
   return {
     line: [wordClip(id), 80, phraseClip(phrase), 100, soundClip(sound)],
     caption: `${name} ${phrase} with ${written(sound)}`,
@@ -297,4 +497,8 @@ export const namesLine = (pictures: readonly EmojiId[]): Line => pictures.flatMa
 
 /** For the screen: something to look at while the round is loading its recordings. */
 export const spyLines = (tasks: readonly SpyTask[]): Line[] =>
-  tasks.flatMap((task) => [task.line, ...task.pictures.map((id) => ownSound(task, id).line)])
+  tasks.flatMap((task) => [
+    task.line,
+    ...task.pictures.map((id) => ownSound(task, id).line),
+    ...(task.counts.length > 0 ? [soundedOut(task.asked!).line] : []),
+  ])

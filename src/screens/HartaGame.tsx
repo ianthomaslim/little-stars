@@ -13,7 +13,7 @@ import { Look } from '../components/Look'
 import { KataText } from '../components/Suku'
 import { TopBar } from '../components/TopBar'
 import { ID_PRAISE, idPhrase } from '../data/bahasa'
-import { makeTreasureMap, type Clue, type TreasureMap } from '../games/harta'
+import { islandOf, makeTreasureMap, nameOf, treasureGuide, type Clue, type TreasureMap } from '../games/harta'
 import { clipsOn, loadLines, type Line } from '../lib/clips'
 import { useLater, useMount } from '../lib/hooks'
 import { pick } from '../lib/random'
@@ -26,11 +26,13 @@ type Props = {
   onHome: () => void
 }
 
-const GUIDE = 'treasure'
 /** With no island chosen: the scroll shines, then it is read out and the island lights up. */
 const IDLE_MS = [12000, 9000, 12000]
 /** This many wrong islands in a round, and it was sailing anywhere: no stars for that. */
 const WILD = 6
+/** Stars for so many right at once. With only ya and tidak to choose from, three would come by themselves. */
+const NEEDED = 3
+const NEEDED_OF_TWO = 4
 const SAIL_MS = 750
 const REST_MS = 1300
 const CHEST_MS = 3200
@@ -114,7 +116,8 @@ function Chest() {
 
 export function HartaGame({ onFinish, onHome }: Props) {
   const [map] = useState<TreasureMap>(() => makeTreasureMap(getState().games.treasure.level, Math.random, itemWeight))
-  const { clues, islands, split } = map
+  const { clues, islands, split, asks } = map
+  const guide = treasureGuide(map)
   const [heard] = useState(clipsOn)
   const [index, setIndex] = useState(0)
   const [marks, setMarks] = useState<(boolean | null)[]>(() => clues.map(() => null))
@@ -174,7 +177,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
         if (s.done || s.busy) return
         setShine(true)
         if (stage === 0) {
-          void tell([idPhrase('baca')])
+          void tell([idPhrase(asks ? 'tanya' : 'baca')])
         } else {
           if (!s.firstTime) s.clean = false
           setGlow(true)
@@ -201,7 +204,8 @@ export function HartaGame({ onFinish, onHome }: Props) {
     setGuiding(s.firstTime)
     sleep(900)
     // Told once that it is reading; after that the scroll speaks for itself.
-    void tell(i > 0 ? [] : [idPhrase(s.firstTime ? 'ayoharta' : 'baca')])
+    const first = guide === 'treasure-tanya' ? 'tanya' : guide === 'treasure-teka' ? 'teka' : 'ayoharta'
+    void tell(i > 0 ? [] : [idPhrase(s.firstTime || asks ? first : 'baca')])
     wait()
   }
 
@@ -217,10 +221,10 @@ export function HartaGame({ onFinish, onHome }: Props) {
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
-    loadLines(islands.map((island) => island.line))
+    now.current.firstTime = needsGuide(guide)
+    loadLines([...clues, ...islands].flatMap((island) => [island.line, nameOf(island).line]))
     loadLines([['baca', 'ini', 'ketemu', 'hore', ...ID_PRAISE].map((p) => idPhrase(p as 'ini'))])
-    if (now.current.firstTime) loadLines([[idPhrase('ayoharta')]])
+    if (now.current.firstTime) loadLines([[idPhrase('ayoharta'), idPhrase('teka'), idPhrase('tanya')]])
     start(0)
     const turned = () => moor(now.current.at)
     window.addEventListener('resize', turned)
@@ -239,7 +243,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
       firstTry: clean,
       stars: wild ? 0 : clean,
       outcome: outcomeFor(clues.length, clean),
-      earned: !wild && clean * 5 >= clues.length * 3,
+      earned: !wild && clean >= (asks ? NEEDED_OF_TWO : NEEDED),
     })
   }
 
@@ -248,7 +252,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
     s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(guide)
       s.firstTime = false
     } else {
       recordItem(clue().key, !s.clean || s.helped)
@@ -263,8 +267,16 @@ export function HartaGame({ onFinish, onHome }: Props) {
       buzz()
     }, 420)
     const last = s.index + 1 === clues.length
-    const line: Line = [700, ...clue().line, 260, idPhrase(s.index % 2 === 0 ? 'ketemu' : pick(Math.random, ID_PRAISE))]
-    void tell(line, clue().text).then((current) => {
+    // "Belalaiku panjang... gajah!" and "Apakah bola di dalam kotak? Ya!"
+    const answer = asks ? islandOf(map, clue()) : clue().name
+    const line: Line = [
+      700,
+      ...clue().line,
+      ...(answer ? [200, ...answer.line] : []),
+      260,
+      idPhrase(s.index % 2 === 0 ? 'ketemu' : pick(Math.random, ID_PRAISE)),
+    ]
+    void tell(line, answer ? `${clue().text} ${answer.text}` : clue().text).then((current) => {
       if (!current) return
       // With the voice off the line is over in the time it takes to read; the gem comes up meanwhile.
       later(() => {
@@ -282,7 +294,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
 
   const sailTo = (island: Clue, i: number) => {
     const s = now.current
-    if (s.done || s.busy || s.asleep || found.includes(island)) return
+    if (s.done || s.busy || s.asleep || (!asks && found.includes(island))) return
     unlockAudio()
     s.busy = true
     s.at = i
@@ -293,7 +305,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
     moor(i)
     sfx.flip()
     later(() => {
-      if (island === clue()) {
+      if (island === islandOf(map, clue())) {
         dig()
         return
       }
@@ -309,7 +321,10 @@ export function HartaGame({ onFinish, onHome }: Props) {
         setGlow(true)
         setShine(true)
       }
-      void tell([150, idPhrase('ini'), 60, ...island.line, ...(stuck ? [550, ...clue().line] : [])], island.text)
+      // A wrong answer to a question gets the question again; a wrong island says what is on it.
+      const name = nameOf(island)
+      if (asks) void tell([250, ...clue().line], clue().text)
+      else void tell([150, idPhrase('ini'), 60, ...name.line, ...(stuck ? [550, ...clue().line] : [])], name.text)
       sleep(REST_MS)
       wait(stuck ? 1 : 0)
     }, SAIL_MS)
@@ -336,11 +351,14 @@ export function HartaGame({ onFinish, onHome }: Props) {
   }
 
   const current = clues[index]
+  const goal = islandOf(map, current)
+  /** A riddle is written as two lines. */
+  const lines = current.name ? current.text.split(/(?<=[.!?]) /) : [current.text]
   return (
     <div className="screen harta-game">
       <TopBar
         onHome={onHome}
-        prompt="Read it, and sail to its island"
+        prompt={asks ? 'Read the question. Yes or no?' : 'Read it, and sail to its island'}
         caption={caption}
         onReplay={hear}
         talking={talking}
@@ -348,20 +366,36 @@ export function HartaGame({ onFinish, onHome }: Props) {
         marks={marks}
         current={index}
       />
-      <main className="harta-body">
+      <main className={`harta-body ${asks ? 'asks' : ''}`}>
         <button
           key={index}
-          className={`harta-scroll ${shine ? 'shine' : ''}`}
-          style={{ '--letters': Math.max(4, current.text.length) } as CSSProperties}
+          className={`harta-scroll ${shine ? 'shine' : ''} ${lines.length > 1 ? 'two' : ''}`}
+          style={{ '--letters': Math.max(4, ...lines.map((line) => line.length)) } as CSSProperties}
           onClick={hear}
           aria-label={`${current.text}. Tap to hear it.`}
         >
-          {split && current.word ? <KataText word={current.word} /> : <span className="kata">{current.text}</span>}
+          {split && current.word ? (
+            <KataText word={current.word} />
+          ) : (
+            <span className="kata">
+              {lines.map((line) => (
+                <span key={line} className="harta-line">
+                  {line}
+                </span>
+              ))}
+            </span>
+          )}
         </button>
+        {asks && (
+          <div className="harta-view" key={`view-${index}`}>
+            <Look look={current.look} className="harta-view-look" />
+          </div>
+        )}
         <div ref={sea} className={`harta-sea of-${islands.length} ${asleep && !sailing ? 'asleep' : ''}`}>
           {islands.map((island, i) => {
-            const right = island === current
-            const gem = found.indexOf(island)
+            const right = island === goal
+            // With questions the islands are used again and again: the gem shows only until the next one.
+            const gem = asks ? (right ? found.indexOf(current) : -1) : found.indexOf(island)
             return (
               <button
                 key={i}
@@ -369,10 +403,19 @@ export function HartaGame({ onFinish, onHome }: Props) {
                   (glow || guiding) && right && !asleep && !sailing && gem < 0 ? 'lit' : ''
                 }`}
                 onClick={() => sailTo(island, i)}
-                aria-label={island.text}
+                aria-label={nameOf(island).text}
               >
                 <span className="island-sand" aria-hidden="true" />
-                <Look look={island.look} className="island-look" />
+                {asks ? (
+                  <span className={`island-sign ${i === 0 ? 'ya' : 'tidak'}`}>
+                    <svg viewBox="0 0 40 40" aria-hidden="true">
+                      <path d={i === 0 ? 'M7 21l9 10L33 10' : 'M9 9l22 22M31 9 9 31'} />
+                    </svg>
+                    {island.text}
+                  </span>
+                ) : (
+                  <Look look={island.look} className="island-look" />
+                )}
                 {gem >= 0 && <Gem n={gem} className="island-gem" />}
                 {guiding && right && !asleep && !sailing && gem < 0 && <Hand className="words-hand" />}
               </button>

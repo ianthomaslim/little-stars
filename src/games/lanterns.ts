@@ -3,10 +3,18 @@
  * character. This file decides which characters are asked for and what the
  * other lanterns carry; the screen makes them rise.
  */
-import { CHARACTER_SETS, lookAlike, type Chinese } from '../data/chinese'
+import {
+  CHARACTERS,
+  CHARACTER_SETS,
+  COMPOUNDS,
+  FIRST_CHARACTERS,
+  FIRST_CHARACTER_SETS,
+  lookAlike,
+  type Chinese,
+} from '../data/chinese'
 import { evenly, type Weigh } from '../lib/adapt'
 import { pick, type Rng } from '../lib/random'
-import { characterKey, charactersAt, othersOf } from './chinese'
+import { characterKey, clearOf, othersOf, setAt, withSet } from './chinese'
 import { roundWithNew } from './newthings'
 
 export type LanternTarget = {
@@ -21,15 +29,26 @@ export type LanternTarget = {
 export const LIGHTS_EACH = 2
 export const LANTERN_TARGETS = 5
 
+/** All of the first forty, then five more sets, then all there are, and at the end words of two characters. */
+export const FORTY = FIRST_CHARACTER_SETS + 1
+export const EVERY_ONE = CHARACTER_SETS.length + 2
+
+function charactersAt(level: number): Chinese[] {
+  const set = setAt(level, FORTY + 1)
+  if (set !== null) return withSet(set)
+  return level === FORTY ? FIRST_CHARACTERS : level === EVERY_ONE ? CHARACTERS : COMPOUNDS
+}
+
 export function makeLanternRound(level: number, rng: Rng, weigh: Weigh = evenly): LanternTarget[] {
   const pool = charactersAt(level)
   const turns = roundWithNew(rng, pool, (c) => weigh(characterKey(c)), LANTERN_TARGETS)
   const round = turns.map((turn) => turn.item)
-  // Ones that look alike are kept apart while they are new, and brought together when all are known.
-  const all = level > CHARACTER_SETS.length
-  const close = (a: Chinese, b: Chinese) => all && lookAlike(a.hanzi, b.hanzi)
-  // Fish and rain are told apart by their tone alone (yú, yǔ): too fine a thing to be caught out by.
-  const clear = (target: Chinese) => (other: Chinese) => other === target || letters(other) !== letters(target)
+  // Ones that look alike are kept apart while they are new, and brought together when all are known. Among the
+  // words of two, those that share a character stand together: only the other one tells them apart.
+  const all = setAt(level, FORTY + 1) === null
+  const close = (a: Chinese, b: Chinese) =>
+    all && (lookAlike(a.hanzi, b.hanzi) || (a.hanzi.length > 1 && [...a.hanzi].some((one) => b.hanzi.includes(one))))
+  const clear = (target: Chinese) => (other: Chinese) => clearOf(target, other)
   return turns.map(({ item, meet }) => ({
     key: characterKey(item),
     character: item,
@@ -37,8 +56,6 @@ export function makeLanternRound(level: number, rng: Rng, weigh: Weigh = evenly)
     meet,
   }))
 }
-
-const letters = (character: Chinese) => character.id.replace(/[1-5]/g, '')
 
 /** What the next lantern carries: the one asked for about two times in five, and after three others always. */
 export function nextLantern(target: LanternTarget, othersInARow: number, rng: Rng): Chinese {

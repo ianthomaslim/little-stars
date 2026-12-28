@@ -1,7 +1,8 @@
-import { SUKU, wordWith, written } from '../data/bahasa'
-import { BY_HANZI, WORDS, gloss } from '../data/chinese'
-import { CATEGORY_BY_ID, type CategoryId } from '../data/emoji'
+import { KATA_BY_ID, SUKU, wordWith, written } from '../data/bahasa'
+import { BY_HANZI, COMPOUNDS, WORDS, gloss } from '../data/chinese'
+import { CATEGORY_BY_ID, emojiName, type CategoryId } from '../data/emoji'
 import { NUMBER_WORDS } from '../data/letters'
+import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
 
@@ -13,11 +14,33 @@ const SORTING: Record<string, string> = {
   number: 'Odd one out by number',
 }
 
+const CHINESE: Record<string, string> = {
+  count: 'Chinese: how many (三只猫, three cats)',
+  colour: 'Chinese: colours of things (红色的花, a red flower)',
+  place: 'Chinese: where it is (猫在里面, the cat is inside)',
+  doing: 'Chinese: who does what (猫吃鱼, the cat eats fish)',
+}
+
 const TWO_WORDS: Record<string, string> = {
   count: 'Reading how many in Bahasa (dua kucing)',
   colour: 'Reading a colour in Bahasa (bunga merah)',
   size: 'Reading big and small in Bahasa (ikan besar)',
   place: 'Reading di atas and di bawah (topi di atas buku)',
+}
+
+const QUESTIONS: Record<string, string> = {
+  letak: 'Apakah bola di dalam kotak?',
+  kalimat: 'Apakah kucing makan ikan?',
+  jumlah: 'Apakah ada tiga bebek?',
+  warna: 'Apakah mobil ini merah?',
+  tahu: 'Apakah ikan bisa terbang?',
+}
+
+const KALIMAT: Record<string, string> = {
+  makan: 'Kucing makan ikan.',
+  naik: 'Ayah naik sepeda.',
+  main: 'Adik bermain bola.',
+  pakai: 'Kakek membaca buku.',
 }
 
 const STORIES: Record<string, string> = {
@@ -147,15 +170,31 @@ export function itemLabel(key: string): string {
     case 'sound':
       return `Words starting with ${value}`
     case 'says':
-      return `The sound of ${value}`
+      return /^[A-Z]$/.test(value)
+        ? `The capital letter ${value}, by its sound`
+        : `The sound of ${value.replace('_', '-')}`
+    case 'ways':
+      return `Ways to write one sound: ${(TWO_WAYS.find(([first]) => first === value) ?? [value]).join(', ').replace('_', '-')}`
     case 'first':
       return `Hearing ${value === 'k' ? 'c or k' : value} at the start of a word`
     case 'last':
       return `Hearing ${value === 'k' ? 'c or k' : value} at the end of a word`
+    case 'rhyme': {
+      const [one, two] = RHYMES[value] ?? []
+      return one ? `Rhymes: ${emojiName(one)} and ${emojiName(two)}` : key
+    }
+    case 'middle':
+      return `Hearing ${value} in the middle of a word`
+    case 'two':
+      return `Hearing ${value} at the start of a word`
+    case 'parts':
+      return `Counting the ${value} sounds of a word`
     case 'blend':
       return `Putting sounds together: ${value}`
     case 'read':
       return `Reading: ${value}`
+    case 'read2':
+      return value === 'size' ? 'Reading two words: big dog' : 'Reading two words: red bus'
     case 'word':
       return `Spelling: ${value}`
     case 'len':
@@ -175,9 +214,10 @@ export function itemLabel(key: string): string {
       return `Chinese word: ${word ? gloss(word) : value}`
     }
     case 'zi':
-      return `Chinese character: ${value in BY_HANZI ? gloss(BY_HANZI[value]) : value}`
+      if (value in BY_HANZI) return `Chinese character: ${gloss(BY_HANZI[value])}`
+      return `Reading in Chinese: ${COMPOUNDS.some((w) => w.hanzi === value) ? gloss(COMPOUNDS.find((w) => w.hanzi === value)!) : value}`
     case 'zhtwo':
-      return value === 'count' ? 'Chinese: how many (三只猫, three cats)' : 'Chinese: colours of things (红色的花)'
+      return CHINESE[value] ?? key
     case 'zitwo':
       return value === 'size' ? 'Reading 大 and 小 with a second character' : 'Reading a colour with a second character'
     case 'suku': {
@@ -186,7 +226,15 @@ export function itemLabel(key: string): string {
       return `Bahasa syllable: ${written(value)}${example ? ` (as in ${example.written})` : ''}`
     }
     case 'kata':
-      return `Bahasa word: ${value}`
+      return `Bahasa word: ${KATA_BY_ID[value]?.written ?? value}`
+    case 'kalimat':
+      return KALIMAT[value] ? `Reading a sentence: ${KALIMAT[value]}` : key
+    case 'teka':
+      return `Reading a riddle of two sentences: ${value}`
+    case 'tanya':
+      return QUESTIONS[value] ? `Reading a question: ${QUESTIONS[value]}` : key
+    case 'susun':
+      return KALIMAT[value] ? `Putting a sentence in order: ${KALIMAT[value]}` : key
     case 'kata2':
       return TWO_WORDS[value] ?? key
     case 'story':

@@ -173,6 +173,8 @@ export function screens(seeds: number, from = 1): string[] {
       `${n}? Let's peek!`,
     )
   }
+  // Word Train names the letters.
+  for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') add(`${letter}.`, `That is ${letter}.`)
   for (const id of EMOJI_IDS)
     add(`There are no more ${emojiPlural(id)}.`, `One for the ${oneOf(id).replace(/^an? /, '')}.`)
   for (let seed = from; seed < from + seeds; seed++) {

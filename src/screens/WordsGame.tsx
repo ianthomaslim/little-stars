@@ -4,7 +4,10 @@
  * spelled the train drives off and the next one rolls in.
  *
  * A word that is spelled as it sounds is loaded by its sounds: "c... a...
- * t... cat". Any other word goes by the names of its letters.
+ * t... cat", and later "sh... i... p... ship", with a wagon for each sound.
+ * Any other word goes by the names of its letters. A word that is not a
+ * thing (said, was) is heard in a sentence, which is on a card with a gap
+ * for it; the first time, its letters are there to copy.
  *
  * A letter that does not come next stays where it is and is named. After a
  * second miss on the same wagon the right letter lights up.
@@ -13,10 +16,9 @@ import { useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl } from '../data/emoji'
-import { letterSoundsOf, phraseClip, soundClip, wordClip, type PhraseId } from '../data/sounds'
+import { GAPS, phraseClip, soundClip, wordClip, type PhraseId } from '../data/sounds'
 import { yes } from '../games/phrases'
-import { GAPS } from '../games/robot'
-import { makeWordRound, spelledSay, type Spelling } from '../games/words'
+import { makeWordRound, soundOfPiece, spelledSay, type Spelling } from '../games/words'
 import { clipsOn, loadLines, type Line } from '../lib/clips'
 import { useLater, useMount } from '../lib/hooks'
 import { pick } from '../lib/random'
@@ -40,9 +42,9 @@ const SLIPS_ALLOWED = 1
 const PRAISE: PhraseId[] = ['yes', 'well', 'gotit', 'brilliant', 'right']
 
 /** "c... a... t... cat", for a word that is spelled as it sounds, or null for any other. */
-function soundedOut({ picture }: Spelling): Line | null {
-  const sounds = clipsOn() ? letterSoundsOf(picture) : null
-  return sounds && [...sounds.flatMap((one) => [soundClip(one), GAPS[1]]), 60, wordClip(picture)]
+function soundedOut({ picture, sounds }: Spelling): Line | null {
+  if (!sounds || !clipsOn()) return null
+  return [...sounds.flatMap((one) => [soundClip(one), GAPS[1]]), 60, wordClip(picture)]
 }
 
 function Engine() {
@@ -111,7 +113,9 @@ export function WordsGame({ onFinish, onHome }: Props) {
   }
 
   const spelling = () => round[now.current.index]
-  const nextLetter = () => spelling().word[now.current.loaded.length]
+  const nextPiece = () => spelling().pieces[now.current.loaded.length]
+  /** With a wagon for each sound, a piece goes by its sound: "sh" has no name of its own. */
+  const bySound = () => clipsOn() && spelling().sounds !== null && spelling().pieces.some((piece) => piece.length > 1)
 
   const wait = (stage = 0) => {
     watch(
@@ -179,7 +183,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
     if (s.firstTime) {
       markGuided(GUIDE)
       s.firstTime = false
-    } else {
+    } else if (!spelling().meet) {
       recordItem(round[s.index].key, !s.clean)
     }
     setGuiding(false)
@@ -211,19 +215,19 @@ export function WordsGame({ onFinish, onHome }: Props) {
     const s = now.current
     if (s.done || s.busy || s.loaded.includes(tile)) return
     unlockAudio()
-    const letter = spelling().tiles[tile]
-    if (letter === nextLetter()) {
+    const { tiles, pieces, sounds, word, picture } = spelling()
+    const piece = tiles[tile]
+    if (piece === nextPiece()) {
       s.loaded = [...s.loaded, tile]
       s.misses = 0
       setLoaded(s.loaded)
       setGlow(false)
       sfx.pop()
-      if (s.loaded.length >= spelling().word.length) {
+      if (s.loaded.length >= pieces.length) {
         depart()
       } else {
-        const sounds = clipsOn() ? letterSoundsOf(spelling().picture) : null
-        if (sounds) void sound([soundClip(sounds[s.loaded.length - 1])])
-        else void say(letter.toUpperCase())
+        if (sounds && clipsOn()) void sound([soundClip(sounds[s.loaded.length - 1])])
+        else void say(piece.toUpperCase())
         wait()
       }
       return
@@ -237,8 +241,16 @@ export function WordsGame({ onFinish, onHome }: Props) {
     sfx.wrong()
     const stuck = s.misses >= 2
     if (stuck) setGlow(true)
-    const place = s.loaded.length === 0 ? 'What letter does it start with?' : 'What comes next?'
-    void say(`That is ${letter.toUpperCase()}. Listen: ${spelling().word}. ${place}`, true)
+    const own = soundOfPiece(piece)
+    if (bySound() && own) {
+      void sound(
+        [phraseClip('this'), 120, soundClip(own), 420, phraseClip('listen'), 160, wordClip(picture)],
+        `This one says ${own}. Listen again: ${word}.`,
+      )
+    } else {
+      const place = s.loaded.length === 0 ? 'What letter does it start with?' : 'What comes next?'
+      void say(`That is ${piece.toUpperCase()}. Listen: ${word}. ${place}`, true)
+    }
     wait(stuck ? 1 : 0)
   }
 
@@ -255,15 +267,22 @@ export function WordsGame({ onFinish, onHome }: Props) {
     unlockAudio()
     if (!s.firstTime) s.clean = false
     setGlow(true)
-    void say(`${spelling().word}. Next comes ${nextLetter().toUpperCase()}.`, true)
+    const { word, picture, sounds } = spelling()
+    if (bySound()) {
+      const line: Line = [wordClip(picture), 300, phraseClip('find'), 120, soundClip(sounds![s.loaded.length])]
+      void sound(line, `${word}. Now find ${nextPiece()}.`)
+    } else {
+      void say(`${word}. Next comes ${nextPiece().toUpperCase()}.`, true)
+    }
     wait(1)
   }
 
   const current = round[index]
-  const letters = current.word.split('')
-  const needed = letters[loaded.length]
+  const { pieces, sentence } = current
+  const needed = pieces[loaded.length]
+  const spelled = loaded.length === pieces.length
   // The tile the light or the hand rests on: the first one left with the letter that comes next.
-  const pointed = current.tiles.findIndex((letter, i) => letter === needed && !loaded.includes(i))
+  const pointed = current.tiles.findIndex((piece, i) => piece === needed && !loaded.includes(i))
 
   return (
     <div className="screen words">
@@ -278,43 +297,57 @@ export function WordsGame({ onFinish, onHome }: Props) {
         current={index}
       />
       <main className="words-body">
-        <button className="words-picture" onClick={replay} aria-label="Hear the word again">
+        <button
+          className={`words-picture ${sentence ? 'with-sentence' : ''}`}
+          onClick={replay}
+          aria-label="Hear the word again"
+        >
           <img
             key={index}
-            className={loaded.length === letters.length ? 'spelled' : ''}
+            className={spelled ? 'spelled' : ''}
             src={emojiUrl(current.picture)}
             alt=""
             draggable={false}
           />
+          {sentence && (
+            <span className="words-sentence">
+              {sentence[0]}
+              <b className={spelled ? 'in' : ''}>{spelled || current.meet ? current.word : ''}</b>
+              {sentence[1]}
+            </span>
+          )}
         </button>
         <div className="words-track">
           <div
             key={index}
             className={`train ${leaving ? 'leaving' : ''}`}
-            style={{ ['--wagons' as string]: letters.length }}
+            style={{ ['--wagons' as string]: pieces.length }}
             role="img"
-            aria-label={`${loaded.length} of ${letters.length} letters`}
+            aria-label={`${loaded.length} of ${pieces.length} loaded`}
           >
-            {letters.map((letter, i) => (
-              <span key={i} className={`wagon ${i < loaded.length ? 'full' : ''} ${i === loaded.length ? 'next' : ''}`}>
-                {i < loaded.length ? <b>{letter}</b> : current.guide ? <i>{letter}</i> : null}
+            {pieces.map((piece, i) => (
+              <span
+                key={i}
+                className={`wagon ${piece.length > 1 ? 'two' : ''} ${i < loaded.length ? 'full' : ''} ${i === loaded.length ? 'next' : ''}`}
+              >
+                {i < loaded.length ? <b>{piece}</b> : current.guide ? <i>{piece}</i> : null}
               </span>
             ))}
             <Engine />
           </div>
         </div>
         <div className="words-tiles" style={{ ['--tiles' as string]: current.tiles.length }}>
-          {current.tiles.map((letter, i) =>
+          {current.tiles.map((piece, i) =>
             loaded.includes(i) ? (
               <span key={`${index}-${i}`} className="letter-tile gone" />
             ) : (
               <button
                 key={shaken?.tile === i ? `${index}-${i}-${shaken.n}` : `${index}-${i}`}
-                className={`letter-tile ${shaken?.tile === i ? 'shake' : ''} ${(glow || guiding) && i === pointed ? 'lit' : ''}`}
+                className={`letter-tile ${piece.length > 1 ? 'two' : ''} ${shaken?.tile === i ? 'shake' : ''} ${(glow || guiding) && i === pointed ? 'lit' : ''}`}
                 onClick={() => tap(i)}
-                aria-label={`Letter ${letter}`}
+                aria-label={piece.length > 1 ? `Letters ${piece}` : `Letter ${piece}`}
               >
-                {letter}
+                {piece}
                 {guiding && i === pointed && <Hand className="words-hand" />}
               </button>
             ),

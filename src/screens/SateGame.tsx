@@ -12,9 +12,9 @@ import { Hand } from '../components/Hand'
 import { Look } from '../components/Look'
 import { KataText } from '../components/Suku'
 import { TopBar } from '../components/TopBar'
-import { idPhrase, sukuClip, written } from '../data/bahasa'
+import { idPhrase, written } from '../data/bahasa'
 import { emojiUrl, type EmojiId } from '../data/emoji'
-import { makeSateRound, spelledOut, wantLine, wordLine, type SateTask } from '../games/sate'
+import { makeSateRound, pieceClip, wantLine, wholeLine, type SateTask } from '../games/sate'
 import { clipsOn, loadLines, type Line } from '../lib/clips'
 import { useLater, useMount } from '../lib/hooks'
 import { shuffle } from '../lib/random'
@@ -27,7 +27,8 @@ type Props = {
   onHome: () => void
 }
 
-const GUIDE = 'satay'
+/** What the game does with her once: a word of syllables, and later a sentence of words. */
+const guideOf = (task: SateTask): string => (task.word ? 'satay' : 'satay-kalimat')
 const CUSTOMERS: EmojiId[] = ['panda', 'frog', 'pig', 'fox', 'hamster', 'penguin']
 /** With nothing threaded: the word again, then the next piece lights up. */
 const IDLE_MS = [9000, 11000]
@@ -89,10 +90,10 @@ export function SateGame({ onFinish, onHome }: Props) {
 
   const task = () => round[now.current.index]
   /** With the voice off, the word is written out for a grown-up to say. */
-  const forGrownUp = () => (heard ? null : `Say: “${task().word.written}”`)
+  const forGrownUp = () => (heard ? null : `Say: “${task().text}”`)
   /** The piece that comes next. Two may carry the same syllable, as in gi-gi. */
   const nextPiece = (t: SateTask, on: readonly number[]): number =>
-    t.pieces.findIndex((suku, i) => !on.includes(i) && written(suku) === written(t.word.suku[on.length] ?? ''))
+    t.pieces.findIndex((piece, i) => !on.includes(i) && written(piece) === written(t.stick[on.length] ?? ''))
 
   const wake = () => {
     now.current.asleep = false
@@ -118,7 +119,7 @@ export function SateGame({ onFinish, onHome }: Props) {
           setGlow(true)
         }
         const quiet = !task().said && stage === 0
-        void tell(quiet ? [idPhrase('mau')] : wantLine(task().word), quiet ? null : forGrownUp())
+        void tell(quiet ? [idPhrase('mau')] : wantLine(task()), quiet ? null : forGrownUp())
         wait(stage + 1)
       },
       IDLE_MS[Math.min(stage, IDLE_MS.length - 1)],
@@ -139,10 +140,11 @@ export function SateGame({ onFinish, onHome }: Props) {
     setPhase('thread')
     setShaken(null)
     setGlow(false)
+    const { said } = round[i]
+    s.firstTime = needsGuide(guideOf(round[i]))
     setGuiding(s.firstTime)
-    const { word, said } = round[i]
-    const lead: Line = i === 0 && s.firstTime ? [idPhrase('ayosate'), 450] : [350]
-    const line = [...lead, ...(said ? wantLine(word) : [idPhrase('mau')])]
+    const lead: Line = s.firstTime ? [idPhrase(round[i].word ? 'ayosate' : 'ayokalimat'), 450] : [350]
+    const line = [...lead, ...(said ? wantLine(round[i]) : [idPhrase('mau')])]
     // The fruit wakes as the word begins; with the picture alone, as the animal has spoken.
     sleep(said || s.firstTime ? 2600 : 1200)
     void tell(line, said ? forGrownUp() : null, (part) => {
@@ -152,10 +154,9 @@ export function SateGame({ onFinish, onHome }: Props) {
   }
 
   useMount(() => {
-    now.current.firstTime = needsGuide(GUIDE)
-    loadLines(round.flatMap((t) => [wantLine(t.word), spelledOut(t.word), t.pieces.map(sukuClip)]))
+    loadLines(round.flatMap((t) => [wantLine(t), wholeLine(t), t.pieces.map((piece) => pieceClip(t, piece))]))
     loadLines([[idPhrase('enak'), idPhrase('ini'), idPhrase('makasih')]])
-    if (now.current.firstTime) loadLines([[idPhrase('ayosate')]])
+    if (needsGuide(guideOf(round[0]))) loadLines([[idPhrase(round[0].word ? 'ayosate' : 'ayokalimat')]])
     start(0)
   })
 
@@ -178,13 +179,15 @@ export function SateGame({ onFinish, onHome }: Props) {
   /** The stick is full: "bo... la... bola. Enak!" */
   const serve = () => {
     const s = now.current
-    const { word, key } = task()
+    const { stick, text, word, key } = task()
+    const whole = wholeLine(task())
+    const clips = stick.map((piece) => pieceClip(task(), piece))
     s.busy = true
     rest()
     s.marks = s.marks.map((m, i) => (i === s.index ? s.clean || s.firstTime : m))
     setMarks(s.marks)
     if (s.firstTime) {
-      markGuided(GUIDE)
+      markGuided(guideOf(task()))
       s.firstTime = false
     } else {
       recordItem(key, !s.clean || s.helped)
@@ -194,26 +197,20 @@ export function SateGame({ onFinish, onHome }: Props) {
     sfx.correct()
     const bite = (n: number) => {
       setEaten(n)
-      if (n <= word.suku.length) sfx.munch()
+      if (n <= stick.length) sfx.munch()
     }
     const last = s.index + 1 === round.length
-    const line: Line = [
-      ...word.suku.flatMap((suku) => [sukuClip(suku), 260]),
-      60,
-      ...wordLine(word),
-      260,
-      idPhrase(last ? 'makasih' : 'enak'),
-    ]
+    const line: Line = [...clips.flatMap((clip) => [clip, 260]), 60, ...whole, 260, idPhrase(last ? 'makasih' : 'enak')]
     later(() => {
       setPhase('eat')
       let bites = 0
-      if (!heard) word.suku.forEach((_, i) => later(() => bite(i + 1), i * BITE_MS))
-      void tell(line, `${word.suku.map(written).join(' - ')}  →  ${word.written}`, () => {
+      if (!heard) stick.forEach((_, i) => later(() => bite(i + 1), i * BITE_MS))
+      void tell(line, word ? `${stick.map(written).join(' - ')}  →  ${text}` : text, () => {
         // Each syllable is one bite; the whole word and the thanks come after the last.
-        if (bites < word.suku.length) bite(++bites)
+        if (bites < stick.length) bite(++bites)
       }).then((current) => {
         if (!current) return
-        setEaten(word.suku.length)
+        setEaten(stick.length)
         later(() => {
           setPhase('away')
           later(() => {
@@ -229,8 +226,8 @@ export function SateGame({ onFinish, onHome }: Props) {
     const s = now.current
     if (s.done || s.busy || s.asleep || s.threaded.includes(piece)) return
     unlockAudio()
-    const { word, pieces } = task()
-    const wanted = word.suku[s.threaded.length]
+    const { stick, pieces } = task()
+    const wanted = stick[s.threaded.length]
     if (written(pieces[piece]) !== written(wanted)) {
       if (!s.firstTime) s.clean = false
       s.misses++
@@ -239,8 +236,8 @@ export function SateGame({ onFinish, onHome }: Props) {
       sfx.wrong()
       const stuck = s.misses >= 2
       if (stuck) setGlow(true)
-      const again: Line = task().said || stuck ? [450, ...wantLine(word)] : []
-      void tell([150, idPhrase('ini'), 60, sukuClip(pieces[piece]), ...again], forGrownUp())
+      const again: Line = task().said || stuck ? [450, ...wantLine(task())] : []
+      void tell([150, idPhrase('ini'), 60, pieceClip(task(), pieces[piece]), ...again], forGrownUp())
       sleep(REST_MS)
       wait(stuck ? 1 : 0)
       return
@@ -250,11 +247,11 @@ export function SateGame({ onFinish, onHome }: Props) {
     setGlow(false)
     buzz()
     sfx.pop()
-    if (s.threaded.length === word.suku.length) {
+    if (s.threaded.length === stick.length) {
       serve()
       return
     }
-    void tell([sukuClip(wanted)], forGrownUp())
+    void tell([pieceClip(task(), wanted)], forGrownUp())
     wait()
   }
 
@@ -264,7 +261,7 @@ export function SateGame({ onFinish, onHome }: Props) {
     if (s.done || s.busy) return
     unlockAudio()
     if (!task().said) s.helped = true
-    void tell(wantLine(task().word), forGrownUp())
+    void tell(wantLine(task()), forGrownUp())
     wait()
   }
 
@@ -274,18 +271,21 @@ export function SateGame({ onFinish, onHome }: Props) {
     unlockAudio()
     if (!s.firstTime) s.clean = false
     setGlow(true)
-    void tell(wantLine(task().word), forGrownUp())
+    void tell(wantLine(task()), forGrownUp())
     wait(1)
   }
 
-  const { word, pieces, ghost } = round[index]
+  const { word, stick, text, look, pieces, ghost } = round[index]
+  const long = word === undefined
+  /** Longer pieces take smaller letters. */
+  const letters = Math.max(...pieces.map((piece) => written(piece).length))
   const next = nextPiece(round[index], threaded)
   const eating = phase === 'eat'
   return (
     <div className="screen sate-game">
       <TopBar
         onHome={onHome}
-        prompt="Make the word on the stick"
+        prompt={long ? 'Put the sentence in order' : 'Make the word on the stick'}
         caption={caption}
         onReplay={replay}
         talking={talking}
@@ -306,26 +306,42 @@ export function SateGame({ onFinish, onHome }: Props) {
             />
             <button
               className={`sate-bubble ${talking && !eating ? 'talking' : ''}`}
+              style={{ '--letters': text.length } as CSSProperties}
               onClick={replay}
               aria-label="Hear it again"
             >
-              <Look look={word.look} className="sate-look" />
-              {phase !== 'thread' && eaten >= word.suku.length && <KataText word={word} />}
+              <Look look={look} className="sate-look" />
+              {phase !== 'thread' &&
+                eaten >= stick.length &&
+                (word ? <KataText word={word} /> : <span className="kata whole">{text}</span>)}
             </button>
           </div>
-          <div className={`sate-stick of-${word.suku.length} ${phase}`} key={`stick-${index}`}>
+          <div
+            className={`sate-stick of-${stick.length} ${long ? 'long' : ''} ${phase}`}
+            style={{ '--letters': stick.join('').length } as CSSProperties}
+            key={`stick-${index}`}
+          >
             <span className="sate-skewer" aria-hidden="true" />
-            {word.suku.map((suku, slot) => {
+            {stick.map((suku, slot) => {
               const piece = threaded[slot]
+              const dashed = word?.dash === slot + 1 ? 'dashed' : ''
               if (piece === undefined) {
                 return (
-                  <span key={slot} className={`sate-slot ${slot === threaded.length ? 'next' : ''}`}>
+                  <span
+                    key={slot}
+                    className={`sate-slot ${slot === threaded.length ? 'next' : ''} ${dashed}`}
+                    style={{ '--own': written(suku).length } as CSSProperties}
+                  >
                     {ghost && written(suku)}
                   </span>
                 )
               }
               return (
-                <span key={slot} className={`fruit on ${slot < eaten ? 'eaten' : ''}`} style={fruitStyle(piece)}>
+                <span
+                  key={slot}
+                  className={`fruit on ${slot < eaten ? 'eaten' : ''} ${dashed}`}
+                  style={{ ...fruitStyle(piece), '--own': written(suku).length } as CSSProperties}
+                >
                   <b>{written(suku)}</b>
                 </span>
               )
@@ -334,7 +350,8 @@ export function SateGame({ onFinish, onHome }: Props) {
         </div>
         <div className="sate-shelf">
           <div
-            className={`sate-tray of-${pieces.length} ${asleep && phase === 'thread' ? 'asleep' : ''}`}
+            className={`sate-tray of-${pieces.length} ${long ? 'long' : ''} ${asleep && phase === 'thread' ? 'asleep' : ''}`}
+            style={{ '--longest': letters } as CSSProperties}
             key={`tray-${index}`}
           >
             {pieces.map((suku, piece) => {

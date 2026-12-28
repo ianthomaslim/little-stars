@@ -4422,6 +4422,49 @@ p {
   animation: cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
+/* A word that is not a thing is in a sentence, under something from it. */
+.words-picture.with-sentence {
+  aspect-ratio: auto;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 17rem;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.words-sentence {
+  padding: 0.35rem 0.9rem 0.45rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 var(--edge);
+  font-family: var(--learn);
+  font-size: clamp(1.25rem, 5.4vmin, 1.9rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* The gap for it, always as wide, so that it does not give the length away. */
+.words-sentence b {
+  display: inline-block;
+  min-width: 3.4em;
+  border-bottom: 0.14em dashed color-mix(in srgb, var(--game) 70%, #fff);
+  text-align: center;
+  line-height: 1.15;
+  color: var(--game-shade);
+}
+
+.words-sentence b:empty::before {
+  content: '\200b';
+}
+
+.words-sentence b.in {
+  border-bottom-style: solid;
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
 /* The rails. The train rolls in from the left and drives off to the right. */
 .words-track {
   width: 100%;
@@ -4508,6 +4551,13 @@ p {
   line-height: 1;
 }
 
+/* The two letters of one sound share a wagon. */
+.wagon.two b,
+.wagon.two i {
+  font-size: 50cqh;
+  letter-spacing: -0.02em;
+}
+
 .wagon b {
   animation: drop-in 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
@@ -4556,6 +4606,10 @@ p {
   font-size: calc(var(--t) * 0.62);
   font-weight: 700;
   line-height: 1;
+}
+
+.letter-tile.two {
+  font-size: calc(var(--t) * 0.5);
 }
 
 .letter-tile:active {
@@ -6081,8 +6135,24 @@ p {
   left: 48.5%;
 }
 
-.fish-letters.two {
+.fish-letters.of-2 {
   font-size: calc(var(--f) * 0.29);
+}
+
+.fish-letters.of-3 {
+  font-size: calc(var(--f) * 0.25);
+  white-space: nowrap;
+}
+
+/* Where another letter goes, between the a and the e of cake. */
+.letter-gap {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.09em;
+  margin: 0 0.06em;
+  border-radius: 1em;
+  background: currentColor;
+  opacity: 0.55;
 }
 
 .fish.no {
@@ -6181,6 +6251,18 @@ p {
   color: var(--game);
 }
 
+.fish-meet b.of-3 {
+  font-size: min(5.4rem, 16vmin);
+  white-space: nowrap;
+}
+
+/* The small letter beside its capital. */
+.fish-meet small {
+  margin-left: 0.12em;
+  font-size: 0.72em;
+  color: var(--ink-soft);
+}
+
 .fish-meet img {
   width: 100%;
   min-height: 0;
@@ -6276,7 +6358,7 @@ p {
     filter 0.2s;
 }
 
-.spy-spot img {
+.spy-spot .spy-thing {
   position: absolute;
   left: 13%;
   top: 2%;
@@ -6290,12 +6372,12 @@ p {
     opacity 0.15s;
 }
 
-.spy-spot.up img {
+.spy-spot.up .spy-thing {
   opacity: 1;
   transform: none;
 }
 
-.spy-spot.up.named img {
+.spy-spot.up.named .spy-thing {
   animation: spy-hop 0.55s ease-out;
 }
 
@@ -6305,7 +6387,7 @@ p {
   }
 }
 
-.spy-spot.found img {
+.spy-spot.found .spy-thing {
   opacity: 0;
   transform: translateY(110%) scale(0.3);
   transition:
@@ -6313,8 +6395,44 @@ p {
     opacity 0.15s 0.4s;
 }
 
-.spy-spot.lit img {
+.spy-spot.lit .spy-thing {
   filter: drop-shadow(0 0 0.25rem #fff3b0) drop-shadow(0 0 0.6rem #ffc531) drop-shadow(0 0 0.6rem #ffc531);
+}
+
+/* A card with as many dots as there are sounds, in a row: they light up one by one as the word is said. */
+.spy-spot .spy-dots {
+  left: 2%;
+  top: 22%;
+  width: 96%;
+  height: 52%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  padding: 0 5%;
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 rgba(60, 90, 40, 0.18);
+}
+
+.spy-dots i {
+  width: 19%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #7b6cf0;
+  transition:
+    background 0.12s,
+    transform 0.12s;
+}
+
+.spy-dots i.lit {
+  background: #ffb52e;
+  transform: scale(1.12);
+}
+
+.spy-spot .spy-dots.right {
+  box-shadow: 0 0 0 0.3rem #6bbf59;
 }
 
 .spy-spots.tired .spy-spot {
@@ -6342,6 +6460,19 @@ p {
   position: relative;
   width: clamp(4rem, 17vmin, 6rem);
   aspect-ratio: 1;
+}
+
+.spy-glass.asks {
+  width: clamp(6.2rem, 29vmin, 9.5rem);
+}
+
+.spy-glass img {
+  position: absolute;
+  left: 18%;
+  top: 18%;
+  width: 48%;
+  height: 48%;
+  object-fit: contain;
 }
 
 .spy-glass svg {
@@ -6538,7 +6669,7 @@ p {
 }
 
 .robot-letter {
-  min-width: calc(46cqw / var(--parts));
+  min-width: calc(56cqw / var(--parts));
   padding: 0 1cqw;
   display: grid;
   place-items: center;
@@ -6556,6 +6687,46 @@ p {
 .robot-letter.lit {
   background: #ffd54a;
   transform: scale(1.12);
+}
+
+/* A magic e and its vowel belong together: the same line runs under both. */
+.robot-letter.magic {
+  color: #b3369b;
+  box-shadow: inset 0 -1cqw 0 #e79ad8;
+}
+
+/* Two words, each read as a whole. */
+.robot-words {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2cqw;
+}
+
+.robot-word {
+  height: 86%;
+  padding: 0 1.6cqw;
+  display: flex;
+  align-items: center;
+  border-radius: 2.6cqw;
+  background: #fff;
+  box-shadow: 0 0.6cqw 0 rgba(40, 60, 110, 0.18);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: 12.5cqw;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.robot-word span {
+  border-radius: 1.6cqw;
+  transition: background 0.12s;
+}
+
+.robot-word span.lit {
+  background: #ffd54a;
 }
 
 .pick-grid {
@@ -6927,6 +7098,7 @@ p {
 }
 
 .pick-card .bus-look,
+.pick-card .robot-look,
 .pick-card .dragon-look {
   width: 78%;
   height: 78%;
@@ -7121,6 +7293,11 @@ p {
   font-size: calc(var(--f) * 0.62);
   line-height: 1;
   color: #6b1d12;
+}
+
+.lantern-word.of-2 {
+  font-size: calc(var(--f) * 0.37);
+  white-space: nowrap;
 }
 
 .lantern.no {
@@ -7367,13 +7544,15 @@ p {
   grid-template-columns: 1fr 1fr;
 }
 
+/* The syllable and the word that has it get half of the card each, however long they are. */
 .suku-meet b {
   font-family: var(--learn);
-  font-size: min(27cqw, 66cqh);
+  font-size: min(27cqw, 66cqh, 72cqw / var(--letters));
 }
 
 .suku-meet b:only-child {
   grid-column: 1 / -1;
+  font-size: min(27cqw, 66cqh);
 }
 
 .suku-example {
@@ -7393,7 +7572,7 @@ p {
 }
 
 .suku-example .kata {
-  font-size: min(11cqw, 22cqh);
+  font-size: min(11cqw, 22cqh, 76cqw / var(--letters));
   line-height: 1.2;
 }
 
@@ -7813,7 +7992,8 @@ p {
 }
 
 .sate-bubble .kata {
-  font-size: min(15cqh, 9cqw);
+  /* A long word gets smaller letters, so that it stays inside the bubble. */
+  font-size: min(15cqh, 9cqw, (min(50cqw, 60cqh) - 1.8rem) / (var(--letters) * 0.57));
   line-height: 1.15;
   animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
@@ -7836,6 +8016,70 @@ p {
 
 .sate-stick.of-4 {
   --slots: 4.1;
+}
+
+/* Words of a sentence: each piece as wide as its word, all of them together as wide as the cart. */
+.sate-stick.long {
+  --letter: min(88cqw / (var(--letters) * 0.72 + 3.9), 11cqh, 2.6rem);
+  height: calc(var(--letter) * 2.3);
+  align-items: stretch;
+}
+
+.sate-stick.long .fruit,
+.sate-stick.long .sate-slot {
+  width: calc(var(--letter) * (var(--own) * 0.72 + 1.1));
+  height: 100%;
+  border-radius: calc(var(--letter) * 0.7);
+}
+
+.sate-stick.long .fruit b {
+  font-size: calc(var(--letter) * 1.18);
+}
+
+.sate-tray.long {
+  --cols: 2;
+  --rows: 2;
+  --wide: calc((100cqw - var(--gap)) / 2);
+}
+
+.sate-tray.long .fruit {
+  width: min(var(--wide), 15rem);
+  height: min(var(--piece), 5.5rem);
+  border-radius: 1.6rem;
+}
+
+.sate-tray.long .fruit b {
+  font-size: min(150cqw / (var(--longest) + 1), 62cqh);
+}
+
+.sate-tray.long {
+  max-width: none;
+}
+
+.sate-bubble .kata.whole {
+  font-size: min(7cqh, 5cqw);
+  white-space: normal;
+  text-align: center;
+}
+
+/* The dash of kupu-kupu, on the skewer between the two halves. */
+.sate-stick:has(.dashed) {
+  --slots: 4.7;
+}
+
+.sate-stick .dashed {
+  margin-right: calc(var(--piece) * 0.44);
+}
+
+.sate-stick .dashed::after {
+  content: '';
+  position: absolute;
+  left: 112%;
+  top: 42%;
+  width: 27%;
+  height: 16%;
+  border-radius: 0.3rem;
+  background: var(--ink);
 }
 
 .sate-skewer {
@@ -8027,6 +8271,84 @@ p {
 .harta-scroll .kata {
   font-size: min(150cqw / var(--letters), 60cqh);
   line-height: 1.1;
+}
+
+.harta-line {
+  display: block;
+}
+
+/* A riddle: two sentences, one under the other. */
+.harta-scroll.two {
+  height: clamp(4.6rem, 17vh, 8rem);
+}
+
+.harta-scroll.two .kata {
+  font-size: min(150cqw / var(--letters), 36cqh);
+  line-height: 1.25;
+}
+
+/* A question about a picture: the picture stands between the scroll and the two islands. */
+.harta-body.asks {
+  grid-template-rows: auto minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.harta-view {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.harta-view-look {
+  width: min(86cqw, 88cqh);
+  height: min(86cqw, 88cqh);
+  object-fit: contain;
+}
+
+.harta-sea.of-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) 2.4rem;
+}
+
+.island-sign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3em 0.6em;
+  border-radius: 0.6em;
+  background: #fff;
+  border: 0.14em solid #8a5524;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: min(15cqw, 24cqh);
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.island-sign svg {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.island-sign path {
+  fill: none;
+  stroke: #2f9e44;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.island-sign.tidak path {
+  stroke: #e03131;
+}
+
+.island.found .island-sign {
+  opacity: 0.4;
 }
 
 .harta-scroll.shine {
@@ -8225,6 +8547,17 @@ p {
   .harta-sea.of-6 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr)) 1.6rem;
+  }
+  .harta-body.asks {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .harta-body.asks .harta-scroll {
+    grid-column: 1 / -1;
+  }
+  .harta-sea.of-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) 1.6rem;
   }
 }
 
