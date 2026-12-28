@@ -349,6 +349,29 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M4 58h92" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
         </svg>
       )
+    case 'ladybird':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path
+            d="M14 56h30V30h28"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={5}
+            strokeDasharray="1 11"
+            strokeLinecap="round"
+          />
+          <image href={emojiUrl('tulip')} x={66} y={6} width={30} height={30} />
+          <g transform="translate(20 50)">
+            <circle cy={-11} r={8} fill="#2b2a4c" />
+            <circle cy={3} r={15} fill="#e8384a" />
+            <path d="M0 -12V18" stroke="#2b2a4c" strokeWidth={2.4} />
+            <circle cx={-7} cy={-1} r={3} fill="#2b2a4c" />
+            <circle cx={7} cy={-1} r={3} fill="#2b2a4c" />
+            <circle cx={-6} cy={9} r={3} fill="#2b2a4c" />
+            <circle cx={6} cy={9} r={3} fill="#2b2a4c" />
+          </g>
+        </svg>
+      )
     case 'bag':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

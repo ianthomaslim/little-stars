@@ -72,6 +72,17 @@ const LENGTHS: Record<string, string> = {
   three: 'Three lengths together, to 20 cm',
 }
 
+const PLANNING: Record<string, string> = {
+  plan: 'Planning a few steps ahead',
+  stones: 'Planning a way around something',
+  leaf: 'Planning: first this, then that',
+  words: 'Reading left, right, up and down',
+  fix: 'Finding the mistake in a plan',
+  times: 'Planning with numbers of steps',
+  long: 'Planning a long way',
+  leaves: 'Planning a way past two things',
+}
+
 const PACKING: Record<string, string> = {
   '2': 'Listening: two things to remember',
   '3': 'Listening: three things to remember',
@@ -123,6 +134,8 @@ export function itemLabel(key: string): string {
       return `Spelling: ${value}`
     case 'len':
       return LENGTHS[value] ?? key
+    case 'way':
+      return PLANNING[value] ?? `Which way: ${value}`
     case 'bag':
       return PACKING[value] ?? key
     case 'day':

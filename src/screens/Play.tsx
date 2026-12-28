@@ -19,6 +19,7 @@ import { FeedGame } from './FeedGame'
 import { FishGame } from './FishGame'
 import { HartaGame } from './HartaGame'
 import { HopGame } from './HopGame'
+import { LadybirdGame } from './LadybirdGame'
 import { LanternGame } from './LanternGame'
 import { MemoryGame } from './MemoryGame'
 import { PaintGame } from './PaintGame'
@@ -134,6 +135,8 @@ export function Play({ game, onBreak }: Props) {
         <HopGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'words' ? (
         <WordsGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'ladybird' ? (
+        <LadybirdGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bag' ? (
         <BagGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bridge' ? (
