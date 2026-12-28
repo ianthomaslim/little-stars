@@ -19,6 +19,8 @@ import { HopGame } from './HopGame'
 import { LanternGame } from './LanternGame'
 import { MemoryGame } from './MemoryGame'
 import { PaintGame } from './PaintGame'
+import { PartyGame } from './PartyGame'
+import { PeekabooGame } from './PeekabooGame'
 import { PopGame } from './PopGame'
 import { PuzzleGame } from './PuzzleGame'
 import { QuizGame } from './QuizGame'
@@ -100,6 +102,10 @@ export function Play({ game, onBreak }: Props) {
         <SateGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'treasure' ? (
         <HartaGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'party' ? (
+        <PartyGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'peekaboo' ? (
+        <PeekabooGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'dots' ? (
         <DotsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'puzzle' ? (

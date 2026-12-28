@@ -19,6 +19,27 @@ const TWO_WORDS: Record<string, string> = {
   place: 'Reading di atas and di bawah (topi di atas buku)',
 }
 
+const STORIES: Record<string, string> = {
+  more: 'Story sums: some more come',
+  less: 'Story sums: some go away, how many are left?',
+  both: 'Story sums: two kinds altogether',
+  came: 'Story sums: how many more came?',
+  went: 'Story sums: how many went away?',
+  morethan: 'Story sums: 2 more than someone else',
+  fewerthan: 'Story sums: 2 fewer than someone else',
+}
+
+const GRAPHS: Record<string, string> = {
+  most: 'Picture graphs: which has the most?',
+  fewest: 'Picture graphs: which has the fewest?',
+  count: 'Picture graphs: how many like one thing?',
+  which: 'Picture graphs: which one has 4?',
+  total: 'Picture graphs: how many altogether?',
+  more: 'Picture graphs: how many more?',
+  fewer: 'Picture graphs: how many fewer?',
+  both: 'Picture graphs: two things together',
+}
+
 const COUNTING: Record<string, string> = {
   '1': 'Counting on in ones',
   '-1': 'Counting back in ones',
@@ -88,6 +109,10 @@ export function itemLabel(key: string): string {
       return `Bahasa word: ${value}`
     case 'kata2':
       return TWO_WORDS[value] ?? key
+    case 'story':
+      return STORIES[value] ?? key
+    case 'graph':
+      return GRAPHS[value] ?? key
     case 'bond':
       return `Number bonds of ${value}`
     case 'add':

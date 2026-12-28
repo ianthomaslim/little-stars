@@ -1,6 +1,6 @@
 # Little Stars
 
-Learning games for a child in kindergarten, and for the year after. Thirty games: twenty-four for getting ready for primary school and six more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, jigsaw puzzles, memory cards and a paint box. Three of them teach the start of reading: the sounds in words, the sound of each letter, and putting sounds together. Three more teach first words and characters of Chinese (Mandarin), and three teach reading in Bahasa Indonesia, by syllables. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, comparing, shapes, patterns and sorting, then letters and early writing. The later six go on to counting in twos, fives and tens, sums in the head, spelling, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
+Learning games for a child in kindergarten, and for the year after. Thirty-two games: twenty-six for getting ready for primary school and six more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, jigsaw puzzles, memory cards and a paint box. Three of them teach the start of reading: the sounds in words, the sound of each letter, and putting sounds together. Three more teach first words and characters of Chinese (Mandarin), and three teach reading in Bahasa Indonesia, by syllables. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, sums told as a story, picture graphs, comparing, shapes, patterns and sorting, then letters and early writing. The later six go on to counting in twos, fives and tens, sums in the head, spelling, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
 
 The games open one after another, and the home screen shows only a few at a time, so there is never much to choose from and always one clear thing to do next.
 
@@ -38,6 +38,8 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 <p>
   <img src="docs/bonds.png" width="150" alt="A number bond being shown: counters counted aloud and a hand pointing at the answer" />
   <img src="docs/sums.png" width="150" alt="A number sentence with counters in a ten frame" />
+  <img src="docs/peekaboo.png" width="150" alt="Peekaboo: mice hopping into a magician's hat, and numbers to choose from" />
+  <img src="docs/party.png" width="150" alt="Party Time: a picture graph of animals above the food they like, and a question about it" />
   <img src="docs/tracing.png" width="150" alt="A hand showing how to trace a letter" />
   <img src="docs/paint.png" width="150" alt="Painting by numbers: a hand points at a part of a picture to paint" />
   <img src="docs/reward.png" width="150" alt="Stars and a new sticker at the end of a round" />
@@ -47,32 +49,34 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 
 For kindergarten, in the order they open:
 
-| Game             | What a child does                                                                                                                                                  | Levels |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| Bubble Pop       | Pop the bubbles that show what Twinkle asks for as they float up: a colour, a number, a number of dots, a letter, the number that comes next                       | 7      |
-| Feed Munch       | Count out exactly what a hungry creature asks for onto its plate, then hand it over: up to 10, two kinds at once, one more or one less, how many more              | 6      |
-| I Spy            | Find the picture that starts with a sound ("I spy something that starts with sss"), then two of them, then the one that ends with it                               | 6      |
-| Numbers          | Count to 10, then 20; find a number by name; what comes next; one more and one less; first, second, third in a line; ten and some more; counting in tens to 100    | 11     |
-| Panda Bus        | First words of Chinese by ear: a panda drives a bus and says who may get on. Animals, food, numbers, colours, family, then two words together (三只猫, three cats) | 8      |
-| Dot to Dot       | Join the dots in order to find a hidden picture: 1 to 5, up to 1 to 20, then A B C, then counting in twos and in tens                                              | 7      |
-| Shapes & Colours | Find a colour, a shape, both at once ("the blue triangle"), then shapes by their number of sides                                                                   | 6      |
-| Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                                | 7      |
-| Sound Fishing    | Catch the fish with the letter that makes the sound: a few letters at a time, then sounds written with two letters (sh, ee, ai)                                    | 7      |
-| More or Less     | Biggest and smallest, more and fewer, most and fewest, the same number, bigger and smaller numbers                                                                 | 7      |
-| Puzzles          | Drag the pieces of a picture to their places: twenty jigsaws of 5 to 13 pieces, at first with each place tinted, at last with only the picture's shadow            | 4      |
-| Angklung         | Hear a syllable of Bahasa Indonesia and shake the bamboo instrument that carries it; every right one plays the next line of a song                                 | 8      |
-| Patterns         | Choose what comes next in a row, or what is missing from the middle                                                                                                | 6      |
-| Lantern Night    | Hear a Chinese word and tap the paper lanterns that carry its character: forty characters, five at a time                                                          | 9      |
-| Letters          | Match letters, find a letter by name, pair capitals with small letters, first letters of words                                                                     | 8      |
-| Robot Talk       | A robot says a word one sound at a time ("c, a, t"): pick the picture. First by ear, then with the letters, then reading the word alone                            | 7      |
-| Trace & Write    | Follow lines, numbers, letters, sixteen Chinese characters and their own name with a finger                                                                        | 6 sets |
-| Fruit Satay      | Build a word of Bahasa Indonesia by threading its syllables on a stick, in order: bo-la, ku-cing, se-pe-da. Then a hungry animal eats them one by one              | 7      |
-| Odd One Out      | Find the one that does not belong: by kind, by colour or shape, by number                                                                                          | 6      |
-| Dragon Dance     | Read a Chinese character without hearing it and choose its picture, then two together (大鱼, a big fish)                                                           | 10     |
-| Number Bonds     | See a number as two parts (5 is 2 and 3), find the missing part, make 10                                                                                           | 6      |
-| Treasure Map     | Read the word on a scroll, with nothing said, and sail to the island that has it: one word, then two (dua kucing), then where it is (topi di atas buku)            | 7      |
-| Add & Take Away  | Add and take away with pictures, then as number sentences (4 + 3 = ?), then adding past 10                                                                         | 8      |
-| Paint & Draw     | Paint freely, colour in twenty pictures, or paint by numbers: numbers 1 to 3, then 1 to 5, then little sums                                                        | 3      |
+| Game             | What a child does                                                                                                                                                        | Levels |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Bubble Pop       | Pop the bubbles that show what Twinkle asks for as they float up: a colour, a number, a number of dots, a letter, the number that comes next                             | 7      |
+| Feed Munch       | Count out exactly what a hungry creature asks for onto its plate, then hand it over: up to 10, two kinds at once, one more or one less, how many more                    | 6      |
+| I Spy            | Find the picture that starts with a sound ("I spy something that starts with sss"), then two of them, then the one that ends with it                                     | 6      |
+| Numbers          | Count to 10, then 20; find a number by name; what comes next; one more and one less; first, second, third in a line; ten and some more; counting in tens to 100          | 11     |
+| Panda Bus        | First words of Chinese by ear: a panda drives a bus and says who may get on. Animals, food, numbers, colours, family, then two words together (三只猫, three cats)       | 8      |
+| Dot to Dot       | Join the dots in order to find a hidden picture: 1 to 5, up to 1 to 20, then A B C, then counting in twos and in tens                                                    | 7      |
+| Shapes & Colours | Find a colour, a shape, both at once ("the blue triangle"), then shapes by their number of sides                                                                         | 6      |
+| Memory           | Turn over cards to find pairs: pictures, A with a, a number with its dots, two numbers that make 10                                                                      | 7      |
+| Sound Fishing    | Catch the fish with the letter that makes the sound: a few letters at a time, then sounds written with two letters (sh, ee, ai)                                          | 7      |
+| More or Less     | Biggest and smallest, more and fewer, most and fewest, the same number, bigger and smaller numbers                                                                       | 7      |
+| Puzzles          | Drag the pieces of a picture to their places: twenty jigsaws of 5 to 13 pieces, at first with each place tinted, at last with only the picture's shadow                  | 4      |
+| Angklung         | Hear a syllable of Bahasa Indonesia and shake the bamboo instrument that carries it; every right one plays the next line of a song                                       | 8      |
+| Patterns         | Choose what comes next in a row, or what is missing from the middle                                                                                                      | 6      |
+| Lantern Night    | Hear a Chinese word and tap the paper lanterns that carry its character: forty characters, five at a time                                                                | 9      |
+| Letters          | Match letters, find a letter by name, pair capitals with small letters, first letters of words                                                                           | 8      |
+| Robot Talk       | A robot says a word one sound at a time ("c, a, t"): pick the picture. First by ear, then with the letters, then reading the word alone                                  | 7      |
+| Trace & Write    | Follow lines, numbers, letters, sixteen Chinese characters and their own name with a finger                                                                              | 6 sets |
+| Fruit Satay      | Build a word of Bahasa Indonesia by threading its syllables on a stick, in order: bo-la, ku-cing, se-pe-da. Then a hungry animal eats them one by one                    | 7      |
+| Odd One Out      | Find the one that does not belong: by kind, by colour or shape, by number                                                                                                | 6      |
+| Party Time       | Ask each friend what they would like to eat and put them on a picture graph. Then read it: which has the most, how many like pizza, how many more like pizza than grapes | 6      |
+| Dragon Dance     | Read a Chinese character without hearing it and choose its picture, then two together (大鱼, a big fish)                                                                 | 10     |
+| Number Bonds     | See a number as two parts (5 is 2 and 3), find the missing part, make 10                                                                                                 | 6      |
+| Treasure Map     | Read the word on a scroll, with nothing said, and sail to the island that has it: one word, then two (dua kucing), then where it is (topi di atas buku)                  | 7      |
+| Add & Take Away  | Add and take away with pictures, then as number sentences (4 + 3 = ?), then adding past 10                                                                               | 8      |
+| Peekaboo         | A sum told as a story: 5 rabbits hop into the hat, then 2 hop out. How many are in there now? She works it out, and they pop up to be counted                            | 8      |
+| Paint & Draw     | Paint freely, colour in twenty pictures, or paint by numbers: numbers 1 to 3, then 1 to 5, then little sums                                                              | 3      |
 
 For the year after (Primary 1):
 
@@ -87,7 +91,7 @@ For the year after (Primary 1):
 
 Paint & Draw has three kinds of painting. **My picture** is a blank page with nine colours, a rainbow brush, three brush sizes, an eraser and sticker stamps (the stickers won in the other games). **Colouring pictures**: twenty line drawings (a superhero, a princess, a spider, a castle, a snowflake, a crown, a robot, a rainbow and more) to colour in freely with a finger; with the paint pot, a tap colours a whole part instead (the tool last used is kept for next time). **By numbers**: every part of a picture carries a number and every number has a colour; on the last level the parts carry little sums instead, so `2 + 1` is painted with the colour for 3. Undo takes back one step at a time, even a cleared page, and an unfinished picture is still there next time.
 
-Thirteen of the games are there to be played, and the practice is inside the play. The three Chinese ones are described [below](#first-chinese), and so are the [three in Bahasa Indonesia](#reading-bahasa-indonesia).
+Fifteen of the games are there to be played, and the practice is inside the play. The three Chinese ones are described [below](#first-chinese), and so are the [three in Bahasa Indonesia](#reading-bahasa-indonesia).
 
 - **Bubble Pop.** Bubbles float up and she pops the right ones; three right pops finish each thing asked, and five things make a round. A wrong bubble does not pop: it wobbles, says what it is ("That is 4"), and the bubbles go quiet for a moment.
 - **Feed Munch.** Munch, a round purple creature, asks for "5 apples" (or "2 pears and 3 buns", or "one more than 4"). She taps food onto a plate laid out as a ten frame, takes back what is too many, and taps the green button when it is ready. The game never stops her at the right number: knowing when to stop is the point. A plate that is not right is explained and can be put right; after two tries they count it out together.
@@ -96,6 +100,8 @@ Thirteen of the games are there to be played, and the practice is inside the pla
 - **Robot Talk.** Beep the robot can only say a word one sound at a time. A light, or later a letter, shows with each sound, and she picks the picture of the word. After a wrong one the robot says it again, a little closer together. On the reading levels it says nothing by itself: she reads the letters, and taps one when she wants to hear it. Five words a round, from about seventy.
 - **Dot to Dot.** Thirty-four pictures drawn for the app, from a kite with four dots to a robot, a palace and a dinosaur with sixteen to eighteen. Dots are joined by tapping each one or by drawing from one to the next, and each number is said as it is joined. Only the next dot joins.
 - **Puzzles.** The twenty colouring pictures, taken apart. Pieces are dragged from a tray (or tapped, then their place tapped) and are the shapes that show in the picture, so a part that lies behind another has a bite out of it, as on a real jigsaw. A piece only stays where it belongs. Pieces that look the same, such as balloons of one size, fit each other's places.
+- **Party Time.** Friends come to the door one by one and say what they would like to eat ("I like grapes!"), and she sends each to the right line of the graph. When all are in, five questions are read off it. After a wrong answer the lines to look at light up; after two, they are counted together. At the end everybody gets the food with the most votes. Later the wish is only a written word, the graph lies on its side, and stars stand in for the friends.
+- **Peekaboo.** Animals hop into a hat, climb into a rocket or get on a bus, and some leave again, while the story is told. Nobody can see how many are inside, so she has to listen: do we add, or take away? When she is right the lid comes off and they pop up one after another. A wrong number gets a quick peek inside; after two, they are counted together. Five stories a round, each in another place.
 
 The six games for the year after are all play, with the sums inside.
 
@@ -110,14 +116,14 @@ A new player starts a little way in (counting to 10, not to 5). The easiest leve
 
 ## One game at a time
 
-A small child shown thirty tiles taps whichever is brightest and never comes back to the rest. So the home screen shows six big tiles to a page: five games, and Paint & Draw, which is on every page.
+A small child shown thirty-two tiles taps whichever is brightest and never comes back to the rest. So the home screen shows six big tiles to a page: five games, and Paint & Draw, which is on every page.
 
 - **A game opens when a round of the one before it is won**: a round good enough for a sticker. The card at the end of that round shows the new game, and the home screen turns to its page.
 - **A locked tile is grey and wears a padlock.** Tapping it says which game to win first, and that game lights up (the home screen turns to its page if it is on another one).
 - **The next game to win has a gold ring** round it.
 - **A new page appears when its first game opens.** Until then there are no arrows and nothing to swipe to. With more than one page, turn with the arrows or by swiping.
 - **Paint & Draw is always open.** So is any game already played before the locks came in.
-- **Play and questions take turns** along the path, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Panda Bus, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Angklung, Patterns, Lantern Night, Letters, Robot Talk, Trace & Write, Fruit Satay, Odd One Out, Dragon Dance, Number Bonds, Treasure Map, Add & Take Away, then the six for the year after.
+- **Play and questions take turns** along the path, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Panda Bus, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Angklung, Patterns, Lantern Night, Letters, Robot Talk, Trace & Write, Fruit Satay, Odd One Out, Party Time, Dragon Dance, Number Bonds, Treasure Map, Add & Take Away, Peekaboo, then the six for the year after.
 - **A grown-up can open everything** with one switch in the grown-ups' area, and switch it back.
 
 ## Always clear what to do
@@ -142,6 +148,7 @@ Singapore primary schools teach each idea in three steps: with real things, then
 - **Ten frames.** Counters sit in a box of ten, two rows of five, so 7 is seen as "five and two" and "three more make ten".
 - **Number bonds.** A whole and its two parts, drawn as three joined circles. Counters come first, in two colours; the last level is numbers only.
 - **Number sentences.** `4 + 3 = 7` appears only after adding and taking away with pictures, and at first with counters underneath.
+- **Story sums.** The hard part of a story is not the sum but knowing which sum it is. Peekaboo starts with things that come and things that go, then two groups together. From level 5 she says first whether to add or to take away, before she gives the number. Then come the harder ones: how many came, how many went away, and "the koala has 4 more than the monkey".
 - **Ten and some more.** 14 is one ten and four: the first ten things sit in a box, and sums past ten fill one ten frame before starting the next.
 
 | Primary 1 topic                                  | Where it is practised                                                                      |
@@ -154,6 +161,8 @@ Singapore primary schools teach each idea in three steps: with real things, then
 | Number bonds within 10                           | Number Bonds, all levels; Memory level 7; Feed Munch level 6                               |
 | Addition and subtraction within 10               | Add & Take Away levels 1 to 7; Paint & Draw level 3                                        |
 | Addition within 20 by making ten                 | Add & Take Away level 8                                                                    |
+| Story sums (word problems)                       | Peekaboo, all levels; to 20 on level 8                                                     |
+| Picture graphs                                   | Party Time, all levels                                                                     |
 | Comparing: more, fewer, the same, most, fewest   | More or Less levels 2 to 7; Odd One Out level 6                                            |
 | 2D shapes and patterns                           | Shapes & Colours, Patterns                                                                 |
 | Number patterns; counting in twos, fives, tens   | Frog Hop, all levels                                                                       |
@@ -164,7 +173,7 @@ Singapore primary schools teach each idea in three steps: with real things, then
 | Spelling short words (English)                   | Word Train, all levels                                                                     |
 | Letter sounds and reading short words (English)  | I Spy, Sound Fishing and Robot Talk, all levels                                            |
 
-Not covered yet: real notes and coins (Star Shop uses pretend coins, so the dollars and cents of a country are still to learn), measuring length, picture graphs, story sums, half and quarter circles, 3D shapes, and times tables. In English: common words that are not written as they sound, such as "the" and "said", the second ways of writing a sound (`ay` in play, `igh` in night), and reading a sentence. In Bahasa Indonesia: words with prefixes (membaca, berjalan), and sentences.
+Not covered yet: real notes and coins (Star Shop uses pretend coins, so the dollars and cents of a country are still to learn), measuring length, half and quarter circles, 3D shapes, and times tables. In English: common words that are not written as they sound, such as "the" and "said", the second ways of writing a sound (`ay` in play, `igh` in night), and reading a sentence. In Bahasa Indonesia: words with prefixes (membaca, berjalan), and sentences.
 
 This mapping was written from general knowledge of the Ministry of Education's primary mathematics syllabus and its pre-school numeracy framework. It has not been checked line by line against the official documents, so treat it as a guide and go by the school's own scheme of work.
 

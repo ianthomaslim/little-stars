@@ -392,6 +392,43 @@ export function GameIcon({ game }: { game: GameId }) {
           ))}
         </svg>
       )
+    case 'party':
+      // A picture graph: three faces, one, and two, each line over its food.
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={10} y={0} width={80} height={70} rx={10} fill="#fff" />
+          <path d="M14 52h72" stroke="#e3d3dc" strokeWidth={2} strokeLinecap="round" />
+          {(
+            [
+              ['rabbit', 16, 36],
+              ['bear', 16, 20],
+              ['cat', 16, 4],
+              ['frog', 42, 36],
+              ['pig', 68, 36],
+              ['dog', 68, 20],
+              ['banana', 16, 54],
+              ['grapes', 42, 54],
+              ['pizza', 68, 54],
+            ] as const
+          ).map(([id, x, y]) => (
+            <image key={id} href={emojiUrl(id)} x={x} y={y} width={15} height={15} />
+          ))}
+        </svg>
+      )
+    case 'peekaboo':
+      // The magician's hat, and somebody in it.
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <image href={emojiUrl('rabbit')} x={33} y={0} width={34} height={34} />
+          <image href={emojiUrl('hat')} x={23} y={16} width={54} height={54} transform="rotate(180 50 43)" />
+          <text x={84} y={30} textAnchor="middle" className="game-icon-text" fontSize={26} style={{ fill: '#fff' }}>
+            ?
+          </text>
+          <text x={16} y={30} textAnchor="middle" className="game-icon-text" fontSize={26} style={{ fill: '#fff' }}>
+            ?
+          </text>
+        </svg>
+      )
     case 'clock':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

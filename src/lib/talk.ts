@@ -1,7 +1,7 @@
 /** What the newer games share: saying things aloud, and noticing when nothing has happened for a while. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { clipsOn, playLine, stopClips, type Line } from './clips'
-import { useAlive } from './hooks'
+import { useAlive, useLater } from './hooks'
 import { speak, voiceOn } from './speech'
 
 /** With no voice, how long words that are shown stay up before the game goes on: about a reading. */
@@ -109,4 +109,34 @@ export function useIdle(): { watch: (fn: () => void, ms: number) => void; rest: 
   )
   useEffect(() => rest, [rest])
   return { watch, rest }
+}
+
+/**
+ * The answers sleep while a question is asked and for a moment after a wrong
+ * one, so that tapping without listening gets nowhere. A nap that is
+ * replaced by a later one no longer wakes them.
+ */
+export function useNap(): { asleep: boolean; dozing: () => boolean; sleep: (ms: number) => void; wake: () => void } {
+  const [asleep, setAsleep] = useState(true)
+  const naps = useRef({ count: 0, asleep: true })
+  const later = useLater()
+  const wake = useCallback(() => {
+    naps.current.count++
+    naps.current.asleep = false
+    setAsleep(false)
+  }, [])
+  const sleep = useCallback(
+    (ms: number) => {
+      const mine = ++naps.current.count
+      naps.current.asleep = true
+      setAsleep(true)
+      if (Number.isFinite(ms))
+        later(() => {
+          if (naps.current.count === mine) wake()
+        }, ms)
+    },
+    [later, wake],
+  )
+  const dozing = useCallback(() => naps.current.asleep, [])
+  return { asleep, dozing, sleep, wake }
 }

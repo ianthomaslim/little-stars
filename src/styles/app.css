@@ -996,13 +996,15 @@ p {
   gap: var(--gap);
 }
 
-/* Six big tiles to a page, no scrolling: two across upright, three across sideways. */
+/* Six big tiles to a page, no scrolling: two across upright, three across sideways.
+   On a last page with fewer they keep their size and sit in the middle. */
 .home-grid {
   min-width: 0;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
+  grid-auto-rows: calc((100% - 2 * var(--gap)) / 3);
+  align-content: center;
   gap: var(--gap);
   touch-action: none;
 }
@@ -1089,6 +1091,11 @@ p {
   }
   .home-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: calc((100% - var(--gap)) / 2);
+  }
+  .home-grid.two {
+    grid-template-columns: repeat(2, calc((100% - 2 * var(--gap)) / 3));
+    justify-content: center;
   }
   .home-main.one-page {
     grid-template-columns: minmax(0, 1fr);
@@ -7156,6 +7163,912 @@ p {
   .angklung-band img,
   .harta-boat svg,
   .angklung-notes i {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------ the number pad */
+
+.numpad-box {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* Five to a row, as big as the space allows. */
+.numpad {
+  --rows: 2;
+  --g: clamp(0.35rem, 1.6cqw, 0.8rem);
+  --w: min((100cqw - 4 * var(--g)) / 5, 7.5rem);
+  --h: min((100cqh - (var(--rows) - 1) * var(--g)) / var(--rows) - 0.3rem, 6.5rem, var(--w) * 1.15);
+  display: grid;
+  grid-template-columns: repeat(5, var(--w));
+  grid-auto-rows: var(--h);
+  row-gap: calc(var(--g) + 0.3rem);
+  column-gap: var(--g);
+  transition: opacity 0.25s;
+}
+
+.numpad.asleep {
+  opacity: 0.45;
+}
+
+.numkey {
+  position: relative;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: min(calc(var(--h) * 0.6), calc(var(--w) * 0.52));
+  line-height: 1;
+  transition: opacity 0.2s;
+}
+
+.numkey:active {
+  transform: translateY(0.2rem);
+}
+
+.numkey.shake,
+.peek-sign.shake,
+.party-foods button.shake {
+  animation: shake 0.45s;
+}
+
+.numkey.shake {
+  background: #ffe3e3;
+}
+
+.numkey.lit,
+.peek-sign.lit,
+.party-foods button.lit {
+  animation: lit-up 1s ease-in-out infinite;
+}
+
+.numkey.right,
+.party-foods button.right {
+  background: #dff5e6;
+  box-shadow:
+    0 0.3rem 0 var(--go-shade),
+    inset 0 0 0 0.22rem var(--go);
+}
+
+.numpad.solved .numkey:not(.right) {
+  opacity: 0.35;
+}
+
+.numkey .words-hand,
+.peek-sign .words-hand {
+  right: -8%;
+  bottom: -8%;
+  width: 62%;
+}
+
+@keyframes lit-up {
+  0%,
+  100% {
+    box-shadow:
+      0 0.3rem 0 var(--edge),
+      0 0 0 0.18rem var(--gold);
+  }
+  50% {
+    box-shadow:
+      0 0.3rem 0 var(--edge),
+      0 0 0 0.5rem rgba(255, 197, 49, 0.8);
+  }
+}
+
+/* ------------------------------------------------------------ peekaboo */
+
+.peek-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.peek-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(#cfeaff 0 62%, #a9dc8c 62%);
+}
+
+.peek-stage.at-hat {
+  background: linear-gradient(#5b3f9e 0 62%, #8b5a33 62% 64%, #a9713f 64%);
+}
+
+.peek-stage.at-rocket {
+  background: linear-gradient(#27306b 0 62%, #8d93b8 62%);
+}
+
+.peek-stage.at-ship {
+  background: linear-gradient(#cfeaff 0 46%, #58b4e8 46% 62%, #f1dca4 62%);
+}
+
+.peek-stage.at-basket,
+.peek-stage.at-friends {
+  background: linear-gradient(#ffe9c9 0 62%, #f0c98d 62%);
+}
+
+/* What they hide in. */
+.peek-place {
+  --p: min(56cqh, 66cqw);
+  position: absolute;
+  left: calc(50cqw - var(--p) / 2);
+  bottom: 33cqh;
+  width: var(--p);
+  height: var(--p);
+  transform-origin: 50% 100%;
+  animation: drop-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  transition: opacity 0.2s;
+}
+
+.peek-place img {
+  width: 100%;
+  height: 100%;
+}
+
+/* A magician's hat stands on its head. */
+.peek-place.hat img {
+  transform: rotate(180deg);
+}
+
+/* Somebody is in there: it wobbles while she thinks. */
+.peek-place.waiting {
+  animation: hiding 2.4s ease-in-out infinite;
+}
+
+@keyframes hiding {
+  0%,
+  62%,
+  100% {
+    transform: none;
+  }
+  70%,
+  86% {
+    transform: rotate(-3deg);
+  }
+  78%,
+  94% {
+    transform: rotate(3deg);
+  }
+}
+
+.peek-place.away {
+  opacity: 0.16;
+  animation: none;
+}
+
+.peek-plate {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  translate: -50% 0;
+  min-width: 1.9em;
+  padding: 0.1em 0.3em;
+  border-radius: 0.6em;
+  background: #fff;
+  border: 0.14em solid var(--game);
+  font-family: var(--learn);
+  font-size: calc(var(--p) * 0.19);
+  line-height: 1.2;
+  text-align: center;
+  box-sizing: border-box;
+  animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* Those who come and go. They stand in rows on the ground, and one after another hop in. */
+.peek-walk {
+  --door: 46cqh;
+}
+
+.walker {
+  --s: min(92cqw / var(--per), 34cqh / var(--rows), 6.5rem);
+  position: absolute;
+  left: calc(50cqw + (var(--col) - 0.5) * var(--s));
+  bottom: calc(1.5cqh + var(--row) * var(--s) * 0.92);
+  width: var(--s);
+  height: var(--s);
+  z-index: calc(10 - var(--row));
+}
+
+.walker > img {
+  width: 100%;
+  height: 100%;
+  padding: 6%;
+  box-sizing: border-box;
+}
+
+.peek-walk.in .walker {
+  animation: walk-in 0.7s ease-in-out calc(450ms + var(--i) * var(--step)) both;
+}
+
+.peek-walk.in .walker > * {
+  animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes walk-in {
+  55% {
+    transform: translate(
+        calc(var(--col) * var(--s) * -0.55),
+        calc((var(--door) + 16cqh - var(--row) * var(--s) * 0.92) * -1)
+      )
+      scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--col) * var(--s) * -1), calc((var(--door) - var(--row) * var(--s) * 0.92) * -1))
+      scale(0.25);
+    opacity: 0;
+  }
+}
+
+.peek-walk.out .walker {
+  animation: walk-out 0.7s ease-in-out calc(var(--i) * var(--step)) backwards;
+}
+
+.peek-walk.out .walker > * {
+  animation: walk-off 0.5s ease-in var(--stay) forwards;
+}
+
+@keyframes walk-out {
+  0% {
+    transform: translate(calc(var(--col) * var(--s) * -1), calc((var(--door) - var(--row) * var(--s) * 0.92) * -1))
+      scale(0.25);
+    opacity: 0;
+  }
+  45% {
+    transform: translate(
+        calc(var(--col) * var(--s) * -0.55),
+        calc((var(--door) + 16cqh - var(--row) * var(--s) * 0.92) * -1)
+      )
+      scale(0.8);
+    opacity: 1;
+  }
+}
+
+@keyframes walk-off {
+  to {
+    transform: translateX(110cqw);
+  }
+}
+
+/* How many is not told: they go past in a cloud. */
+.walk-cloud {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.walk-cloud img {
+  width: 100%;
+  height: 100%;
+}
+
+.walk-cloud b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--learn);
+  font-size: calc(var(--s) * 0.42);
+  color: var(--game);
+}
+
+/* The lid is off: everybody in rows of five. */
+.peek-board {
+  position: absolute;
+  inset: 4cqh 5cqw 30cqh;
+  padding: 0.5rem;
+  border-radius: 1.3rem;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 0.3rem 0 rgba(43, 42, 76, 0.14);
+  box-sizing: border-box;
+  display: grid;
+  animation: pop 0.25s ease-out both;
+}
+
+.peek-shelf {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+
+.peek-guests {
+  --cols: 5;
+  --rows: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), min(100cqw / var(--cols), 100cqh / var(--rows), 5.6rem));
+  grid-auto-rows: min(100cqw / var(--cols), 100cqh / var(--rows), 5.6rem);
+  place-content: center;
+}
+
+.guest {
+  position: relative;
+  padding: 6%;
+  border-radius: 28%;
+  opacity: 0;
+}
+
+.guest img {
+  width: 100%;
+  height: 100%;
+}
+
+.guest.up {
+  opacity: 1;
+  animation: peek-up 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes peek-up {
+  from {
+    transform: translateY(45%) scale(0.5);
+    opacity: 0;
+  }
+}
+
+.guest.new {
+  background: #fff1c9;
+  box-shadow: inset 0 0 0 0.12rem var(--gold);
+}
+
+/* Gone: a shadow with a line through it. */
+.guest.gone img {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.guest.gone::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 48%;
+  height: 0.2rem;
+  border-radius: 0.1rem;
+  background: #e5484d;
+  transform: rotate(-38deg);
+}
+
+.guest.counted.gone img {
+  opacity: 0.75;
+  filter: none;
+}
+
+.guest.counted::before {
+  content: '';
+  position: absolute;
+  left: 34%;
+  right: 34%;
+  bottom: -1%;
+  height: 0.28rem;
+  border-radius: 0.14rem;
+  background: var(--go);
+}
+
+/* The story as a sum. */
+.peek-sum {
+  position: absolute;
+  inset: auto 0 4cqh;
+  z-index: 12;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: min(15cqh, 9cqw, 3.4rem);
+  animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.peek-sum b {
+  display: grid;
+  place-items: center;
+  min-width: 1.5em;
+  height: 1.5em;
+  padding: 0 0.2em;
+  border-radius: 0.4em;
+  background: #fff;
+  font-family: var(--learn);
+  line-height: 1;
+  box-shadow: 0 0.2rem 0 rgba(43, 42, 76, 0.16);
+  box-sizing: border-box;
+}
+
+.peek-sum b.sign {
+  min-width: 1em;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.peek-sum b.asked,
+.peek-sum b.sign.asked {
+  min-width: 1.4em;
+  color: var(--game);
+  background: #fff;
+  border: 0.1em dashed var(--game);
+  box-shadow: none;
+}
+
+.peek-sum b.sign.asked {
+  border-radius: 50%;
+}
+
+.peek-sum b.found {
+  background: var(--go);
+  color: #fff;
+  animation: cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.at-hat .peek-sum b.sign:not(.asked),
+.at-rocket .peek-sum b.sign:not(.asked) {
+  color: #fff;
+}
+
+/* Add or take away. */
+.peek-signs {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--gap) * 2);
+  transition: opacity 0.25s;
+}
+
+.peek-signs.asleep {
+  opacity: 0.45;
+}
+
+.peek-sign {
+  position: relative;
+  width: min(42cqw, 88cqh, 13rem);
+  height: min(42cqw, 88cqh, 13rem);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  border-radius: 1.6rem;
+  background: #fff;
+  box-shadow: 0 0.35rem 0 var(--edge);
+  font-size: min(6cqw, 13cqh, 1.7rem);
+  font-weight: 600;
+}
+
+.peek-sign b {
+  font-family: var(--learn);
+  font-size: 3.6em;
+  line-height: 0.95;
+  color: var(--game);
+}
+
+.peek-sign:active {
+  transform: translateY(0.2rem);
+}
+
+/* Two friends, and what each of them has, one under the other. */
+.peek-rows {
+  position: absolute;
+  inset: 4cqh 3cqw 26cqh;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 3cqh;
+}
+
+.peek-row {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: min(17cqw, 28cqh) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5cqw;
+  padding: 0.25rem 0.5rem;
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.peek-friend {
+  width: 100%;
+  max-height: 100%;
+}
+
+.peek-row .peek-guests {
+  justify-content: start;
+}
+
+.peek-basket {
+  position: relative;
+  height: 28cqh;
+  width: 28cqh;
+  opacity: 0.35;
+}
+
+.peek-basket.shut {
+  opacity: 1;
+  animation: hiding 2.4s ease-in-out infinite;
+}
+
+.peek-basket img {
+  width: 100%;
+  height: 100%;
+}
+
+.peek-basket b {
+  position: absolute;
+  inset: 40% 0 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--learn);
+  font-size: 11cqh;
+  color: #fff;
+  text-shadow: 0 0.1rem 0.2rem rgba(80, 40, 0, 0.5);
+}
+
+@media (orientation: landscape) {
+  .peek-body {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+}
+
+/* ------------------------------------------------------------ party time */
+
+.party-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+/* Lines of friends, each above the food they want. */
+.party-graph {
+  --foods: 3;
+  --tall: 5;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(var(--foods), minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+  box-sizing: border-box;
+}
+
+.party-line {
+  --food: min(16cqh, 24cqw, 6rem);
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--food);
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--game) 7%, #fff);
+  transition: opacity 0.2s;
+}
+
+.party-line:nth-child(even) {
+  background: color-mix(in srgb, var(--game) 14%, #fff);
+}
+
+.party-line.aside {
+  opacity: 0.32;
+}
+
+.party-line.shake {
+  animation: shake 0.45s;
+}
+
+.party-line.lit {
+  animation: line-lit 1s ease-in-out infinite;
+}
+
+@keyframes line-lit {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0.15rem var(--gold);
+  }
+  50% {
+    box-shadow: 0 0 0 0.42rem rgba(255, 197, 49, 0.85);
+  }
+}
+
+/* One place for each friend, filled from the food up. */
+.party-votes {
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+}
+
+.party-vote {
+  --v: min(100cqh / var(--tall), 100cqw);
+  flex: none;
+  position: relative;
+  width: var(--v);
+  height: var(--v);
+  padding: 0.1rem;
+  box-sizing: border-box;
+}
+
+.party-vote::before {
+  content: '';
+  position: absolute;
+  inset: 0.12rem;
+  border-radius: 28%;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.party-vote > * {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 5%;
+  box-sizing: border-box;
+  animation: drop-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.party-vote.counted::before {
+  background: #ffe08a;
+  box-shadow: 0 0 0 0.12rem var(--gold-shade);
+}
+
+/* Has a partner in the other line. */
+.party-vote.matched > * {
+  opacity: 0.35;
+}
+
+.party-food {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-top: 0.18rem solid color-mix(in srgb, var(--game) 45%, #fff);
+  padding-top: 0.25rem;
+}
+
+.party-food img {
+  width: calc(var(--food) - 0.6rem);
+  height: calc(var(--food) - 0.6rem);
+}
+
+.party-food .words-hand {
+  right: 0;
+  bottom: 4%;
+  width: min(60%, 3.4rem);
+}
+
+/* The same graph on its side. */
+.party-graph.sideways {
+  grid-template-columns: none;
+  grid-template-rows: repeat(var(--foods), minmax(0, 1fr));
+}
+
+.sideways .party-line {
+  --food: min(21cqh, 17cqw, 6rem);
+  grid-template-columns: var(--food) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.sideways .party-votes {
+  order: 1;
+  flex-direction: row;
+}
+
+.sideways .party-vote {
+  --v: min(100cqw / var(--tall), 100cqh);
+}
+
+.sideways .party-food {
+  border-top: 0;
+  padding-top: 0;
+  border-right: 0.18rem solid color-mix(in srgb, var(--game) 45%, #fff);
+}
+
+.party-desk {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* The friend at the door, with what they would like. */
+.party-door {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.35fr);
+  align-items: center;
+  justify-items: center;
+  gap: 2cqw;
+}
+
+.party-guest {
+  width: min(30cqw, 86cqh, 11rem);
+  height: min(30cqw, 86cqh, 11rem);
+  animation: customer-in 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.party-wish {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: min(74cqh, 11rem);
+  padding: 0.5rem;
+  border-radius: 1.6rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+  box-sizing: border-box;
+  animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s both;
+}
+
+.party-wish::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  bottom: 30%;
+  border: solid transparent;
+  border-width: 0.5rem 0.9rem 0.5rem 0;
+  border-right-color: #fff;
+}
+
+.party-wish img {
+  width: min(28cqw, 58cqh, 8rem);
+  height: min(28cqw, 58cqh, 8rem);
+}
+
+.party-wish b {
+  font-family: var(--learn);
+  font-size: min(8.4cqw, 26cqh, 3rem);
+  line-height: 1.1;
+}
+
+.party-wish b.long {
+  font-size: min(6.4cqw, 24cqh, 2.4rem);
+}
+
+.party-queue {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.party-queue img {
+  width: min(9cqw, 19cqh, 2.6rem);
+  height: min(9cqw, 19cqh, 2.6rem);
+  opacity: 0.75;
+}
+
+.party-foods {
+  --foods: 3;
+  --f: min(92cqw / var(--foods) - 0.6rem, 80cqh, 9rem);
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  transition: opacity 0.25s;
+}
+
+.party-foods.asleep {
+  opacity: 0.45;
+}
+
+.party-foods button {
+  width: var(--f);
+  height: var(--f);
+  display: grid;
+  place-items: center;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+
+.party-foods img {
+  width: 74%;
+  height: 74%;
+}
+
+/* Everybody eats. */
+.party-feast {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: 2cqh;
+  padding: 0.8rem;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 14% 18%, #ffd54a 0 1.4cqh, transparent 1.5cqh),
+    radial-gradient(circle at 82% 12%, #59c3ff 0 1.6cqh, transparent 1.7cqh),
+    radial-gradient(circle at 90% 46%, #7ed957 0 1.2cqh, transparent 1.3cqh),
+    radial-gradient(circle at 8% 60%, #ff8fb1 0 1.5cqh, transparent 1.6cqh), #fff3f8;
+  box-sizing: border-box;
+}
+
+.party-dish {
+  width: min(34cqh, 50cqw);
+  height: min(34cqh, 50cqw);
+  animation: cheer 0.8s cubic-bezier(0.3, 1.5, 0.5, 1) 2;
+}
+
+.party-guests {
+  --p: min(23cqw, 15cqh, 8rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 0.5rem;
+}
+
+.party-guests.many {
+  --p: min(16cqw, 13cqh, 7rem);
+}
+
+.party-guests span {
+  position: relative;
+  width: var(--p);
+  height: var(--p);
+  animation: bob 0.7s ease-in-out calc(var(--i) * 70ms) infinite alternate;
+}
+
+.party-guests img {
+  width: 100%;
+  height: 100%;
+}
+
+.party-guests .party-bite {
+  position: absolute;
+  right: -8%;
+  bottom: -8%;
+  width: 48%;
+  height: 48%;
+}
+
+@media (orientation: landscape) {
+  .party-body {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .party-feast {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .party-dish {
+    width: min(50cqh, 30cqw);
+    height: min(50cqh, 30cqw);
+  }
+  .party-guests {
+    --p: min(11cqw, 24cqh, 8rem);
+  }
+  .party-guests.many {
+    --p: min(9cqw, 21cqh, 7rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek-place.waiting,
+  .peek-basket.shut,
+  .party-guests span {
     animation: none;
   }
 }

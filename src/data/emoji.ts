@@ -262,6 +262,7 @@ const ENTRIES = {
   candle: { name: 'candle' },
   bed: { name: 'bed' },
   bucket: { name: 'bucket' },
+  basket: { name: 'basket' },
   broom: { name: 'broom' },
   hammer: { name: 'hammer' },
   pumpkin: { name: 'pumpkin' },

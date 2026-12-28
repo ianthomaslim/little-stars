@@ -108,7 +108,7 @@ export function Home() {
       <div className={pages > 1 ? 'home-main' : 'home-main one-page'}>
         <main
           key={page}
-          className={`home-grid ${from ? `from-${from}` : ''}`}
+          className={`home-grid ${HOME_PAGES[page].length <= 2 ? 'two' : ''} ${from ? `from-${from}` : ''}`}
           onPointerDown={(e) => {
             swiped.current = false
             stroke.current = { x: e.clientX, y: e.clientY }

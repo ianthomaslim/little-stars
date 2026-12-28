@@ -17,6 +17,8 @@ import { makeRound } from './index'
 import { makeSpyRound } from './ispy'
 import { buildDeck } from './memory'
 import { makeLanternRound } from './lanterns'
+import { makeParty } from './party'
+import { makeStories } from './peekaboo'
 import { makePopRound, makeSumRound } from './pop'
 import { makeRobotRound } from './robot'
 import { makePicnics } from './share'
@@ -39,6 +41,8 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   angklung: (level, rng, weigh) => makeAngklungRound(level, rng, weigh).map((t) => t.key),
   satay: (level, rng, weigh) => makeSateRound(level, rng, weigh).map((t) => t.key),
   treasure: (level, rng, weigh) => makeTreasureMap(level, rng, weigh).clues.map((c) => c.key),
+  party: (level, rng, weigh) => makeParty(level, rng, weigh).questions.map((q) => q.key),
+  peekaboo: (level, rng, weigh) => makeStories(level, rng, weigh).map((story) => story.key),
   hop: (level, rng, weigh) => makeHopRound(level, rng, weigh).map((t) => t.key),
   words: (level, rng, weigh) => makeWordRound(level, rng, true, weigh).map((t) => t.key),
   shop: (level, rng, weigh) => makeSales(level, rng, weigh).map((t) => t.key),

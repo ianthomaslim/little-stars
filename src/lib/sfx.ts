@@ -127,6 +127,17 @@ export const sfx = {
       { freq: 180, to: 90, dur: 0.09, wave: 'triangle', gain: 0.16 },
       { freq: 200, to: 95, at: 0.2, dur: 0.09, wave: 'triangle', gain: 0.16 },
     ]),
+  /** Peekaboo! The lid comes off. */
+  peekaboo: () =>
+    play([
+      { freq: 330, to: 880, dur: 0.22, wave: 'triangle', gain: 0.13 },
+      { freq: 1175, at: 0.2, dur: 0.16, wave: 'triangle', gain: 0.12 },
+    ]),
+  /** One of a row popping up: each a step higher than the one before. */
+  hop: (step: number) => {
+    const freq = 392 * 2 ** ((Math.min(step, 14) * 2) / 12)
+    play([{ freq, to: freq * 1.35, dur: 0.1, wave: 'sine', gain: 0.13 }])
+  },
   star: () =>
     play([
       { freq: 1319, dur: 0.1, wave: 'sine', gain: 0.12 },
