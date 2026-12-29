@@ -145,6 +145,17 @@ export const TIPS: Record<GameId, string[]> = {
     'The e at the end is quiet. It makes the other letter say its name.',
     'Two fish make the same sound. Find one, and then the other.',
   ],
+  wizard: [
+    'Say the new word slowly. What is the first sound?',
+    'Say the new word slowly. What is the first sound?',
+    'Say the new word slowly. What do you hear at the very end?',
+    'Listen to the middle of the word. Say it slowly.',
+    'Say the old word, then the new word. What is different?',
+    'Start with the first sound. Then the middle, then the end.',
+    'Say each letter from left to right. Then say them close together.',
+    'The names are nearly the same. Look at every letter.',
+    'It is a silly name. Write each sound just as you hear it.',
+  ],
   robot: [
     'Say the sounds after the robot, faster and faster. Now you hear the word.',
     'Listen to every sound. The words are nearly the same.',

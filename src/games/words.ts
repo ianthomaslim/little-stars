@@ -328,7 +328,7 @@ function mixed(pieces: string[], word: string, count: number, rng: Rng): string[
   return [...pieces].reverse()
 }
 
-const wordKey = (word: string) => `word:${word}`
+export const wordKey = (word: string) => `word:${word}`
 
 export function makeSpelling(picture: EmojiId, level: number, rng: Rng, voice = true): Spelling {
   const word = emojiName(picture)

@@ -155,7 +155,7 @@ export const orderSay = (at: number): string => (at === 0 ? 'What happened first
 /** Said after a wrong answer, before the book is opened at the page that has it. */
 export function lookAgainSay(ask: AskJob, at: number): string {
   const { label, pic } = ask.choices[at]
-  if (ask.kind === 'why' || ask.kind === 'next') return "Hmm, no. Let's look again."
+  if (ask.kind === 'why' || ask.kind === 'next') return "Not quite. Let's look again."
   if (ask.kind === 'where') return `Not ${label}. Let's look again.`
   return pic ? `Not the ${label}. Let's look again.` : `Not ${label}. Let's look again.`
 }

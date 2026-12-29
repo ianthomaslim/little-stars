@@ -221,11 +221,12 @@ describe('scenes', () => {
 })
 
 describe('a prize still to be won', () => {
-  it('is said with the number last', () => {
-    expect(prizeSaid('farm', 4)).toBe('The farm opens after 4 more stickers!')
-    expect(prizeSaid('farm', 1)).toBe('The farm opens after one more sticker!')
-    expect(prizeSaid('book', 12)).toBe('Your sticker book is full after 12 more stickers!')
-    expect(prizeSaid('gold', 1)).toBe('Your whole book is gold after one more golden sticker!')
+  it('is said with the number in a sentence of its own', () => {
+    expect(prizeSaid('farm', 4)).toBe('The farm opens next. 4 more stickers to go!')
+    expect(prizeSaid('farm', 1)).toBe('The farm opens next. One more sticker to go!')
+    expect(prizeSaid('book', 12)).toBe('Your sticker book is filling up. 12 more stickers to go!')
+    expect(prizeSaid('gold', 1)).toBe('Your stickers are turning to gold. One more golden sticker to go!')
+    expect(prizeSaid('gold', 180)).toBe('Your stickers are turning to gold. There are lots more to win!')
   })
 })
 

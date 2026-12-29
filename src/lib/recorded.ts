@@ -145,6 +145,29 @@ function nameFor(text: string): string {
 /** The pieces that say it, for the player and for the test. Null when some of it was never recorded. */
 export const stepsFor = (text: string): Step[] | null => piecesFor(nameFor(text), (id) => places.has(id))
 
+/** True where whole sentences can be part of a line of recordings (see clips.ts). */
+export const SENTENCES = HERE
+
+/** The text as one sound, for a line of recordings. Null when some of it was never recorded. */
+export async function soundOf(ctx: AudioContext, text: string): Promise<AudioBuffer | null> {
+  await open()
+  const steps = stepsFor(text)
+  const sounds = steps && (await Promise.all(steps.map(({ id }) => piece(ctx, id))))
+  if (!sounds || sounds.length === 0) return null
+  const starts: number[] = []
+  let at = 0
+  for (const [i, sound] of sounds.entries()) {
+    if (!sound) return null
+    starts.push(at)
+    const { rest } = steps[i]
+    at += sound.length + Math.round((rest > 0 ? rest / 1000 : i < sounds.length - 1 ? -OVERLAP : 0) * RATE)
+  }
+  const whole = ctx.createBuffer(1, at, RATE)
+  const samples = whole.getChannelData(0)
+  sounds.forEach((sound, i) => sound!.getChannelData(0).forEach((value, k) => (samples[starts[i] + k] += value)))
+  return whole
+}
+
 /** Fetches the list and the decoder, so that the first words do not wait for them. */
 export function loadRecorded(): void {
   if (!recordedOn()) return

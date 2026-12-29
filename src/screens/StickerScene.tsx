@@ -7,6 +7,7 @@
  * Nothing is won or lost here. What she makes is kept.
  */
 import {
+  memo,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -28,7 +29,19 @@ import { makeTale, NOW_YOU, whatNext, type Act, type Page } from '../games/tale'
 import { playLine, stopClips } from '../lib/clips'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { go, goHome } from '../lib/router'
-import { MOST, SIZES, UNIT, firstSize, halfOf, inside, spotFor, stuckAt, wornBy, type Placed } from '../lib/scene'
+import {
+  MOST,
+  SIZES,
+  UNIT,
+  firstSize,
+  halfOf,
+  inside,
+  spotFor,
+  stuckAt,
+  walkedTo,
+  wornBy,
+  type Placed,
+} from '../lib/scene'
 import { breakDue } from '../lib/session'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { stopSpeaking, voiceOn } from '../lib/speech'
@@ -848,7 +861,7 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
                   acting.grown.includes(p.id) ? 'grown' : '',
                   acting.worn[p.id] ? 'on' : '',
                 ].join(' ')}
-                style={stuckAt(spot ? { ...p, ...spot } : p)}
+                style={{ ...stuckAt(p), ...(spot && walkedTo(p, spot)) } as CSSProperties}
                 onPointerDown={(e) => take(e, p.id, 'scene')}
                 onPointerMove={carry}
                 onPointerUp={drop}
@@ -857,9 +870,7 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
                 aria-label={emojiName(p.id)}
                 data-sticker={p.id}
               >
-                <span key={mood?.n ?? 0} className={`stuck-art ${mood?.mood ?? ''}`}>
-                  <img className={p.flip ? 'flipped' : ''} src={emojiUrl(p.id)} alt="" draggable={false} />
-                </span>
+                <Art id={p.id} flip={p.flip} mood={mood?.mood} n={mood?.n ?? 0} />
               </button>
             )
           })}
@@ -996,6 +1007,26 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
     </div>
   )
 }
+
+/**
+ * The picture of a sticker, and how it moves on the spot. A new `n` starts the movement again, with the same picture:
+ * a new one would have to be drawn first, its white edge and shadow too, and the start would stutter.
+ */
+const Art = memo(function Art({ id, flip, mood, n }: { id: EmojiId; flip: boolean; mood?: Mood; n: number }) {
+  const art = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = art.current
+    if (!el || n === 0) return
+    el.style.animation = 'none'
+    void el.offsetWidth
+    el.style.animation = ''
+  }, [n])
+  return (
+    <span ref={art} className={`stuck-art ${mood ?? ''}`}>
+      <img className={flip ? 'flipped' : ''} src={emojiUrl(id)} alt="" draggable={false} />
+    </span>
+  )
+})
 
 /** The words of a page, with the stickers it is about in bold. */
 function withNames({ text, acts }: Page) {

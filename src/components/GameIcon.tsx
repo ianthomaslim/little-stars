@@ -45,6 +45,19 @@ export function GameIcon({ game }: { game: GameId }) {
           <circle cx={84.5} cy={30.5} r={2.8} fill="#2b2a4c" />
         </svg>
       )
+    case 'wizard':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M30 54Q38 34 50 6Q56 12 66 10Q61 20 63 32Q65 44 70 54z" fill="#4b2a8c" />
+          <path d="M34 44Q50 51 66 44L68 51Q50 58 32 51z" fill="#FFD166" />
+          <path d="M49 21l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.7-4.8 2.7 1-5.4-4-3.8 5.4-.7z" fill="#FFD166" />
+          <ellipse cx={50} cy={57} rx={36} ry={7.5} fill="#5b38a0" />
+          <path d="M12 30l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2L6 36l4.2-1.8z" fill="#fff" />
+          <path d="M86 16l2.2 5 5 2.2-5 2.2-2.2 5-2.2-5-5-2.2 5-2.2z" fill="#fff" />
+          <circle cx={82} cy={42} r={2.4} fill="#FFD166" />
+          <circle cx={22} cy={16} r={2.4} fill="#FFD166" />
+        </svg>
+      )
     case 'robot':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

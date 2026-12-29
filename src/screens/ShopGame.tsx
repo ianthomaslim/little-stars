@@ -7,7 +7,7 @@
  * On the later levels she is the shopkeeper: she counts what a customer pays,
  * finds what the money is enough for, and gives change.
  *
- * What is not right is explained ("That is 12. The kite costs 13.") and can
+ * What is not right is explained ("That is 12. It costs 13.") and can
  * be put right. After two tries, or with "show me", they do it together.
  */
 import { useRef, useState } from 'react'

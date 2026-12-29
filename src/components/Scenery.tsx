@@ -3,7 +3,7 @@
  * stand out. Two layers: hills, sea and streets are stretched over the whole
  * scene; a barn or a palm tree keeps its shape and stands on its spot.
  */
-import type { CSSProperties, ReactNode } from 'react'
+import { memo, type CSSProperties, type ReactNode } from 'react'
 import type { PlaceId } from '../data/places'
 
 type Prop = {
@@ -587,7 +587,7 @@ const LAND: Record<PlaceId, ReactNode> = {
 }
 
 /** Fills the box it is put in, which must be a size container (see .scenery-box in app.css). */
-export function Scenery({ place }: { place: PlaceId }) {
+export const Scenery = memo(function Scenery({ place }: { place: PlaceId }) {
   return (
     <div className={`scenery scenery-${place}`} aria-hidden="true">
       <svg className="scenery-land" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
@@ -606,4 +606,4 @@ export function Scenery({ place }: { place: PlaceId }) {
       ))}
     </div>
   )
-}
+})

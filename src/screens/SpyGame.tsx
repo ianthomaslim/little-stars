@@ -11,7 +11,7 @@ import { useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { TopBar } from '../components/TopBar'
 import { emojiName, emojiUrl, type EmojiId } from '../data/emoji'
-import { phraseClip, soundClip, wordClip, type PhraseId } from '../data/sounds'
+import { phraseClip, soundClip, wordClip, type PhraseId, isSound } from '../data/sounds'
 import {
   aboutSpot,
   isRight,
@@ -115,7 +115,7 @@ export function SpyGame({ onFinish, onHome }: Props) {
   const tellAbout = (spot: Spot, after: Line = []) => {
     const own = aboutSpot(task(), spot)
     return tell([...own.line, ...after], own.caption, (at) => {
-      if (typeof spot === 'number') setBeat(String(own.line[at]).startsWith('s-') ? at / 2 : null)
+      if (typeof spot === 'number') setBeat(isSound(own.line[at]) ? at / 2 : null)
     })
   }
 

@@ -331,7 +331,7 @@ export type RoundReward = {
   earned: boolean
   /** True when the round was tapped through rather than worked out. */
   wild: boolean
-  /** The sticker won, or null when none was earned or every one of them is gold. */
+  /** The sticker won, or null when none was earned, after a painting, or when every one of them is gold. */
   sticker: EmojiId | null
   /** The book was full, so one that she had turned to gold. */
   golden: boolean
@@ -361,7 +361,8 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
   const missing = STICKERS.filter((id) => !state.stickers.includes(id))
   const golden = missing.length === 0
   const toWin = golden ? STICKERS.filter((id) => !state.golden.includes(id)) : missing
-  const sticker = earned && toWin.length > 0 ? pick(rng, toWin) : null
+  // Painting is always there and cannot go wrong, so it wins stars but no stickers: those are for the games.
+  const sticker = earned && !ALWAYS_THERE.includes(game) && toWin.length > 0 ? pick(rng, toWin) : null
   setState((s) => ({
     ...s,
     stars: s.stars + result.stars,

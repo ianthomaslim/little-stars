@@ -124,6 +124,14 @@ describe('the end of a round', () => {
     expect(getState().stars).toBe(before.stars + 5)
   })
 
+  it('gives stars for a painting, and is glad about it, but no sticker', () => {
+    const before = getState()
+    const reward = finishRound('paint', { asked: 3, firstTry: 3, stars: 3, outcome: 'same' }, () => 0)
+    expect(reward).toMatchObject({ earned: true, stars: 3, sticker: null, golden: false })
+    expect(getState().stickers).toEqual(before.stickers)
+    expect(getState().stars).toBe(before.stars + 3)
+  })
+
   it('gives no sticker for a round that was tapped through, but still counts the round', () => {
     const before = getState()
     const reward = finishRound('numbers', { ...round, firstTry: 0, stars: 0, earned: false }, () => 0)
@@ -175,7 +183,7 @@ describe('the first round of a new game', () => {
 })
 
 describe('golden stickers', () => {
-  const win = () => finishRound('paint', { asked: 1, firstTry: 1, stars: 1, outcome: 'same' }, () => 0)
+  const win = () => finishRound('numbers', { asked: 1, firstTry: 1, stars: 1, outcome: 'same' }, () => 0)
 
   it('come once the book is full, one for each round, until all of it is gold', () => {
     resetProgress()
@@ -220,7 +228,7 @@ describe('scenes', () => {
 
   it('are kept with the progress, and cleared with it', () => {
     resetProgress()
-    finishRound('paint', { asked: 1, firstTry: 1, stars: 1, outcome: 'same' }, () => 0)
+    finishRound('numbers', { asked: 1, firstTry: 1, stars: 1, outcome: 'same' }, () => 0)
     const [id] = getState().stickers
     setScene('farm', [{ id, x: 0.5, y: 0.7, size: 2, flip: false }])
     expect(normalise(JSON.parse(JSON.stringify(getState())))).toEqual(getState())

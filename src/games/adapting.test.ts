@@ -28,6 +28,7 @@ import { makeStoryRound } from './story'
 import { makeRobotRound } from './robot'
 import { makePicnics } from './share'
 import { makeSales } from './shop'
+import { makeWizardRound } from './wizard'
 import { makeWordRound } from './words'
 
 type Keys = (string | undefined)[]
@@ -40,6 +41,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   ispy: (level, rng, weigh) => makeSpyRound(level, rng, true, weigh).map((t) => t.key),
   fishing: (level, rng, weigh) => makeFishRound(level, rng, true, weigh).map((t) => t.key),
   robot: (level, rng, weigh) => makeRobotRound(level, rng, true, weigh).map((t) => t.key),
+  wizard: (level, rng, weigh) => makeWizardRound(level, rng, true, weigh).map((t) => t.key),
   bus: (level, rng, weigh) => makeBusRound(level, rng, weigh).map((t) => t.key),
   lanterns: (level, rng, weigh) => makeLanternRound(level, rng, weigh).map((t) => t.key),
   dragon: (level, rng, weigh) => makeDragonRound(level, rng, weigh).map((t) => t.key),

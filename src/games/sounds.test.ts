@@ -1,5 +1,6 @@
 /** The three sound games: what they ask, and that every recording they play is there. */
 import { describe, expect, it } from 'vitest'
+import { CVC_WORDS, MONSTER_NAMES, cvcClip } from '../data/cvc'
 import { EMOJI_IDS, emojiName, type EmojiId } from '../data/emoji'
 import { GAMES } from '../data/games'
 import { UPPER_LOOKALIKES } from '../data/letters'
@@ -13,6 +14,7 @@ import {
   MIDDLES,
   PAIR_WORDS,
   PHRASES,
+  QUICK_SOUNDS,
   RHYMES,
   SHORT_WORDS,
   SOUND_COUNTS,
@@ -30,6 +32,7 @@ import {
   rhymeOf,
   soundAlike,
   soundClip,
+  soundIn,
   sounds,
   spelledOut,
   twoSounds,
@@ -38,7 +41,7 @@ import {
   type PhraseId,
 } from '../data/sounds'
 import { NEW_WEIGHT } from '../lib/adapt'
-import { clipNames, hasClip, type Line } from '../lib/clips'
+import { clipNames, hasClip, isSentence, type Line } from '../lib/clips'
 import { seededRng } from '../lib/random'
 import {
   CATCHES_EACH,
@@ -82,7 +85,8 @@ import {
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const levelsOf = (game: 'fishing' | 'ispy' | 'robot') => GAMES[game].levels.map((_, i) => i + 1)
-const clipsIn = (line: Line) => line.filter((part): part is string => typeof part === 'string')
+/** The recordings of a line. Its sentences are with all the others, and tested in lib/recorded.test.ts. */
+const clipsIn = (line: Line) => line.filter((part): part is string => typeof part === 'string' && !isSentence(part))
 
 describe('Robot Talk with the voice off', () => {
   it('writes every word the way it is spelled', () => {
@@ -129,9 +133,11 @@ describe('recordings', () => {
         ...WORD_PARTS[id]!.map((part) => soundClip(part.sound)),
       ]),
       ...PAIRS.flatMap((id) => clipsIn(nameClips(id))),
+      ...[...CVC_WORDS, ...MONSTER_NAMES].map(cvcClip),
       ...[RHYMES, TWO_STARTS].flatMap((groups) => Object.values(groups).flat().map(wordClip)),
       'w-small',
       ...(Object.keys(PHRASES) as PhraseId[]).map(phraseClip),
+      ...QUICK_SOUNDS.map((sound) => soundIn(sound, GAPS[1])),
     ]
     // The Chinese and Indonesian ones have tests of their own.
     const english = clipNames().filter((name) => !/^[zkid]-/.test(name))
@@ -148,9 +154,11 @@ describe('recordings', () => {
         ...WORD_PARTS[id]!.map((part) => soundClip(part.sound)),
       ]),
       ...PAIRS.flatMap((id) => clipsIn(nameClips(id))),
+      ...[...CVC_WORDS, ...MONSTER_NAMES].map(cvcClip),
       ...[RHYMES, TWO_STARTS].flatMap((groups) => Object.values(groups).flat().map(wordClip)),
       'w-small',
       ...(Object.keys(PHRASES) as PhraseId[]).map(phraseClip),
+      ...QUICK_SOUNDS.map((sound) => soundIn(sound, GAPS[1])),
     ])
     expect([...wanted].filter((name) => !hasClip(name))).toEqual([])
   })
@@ -372,7 +380,9 @@ describe('i spy with rhymes, middles and two sounds', () => {
         expect(task.pictures).not.toContain(task.asked)
         const right = task.pictures.find((id) => hasSound(task, id))!
         const wrong = task.pictures.find((id) => !hasSound(task, id))!
-        expect(clipsIn(ownSound(task, right).line)).toEqual([wordClip(right), 'p-rhymes', wordClip(task.asked!)])
+        expect(ownSound(task, right).line).toEqual([
+          expect.stringMatching(new RegExp(`^${emojiName(right)} rhymes? with ${emojiName(task.asked!)}\\.$`, 'i')),
+        ])
         expect(clipsIn(ownSound(task, wrong).line)).toEqual([wordClip(wrong), wordClip(task.asked!)])
       }
   })

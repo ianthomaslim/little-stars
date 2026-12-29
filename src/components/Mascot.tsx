@@ -1,4 +1,5 @@
 /** Twinkle, the little star who cheers the child on. Drawn in SVG so it is crisp at any size. */
+import { useBlink } from '../lib/hooks'
 
 export type Mood = 'happy' | 'cheer' | 'think' | 'sleep'
 
@@ -10,6 +11,7 @@ type Props = {
 }
 
 export function Mascot({ mood = 'happy', className }: Props) {
+  const eyes = useBlink(mood !== 'sleep')
   return (
     <svg
       className={`mascot mascot-${mood} ${className ?? ''}`}
@@ -38,7 +40,7 @@ export function Mascot({ mood = 'happy', className }: Props) {
           </g>
         ) : (
           <>
-            <g className="mascot-eyes" fill="#2B2A4C">
+            <g ref={eyes} className="mascot-eyes" fill="#2B2A4C">
               <ellipse cx={40} cy={47} rx={3.6} ry={mood === 'cheer' ? 4.6 : 4.2} />
               <ellipse cx={60} cy={47} rx={3.6} ry={mood === 'cheer' ? 4.6 : 4.2} />
               <circle cx={41.3} cy={45.4} r={1.2} fill="#fff" />

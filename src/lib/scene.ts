@@ -36,6 +36,15 @@ export const stuckAt = ({ x, y, size }: Pick<Placed, 'x' | 'y' | 'size'>) => ({
   width: `${SIZES[size] * UNIT * 100}cqmin`,
 })
 
+/**
+ * How far a sticker has walked from its own place in a story. Not with left and top: then the whole picture would be
+ * drawn again for every step, and this way it only has to be moved.
+ */
+export const walkedTo = (own: Pick<Placed, 'x' | 'y'>, spot: Pick<Placed, 'x' | 'y'>) => ({
+  '--dx': `${(spot.x - own.x) * 100}cqw`,
+  '--dy': `${(spot.y - own.y) * 100}cqh`,
+})
+
 /** Half as wide as a sticker is, in the measure of the width and height given. */
 export const halfOf = (size: number, w: number, h: number): number => (SIZES[size] * UNIT * Math.min(w, h)) / 2
 

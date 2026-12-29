@@ -5,10 +5,11 @@
  * the sounds of a word. It is a listening game: no letters to read.
  * This file chooses the sounds and the pictures.
  */
-import { emojiName, type EmojiId } from '../data/emoji'
+import { emojiName, isOrAre, type EmojiId } from '../data/emoji'
 import {
   GAPS,
   MIDDLES,
+  PHRASES,
   RHYMES,
   RUN_TOGETHER,
   SOUND_COUNTS,
@@ -28,7 +29,7 @@ import {
   wordClip,
 } from '../data/sounds'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
-import type { Line } from '../lib/clips'
+import { sentence, type Line } from '../lib/clips'
 import { pick, shuffle, type Rng } from '../lib/random'
 import { twice } from './fishing'
 
@@ -326,7 +327,7 @@ function makeGroupTask(
   chosen = [...chosen, ...apartFrom([right, ...chosen], oneEach(pool, chosen), show - want - chosen.length)]
   const line: Line =
     place === 'rhyme'
-      ? [phraseClip('rhyme'), 60, wordClip(asked!)]
+      ? sentence(`${PHRASES.rhyme} ${emojiName(asked!)}.`, [phraseClip('rhyme'), 60, wordClip(asked!)])
       : place === 'middle'
         ? [phraseClip('middle'), 200, ...twice(sound)]
         : [phraseClip('twostart'), 200, ...twoTwice(sound)]
@@ -359,7 +360,7 @@ function makeCountTask(sound: string, rng: Rng): SpyTask {
     want: 1,
     named: false,
     text: `How many sounds are in ${emojiName(asked)}?`,
-    line: [phraseClip('count'), 60, wordClip(asked)],
+    line: sentence(`${PHRASES.count} ${emojiName(asked)}?`, [phraseClip('count'), 60, wordClip(asked)]),
   }
 }
 
@@ -462,6 +463,12 @@ export function soundedOut(id: EmojiId, gap: number = GAPS[1]): { line: Line; ca
 export const aboutSpot = (task: SpyTask, spot: Spot): { line: Line; caption: string } =>
   typeof spot === 'number' ? soundedOut(task.asked!, 280) : ownSound(task, spot)
 
+/** "Dog starts" and "Socks start". */
+const does = (id: EmojiId, verb: 'starts' | 'ends' | 'rhymes'): string => {
+  const name = emojiName(id)
+  return `${name[0].toUpperCase()}${name.slice(1)} ${isOrAre(id) === 'are' ? verb.slice(0, -1) : verb}`
+}
+
 /** What a picture's own sound is: "dog... starts with... d". A word whose ending has no letters is only named. */
 export function ownSound(task: SpyTask, id: EmojiId): { line: Line; caption: string } {
   const name = emojiName(id)
@@ -471,7 +478,13 @@ export function ownSound(task: SpyTask, id: EmojiId): { line: Line; caption: str
     // Said one after the other, two words that do not rhyme can be heard not to.
     return hasSound(task, id)
       ? {
-          line: [wordClip(id), 60, phraseClip('rhymes'), 60, wordClip(task.asked!)],
+          line: sentence(`${does(id, 'rhymes')} with ${asked}.`, [
+            wordClip(id),
+            60,
+            phraseClip('rhymes'),
+            60,
+            wordClip(task.asked!),
+          ]),
           caption: `${name} rhymes with ${asked}`,
         }
       : { line: [wordClip(id), 260, wordClip(task.asked!)], caption: `${name}, ${asked}` }
@@ -479,7 +492,7 @@ export function ownSound(task: SpyTask, id: EmojiId): { line: Line; caption: str
   if (task.place === 'two' && twoStart(id)) {
     const [one, two] = twoSounds(twoStart(id)).map(soundClip)
     return {
-      line: [wordClip(id), 80, phraseClip('starts'), 100, one, 30, two],
+      line: [...sentence(`${does(id, 'starts')} with:`, [wordClip(id), 80, phraseClip('starts')]), 160, one, 30, two],
       caption: `${name} starts with ${twoStart(id)}`,
     }
   }
@@ -487,7 +500,7 @@ export function ownSound(task: SpyTask, id: EmojiId): { line: Line; caption: str
   if (!sound || sound === 'z' || sound === 'x') return { line: [wordClip(id)], caption: name }
   const phrase = task.place === 'last' ? 'ends' : 'starts'
   return {
-    line: [wordClip(id), 80, phraseClip(phrase), 100, soundClip(sound)],
+    line: [...sentence(`${does(id, phrase)} with:`, [wordClip(id), 80, phraseClip(phrase)]), 160, soundClip(sound)],
     caption: `${name} ${phrase} with ${written(sound)}`,
   }
 }

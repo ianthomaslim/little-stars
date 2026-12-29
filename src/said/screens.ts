@@ -1,20 +1,25 @@
 /** What is said outside the rounds of the games: greetings, results, counting along, the sticker book and its stories. */
 import { COLOR_IDS } from '../data/shapes'
-import { EMOJI_IDS, emojiPlural, oneOf } from '../data/emoji'
+import { CVC_WORDS, MONSTER_NAMES } from '../data/cvc'
+import { EMOJI_IDS, emojiName, emojiPlural, oneOf, type EmojiId } from '../data/emoji'
 import { GAMES, GAME_IDS } from '../data/games'
 import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
 import { PLACES, PLACE_IDS, prizeSaid } from '../data/places'
+import { PHRASES, RHYMES, SOUND_COUNTS, SPY_PICTURES, TWO_STARTS, rhymeOf } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
 import { TIPS } from '../data/tips'
 import { makeDotRound } from '../games/dots'
 import { crossedSay, makeHopRound, splashHint, togetherSay } from '../games/hop'
+import { ownSound, type SpyPlace, type SpyTask } from '../games/ispy'
 import { buildDeck, MEMORY_SAY } from '../games/memory'
 import { namesOf } from '../games/names'
 import { FOODS, foodName, WISHES } from '../games/party'
 import { cheer, tryAgain, yes } from '../games/phrases'
 import { faceName, makePopRound, makeSumRound, nextFace, wrongSay } from '../games/pop'
 import { makeTale, NOW_YOU, PICK_ONE, THE_END } from '../games/tale'
+import { askSay, madeSay } from '../games/wizard'
 import { makeWordRound, spelledSay } from '../games/words'
+import { isSentence, type Line } from '../lib/clips'
 import { pick, seededRng, shuffle, type Rng } from '../lib/random'
 import { PLAYER_NAME } from '../lib/store'
 import { PAGES } from '../paint/pages'
@@ -110,6 +115,36 @@ const ALWAYS = [
   'What letter does it start with? What comes next?',
 ]
 
+const inLine = (line: Line): string[] => line.filter(isSentence)
+
+/** The whole sentences in the lines of I Spy and Word Wizard, for every word there is. */
+export function soundGameSays(): string[] {
+  const own = (place: SpyPlace, id: EmojiId, asked: EmojiId | null = null) =>
+    inLine(ownSound({ place, asked, sound: place === 'rhyme' ? rhymeOf(asked!) : '' } as SpyTask, id).line)
+  return [
+    ...SPY_PICTURES.flatMap((id) => [...own('first', id), ...own('last', id)]),
+    ...Object.values(TWO_STARTS)
+      .flat()
+      .flatMap((id) => own('two', id)),
+    ...Object.values(RHYMES).flatMap((group) =>
+      group.flatMap((asked) => [
+        `${PHRASES.rhyme} ${emojiName(asked)}.`,
+        ...group.filter((id) => id !== asked).flatMap((id) => own('rhyme', id, asked)),
+      ]),
+    ),
+    ...Object.values(SOUND_COUNTS)
+      .flat()
+      .map((id) => `${PHRASES.count} ${emojiName(id)}?`),
+    ...CVC_WORDS.flatMap((word) => [
+      askSay('change', word),
+      askSay('which', word),
+      askSay('build', word),
+      madeSay(word),
+    ]),
+    ...MONSTER_NAMES.flatMap((name) => [askSay('monster', name), askSay('called', name)]),
+  ]
+}
+
 /** `seeds` rounds of what changes from one time to the next. */
 export function screens(seeds: number, from = 1): string[] {
   const out: string[] = [...ALWAYS, ...Object.values(MEMORY_SAY), ...COLOR_IDS]
@@ -119,6 +154,8 @@ export function screens(seeds: number, from = 1): string[] {
     const even: Rng = () => (i % 20) / 20
     add(yes(even), tryAgain(even), `${cheer(even)} Well done, ${PLAYER_NAME}!`)
   }
+  // The sentences of the sound games. Each is said again and again, so all of them are to be recorded whole.
+  for (let n = 0; n < 12; n++) add(...soundGameSays())
   for (const n of upTo(120)) add(String(n))
   add(...NUMBER_WORDS, ...ORDINAL_WORDS)
   for (const game of GAME_IDS) {

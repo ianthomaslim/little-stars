@@ -1681,7 +1681,9 @@ p {
 
 .mascot-eyes {
   transform-origin: 50px 47px;
-  animation: blink 4.2s infinite;
+}
+.mascot-eyes.shut {
+  transform: scaleY(0.1);
 }
 
 .mascot-cheer .mascot-body {
@@ -2946,17 +2948,6 @@ p {
   }
   50% {
     transform: rotate(7deg);
-  }
-}
-
-@keyframes blink {
-  0%,
-  92%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
   }
 }
 
@@ -10159,18 +10150,23 @@ p {
   -webkit-touch-callout: none;
 }
 
+/* Each sticker is drawn once, with its white edge and its shadow, and after that only moved about. */
 .scene-stage .stuck {
   touch-action: none;
+  translate: var(--dx, 0cqw) var(--dy, 0cqh);
+  will-change: translate, transform;
   transition:
     width 0.2s,
     filter 0.2s;
+}
+.scene-stage .stuck-art {
+  will-change: transform;
 }
 
 /* In a story they walk to each other, and back again afterwards. */
 .scene-stage.strolling .stuck {
   transition:
-    left 0.85s ease-in-out,
-    top 0.85s ease-in-out,
+    translate 0.85s ease-in-out,
     width 0.2s;
 }
 
@@ -10216,7 +10212,7 @@ p {
 }
 
 .stuck.eaten .stuck-art {
-  animation: sticker-eaten 0.9s steps(4, end) forwards;
+  animation: sticker-eaten 0.9s ease-in-out forwards;
 }
 
 .stuck-art,
@@ -10227,9 +10223,13 @@ p {
 .scene-stage .stuck.grown {
   transform: translate(-50%, -50%) scale(1.6);
   transition:
-    left 0.85s ease-in-out,
-    top 0.85s ease-in-out,
+    translate 0.85s ease-in-out,
     transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+/* Drawn again when it has grown, or it would be a small picture blown up. */
+.scene-stage .stuck.grown,
+.scene-stage .stuck.grown .stuck-art {
+  will-change: auto;
 }
 
 @keyframes sticker-hop {
@@ -10274,7 +10274,16 @@ p {
     transform: rotate(7deg) scale(1.06);
   }
 }
+/* Bite by bite */
 @keyframes sticker-eaten {
+  18%,
+  32% {
+    transform: scale(0.76);
+  }
+  50%,
+  64% {
+    transform: scale(0.46);
+  }
   to {
     transform: scale(0);
   }

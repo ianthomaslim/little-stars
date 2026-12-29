@@ -339,7 +339,7 @@ export function checkPay(sale: Sale, tray: readonly Coin[]): { ok: boolean; say:
     return { ok, say: `${how}${sale.price} for the ${name}. Thank you!` }
   }
   if (paid > sale.price) {
-    return { ok, say: `That is ${paid}. Too much! The ${name} costs ${sale.price}. ${more}` }
+    return { ok, say: `That is ${paid}. Too much! It costs ${sale.price}. ${more}` }
   }
-  return { ok, say: `That is ${paid}. The ${name} costs ${sale.price}. ${more}` }
+  return { ok, say: `That is ${paid}. It costs ${sale.price}. ${more}` }
 }

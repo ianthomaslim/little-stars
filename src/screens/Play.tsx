@@ -41,6 +41,7 @@ import { SpyGame } from './SpyGame'
 import { StoryGame } from './StoryGame'
 import { TownGame } from './TownGame'
 import { TracingGame } from './TracingGame'
+import { WizardGame } from './WizardGame'
 import { WordsGame } from './WordsGame'
 
 type Props = {
@@ -132,6 +133,8 @@ export function Play({ game, onBreak }: Props) {
         <SpyGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'fishing' ? (
         <FishGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'wizard' ? (
+        <WizardGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'robot' ? (
         <RobotGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bus' ? (

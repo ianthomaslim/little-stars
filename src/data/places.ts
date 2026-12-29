@@ -44,12 +44,13 @@ export function stickersToOpen(place: PlaceId, won: number, allOpen = false): nu
 
 /**
  * What Twinkle says of a prize that is still to be won: a place, the full sticker book, or the golden one. The number
- * comes last, where it is heard best: in "Win 4 more stickers to open the farm!" the middle was swallowed.
+ * is in a sentence of its own, so that both can be recorded whole: two hundred numbers in one sentence with every place
+ * would have to be put together from pieces.
  */
 export function prizeSaid(prize: PlaceId | 'book' | 'gold', more: number): string {
   const kind = prize === 'gold' ? 'golden sticker' : 'sticker'
-  const count = more === 1 ? `one more ${kind}` : `${more} more ${kind}s`
-  if (prize === 'gold') return `Your whole book is gold after ${count}!`
-  if (prize === 'book') return `Your sticker book is full after ${count}!`
-  return `The ${PLACES[prize].name} opens after ${count}!`
+  const count = more === 1 ? `One more ${kind} to go!` : `${more} more ${kind}s to go!`
+  if (prize === 'gold') return `Your stickers are turning to gold. ${more > 20 ? 'There are lots more to win!' : count}`
+  if (prize === 'book') return `Your sticker book is filling up. ${count}`
+  return `The ${PLACES[prize].name} opens next. ${count}`
 }

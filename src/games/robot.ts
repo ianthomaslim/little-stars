@@ -24,6 +24,7 @@ import {
   spelledOut,
   wordClip,
   type WordPart,
+  isSound,
 } from '../data/sounds'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import type { Line } from '../lib/clips'
@@ -295,7 +296,7 @@ export function wrongPictureLine(task: RobotTask, tapped: Shown): { line: Line; 
 /** Which sound of the word each recording of a line is, given where its first run of sounds begins. */
 export function partAt(line: Line, at: number, from: number, count: number): number | null {
   // The whole word, or a phrase: no single letter is being said.
-  if (at < from || !String(line[at]).startsWith('s-')) return null
-  const before = line.slice(from, at).filter((part) => String(part).startsWith('s-')).length
+  if (at < from || !isSound(line[at])) return null
+  const before = line.slice(from, at).filter(isSound).length
   return before % count
 }

@@ -1,4 +1,5 @@
-// Downloads the picture set used by the games into src/assets/emoji/.
+// Downloads the picture set used by the games into src/assets/emoji/, and the pictures of the short words
+// of Word Wizard into src/assets/words/.
 // Art: Microsoft Fluent Emoji (MIT licence) — https://github.com/microsoft/fluentui-emoji
 // Usage: node scripts/fetch-emoji.mjs [--force]
 import { execFileSync } from 'node:child_process'
@@ -7,16 +8,21 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const outDir = join(root, 'src/assets/emoji')
-const sources = JSON.parse(readFileSync(join(root, 'scripts/emoji-sources.json'), 'utf8'))
+const sets = [
+  ['scripts/emoji-sources.json', 'src/assets/emoji'],
+  ['scripts/word-sources.json', 'src/assets/words'],
+]
 const force = process.argv.includes('--force')
 const base = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets'
 
-mkdirSync(outDir, { recursive: true })
+const sources = sets.flatMap(([list, dir]) =>
+  Object.entries(JSON.parse(readFileSync(join(root, list), 'utf8'))).map(([id, folder]) => ({ id, folder, dir })),
+)
+for (const [, dir] of sets) mkdirSync(join(root, dir), { recursive: true })
 let fetched = 0
 const failed = []
-for (const [id, folder] of Object.entries(sources)) {
-  const out = join(outDir, `${id}.svg`)
+for (const { id, folder, dir: outDir } of sources) {
+  const out = join(root, outDir, `${id}.svg`)
   if (existsSync(out) && !force) continue
   // Pictures of people come in several skin tones, each in its own folder: "Princess/Default".
   const [name, tone] = folder.split('/')
@@ -35,7 +41,7 @@ for (const [id, folder] of Object.entries(sources)) {
     failed.push(`${id} (${folder}): ${err.message.split('\n')[0]}`)
   }
 }
-console.log(`fetched ${fetched}, already present ${Object.keys(sources).length - fetched - failed.length}`)
+console.log(`fetched ${fetched}, already present ${sources.length - fetched - failed.length}`)
 if (failed.length) {
   console.error(`failed:\n  ${failed.join('\n  ')}`)
   process.exit(1)

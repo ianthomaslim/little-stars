@@ -3,6 +3,7 @@
  * say(['Give me ', 'two apples', ', please.']) gives the sound, and where each piece begins and ends.
  */
 import fs from 'node:fs'
+import { phonesOf } from './signs.mjs'
 
 export const RATE = 24000
 export const SPEED = 0.92
@@ -12,11 +13,9 @@ const DIR = new URL('./models/', import.meta.url)
 
 // Only when something is read out: with this loaded, node prints a page of code in place of what went wrong.
 let ort
-let phonemize
 let loaded
 async function start() {
   ort = (await import('onnxruntime-node')).default
-  phonemize = (await import('phonemizer')).phonemize
   return {
     vocab: JSON.parse(fs.readFileSync(new URL('tokenizer.json', DIR))).model.vocab,
     voice: new Float32Array(new Uint8Array(fs.readFileSync(new URL('voice.bin', DIR))).buffer),
@@ -27,41 +26,10 @@ async function start() {
 }
 const load = () => (loaded ??= start())
 
-/** At the start of a sentence "A" is read as in "a cat", unless it is the letter: "A is for apple." */
-const LETTER_A = /^A(?= (is|says|starts|comes|spells|and [A-Z]\b))/
-
-/** How a text is said, in the signs of the phonetic alphabet. Marks stay as they are: the voice uses them. */
-async function phonesOf(text) {
-  const parts = text
-    .replace(LETTER_A, 'eigh')
-    .replace(/[“”]/g, '"')
-    .split(/([;:,.!?"]+)/)
-    .filter(Boolean)
-  const out = []
-  for (const part of parts) {
-    if (/^[;:,.!?"]+$/.test(part)) {
-      out.push(part.replace(/"/g, ''))
-      continue
-    }
-    const words = part.trim()
-    if (/^\s/.test(part)) out.push(' ')
-    if (words) out.push((await phonemize(words, 'en')).join(' '))
-    if (words && /\s$/.test(part)) out.push(' ')
-  }
-  return out
-    .join('')
-    .replace(/ʲ/g, 'j')
-    .replace(/r/g, 'ɹ')
-    .replace(/x/g, 'k')
-    .replace(/ɬ/g, 'l')
-    .replace(/ z(?=[;:,.!? ]|$)/g, 'z')
-    .replace(/\s+/g, ' ')
-}
-
 export async function say(pieces, speed = SPEED) {
   const { vocab, voice, session } = await load()
   const phones = []
-  for (const piece of pieces) phones.push(await phonesOf(piece))
+  for (const piece of pieces) phones.push(await phonesOf(piece, pieces.join('')))
   phones[0] = phones[0].trimStart()
   phones[phones.length - 1] = phones[phones.length - 1].trimEnd()
 

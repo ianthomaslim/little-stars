@@ -6,12 +6,21 @@
  * They go out through the same sound system as the effects. Like `speak`,
  * playing always settles, so no game can get stuck on a recording.
  */
+import { SENTENCES, soundOf } from './recorded'
 import { audio, awake } from './sfx'
 import { stopSpeaking } from './speech'
 import { getState } from './store'
 
-/** Recordings by name, and pauses in milliseconds. A pause below zero runs two recordings into each other. */
+/**
+ * Recordings by name, and pauses in milliseconds. A pause below zero runs two recordings into each other. What has
+ * spaces in it is no name but a sentence, one of those that were read out whole: "I spy something that rhymes with cat."
+ */
 export type Line = readonly (string | number)[]
+
+export const isSentence = (part: Line[number]): part is string => typeof part === 'string' && part.includes(' ')
+
+/** A sentence for a line, or the recordings that say about the same where there are no sentences: the app in one file. */
+export const sentence = (text: string, instead: Line): Line => (SENTENCES ? [text] : instead)
 
 const urls = import.meta.glob<string>('../assets/voice/*.mp3', { eager: true, query: '?url', import: 'default' })
 const urlOf: Record<string, string> = {}
@@ -28,6 +37,14 @@ const ready = new Map<string, Promise<AudioBuffer | null>>()
 function clip(ctx: AudioContext, name: string): Promise<AudioBuffer | null> {
   const known = ready.get(name)
   if (known) return known
+  if (isSentence(name)) {
+    const said = soundOf(ctx, name).catch(() => null)
+    ready.set(name, said)
+    void said.then((buffer) => {
+      if (!buffer) ready.delete(name)
+    })
+    return said
+  }
   const url = urlOf[name]
   const made: Promise<AudioBuffer | null> = url
     ? fetch(url)

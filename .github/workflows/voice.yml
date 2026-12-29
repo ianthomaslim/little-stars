@@ -8,7 +8,7 @@ on:
     inputs:
       letters:
         description: How much to read, in thousands of letters
-        default: '200'
+        default: '600'
       again:
         description: Read everything again, and not only what is new
         type: boolean
@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -66,7 +66,7 @@ jobs:
         with:
           name: plan
           path: scripts/voice/english
-      - run: node read.mjs plan.json ${{ matrix.part }} 12
+      - run: node read.mjs plan.json ${{ matrix.part }} 20
       - uses: actions/upload-artifact@v7
         with:
           name: read-${{ matrix.part }}

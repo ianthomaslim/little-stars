@@ -16,7 +16,7 @@ import { useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl } from '../data/emoji'
-import { GAPS, phraseClip, soundClip, wordClip, type PhraseId } from '../data/sounds'
+import { GAPS, phraseClip, soundClip, wordClip, type PhraseId, soundIn } from '../data/sounds'
 import { yes } from '../games/phrases'
 import { makeWordRound, soundOfPiece, spelledSay, type Spelling } from '../games/words'
 import { clipsOn, loadLines, type Line } from '../lib/clips'
@@ -44,7 +44,7 @@ const PRAISE: PhraseId[] = ['yes', 'well', 'gotit', 'brilliant', 'right']
 /** "c... a... t... cat", for a word that is spelled as it sounds, or null for any other. */
 function soundedOut({ picture, sounds }: Spelling): Line | null {
   if (!sounds || !clipsOn()) return null
-  return [...sounds.flatMap((one) => [soundClip(one), GAPS[1]]), 60, wordClip(picture)]
+  return [...sounds.flatMap((one) => [soundIn(one, GAPS[1]), GAPS[1]]), 60, wordClip(picture)]
 }
 
 function Engine() {

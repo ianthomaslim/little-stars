@@ -14,9 +14,9 @@ import { createServer } from 'vite'
 import { idOfPart } from './cut.mjs'
 import { split } from './split.mjs'
 
-const [out, budget = '160', all] = process.argv.slice(2)
+const [out, budget = '600', all] = process.argv.slice(2)
 /** Rounds of every level that are listened to. */
-const ROUNDS = 150
+const ROUNDS = Number(process.env.ROUNDS ?? 150)
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const server = await createServer({
   root,
@@ -40,7 +40,10 @@ const have = new Set(
     : recorded.packs.flatMap(({ pieces }) => pieces.map(([id]) => id.replaceAll('{name}', PLAYER_NAME))),
 )
 const has = (id) => have.has(id)
-const texts = new Map([...said(ROUNDS), ...said(2, 900)].filter(([text]) => !piecesFor(text, has)))
+const heardIn = said(ROUNDS)
+// A few more rounds, the ones src/lib/recorded.test.ts listens to, so that nothing in them is left out.
+for (const [text, times] of said(2, 900)) heardIn.set(text, (heardIn.get(text) ?? 0) + times)
+const texts = new Map([...heardIn].filter(([text]) => !piecesFor(text, has)))
 await server.close()
 if (texts.size === 0) throw Error('nothing to add: everything the games say has been recorded')
 
@@ -144,7 +147,7 @@ for (let round = 0; round < 400; round++) {
       }
     }
   }
-  const best = [...gains].sort(([, a], [, b]) => b.win / b.cost - a.win / a.cost).slice(0, 60)
+  const best = [...gains].sort(([, a], [, b]) => b.win / b.cost - a.win / a.cost).slice(0, 250)
   const taken = new Set()
   for (const [id, { cost }] of best) {
     if (letters + cost > Number(budget) * 1000) continue

@@ -610,6 +610,13 @@ export const PHRASES = {
   read: 'Tap the letters, and read the word.',
   readtwo: 'Read the two words.',
   magic: 'The e at the end is quiet. Listen!',
+  change: 'Change one letter to make the word',
+  which: 'Which letter has to change to make the word',
+  build: 'Make the word',
+  makes: 'That makes',
+  spell: 'Read the magic word.',
+  monster: 'Find the monster called',
+  called: 'This little monster is called',
   buschn: 'Who gets on the bus? The driver only speaks Chinese. Listen!',
   lanterns: 'Listen to the Chinese word, and tap its lantern.',
   dragon: 'Read the word, and find its picture. Then the dragon can dance!',
@@ -628,7 +635,18 @@ export const phraseClip = (id: PhraseId): string => `p-${id}`
 /** The pause between the sounds of a word: well apart, closer, and run together. */
 export const GAPS = [430, 150, -40] as const
 
+/** These have a second recording, shorter than the one for the sound by itself, to be run together with others. */
+export const QUICK_SOUNDS = ['b', 'd', 'g', 'j', 'l', 'm', 'n', 'p', 'qu', 'r', 'v', 'w', 'y', 'z'] as const
+const quick = new Set<string>(QUICK_SOUNDS)
+
+/** The recording of a sound in a row of sounds with this pause between them. */
+export const soundIn = (sound: string, gap: number): string =>
+  gap <= GAPS[1] && quick.has(sound) ? `c-${sound}` : soundClip(sound)
+
+/** Whether a part of a line is a single sound, and not a word, a phrase or a pause. */
+export const isSound = (part: Line[number]): boolean => /^[sc]-/.test(String(part))
+
 /** The sounds of a word, one after another, with this pause between them. */
 export function sounds(word: readonly WordPart[], gap: number): Line {
-  return word.flatMap((part, i) => (i === 0 ? [soundClip(part.sound)] : [gap, soundClip(part.sound)]))
+  return word.flatMap((part, i) => (i === 0 ? [soundIn(part.sound, gap)] : [gap, soundIn(part.sound, gap)]))
 }

@@ -1,0 +1,258 @@
+/* Word Wizard: a magic table with a picture above and three letters in front, and the letters or answers beside it. */
+.wizard-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+.wizard-build .wizard-body,
+.wizard-name .wizard-body {
+  grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.wizard-read .wizard-body,
+.wizard-monster .wizard-body {
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+
+.wizard-stage,
+.wizard-side {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.wizard-table {
+  /* One letter card: three stand side by side under the picture. */
+  --card-size: min(27cqw, 32cqh, 8rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--card-size) * 0.16);
+  width: 100%;
+  height: 100%;
+}
+
+.wizard-show {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: min(78cqw, 88cqh);
+  height: min(60cqh, 62cqw);
+  display: grid;
+  place-items: center;
+  border-radius: 2rem;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(circle at 18% 22%, #fff 0 0.14rem, transparent 0.18rem),
+    radial-gradient(circle at 82% 16%, #ffe08a 0 0.18rem, transparent 0.22rem),
+    radial-gradient(circle at 88% 62%, #fff 0 0.14rem, transparent 0.18rem),
+    radial-gradient(circle at 10% 60%, #ffe08a 0 0.16rem, transparent 0.2rem), linear-gradient(#b99af0, #8a5bd6);
+  box-shadow: 0 0.4rem 0 #6a33ac;
+}
+
+.wizard-spot {
+  position: relative;
+  width: min(44cqh, 44cqw);
+  height: min(44cqh, 44cqw);
+  display: grid;
+  place-items: center;
+}
+.wizard-thing {
+  grid-area: 1 / 1;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.25rem 0.2rem rgba(60, 20, 110, 0.35));
+  animation: wizard-in 0.45s 0.12s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.wizard-thing.made {
+  animation:
+    wizard-in 0.45s 0.12s cubic-bezier(0.3, 1.5, 0.5, 1) both,
+    wizard-joy 0.7s 0.7s ease-in-out 2;
+}
+.wizard-ask {
+  grid-area: 1 / 1;
+  font-family: var(--ui);
+  font-size: min(30cqh, 30cqw);
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0.25rem 0 #6a33ac;
+}
+.wizard-puff {
+  grid-area: 1 / 1;
+  width: 130%;
+  height: 130%;
+  pointer-events: none;
+  animation: wizard-puff 0.7s ease-out both;
+}
+
+/* Twinkle in a pointed hat, looking on from the corner. */
+.wizard-who {
+  position: absolute;
+  left: 1.5%;
+  bottom: 1%;
+  width: min(19cqw, 21cqh);
+  aspect-ratio: 1;
+}
+.wizard-who .mascot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wizard-hat {
+  position: absolute;
+  left: 13%;
+  top: -36%;
+  width: 74%;
+  height: auto;
+  transform: rotate(-6deg);
+}
+
+.wizard-letters {
+  flex: none;
+  display: flex;
+  gap: calc(var(--card-size) * 0.13);
+}
+.wizard-letter {
+  position: relative;
+  width: var(--card-size);
+  height: var(--card-size);
+  display: grid;
+  place-items: center;
+  border-radius: 1.1rem;
+  background: var(--card);
+  box-shadow: 0 0.36rem 0 var(--edge);
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: calc(var(--card-size) * 0.66);
+  line-height: 1;
+  color: var(--ink);
+  transition:
+    background 0.12s,
+    transform 0.12s;
+}
+.wizard-letter.empty {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 0.18rem #cdb6f2;
+}
+/* This is the one the magic works on. */
+.wizard-letter.changing {
+  color: #8a4fd0;
+  background: #f3eaff;
+  box-shadow:
+    0 0.36rem 0 #cdb6f2,
+    0 0 0 0.24rem #a678ea;
+  animation: wizard-wait 1.3s ease-in-out infinite;
+}
+.wizard-letter.empty.changing {
+  box-shadow: inset 0 0 0 0.24rem #a678ea;
+}
+.wizard-letter.glow {
+  box-shadow:
+    0 0.36rem 0 var(--edge),
+    0 0 0 0.28rem #ffd54a,
+    0 0 1rem 0.3rem rgba(255, 213, 74, 0.8);
+}
+.wizard-letter.lit {
+  background: #ffd54a;
+  transform: scale(1.1);
+}
+
+.wizard-side {
+  align-content: center;
+}
+.wizard .wizard-tray {
+  --t: min(20.5cqw, 40cqh, 6.8rem);
+  max-width: calc(var(--t) * 4 + 3rem);
+  gap: 0.8rem;
+  transition: opacity 0.25s;
+}
+.wizard-build .wizard-tray,
+.wizard-name .wizard-tray {
+  --t: min(25cqw, 38cqh, 6.4rem);
+  max-width: calc(var(--t) * 3 + 2rem);
+}
+.wizard .wizard-tray.asleep {
+  opacity: 0.4;
+}
+.wizard-tray .letter-tile {
+  transition: opacity 0.25s;
+}
+.wizard-tray .letter-tile.tried,
+.wizard-tray .letter-tile.spent {
+  opacity: 0.35;
+}
+
+/* Three monsters, each with its name under it, stand side by side whichever way the screen is held. */
+.wizard-monster .pick-grid.of-3 {
+  --cols: 3;
+  --w: min((100cqw - 2 * var(--gap) - 4px) / 3, (100cqh - 0.6rem) / 1.26, 13rem);
+}
+.pick-card.with-name {
+  height: calc(var(--w) * 1.26);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 4% 0 6%;
+}
+.pick-card.with-name .monster {
+  width: 74%;
+  height: 100%;
+}
+.pick-card.with-name b {
+  font-family: var(--learn);
+  font-size: calc(var(--w) * 0.27);
+  line-height: 1.1;
+}
+.monster-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.monster-eyes.shut {
+  transform: scaleY(0.1);
+}
+
+@media (orientation: landscape) {
+  .wizard .wizard-body {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .wizard .wizard-tray {
+    --t: min(27cqw, 28cqh, 6.4rem);
+    max-width: calc(var(--t) * 3 + 2rem);
+  }
+}
+
+@keyframes wizard-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-14deg);
+  }
+}
+@keyframes wizard-joy {
+  50% {
+    transform: translateY(-9%) scale(1.06);
+  }
+}
+@keyframes wizard-puff {
+  from {
+    opacity: 1;
+    transform: scale(0.35);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35) rotate(12deg);
+  }
+}
+@keyframes wizard-wait {
+  50% {
+    transform: translateY(-6%);
+  }
+}
