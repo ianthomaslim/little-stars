@@ -10,7 +10,17 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl } from '../data/emoji'
-import { HOPS, SLIPS_ALLOWED, crossedSay, makeHopRound, splashHint, togetherSay, type Crossing } from '../games/hop'
+import {
+  HOPS,
+  SLIPS_ALLOWED,
+  crossedSay,
+  makeHopRound,
+  nextAsk,
+  nextTold,
+  splashHint,
+  togetherSay,
+  type Crossing,
+} from '../games/hop'
 import { useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -113,7 +123,7 @@ export function HopGame({ onFinish, onHome }: Props) {
           if (!s.firstTime) s.slips++
           setGlow(true)
         }
-        void say(`${crossing().rule}. What comes after ${standingOn()}?`, true)
+        void say(nextAsk(crossing(), standingOn()), true)
         wait(stage + 1)
       },
       IDLE_MS[Math.min(stage, IDLE_MS.length - 1)],
@@ -222,7 +232,7 @@ export function HopGame({ onFinish, onHome }: Props) {
     // On the far bank there is nothing to ask, and the cheer is still being said.
     if (s.done || s.busy || s.at >= HOPS) return
     unlockAudio()
-    void say(`${crossing().rule}. What comes after ${standingOn()}?`)
+    void say(nextAsk(crossing(), standingOn()))
   }
 
   const showMe = () => {
@@ -231,7 +241,7 @@ export function HopGame({ onFinish, onHome }: Props) {
     unlockAudio()
     if (!s.firstTime) s.slips++
     setGlow(true)
-    void say(`${crossing().rule}. After ${standingOn()} comes ${crossing().path[s.at + 1]}.`, true)
+    void say(nextTold(crossing(), standingOn(), crossing().path[s.at + 1]), true)
     wait(1)
   }
 

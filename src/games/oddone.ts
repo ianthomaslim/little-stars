@@ -2,6 +2,7 @@
 import {
   CATEGORIES,
   CATEGORY_BY_ID,
+  COULD_BE_ONE,
   COUNTABLES,
   LOOKALIKES,
   NEAR_CATEGORY_PAIRS,
@@ -57,18 +58,21 @@ function threeTheSame(ctx: GenContext, lookalike: boolean): Question {
 
 function byKind(ctx: GenContext, near: boolean): Question {
   // Which kinds may be put together: the three that belong come from the first.
-  const pairs: [Category, Category][] = near
-    ? NEAR_CATEGORY_PAIRS.flatMap(([a, b]): [Category, Category][] => [
-        [CATEGORY_BY_ID[a], CATEGORY_BY_ID[b]],
-        [CATEGORY_BY_ID[b], CATEGORY_BY_ID[a]],
-      ])
-    : CATEGORIES.flatMap((a) =>
-        CATEGORIES.filter((b) => b.family !== a.family).map((b): [Category, Category] => [a, b]),
-      )
+  const oddOnes = (kind: Category, other: Category) => other.items.filter((id) => !COULD_BE_ONE[kind.id]?.includes(id))
+  const pairs = (
+    near
+      ? NEAR_CATEGORY_PAIRS.flatMap(([a, b]): [Category, Category][] => [
+          [CATEGORY_BY_ID[a], CATEGORY_BY_ID[b]],
+          [CATEGORY_BY_ID[b], CATEGORY_BY_ID[a]],
+        ])
+      : CATEGORIES.flatMap((a) =>
+          CATEGORIES.filter((b) => b.family !== a.family).map((b): [Category, Category] => [a, b]),
+        )
+  ).filter(([kind, other]) => oddOnes(kind, other).length > 0)
   const key = ([kind]: [Category, Category]) => `kind:${kind.id}`
   const [main, other] = choose(ctx, pairs, key, key)
   const same = sample(ctx.rng, main.items, 3)
-  const odd = pick(ctx.rng, other.items)
+  const odd = pick(ctx.rng, oddOnes(main, other))
   return {
     kind: 'odd-kind',
     text: 'Which one does not belong?',

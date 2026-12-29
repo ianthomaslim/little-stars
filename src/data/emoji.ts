@@ -595,9 +595,9 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: 'snow',
-    noun: 'things for the snow',
+    noun: 'things you find in the snow',
     family: 'nature',
-    items: ['snowflake', 'snowman', 'iceskate', 'sled', 'mountain', 'snowcloud'],
+    items: ['snowflake', 'snowman', 'iceskate', 'sled'],
   },
 ]
 
@@ -617,6 +617,25 @@ export const NEAR_CATEGORY_PAIRS: [CategoryId, CategoryId][] = [
   ['clothes', 'toys'],
   ['plants', 'sky'],
 ]
+
+const itemsOf = (...ids: CategoryId[]): EmojiId[] => ids.flatMap((id) => CATEGORY_BY_ID[id].items)
+
+/**
+ * What nobody should call the odd one beside three of a kind, because it could be counted among them: a penguin is an
+ * animal too, broccoli is a plant, and a kite is in the sky as well.
+ */
+export const COULD_BE_ONE: Partial<Record<CategoryId, EmojiId[]>> = {
+  animals: [...itemsOf('birds', 'minibeasts', 'sea'), 'teddy', 'snowman'],
+  sea: ['penguin', 'duck', 'swan', 'flamingo', 'hippo', 'crocodile', 'polarbear'],
+  vegetables: ['leaf', 'cactus'],
+  fruit: ['cucumber', 'pepper'],
+  vehicles: ['kite', 'balloon', 'ball', 'robot', 'sled', 'iceskate', 'horse', 'camel', 'elephant'],
+  toys: ['scooter', 'bicycle', 'car', 'train', 'sled', 'snowman', 'iceskate'],
+  clothes: ['iceskate'],
+  plants: itemsOf('fruit', 'vegetables'),
+  sky: [...itemsOf('birds'), 'butterfly', 'bee', 'ladybug', 'airplane', 'rocket', 'helicopter', 'kite', 'balloon'],
+  snow: [...itemsOf('clothes'), 'penguin', 'polarbear', 'seal', 'deer', 'fox', 'rabbit', 'bear'],
+}
 
 /** Pictures that look alike enough to make "spot the different one" a challenge. */
 export const LOOKALIKES: EmojiId[][] = [

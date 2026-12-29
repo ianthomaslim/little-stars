@@ -240,6 +240,10 @@ function PayMoney({ sale, round, ...jobs }: SaleProps) {
   )
 }
 
+/** What a toy costs, and whether the customer has enough for it. */
+const priceSay = (sale: Sale, { item, price }: { item?: EmojiId; price: number }): string =>
+  `The ${emojiName(item!)} costs ${price}. The ${emojiName(sale.customer!)} has ${sale.price}: ${price > sale.price ? 'not enough' : 'enough'}.`
+
 /** A customer's money is on the tray: how much is it, or what is it enough for? */
 function CountMoney({ sale, round, ...jobs }: SaleProps) {
   const toys = sale.kind === 'enough'
@@ -253,10 +257,9 @@ function CountMoney({ sale, round, ...jobs }: SaleProps) {
   const { asleep, dozing, sleep, wake } = useNap()
   const alive = useAlive()
   const counting = useRef(0)
-  const who = emojiName(sale.customer!)
   const sums = countedOn(sale.best)
   const answers: { price: number; item?: EmojiId }[] = toys ? sale.tags : sale.numbers.map((price) => ({ price }))
-  const right = answers.findIndex((a) => (toys ? a.price <= sale.price : a.price === sale.price))
+  const right = answers.findIndex((a) => (toys ? a.price > sale.price === sale.dear : a.price === sale.price))
 
   /** Counts on from the biggest coin, then points at the answer. */
   const countUp = (say: Say) => {
@@ -277,7 +280,9 @@ function CountMoney({ sale, round, ...jobs }: SaleProps) {
         const answer = answers[right]
         void say(
           toys
-            ? `The ${emojiName(answer.item!)} costs ${answer.price}. ${sale.price} is enough: tap the ${emojiName(answer.item!)}.`
+            ? sale.dear
+              ? `${priceSay(sale, answer)} Tap the ${emojiName(answer.item!)}.`
+              : `The ${emojiName(answer.item!)} costs ${answer.price}. ${sale.price} is enough: tap the ${emojiName(answer.item!)}.`
             : `That makes ${sale.price}. Tap ${sale.price}.`,
           true,
         )
@@ -310,7 +315,7 @@ function CountMoney({ sale, round, ...jobs }: SaleProps) {
       const thing = answers[i].item
       enjoy(
         toys
-          ? `${yes(Math.random)} ${sale.price} is enough for the ${emojiName(thing!)}.`
+          ? `${yes(Math.random)} ${sale.dear ? priceSay(sale, answers[i]) : `${sale.price} is enough for the ${emojiName(thing!)}.`}`
           : `${yes(Math.random)} ${sums.join(', ')}.`,
       )
       return
@@ -322,9 +327,7 @@ function CountMoney({ sale, round, ...jobs }: SaleProps) {
     if (toys) {
       // The money is counted for her: what is left is to compare.
       setCounted(sums.length)
-      void slip(
-        `The ${emojiName(answers[i].item!)} costs ${answers[i].price}. The ${who} has ${sale.price}: not enough.`,
-      )
+      void slip(priceSay(sale, answers[i]))
     } else {
       setCounted(2)
       void slip(`Not ${answers[i].price}. Biggest coins first: ${sums[0]}, ${sums[1]}, and go on.`)

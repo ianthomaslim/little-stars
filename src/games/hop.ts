@@ -148,9 +148,21 @@ export function togetherSay({ rule, path }: Crossing): string {
   return `Help the frog across the pond. ${rule}: ${path[0]}, then ${path[1]}.`
 }
 
-/** Said after a splash: the rule again and where she is, but not the answer. */
+/** The rule again and where she is, but not the answer. Going back, the next one is what comes before. */
+export function nextAsk({ rule, step }: Crossing, from: number): string {
+  if (step > 0) return `${rule}. What comes after ${from}?`
+  return step === -1 ? `${rule}. What comes before ${from}?` : `${rule} from ${from}. What is next?`
+}
+
+/** The answer, when she asks for it. */
+export function nextTold({ rule, step }: Crossing, from: number, to: number): string {
+  if (step > 0) return `${rule}. After ${from} comes ${to}.`
+  return step === -1 ? `${rule}. Before ${from} comes ${to}.` : `${rule}: ${from}, then ${to}.`
+}
+
+/** Said after a splash. */
 export function splashHint(crossing: Crossing, from: number, wrong: number): string {
-  return `Splash! Not ${wrong}. ${crossing.rule}. What comes after ${from}?`
+  return `Splash! Not ${wrong}. ${nextAsk(crossing, from)}`
 }
 
 /** A short cheer for the far bank, with the whole pattern said aloud. */

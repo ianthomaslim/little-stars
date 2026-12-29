@@ -100,8 +100,12 @@ function nextNumber(ctx: GenContext): Question {
   const topic = (n: number) => `next:${n}`
   const next = pickNumber(ctx, range(4, 10), topic)
   const shown = [next - 3, next - 2, next - 1]
-  // Wrong answers sit just after the row or before it starts: never a number already showing.
-  const wrong = sample(ctx.rng, [next + 1, next + 2, next + 3, ...(next - 4 >= 1 ? [next - 4] : [])], 2)
+  // Wrong answers sit just after the row or before it starts: never a number already showing, and none above ten.
+  const wrong = sample(
+    ctx.rng,
+    [next + 1, next + 2, next + 3, next - 4, next - 5].filter((n) => n >= 1 && n <= 10),
+    2,
+  )
   const numbers = shuffle(ctx.rng, [next, ...wrong])
   return {
     kind: 'next-number',

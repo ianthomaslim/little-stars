@@ -94,9 +94,11 @@ function shopSays(level: number, rng: Rng): string[] {
     if (kind === 'enough')
       return sale.tags.map(({ item, price: cost }) => {
         const name = emojiName(item)
+        const has = `The ${name} costs ${cost}. The ${emojiName(sale.customer!)} has ${price}:`
+        if (sale.dear) return cost > price ? `${has} not enough. Tap the ${name}.` : `${has} enough.`
         return cost <= price
           ? `The ${name} costs ${cost}. ${price} is enough: tap the ${name}. ${price} is enough for the ${name}.`
-          : `The ${name} costs ${cost}. The ${emojiName(sale.customer!)} has ${price}: not enough.`
+          : `${has} not enough.`
       })
     const trays: Coin[][] = [best, best.slice(0, -1), [...best, 1], [...best, best[0]], sample(rng, sale.purse, 2)]
     return [

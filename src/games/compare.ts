@@ -220,9 +220,12 @@ function threeBigNumerals(ctx: GenContext): Question {
 
 type Side = 'more' | 'less' | 'between'
 
-/** Which number is more than 45, less than 45, or between 40 and 50. The number line shows where to look. */
+/**
+ * Which number is more than 45, less than 45, or between 40 and 50. The number line shows where to look. "Between"
+ * comes most: there the biggest or the smallest is not always right.
+ */
 function onTheLine(ctx: GenContext): Question {
-  const side = wayRound<Side>(ctx, 'than', ['more', 'less', 'between'])
+  const side = wayRound<Side>(ctx, 'than', ['more', 'less', 'between', 'between'])
   const near = (n: number) => shuffle(ctx.rng, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).map((d) => n + d)
   const under = (n: number) => shuffle(ctx.rng, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).map((d) => n - d)
   const low = side === 'between' ? randInt(ctx.rng, 16, 72) : randInt(ctx.rng, 21, 79)

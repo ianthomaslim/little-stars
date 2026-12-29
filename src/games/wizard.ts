@@ -305,10 +305,13 @@ export function makeWizardRound(
       // One from each row, since two of the same would give each other away. Where some of a row are shaky and some are
       // not, only so many rows give a shaky one as a round has room for.
       const weight = (name: string) => weigh(soundKey(telling(name)))
-      const rows = shuffle(rng, MONSTERS).map((names) => ({
-        shaky: names.filter((name) => isShaky(weight(name))),
-        steady: names.filter((name) => !isShaky(weight(name))),
-      }))
+      const rows = shuffle(rng, MONSTERS)
+        // A name in two rows is asked for with the first: the same three would come twice.
+        .map((names) => names.filter((name) => row(name) === names))
+        .map((names) => ({
+          shaky: names.filter((name) => isShaky(weight(name))),
+          steady: names.filter((name) => !isShaky(weight(name))),
+        }))
       const mixed = rows.filter(({ shaky, steady }) => shaky.length > 0 && steady.length > 0)
       const hard = rows.filter(({ steady }) => steady.length === 0).length
       const giving = new Set(mixed.slice(0, Math.max(0, Math.floor(count / 2) - hard)))

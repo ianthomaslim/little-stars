@@ -263,9 +263,15 @@ export function makeBagRound(level: number, rng: Rng, weigh: Weigh = evenly): Ba
   const prefix = kind === 'read' ? 'read' : kind === 'today' || kind === 'tomorrow' ? 'week' : 'bag'
   const used = new Set<EmojiId>()
   const days = makeTimetable(rng)
-  return chooseRound(rng, topics(level), (one) => weigh(`${prefix}:${one}`), BAGS).map((about) =>
-    makeBag(level, about, rng, used, days),
-  )
+  const asked = new Set<string>()
+  return chooseRound(rng, topics(level), (one) => weigh(`${prefix}:${one}`), BAGS).map((about) => {
+    let bag = makeBag(level, about, rng, used, days)
+    // With so few things to count, the same ones could be asked for twice.
+    for (let tries = 0; kind === 'count' && asked.has(bag.say) && tries < 20; tries++)
+      bag = makeBag(level, about, rng, used, days)
+    asked.add(bag.say)
+    return bag
+  })
 }
 
 /** The places on the table that are right to tap now, after those already packed. */

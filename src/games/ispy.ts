@@ -348,8 +348,11 @@ function makeGroupTask(
   }
 }
 
-function makeCountTask(sound: string, rng: Rng): SpyTask {
-  const asked = pick(rng, SOUND_COUNTS[Number(sound)])
+function makeCountTask(sound: string, rng: Rng, before: Set<EmojiId>): SpyTask {
+  const words = SOUND_COUNTS[Number(sound)]
+  const fresh = words.filter((id) => !before.has(id))
+  const asked = pick(rng, fresh.length > 0 ? fresh : words)
+  before.add(asked)
   return {
     key: spyKey('count', sound),
     place: 'count',
@@ -364,9 +367,9 @@ function makeCountTask(sound: string, rng: Rng): SpyTask {
   }
 }
 
-function makeTask(sound: string, level: number, rng: Rng, voice: boolean): SpyTask {
+function makeTask(sound: string, level: number, rng: Rng, voice: boolean, before: Set<EmojiId>): SpyTask {
   const { place, show, want, close } = spyLevel(level)
-  if (place === 'count') return makeCountTask(sound, rng)
+  if (place === 'count') return makeCountTask(sound, rng, before)
   if (place !== 'first' && place !== 'last') return makeGroupTask(place, sound, spyLevel(level), rng, voice)
   const at = place === 'first' ? firstSound : lastSound
   const other = place === 'first' ? lastSound : firstSound
@@ -445,8 +448,10 @@ export function makeSpyRound(
   count = SPY_TASKS,
 ): SpyTask[] {
   const { place, sounds } = spyLevel(level)
+  /** The words that were counted already. */
+  const before = new Set<EmojiId>()
   return chooseRound(rng, sounds, (sound) => weigh(spyKey(place, sound)), count, { again: true }).map((sound) =>
-    makeTask(sound, level, rng, voice),
+    makeTask(sound, level, rng, voice, before),
   )
 }
 

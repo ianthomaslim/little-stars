@@ -9,7 +9,7 @@ import { PHRASES, RHYMES, SOUND_COUNTS, SPY_PICTURES, TWO_STARTS, rhymeOf } from
 import { STICKERS } from '../data/stickers'
 import { TIPS } from '../data/tips'
 import { makeDotRound } from '../games/dots'
-import { crossedSay, makeHopRound, splashHint, togetherSay } from '../games/hop'
+import { crossedSay, makeHopRound, nextAsk, nextTold, splashHint, togetherSay } from '../games/hop'
 import { ownSound, type SpyPlace, type SpyTask } from '../games/ispy'
 import { buildDeck, MEMORY_SAY } from '../games/memory'
 import { namesOf } from '../games/names'
@@ -236,12 +236,10 @@ export function screens(seeds: number, from = 1): string[] {
       for (const crossing of makeHopRound(level, rng)) {
         add(crossedSay(crossing, rng), togetherSay(crossing))
         crossing.path.forEach((n, i) => {
-          add(`${crossing.rule}. What comes after ${n}?`)
-          if (i > 0)
-            add(
-              `After ${crossing.path[i - 1]} comes ${n}.`,
-              splashHint(crossing, i - 1, pick(rng, crossing.rows[i - 1] ?? [n])),
-            )
+          add(nextAsk(crossing, n))
+          if (i === 0) return
+          const from = crossing.path[i - 1]
+          add(nextTold(crossing, from, n), splashHint(crossing, from, pick(rng, crossing.rows[i - 1] ?? [n])))
         })
       }
     for (const [game, answers] of Object.entries(ANSWERS))

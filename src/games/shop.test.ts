@@ -114,9 +114,14 @@ describe('Star Shop', () => {
       expect(sale.tags).toHaveLength(3)
       expect(new Set(sale.tags.map((t) => t.price)).size).toBe(3)
       expect(new Set(sale.tags.map((t) => t.item)).size).toBe(3)
-      const enough = sale.tags.filter((t) => t.price <= sale.price)
-      expect(enough.map((t) => t.item)).toEqual([sale.item])
-      expect(enough[0].price).toBeGreaterThan(0)
+      const right = sale.tags.filter((t) => t.price > sale.price === sale.dear)
+      expect(right.map((t) => t.item)).toEqual([sale.item])
+      expect(Math.min(...sale.tags.map((t) => t.price))).toBeGreaterThan(0)
+    }
+    // Neither the lowest nor the highest price is always right.
+    for (const round of many(9)) expect(new Set(round.map((sale) => sale.dear)).size).toBe(2)
+    for (const sale of many(9).flat()) {
+      expect(sale.say).toContain(sale.dear ? 'costs too much' : 'buy')
     }
   })
 

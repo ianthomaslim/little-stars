@@ -328,6 +328,8 @@ function numbersFor(rng: Rng, kind: StoryKind, level: Level, weigh: Weigh, used:
       // Both groups walk in, so neither may be too long to watch.
       .filter((part) => kind !== 'both' || (whole - part >= 2 && whole - part <= 10))
       .filter((part) => !level.past || whole - part < 10)
+      // "There are some bats": nobody says that of one bat.
+      .filter((part) => kind !== 'firstin' || whole - part >= 2)
       .map((part): [number, number] => [whole, part]),
   )
   const fresh = pairs.filter(([whole, part]) => !used.has(factKey(kind, whole, part)))

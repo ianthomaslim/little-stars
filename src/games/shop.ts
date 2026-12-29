@@ -38,6 +38,8 @@ export type Sale = {
   numbers: number[]
   /** The coins in her purse, biggest first: enough to pay, and some to spare. */
   purse: Coin[]
+  /** 'enough': the one that costs too much is asked for, and not the one that can be bought. */
+  dear?: boolean
   /** The fewest coins that pay the price, biggest first: what the walk-through uses. */
   best: Coin[]
   /** True when each coin put down is counted on aloud: "ten, eleven, twelve". */
@@ -245,18 +247,25 @@ function makeCount(rng: Rng, item: EmojiId, customer: EmojiId, amount: number): 
   }
 }
 
-/** Exactly one of the three toys costs no more than the money on the tray. */
-function makeEnough(rng: Rng, items: EmojiId[], customer: EmojiId, amount: number): Sale {
-  const yes = amount - randInt(rng, 0, Math.min(4, amount - 5))
+/**
+ * Exactly one of the three toys costs no more than the money on the tray, or exactly one costs more. The two take
+ * turns: otherwise the lowest price would always be right, and nobody would have to count the money.
+ */
+function makeEnough(rng: Rng, items: EmojiId[], customer: EmojiId, amount: number, dear: boolean): Sale {
+  const cheap = amount - randInt(rng, 0, Math.min(4, amount - 5))
   const near = amount + randInt(rng, 1, 4)
   const back = turned(amount)
   const far = back > amount && back !== near ? back : amount + randInt(rng, 6, 12)
-  const prices = shuffle(rng, [yes, near, far])
+  const low = back < cheap && back > 2 ? back : cheap - randInt(rng, 2, Math.min(9, cheap - 3))
+  const prices = shuffle(rng, dear ? [cheap, near, low] : [cheap, near, far])
+  const right = dear ? near : cheap
   const who = emojiName(customer)
+  const asked = `The ${who} has this much money. Which one ${dear ? 'costs too much' : `can the ${who} buy`}?`
   return {
     kind: 'enough',
     key: `enough:${amount}`,
-    item: items[prices.indexOf(yes)],
+    item: items[prices.indexOf(right)],
+    dear,
     price: amount,
     tags: prices.map((price, i) => ({ item: items[i], price })),
     customer,
@@ -265,8 +274,8 @@ function makeEnough(rng: Rng, items: EmojiId[], customer: EmojiId, amount: numbe
     purse: [],
     best: fewestCoins(amount, SMALL),
     countAloud: true,
-    text: `The ${who} has this much money. Which one can the ${who} buy?`,
-    say: `The ${who} has this much money. Which one can the ${who} buy?`,
+    text: asked,
+    say: asked,
     together: "Let's count the money first, biggest coins first.",
   }
 }
@@ -300,7 +309,7 @@ function makeLaterSales(level: number, rng: Rng, weigh: Weigh, count: number): S
       )
     case 9:
       return chooseRound(rng, amounts(12, 45, 6), (n) => weigh(`enough:${n}`), count).map((n, i) =>
-        makeEnough(rng, [items[i], items[count + i], items[2 * count + i]], customers[i], n),
+        makeEnough(rng, [items[i], items[count + i], items[2 * count + i]], customers[i], n, i % 2 === 1),
       )
     default:
       return chooseRound(rng, range(1, 9), (price) => weigh(`change:${price}`), count).map((price, i) =>

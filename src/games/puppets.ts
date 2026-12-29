@@ -89,7 +89,8 @@ const PUPPETS: EmojiId[] = [
 ]
 const HES: EmojiId[] = ['boy', 'man', 'grandpa']
 const SHES: EmojiId[] = ['girl', 'woman', 'grandma']
-const ITS: EmojiId[] = ['robot', 'dog', 'cat', 'frog', 'duck']
+/** Things only: in the stories an animal is a he or a she. */
+const ITS: EmojiId[] = ['ball', 'car', 'kite', 'teddy', 'balloon']
 
 /** Things for "a", "an" and "some". */
 const ONE_A: EmojiId[] = [
@@ -335,12 +336,13 @@ function makeShow(level: number, about: string, rng: Rng, voice: boolean, used: 
         2,
       ).map((text): Card => ({ text: capital(text) }))
       const many = about === 'they'
+      const asked = about === 'it' ? 'What' : 'Who'
       return oneGap([capital(about), many ? 'are' : 'is', `${act}.`], 0, deal({ text: capital(about) }, others, rng), {
         before: { who, act },
         after: { who, act },
-        text: `Who … ${many ? 'are' : 'is'} ${act}?`,
-        say: `Who ${many ? 'are' : 'is'} ${act}?`,
-        hint: 'A boy is he. A girl is she. More than one is they.',
+        text: `${asked} ${many ? 'are' : 'is'} ${act}?`,
+        say: `${asked} ${many ? 'are' : 'is'} ${act}?`,
+        hint: about === 'it' ? 'One thing is it.' : 'A boy is he. A girl is she. More than one is they.',
       })
     }
     case 'order': {

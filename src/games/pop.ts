@@ -7,6 +7,7 @@ import { LOWER, LOWER_LOOKALIKES, NUMBER_WORDS, UPPER, UPPER_LOOKALIKES } from '
 import type { ColorId } from '../data/shapes'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { pick, sample, shuffle, type Rng } from '../lib/random'
+import { tensAndOnes } from './blocks'
 
 /**
  * What a bubble carries. A sum also knows how it is read out ("3 plus 4 makes
@@ -75,7 +76,7 @@ export function faceName(face: Face): string {
     case 'dots':
       return `${NUMBER_WORDS[face.count]} ${face.count === 1 ? 'dot' : 'dots'}`
     case 'blocks':
-      return `${rods(face.count)} tens and ${face.count % 10} ones`
+      return tensAndOnes(face.count)
     case 'text':
       if (face.say) return face.say
       if (/^\d+$/.test(face.text)) return `the number ${face.text}`
