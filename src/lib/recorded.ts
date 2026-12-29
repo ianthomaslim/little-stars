@@ -132,6 +132,46 @@ function piece(ctx: AudioContext, id: string): Promise<AudioBuffer | null> {
   return made
 }
 
+/** How loud the loud parts of a whole sentence are: every one was made alike. */
+const LOUD = 0.14
+const FRAME = 480
+
+/**
+ * How much louder a piece should be when it is all there is to say. Many words were cut out of the end of a sentence,
+ * where a voice goes down. That is right at the end of a sentence, but in "4, 5, 6" the 6 would be hard to hear.
+ */
+export function evenedBy(samples: Float32Array): number {
+  const frames: number[] = []
+  let peak = 0
+  for (let from = 0; from + FRAME <= samples.length; from += FRAME) {
+    let sum = 0
+    for (let i = from; i < from + FRAME; i++) {
+      sum += samples[i] * samples[i]
+      peak = Math.max(peak, Math.abs(samples[i]))
+    }
+    frames.push(sum / FRAME)
+  }
+  frames.sort((a, b) => b - a)
+  const loud = frames.slice(0, Math.ceil(frames.length * 0.4))
+  const level = Math.sqrt(loud.reduce((sum, v) => sum + v, 0) / loud.length)
+  if (!(level > 0)) return 1
+  return Math.max(0.8, Math.min(2.5, LOUD / level, 0.95 / peak))
+}
+
+const gains = new WeakMap<AudioBuffer, number>()
+
+/** The loudness of each piece: as it was read inside a sentence, and evened out where it stands alone. */
+function gainsFor(steps: Step[], sounds: (AudioBuffer | null)[]): number[] {
+  return steps.map(({ rest }, i) => {
+    const sound = sounds[i]
+    const alone = (i === 0 || steps[i - 1].rest > 0) && (rest > 0 || i === steps.length - 1)
+    if (!sound || !alone) return 1
+    const gain = gains.get(sound) ?? evenedBy(sound.getChannelData(0))
+    gains.set(sound, gain)
+    return gain
+  })
+}
+
 /** True when the recorded voice is the one to use. */
 export const recordedOn = (): boolean => HERE && getState().settings.voice && getState().settings.recorded
 
@@ -164,7 +204,10 @@ export async function soundOf(ctx: AudioContext, text: string): Promise<AudioBuf
   }
   const whole = ctx.createBuffer(1, at, RATE)
   const samples = whole.getChannelData(0)
-  sounds.forEach((sound, i) => sound!.getChannelData(0).forEach((value, k) => (samples[starts[i] + k] += value)))
+  const loud = gainsFor(steps, sounds)
+  sounds.forEach((sound, i) =>
+    sound!.getChannelData(0).forEach((value, k) => (samples[starts[i] + k] += value * loud[i])),
+  )
   return whole
 }
 
@@ -210,11 +253,14 @@ export async function playRecorded(text: string, current: () => boolean): Promis
     if (!current()) return true
     if (!sounds || sounds.some((sound) => !sound) || ctx.state !== 'running') return false
     stopRecorded()
+    const loud = gainsFor(steps, sounds)
     let at = ctx.currentTime + 0.03
     steps.forEach(({ rest }, i) => {
       const source = ctx.createBufferSource()
       source.buffer = sounds[i]
-      source.connect(ctx.destination)
+      const volume = ctx.createGain()
+      volume.gain.value = loud[i]
+      source.connect(volume).connect(ctx.destination)
       source.start(at)
       playing.push(source)
       at += sounds[i]!.duration + (rest > 0 ? rest / 1000 : i < steps.length - 1 ? -OVERLAP : 0)

@@ -1138,8 +1138,30 @@ p {
   filter: grayscale(1);
 }
 
-.choice.hint {
+/*
+ * What glows gets a ring on top that comes and goes. The ring is drawn once: a shadow that grows is drawn again for
+ * every frame, and then everything else on the screen stutters.
+ */
+.choice.hint::after,
+.feed-give.pointed::after,
+.share-box.lit::after,
+.clock-long.lit::after,
+.numkey.lit::after,
+.peek-sign.lit::after,
+.party-foods button.lit::after,
+.party-line.lit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0.5rem rgba(255, 197, 49, 0.8);
+  pointer-events: none;
   animation: glow 1s ease-in-out infinite;
+}
+
+.choice.hint::after {
+  inset: -0.24rem;
+  box-shadow: 0 0 0 0.6rem rgba(255, 197, 49, 0.75);
 }
 
 /* While the answer is pointed out, the others step back. */
@@ -2890,14 +2912,10 @@ p {
 @keyframes glow {
   0%,
   100% {
-    box-shadow:
-      0 0.45rem 0 var(--game-shade),
-      0 0 0 0 rgba(255, 197, 49, 0);
+    opacity: 0;
   }
   50% {
-    box-shadow:
-      0 0.45rem 0 var(--game-shade),
-      0 0 0 0.6rem rgba(255, 197, 49, 0.75);
+    opacity: 1;
   }
 }
 
@@ -3042,6 +3060,8 @@ p {
   background: linear-gradient(#cfeeff, #eaf8ff 55%, #fff8ea);
   box-shadow: inset 0 0 0 0.2rem rgba(255, 255, 255, 0.8);
   touch-action: none;
+  /* The bubbles rise by its height. */
+  container-type: size;
 }
 
 /* How many of the three have been popped. */
@@ -3086,9 +3106,10 @@ p {
   animation: pop 0.3s both;
 }
 
+/* Moved, not placed anew: with "bottom" the whole screen would be laid out again for every frame. */
 @keyframes rise {
   to {
-    bottom: 100%;
+    translate: 0 calc(-100cqh - var(--b));
   }
 }
 
@@ -3118,10 +3139,10 @@ p {
 }
 
 .rising .bubble {
-  animation: sway 2.6s ease-in-out infinite alternate;
+  animation: drift 2.6s ease-in-out infinite alternate;
 }
 
-@keyframes sway {
+@keyframes drift {
   from {
     transform: translateX(-0.5rem);
   }
@@ -3496,10 +3517,6 @@ p {
 .feed-give:active {
   transform: translateY(0.25rem);
   box-shadow: 0 0.15rem 0 var(--go-shade);
-}
-
-.feed-give.pointed {
-  animation: glow 1s ease-in-out infinite;
 }
 
 .feed-hand {
@@ -5718,8 +5735,8 @@ p {
   transform: translateY(0.2rem);
 }
 
-.share-box.lit {
-  animation: lit-up 1s ease-in-out infinite;
+.share-box.lit::after {
+  inset: -0.22rem;
 }
 
 .share-box .words-hand {
@@ -6152,7 +6169,9 @@ p {
 }
 
 .clock-long.lit {
-  animation: lit-up 1s ease-in-out infinite;
+  box-shadow:
+    0 0.3rem 0 var(--edge),
+    0 0 0 0.18rem var(--gold);
 }
 
 .clock-long.right {
@@ -8908,7 +8927,9 @@ p {
 .numkey.lit,
 .peek-sign.lit,
 .party-foods button.lit {
-  animation: lit-up 1s ease-in-out infinite;
+  box-shadow:
+    0 0.3rem 0 var(--edge),
+    0 0 0 0.18rem var(--gold);
 }
 
 .numkey.right,
@@ -8928,20 +8949,6 @@ p {
   right: -8%;
   bottom: -8%;
   width: 62%;
-}
-
-@keyframes lit-up {
-  0%,
-  100% {
-    box-shadow:
-      0 0.3rem 0 var(--edge),
-      0 0 0 0.18rem var(--gold);
-  }
-  50% {
-    box-shadow:
-      0 0.3rem 0 var(--edge),
-      0 0 0 0.5rem rgba(255, 197, 49, 0.8);
-  }
 }
 
 /* ------------------------------------------------------------ peekaboo */
@@ -9503,17 +9510,8 @@ p {
 }
 
 .party-line.lit {
-  animation: line-lit 1s ease-in-out infinite;
-}
-
-@keyframes line-lit {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0.15rem var(--gold);
-  }
-  50% {
-    box-shadow: 0 0 0 0.42rem rgba(255, 197, 49, 0.85);
-  }
+  position: relative;
+  box-shadow: 0 0 0 0.15rem var(--gold);
 }
 
 /* One place for each friend, filled from the food up. */
@@ -9797,6 +9795,7 @@ p {
 }
 
 .party-foods button {
+  position: relative;
   width: var(--f);
   height: var(--f);
   display: grid;

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import contents from '../assets/speech/contents.json'
 import { said } from '../said/rounds'
 import { clausesOf, piecesFor } from './pieces'
+import { evenedBy } from './recorded'
 import { PLAYER_NAME } from './store'
 
 const packs = contents.packs as { file: string; pieces: [string, number][] }[]
@@ -32,6 +33,27 @@ describe('finding a sentence among the recordings', () => {
     expect(ids('The cookie costs eight.', have(...all))).toEqual(['The cookie costs 8|f'])
     expect(ids('The cookie costs eight.', have(...all.slice(0, 4)))).toEqual(['The cookie costs|o', '8|f'])
     expect(ids('The cookie costs nine.', have(...all))).toBeUndefined()
+  })
+})
+
+describe('a word that is said on its own', () => {
+  /** A tone of a fifth of a second, with quiet around it. */
+  const word = (peak: number) =>
+    Float32Array.from({ length: 24000 }, (_, i) => (i > 6000 && i < 18000 ? peak * Math.sin(i / 20) : 0))
+
+  it('is made as loud as a sentence', () => {
+    const [soft, usual] = [0.09, 0.2].map((peak) => peak * evenedBy(word(peak)))
+    expect(evenedBy(word(0.09))).toBeGreaterThan(2)
+    expect(usual).toBeCloseTo(0.2, 1)
+    expect(soft / usual).toBeGreaterThan(0.85)
+  })
+
+  it('never cracks, and nothing is made of silence', () => {
+    const click = word(0.05)
+    click[12000] = 0.9
+    expect(evenedBy(click) * 0.9).toBeLessThan(0.951)
+    expect(evenedBy(new Float32Array(4800))).toBe(1)
+    expect(evenedBy(new Float32Array(10))).toBe(1)
   })
 })
 
