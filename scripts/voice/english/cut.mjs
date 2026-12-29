@@ -77,16 +77,22 @@ function waveOf(file) {
   return x
 }
 
-/** The quietest place near where one word gives way to the next. */
-function seam(x, at) {
+/** The quietest place near a moment, from so much before it to so much after it. */
+function quietest(x, at, before, after) {
   let best = at
   let low = Infinity
-  for (let t = at - 1080; t <= at + 1080; t += 60) {
+  for (let t = at - before; t <= at + after; t += 60) {
     const loud = loudness(x, t - 120, t + 120) * (1 + Math.abs(t - at) / 4000)
     if (loud < low) [low, best] = [loud, t]
   }
   return best
 }
+
+/**
+ * Where one word gives way to the next. Never far from the time the voice gives for it: there is a moment of silence
+ * inside words too, before every p, t, k, b, d and g, and a cut there would make "star" into "tar".
+ */
+const seam = (x, at) => quietest(x, at, 720, 720)
 
 export function cut(piece) {
   const x = waveOf(piece.file)
@@ -94,21 +100,13 @@ export function cut(piece) {
   let a
   let b
   if (piece.startsClause) {
-    a = piece.i === 0 ? 0 : Math.max(0, start - 1200)
+    a = piece.i === 0 ? 0 : quietest(x, start, 1800, 600)
     while (a < Math.min(x.length, stop) && loudness(x, a, a + 240) < 0.0045) a += 60
     a -= 180
   } else a = seam(x, start) - OVERLAP / 2
   if (piece.endsClause) {
-    b = piece.last ? x.length : Math.min(x.length, stop + 1200)
-    if (!piece.last) {
-      let low = Infinity
-      let quiet = b
-      for (let t = stop - 3600; t < stop + 1200; t += 120) {
-        const loud = loudness(x, t, t + 480)
-        if (loud < low) [low, quiet] = [loud, t + 240]
-      }
-      b = Math.min(b, quiet)
-    }
+    // In a quick list there may be no pause at all: "tree, or cake?"
+    b = piece.last ? x.length : Math.min(x.length, quietest(x, stop, 1800, 600))
     while (b > a + 480 && loudness(x, b - 240, b) < 0.0035) b -= 60
     b += 240
   } else b = seam(x, stop) + OVERLAP / 2

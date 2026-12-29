@@ -83,7 +83,9 @@ export async function say(pieces) {
   const lengths = wished.map((length) => Math.max(1, Math.round(length)))
   const wave = Float32Array.from((await run(lengths)).waveform.data)
 
-  const at = [0]
+  // The sound comes three steps sooner than the lengths say. The makers of the voice take them off as well
+  // (join_timestamps, github.com/hexgrad/kokoro). Without this every cut falls just inside the next word.
+  const at = [-3 * STEP]
   for (const length of lengths) at.push(at[at.length - 1] + length * STEP)
   let sign = 1
   const spans = phones.map((part) => {

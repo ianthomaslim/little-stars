@@ -8399,7 +8399,7 @@ p {
   border: 0.2rem dashed #a8703a;
   font-family: var(--learn);
   font-weight: 700;
-  font-size: calc(var(--piece) * 0.42);
+  font-size: calc(var(--piece) * min(0.42, 1.16 / var(--longest)));
   line-height: 1;
   color: rgba(43, 42, 76, 0.42);
   opacity: 0.75;
@@ -8418,7 +8418,7 @@ p {
 
 .fruit b {
   font-family: var(--learn);
-  font-size: min(48cqw, 58cqh);
+  font-size: min(48cqw, 58cqh, 130cqw / var(--longest));
   line-height: 1;
 }
 

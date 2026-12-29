@@ -319,7 +319,7 @@ export function SateGame({ onFinish, onHome }: Props) {
           </div>
           <div
             className={`sate-stick of-${stick.length} ${long ? 'long' : ''} ${phase}`}
-            style={{ '--letters': stick.join('').length } as CSSProperties}
+            style={{ '--letters': stick.join('').length, '--longest': letters } as CSSProperties}
             key={`stick-${index}`}
           >
             <span className="sate-skewer" aria-hidden="true" />
