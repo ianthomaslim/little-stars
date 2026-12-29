@@ -10,7 +10,7 @@ import { Mascot } from '../components/Mascot'
 import { SmallScene } from '../components/SmallScene'
 import { emojiUrl } from '../data/emoji'
 import { GAMES, MAX_LEVEL } from '../data/games'
-import { PLACE_IDS, PLACES, stickersToOpen } from '../data/places'
+import { PLACE_IDS, PLACES, prizeSaid, stickersToOpen } from '../data/places'
 import { STICKERS } from '../data/stickers'
 import { isNew, nextUp } from '../lib/journey'
 import { go } from '../lib/router'
@@ -101,8 +101,7 @@ function Prize({ won, golden, allOpen }: { won: number; golden: number; allOpen:
   const tell = () => {
     unlockAudio()
     sfx.pop()
-    if (place) void speak(`Win ${count} to open the ${PLACES[place].name}!`)
-    else void speak(full ? `Win ${count}, and your whole book is gold!` : `Win ${count} to fill your sticker book!`)
+    void speak(prizeSaid(place ?? (full ? 'gold' : 'book'), more))
   }
   return (
     <button className="home-prize" onClick={tell} aria-label={`${count} to go`}>

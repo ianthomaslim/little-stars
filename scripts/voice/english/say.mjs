@@ -58,7 +58,7 @@ async function phonesOf(text) {
     .replace(/\s+/g, ' ')
 }
 
-export async function say(pieces) {
+export async function say(pieces, speed = SPEED) {
   const { vocab, voice, session } = await load()
   const phones = []
   for (const piece of pieces) phones.push(await phonesOf(piece))
@@ -74,7 +74,7 @@ export async function say(pieces) {
     session.run({
       input_ids: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
       style: new ort.Tensor('float32', style, [1, 256]),
-      speed: new ort.Tensor('float32', Float32Array.of(SPEED), [1]),
+      speed: new ort.Tensor('float32', Float32Array.of(speed), [1]),
       lengths: new ort.Tensor('float32', Float32Array.from(lengths), [1, ids.length]),
     })
 

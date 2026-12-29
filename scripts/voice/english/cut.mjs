@@ -57,13 +57,8 @@ function loudness(x, from, to) {
   return Math.sqrt(sum / Math.max(1, b - a))
 }
 
-const waves = new Map()
 /** A sentence, made as loud as every other: by its loud parts, so that pauses do not count. */
-function waveOf(file) {
-  const known = waves.get(file)
-  if (known) return known
-  const bytes = fs.readFileSync(file)
-  const x = Float32Array.from({ length: (bytes.length - 44) / 2 }, (_, i) => bytes.readInt16LE(44 + i * 2) / 32767)
+function evened(x) {
   const frames = []
   for (let t = 0; t + 480 <= x.length; t += 480) frames.push(loudness(x, t, t + 480))
   frames.sort((a, b) => b - a)
@@ -72,6 +67,17 @@ function waveOf(file) {
   const peak = x.reduce((most, v) => Math.max(most, Math.abs(v)), 0)
   const gain = Math.min(0.13 / level, 0.95 / peak)
   for (let i = 0; i < x.length; i++) x[i] *= gain
+  return x
+}
+
+const waves = new Map()
+function waveOf(file) {
+  const known = waves.get(file)
+  if (known) return known
+  const bytes = fs.readFileSync(file)
+  const x = evened(
+    Float32Array.from({ length: (bytes.length - 44) / 2 }, (_, i) => bytes.readInt16LE(44 + i * 2) / 32767),
+  )
   if (waves.size > 60) waves.delete(waves.keys().next().value)
   waves.set(file, x)
   return x
@@ -94,8 +100,13 @@ function quietest(x, at, before, after) {
  */
 const seam = (x, at) => quietest(x, at, 720, 720)
 
-export function cut(piece) {
-  const x = waveOf(piece.file)
+export const cut = (piece) => cutOut(waveOf(piece.file), piece)
+
+/** The last word or words of a sentence, after a pause. */
+export const cutFrom = (wave, span) =>
+  cutOut(evened(wave), { span, i: 1, startsClause: true, endsClause: true, last: true })
+
+function cutOut(x, piece) {
   const [start, stop] = piece.span
   let a
   let b

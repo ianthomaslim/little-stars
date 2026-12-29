@@ -3,7 +3,7 @@ import { COLOR_IDS } from '../data/shapes'
 import { EMOJI_IDS, emojiPlural, oneOf } from '../data/emoji'
 import { GAMES, GAME_IDS } from '../data/games'
 import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
-import { PLACES, PLACE_IDS } from '../data/places'
+import { PLACES, PLACE_IDS, prizeSaid } from '../data/places'
 import { STICKERS } from '../data/stickers'
 import { TIPS } from '../data/tips'
 import { makeDotRound } from '../games/dots'
@@ -133,16 +133,12 @@ export function screens(seeds: number, from = 1): string[] {
       ...namesOf(id).flatMap((n) => n.say ?? []),
     )
   for (const n of upTo(STICKERS.length)) {
-    const count = n === 1 ? 'one more sticker' : `${n} more stickers`
     add(
       `You have ${n === 1 ? 'one sticker' : `${n} stickers`}! Tap a picture to play with them.`,
       `You have ${n} stickers!`,
     )
-    add(
-      `Win ${count} to fill your sticker book!`,
-      `Win ${count.replace(' sticker', ' golden sticker')}, and your whole book is gold!`,
-    )
-    for (const place of PLACE_IDS) add(`Win ${count} to open the ${PLACES[place].name}!`)
+    add(prizeSaid('book', n), prizeSaid('gold', n))
+    for (const place of PLACE_IDS) add(prizeSaid(place, n))
   }
   for (const place of PLACE_IDS) {
     const { name, where } = PLACES[place]

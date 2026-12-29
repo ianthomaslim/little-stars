@@ -18,9 +18,10 @@ A device's own voice says "ess" when it is given an `s`, and a child who is lear
 
 ### How they were made
 
-With [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open speech model (Apache 2.0), British voice `bf_emma`. Neither the model nor anything from it is part of the app; only the recordings are.
+With [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open speech model (Apache 2.0). Neither the model nor anything from it is part of the app; only the recordings are. The letter sounds and phrases are its British voice `bf_emma`; the words are in the same voice as [Twinkle's sentences](#twinkles-sentences).
 
-- **Words and phrases** were spoken in the middle of a sentence and cut out of it.
+- **Words** were each read out several times at the end of a short sentence, and a speech recogniser chose the clearest. For another one: `node words.mjs duck` in `english/` (after `npm ci` and `node models.mjs`). Only `w-chick`, `w-door`, `w-chair` and `w-banana` are still in the voice of the letter sounds, because they were clearer.
+- **Phrases** were spoken in the middle of a sentence and cut out of it.
 - **Sounds that can be held** (s, m, f, sh, ee ...) were cut from a word with that sound made longer, and evened out, so there is no vowel after them.
 - **Sounds that cannot** (p, t, k, b, d, g ...) were cut from the front of a word, before its vowel gets going.
 
@@ -64,7 +65,7 @@ rm -rf read && node read.mjs plan.json
 node pack.mjs plan.json
 ```
 
-A few dozen new sentences take a minute or two. To read **everything** again, for another voice or after many changes, start the workflow: Actions › Voice › Run workflow, with "Read everything again" ticked. Twelve machines share the work, for about half an hour. Its result is the artifact `speech`, whose files go in `src/assets/speech/`.
+A few dozen new sentences take a minute or two. A sentence with a number or a name in it is made of pieces, so when the plan is far longer than that, give it a limit: `node plan.mjs plan.json 5` reads about five thousand letters. To read **everything** again, for another voice or after many changes, start the workflow: Actions › Voice › Run workflow, with "Read everything again" ticked. Twelve machines share the work, for about half an hour. Its result is the artifact `speech`, whose files go in `src/assets/speech/`.
 
 A new sentence that is not made in `src/said/` is not known to the scripts: the device's own voice would say it. Add it there.
 

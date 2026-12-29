@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon'
 import { SmallScene } from '../components/SmallScene'
 import { TopBar } from '../components/TopBar'
 import { emojiName, emojiUrl, oneOf, type EmojiId } from '../data/emoji'
-import { PLACES, PLACE_IDS, stickersToOpen, type PlaceId } from '../data/places'
+import { PLACES, PLACE_IDS, prizeSaid, stickersToOpen, type PlaceId } from '../data/places'
 import { STICKERS } from '../data/stickers'
 import { go, goHome } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
@@ -53,7 +53,7 @@ export function Stickers() {
       sfx.wrong()
       setBounce(place)
       setTimeout(() => setBounce((b) => (b === place ? null : b)), 600)
-      void speak(`Win ${more === 1 ? 'one more sticker' : `${more} more stickers`} to open the ${PLACES[place].name}!`)
+      void speak(prizeSaid(place, more))
       return
     }
     sfx.tap()

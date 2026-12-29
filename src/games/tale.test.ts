@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { GROUPS, cast, homeOf, roleOf, type Role } from '../data/cast'
 import { emojiName, type EmojiId } from '../data/emoji'
-import { PLACES, PLACE_IDS, stickersToOpen } from '../data/places'
+import { PLACES, PLACE_IDS, prizeSaid, stickersToOpen } from '../data/places'
 import { STICKERS } from '../data/stickers'
 import { sample, seededRng } from '../lib/random'
 import { MOST, SIZES, firstSize, readScenes, spotFor, wornBy, type Placed } from '../lib/scene'
@@ -217,6 +217,15 @@ describe('scenes', () => {
     for (const id of STICKERS) expect(SIZES[firstSize(id)]).toBeGreaterThan(0)
     expect(firstSize('elephant')).toBeGreaterThan(firstSize('ant'))
     expect(roleOf('cow')).toBe('who')
+  })
+})
+
+describe('a prize still to be won', () => {
+  it('is said with the number last', () => {
+    expect(prizeSaid('farm', 4)).toBe('The farm opens after 4 more stickers!')
+    expect(prizeSaid('farm', 1)).toBe('The farm opens after one more sticker!')
+    expect(prizeSaid('book', 12)).toBe('Your sticker book is full after 12 more stickers!')
+    expect(prizeSaid('gold', 1)).toBe('Your whole book is gold after one more golden sticker!')
   })
 })
 
