@@ -1,9 +1,10 @@
 /**
- * Keeps the painting in progress on this device, so that leaving the game by
- * accident (or closing the app) does not lose it.
+ * Keeps the painting in progress on this device, and the pictures that are
+ * only partly coloured, so that leaving the game by accident (or closing the
+ * app) does not lose them.
  */
 import { EMOJI_IDS, type EmojiId } from '../data/emoji'
-import { COLOR_IDS } from '../data/shapes'
+import { COLOR_IDS, type ColorId } from '../data/shapes'
 import type { Op } from './ink'
 
 export type Painting = {
@@ -81,5 +82,51 @@ export function clearPainting(): void {
     localStorage.removeItem(KEY)
   } catch {
     // Nothing to clear.
+  }
+}
+
+/** A picture to colour that is not finished: what was painted over it, and the colour of each part. */
+export type Picture = { page: string; ops: Op[]; fills: (ColorId | null)[] }
+
+const PICTURES_KEY = 'little-stars/pictures'
+/** The ones she worked on last. */
+const PICTURES_KEPT = 4
+/** All of them together; the oldest go first. */
+const PICTURES_MAX_CHARS = 800_000
+
+const plain = new Set<string>(COLOR_IDS)
+const begun = ({ ops, fills }: Picture) => ops.length > 0 || fills.some((c) => c !== null)
+
+export function cleanPictures(raw: unknown): Picture[] {
+  if (!Array.isArray(raw)) return []
+  return (raw as Partial<Picture>[])
+    .filter((item) => item && typeof item.page === 'string' && Array.isArray(item.fills))
+    .map(({ page, ops, fills }) => ({
+      page: page!,
+      ops: cleanOps(ops),
+      fills: fills!.map((c) => (typeof c === 'string' && plain.has(c) ? c : null)),
+    }))
+    .filter(begun)
+}
+
+/** The pictures she has begun, the latest first. */
+export function loadPictures(): Picture[] {
+  try {
+    return cleanPictures(JSON.parse(localStorage.getItem(PICTURES_KEY) ?? 'null'))
+  } catch {
+    return []
+  }
+}
+
+/** Keeps this picture as it is now. One that is empty again, or finished, is let go. */
+export function savePicture(picture: Picture, finished = false): void {
+  const others = loadPictures().filter(({ page }) => page !== picture.page)
+  const all = (finished || !begun(picture) ? others : [picture, ...others]).slice(0, PICTURES_KEPT)
+  try {
+    while (all.length > 0 && JSON.stringify(all).length > PICTURES_MAX_CHARS) all.pop()
+    if (all.length > 0) localStorage.setItem(PICTURES_KEY, JSON.stringify(all))
+    else localStorage.removeItem(PICTURES_KEY)
+  } catch {
+    // Storage is full or switched off: the picture simply is not kept.
   }
 }

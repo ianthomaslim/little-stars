@@ -10,7 +10,7 @@
  * has one.
  */
 import { piecesFor, type Step } from './pieces'
-import { audio, awake } from './sfx'
+import { audio, awake, heard } from './sfx'
 import { getState, playerName, PLAYER_NAME } from './store'
 
 /** For each pack: its file, and the pieces in it in order with the number of bytes of each. */
@@ -31,6 +31,22 @@ const packUrls: Record<string, string> = HERE
   ? import.meta.glob<string>('../assets/speech/*.bin', { eager: true, query: '?url', import: 'default' })
   : {}
 
+/** What is kept under this name, moved to the end: those not used for longest are let go first. */
+export function latest<K, V>(kept: Map<K, V>, name: K): V | undefined {
+  const known = kept.get(name)
+  if (known === undefined) return undefined
+  kept.delete(name)
+  kept.set(name, known)
+  return known
+}
+
+export function letGo<K>(kept: Map<K, unknown>, most: number): void {
+  for (const old of kept.keys()) {
+    if (kept.size <= most) return
+    kept.delete(old)
+  }
+}
+
 let contents: Promise<void> | null = null
 let packs: string[] = []
 let places = new Map<string, Place>()
@@ -48,14 +64,19 @@ function open(): Promise<void> {
         }),
       )
     })
-    .catch(() => {})
+    .catch(() => {
+      // Not to be had this time: try again when it is next wanted.
+      contents = null
+    })
   return contents
 }
 
+/** The packs used last, some 16 MB of them. All of them together would be a lot for a small tablet. */
 const bytesOf = new Map<number, Promise<Uint8Array | null>>()
+const PACKS_KEPT = 40
 
 function pack(index: number): Promise<Uint8Array | null> {
-  const known = bytesOf.get(index)
+  const known = latest(bytesOf, index)
   if (known) return known
   const made = fetch(packs[index])
     .then(async (response) => (response.ok ? new Uint8Array(await response.arrayBuffer()) : null))
@@ -66,6 +87,7 @@ function pack(index: number): Promise<Uint8Array | null> {
       return bytes
     })
   bytesOf.set(index, made)
+  letGo(bytesOf, PACKS_KEPT)
   return made
 }
 
@@ -79,7 +101,10 @@ function loadDecoder(): Promise<Decoder | null> {
       await made.ready
       return made
     })
-    .catch(() => null)
+    .catch(() => {
+      decoder = null
+      return null
+    })
   return decoder
 }
 
@@ -112,23 +137,15 @@ async function unpack(ctx: AudioContext, id: string): Promise<AudioBuffer | null
 }
 
 function piece(ctx: AudioContext, id: string): Promise<AudioBuffer | null> {
-  const known = ready.get(id)
-  if (known) {
-    // Moved to the end: the ones not used for longest go first.
-    ready.delete(id)
-    ready.set(id, known)
-    return known
-  }
+  const known = latest(ready, id)
+  if (known) return known
   const made = queue.then(() => unpack(ctx, id)).catch(() => null)
   queue = made
   ready.set(id, made)
   void made.then((buffer) => {
     if (!buffer) ready.delete(id)
   })
-  for (const old of ready.keys()) {
-    if (ready.size <= KEPT) break
-    ready.delete(old)
-  }
+  letGo(ready, KEPT)
   return made
 }
 
@@ -176,14 +193,16 @@ function gainsFor(steps: Step[], sounds: (AudioBuffer | null)[]): number[] {
 export const recordedOn = (): boolean => HERE && getState().settings.voice && getState().settings.recorded
 
 /** Only one name was recorded. Another is left out: "Hello!" rather than a stranger's voice for one word. */
-function nameFor(text: string): string {
-  const name = playerName(getState())
+export function withoutName(text: string, name: string): string {
   if (name === PLAYER_NAME) return text.replaceAll(name, NAME)
-  return text.replaceAll(`, ${name}`, '').replaceAll(` ${name}`, '')
+  // The whole word only: "Sun" is not to be taken out of "Sunday".
+  const word = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return text.replace(new RegExp(`,? ${word}(?![\\p{L}\\p{M}])`, 'gu'), '')
 }
 
 /** The pieces that say it, for the player and for the test. Null when some of it was never recorded. */
-export const stepsFor = (text: string): Step[] | null => piecesFor(nameFor(text), (id) => places.has(id))
+export const stepsFor = (text: string): Step[] | null =>
+  piecesFor(withoutName(text, playerName(getState())), (id) => places.has(id))
 
 /** True where whole sentences can be part of a line of recordings (see clips.ts). */
 export const SENTENCES = HERE
@@ -231,8 +250,11 @@ export function stopRecorded(): void {
   playing = []
 }
 
-/** How long to wait for the recordings before the device's voice says it instead. */
-const WAIT_MS = 2500
+/**
+ * How long to wait for the recordings before the device's voice says it instead. Once they are stored on the device
+ * they are sure to come, however busy it is, and another voice for one sentence is worse than a short wait.
+ */
+const waitMs = () => (navigator.serviceWorker?.controller ? 6000 : 2500)
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 /**
@@ -244,7 +266,7 @@ export async function playRecorded(text: string, current: () => boolean): Promis
   if (!ctx || ctx.state === 'closed') return false
   try {
     await awake(ctx)
-    const late = pause(WAIT_MS)
+    const late = pause(waitMs())
     await Promise.race([open(), late])
     if (!current()) return true
     const steps = stepsFor(text)
@@ -265,12 +287,7 @@ export async function playRecorded(text: string, current: () => boolean): Promis
       playing.push(source)
       at += sounds[i]!.duration + (rest > 0 ? rest / 1000 : i < steps.length - 1 ? -OVERLAP : 0)
     })
-    // By the clock rather than by the "ended" event, which some browsers forget to send. In small steps, so that
-    // whoever is waiting hears at once when it is cut short.
-    while (current() && ctx.currentTime < at) {
-      await pause(Math.min(100, Math.max(10, (at - ctx.currentTime) * 1000)))
-      if (ctx.state !== 'running' && !(await awake(ctx))) break
-    }
+    await heard(ctx, at, current)
     return true
   } catch {
     return false

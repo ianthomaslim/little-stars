@@ -9,7 +9,7 @@ import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
 import { VisualView } from '../components/Visual'
 import { describe } from '../games/describe'
-import { MEMORY_SAY, buildDeck, gridFor, kindFor, missSay, type MemoryCard } from '../games/memory'
+import { MEMORY_SAY, buildDeck, gridFor, kindFor, memoryResult, missSay, type MemoryCard } from '../games/memory'
 import { yes } from '../games/phrases'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
@@ -43,6 +43,8 @@ export function MemoryGame({ onFinish, onHome }: Props) {
   const [open, setOpen] = useState<number[]>([])
   const [matched, setMatched] = useState<string[]>([])
   const [misses, setMisses] = useState(0)
+  /** Pairs that the hand found for her. */
+  const [helped, setHelped] = useState(0)
   const [busy, setBusy] = useState(false)
   /** A hand is showing which card to turn next. */
   const [guiding, setGuiding] = useState(() => needsGuide(guide))
@@ -97,6 +99,9 @@ export function MemoryGame({ onFinish, onHome }: Props) {
       const nowMatched = [...matched, card.pair]
       setMatched(nowMatched)
       setOpen([])
+      // Following the hand finds every pair without looking at one. Only the very first is for learning how it goes.
+      const nowHelped = helped + (guiding && !needsGuide(guide) ? 1 : 0)
+      setHelped(nowHelped)
       setGuiding(false)
       if (needsGuide(guide)) markGuided(guide)
       sfx.correct()
@@ -107,15 +112,7 @@ export function MemoryGame({ onFinish, onHome }: Props) {
       if (done) {
         if (idle.current) clearTimeout(idle.current)
         later(() => {
-          onFinish({
-            asked: pairs,
-            firstTry: Math.max(0, pairs - misses),
-            stars: Math.max(1, pairs - Math.floor(misses / 2)),
-            // Moving up needs fewer wrong turns than there are pairs: better than guessing.
-            outcome: misses <= pairs ? 'up' : 'same',
-            // Turning cards over without looking takes far more goes than this, and wins no sticker.
-            earned: misses <= pairs * 3,
-          })
+          onFinish(memoryResult(pairs, misses, nowHelped))
         }, 1200)
       }
     } else {

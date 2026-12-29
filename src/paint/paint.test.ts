@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EMOJI_IDS } from '../data/emoji'
 import { NUMBER_WORDS } from '../data/letters'
 import { COLOR_IDS } from '../data/shapes'
 import { seededRng } from '../lib/random'
-import { cleanOps } from './keep'
+import type { Op } from './ink'
+import { cleanOps, loadPictures, savePicture } from './keep'
 import { PAGES, PAGE_BY_ID } from './pages'
 import { makeTask, PAINT_LEVELS, pagesFor, stepSay, stepText, togetherSay, wrongSay } from './task'
 
@@ -175,5 +176,58 @@ describe('a saved painting', () => {
     expect(cleanOps([...bad, ...good, ...bad])).toEqual(good)
     expect(cleanOps('nonsense')).toEqual([])
     expect(cleanOps(undefined)).toEqual([])
+  })
+})
+
+describe('pictures that are only partly coloured', () => {
+  const kept = new Map<string, string>()
+  beforeEach(() => {
+    kept.clear()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => void kept.set(key, value),
+      removeItem: (key: string) => void kept.delete(key),
+    })
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+  const line = (length = 2): Op => ({ t: 's', c: 'red', w: 4, p: Array.from({ length }, () => 1.5) })
+  const pages = () => loadPictures().map((picture) => picture.page)
+
+  it('are still there as they were, the latest first', () => {
+    savePicture({ page: 'castle', ops: [line()], fills: ['blue', null] })
+    savePicture({ page: 'robot', ops: [], fills: [null, 'green'] })
+    expect(loadPictures()).toEqual([
+      { page: 'robot', ops: [], fills: [null, 'green'] },
+      { page: 'castle', ops: [line()], fills: ['blue', null] },
+    ])
+    savePicture({ page: 'castle', ops: [line()], fills: ['blue', 'red'] })
+    expect(pages()).toEqual(['castle', 'robot'])
+  })
+
+  it('are let go once finished or empty again', () => {
+    savePicture({ page: 'castle', ops: [line()], fills: [] })
+    savePicture({ page: 'robot', ops: [line()], fills: [] })
+    savePicture({ page: 'castle', ops: [line()], fills: [] }, true)
+    expect(pages()).toEqual(['robot'])
+    savePicture({ page: 'robot', ops: [], fills: [null] })
+    expect(pages()).toEqual([])
+    expect(kept.size).toBe(0)
+  })
+
+  it('are only the few she worked on last, and never fill up the device', () => {
+    for (const page of ['a', 'b', 'c', 'd', 'e']) savePicture({ page, ops: [line()], fills: [] })
+    expect(pages()).toEqual(['e', 'd', 'c', 'b'])
+    savePicture({ page: 'f', ops: [line(150_000)], fills: [] })
+    savePicture({ page: 'g', ops: [line(100_000)], fills: [] })
+    expect(pages()).toEqual(['g'])
+  })
+
+  it('survive a damaged save', () => {
+    kept.set('little-stars/pictures', JSON.stringify([null, { page: 'a' }, { page: 'b', fills: ['mauve', 'red'] }]))
+    expect(loadPictures()).toEqual([{ page: 'b', ops: [], fills: [null, 'red'] }])
+    kept.set('little-stars/pictures', '{')
+    expect(loadPictures()).toEqual([])
   })
 })

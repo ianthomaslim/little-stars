@@ -121,7 +121,7 @@ function speakByDevice(text: string, options: SpeakOptions, mine: number): Promi
       resolve()
     }
     // Some browsers never fire "end": do not hang.
-    const guard = setTimeout(done, Math.min(9000, 1600 + text.length * 95))
+    const guard = setTimeout(done, Math.min(30000, 1600 + text.length * 95))
     // A device with no voice installed never starts talking: move on sooner,
     // and sooner still once we have seen it happen twice in a row.
     const startGuard = setTimeout(

@@ -1728,9 +1728,13 @@ p {
 .result-card {
   position: relative;
   display: grid;
+  /* On a narrow phone the button that names the next game takes two lines rather than run off the card. */
+  grid-template-columns: minmax(0, auto);
   justify-items: center;
   gap: 0.6rem;
-  padding: 1.1rem 1.5rem 1.3rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 1.1rem min(1.5rem, 5vw) 1.3rem;
   background: var(--card);
   border-radius: 2rem;
   box-shadow: 0 0.6rem 0 rgba(0, 0, 0, 0.18);
@@ -4017,7 +4021,26 @@ p {
 }
 
 .paint-option.picture {
+  position: relative;
   grid-template-rows: minmax(0, 1fr);
+}
+
+/* She has begun this one, and it is still there as she left it. */
+.paint-begun {
+  position: absolute;
+  right: 0.3rem;
+  bottom: 0.3rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--game);
+  color: #fff;
+}
+.paint-begun .icon {
+  width: 1.3rem;
+  height: 1.3rem;
 }
 
 .paint-option:active {

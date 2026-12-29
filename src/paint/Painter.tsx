@@ -32,7 +32,7 @@ import {
   type Stamp,
   type Stroke,
 } from './ink'
-import { clearPainting, loadPainting, savePainting } from './keep'
+import { clearPainting, loadPainting, loadPictures, savePainting, savePicture } from './keep'
 import { PageFills, PageLines } from './PageArt'
 import type { Page } from './pages'
 
@@ -85,8 +85,8 @@ export function Painter({ page, onFinish, onHome }: Props) {
   const [size, setSize] = useState(1)
   const [sticker, setSticker] = useState<EmojiId>(stickers[0])
   const [fills, setFills] = useState<Fills>(() => (page ? page.regions.map(() => null) : []))
-  /** Things painted since the page was opened or cleared. */
-  const [steps, setSteps] = useState(0)
+  /** How much there is on the page: strokes, stickers and coloured parts. */
+  const [marks, setMarks] = useState(0)
   const [canUndo, setCanUndo] = useState(false)
   const [hint, setHint] = useState<'colour' | 'page' | null>(null)
   const [talking, setTalking] = useState(false)
@@ -96,6 +96,8 @@ export function Painter({ page, onFinish, onHome }: Props) {
   const sheet = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const ops = useRef<Op[]>([])
+  /** The same as `fills`, for what runs later. */
+  const filled = useRef<Fills>(fills)
   const undos = useRef<Undo[]>([])
   const live = useRef<Live | null>(null)
   // What the timers and the clean-up need to know when they run later.
@@ -131,18 +133,36 @@ export function Painter({ page, onFinish, onHome }: Props) {
     }
   }
 
+  const store = () => {
+    const { box: size, finished: over } = now.current
+    if (over) return
+    if (page) savePicture({ page: page.id, ops: ops.current, fills: filled.current })
+    else if (size) savePainting({ ...size, ops: ops.current })
+  }
+
+  /** Something on the page has changed: count what is there, and store it when her finger rests. */
   const keep = () => {
-    if (page) return
+    setMarks(ops.current.filter((op) => op.t !== 'e').length + filled.current.filter((c) => c !== null).length)
     if (saving.current) clearTimeout(saving.current)
     saving.current = setTimeout(() => {
       saving.current = null
-      const size = now.current.box
-      if (size && !now.current.finished) savePainting({ ...size, ops: ops.current })
+      store()
     }, SAVE_MS)
   }
 
+  const putFills = (next: Fills) => {
+    filled.current = next
+    setFills(next)
+  }
+
   useMount(() => {
-    // A blank page takes the shape of the space it has; a painting left unfinished comes back as it was.
+    // What was left unfinished comes back as it was.
+    const left = page && loadPictures().find((picture) => picture.page === page.id)
+    if (left) {
+      ops.current = left.ops
+      putFills(page.regions.map((_, i) => left.fills[i] ?? null))
+    }
+    // A blank page takes the shape of the space it has.
     if (!page) {
       const saved = loadPainting()
       if (saved) {
@@ -155,6 +175,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
       }
       setBox(now.current.box)
     }
+    if (ops.current.length > 0 || left) keep()
     const first = needsGuide(kind)
     now.current.guiding = first
     void say(page ? `Let's colour the ${page.name}. ${how}` : how)
@@ -168,8 +189,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
     void loadSticker(sticker)
     return () => {
       if (saving.current) clearTimeout(saving.current)
-      const size = now.current.box
-      if (!page && size && !now.current.finished) savePainting({ ...size, ops: ops.current })
+      store()
     }
   })
 
@@ -202,8 +222,8 @@ export function Painter({ page, onFinish, onHome }: Props) {
   /** Something has been painted: it can be undone, and the first-time help has done its job. */
   const painted = () => {
     now.current.touched = true
-    setSteps((n) => n + 1)
     setCanUndo(true)
+    keep()
     if (now.current.guiding) {
       now.current.guiding = false
       markGuided(kind)
@@ -214,13 +234,12 @@ export function Painter({ page, onFinish, onHome }: Props) {
     ops.current.push(op)
     undos.current.push({ k: 'op' })
     painted()
-    keep()
   }
 
   const fill = (region: number, value: ColorId | null) => {
     if (fills[region] === value) return
     undos.current.push({ k: 'fill', region, was: fills[region] })
-    setFills(fills.map((c, i) => (i === region ? value : c)))
+    putFills(fills.map((c, i) => (i === region ? value : c)))
     sfx.pop()
     painted()
   }
@@ -369,14 +388,13 @@ export function Painter({ page, onFinish, onHome }: Props) {
       ops.current.pop()
       paintAll()
     } else if (last.k === 'fill') {
-      setFills(fills.map((c, i) => (i === last.region ? last.was : c)))
+      putFills(fills.map((c, i) => (i === last.region ? last.was : c)))
     } else {
       ops.current = last.ops
-      setFills(last.fills)
+      putFills(last.fills)
       paintAll()
     }
     setCanUndo(undos.current.length > 0)
-    setSteps((n) => Math.max(0, n - 1))
     keep()
   }
 
@@ -388,17 +406,19 @@ export function Painter({ page, onFinish, onHome }: Props) {
     // Clearing the page can be undone, so a slip of the finger never loses a picture.
     undos.current.push({ k: 'clear', ops: ops.current, fills })
     ops.current = []
-    setFills(fills.map(() => null))
+    putFills(fills.map(() => null))
     paintAll()
     setCanUndo(true)
-    setSteps(0)
     keep()
   }
+
+  const allFilled = page !== null && fills.every((c) => c !== null)
+  const enough = marks >= ENOUGH || allFilled
 
   const done = () => {
     if (finished) return
     unlockAudio()
-    if (steps < ENOUGH) {
+    if (!enough) {
       sfx.tap()
       void say('Paint a little more first.')
       return
@@ -409,9 +429,10 @@ export function Painter({ page, onFinish, onHome }: Props) {
     setFinished(true)
     if (saving.current) clearTimeout(saving.current)
     // A finished painting is done with: the next one starts on a clean page.
-    if (!page) clearPainting()
+    if (page) savePicture({ page: page.id, ops: [], fills: [] }, true)
+    else clearPainting()
     sfx.correct()
-    const full = steps >= 12 || (page !== null && fills.every((c) => c !== null))
+    const full = marks >= 12 || allFilled
     const result: RoundResult = { asked: 3, firstTry: 3, stars: full ? 3 : 2, outcome: 'same' }
     const wait = new Promise<void>((resolve) => later(resolve, 900))
     void Promise.all([say('What a lovely picture!'), wait]).then(() => {
@@ -449,11 +470,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
           <button className="round-btn" onClick={newPage} aria-label="New page">
             <Icon name="page" />
           </button>
-          <button
-            className={`round-btn paint-done ${steps >= ENOUGH ? 'ready' : ''}`}
-            onClick={done}
-            aria-label="Finished"
-          >
+          <button className={`round-btn paint-done ${enough ? 'ready' : ''}`} onClick={done} aria-label="Finished">
             <Icon name="check" />
           </button>
         </div>

@@ -5,7 +5,7 @@ import { KeepCopy } from '../components/KeepCopy'
 import { ParentGate } from '../components/ParentGate'
 import { KataText } from '../components/Suku'
 import { KATA_SETS, SUKU_SETS, written } from '../data/bahasa'
-import { CHARACTER_SETS, WORD_SETS } from '../data/chinese'
+import { CHARACTER_SETS, CHARACTERS, WORD_SETS } from '../data/chinese'
 import { emojiName } from '../data/emoji'
 import { ALWAYS_THERE, GAMES, MAX_LEVEL, STAGES, STAGE_NAMES } from '../data/games'
 import { TIPS } from '../data/tips'
@@ -31,9 +31,11 @@ import {
   setName,
   setSetting,
   useStore,
+  useUnsaved,
   type VoiceLang,
 } from '../lib/store'
 import { useClips } from '../lib/talk'
+import { useKept, type Kept } from '../lib/update'
 
 const ACCENTS: { id: VoiceLang; label: string }[] = [
   { id: 'en-GB', label: 'British' },
@@ -43,6 +45,16 @@ const ACCENTS: { id: VoiceLang; label: string }[] = [
 ]
 
 const BREAKS = [0, 10, 15, 20, 30]
+
+/** Whether she can play where there is no internet. */
+const KEPT_SAYS: Record<Kept, string | null> = {
+  unknown: null,
+  fetching:
+    'Still storing everything on this device (about 100 MB), so that it works without the internet. Leave the app open until this line changes: a few minutes with a good connection.',
+  all: 'Everything is stored on this device: every game works without the internet, with its voice.',
+  failed:
+    'Not everything could be stored on this device, so the app needs the internet for now. It tries again each time it is opened. Is there about 100 MB of room left?',
+}
 
 export function Parents() {
   const [unlocked, setUnlocked] = useState(false)
@@ -60,6 +72,8 @@ export function Parents() {
   const stickers = useStore((s) => s.stickers)
   const voices = useVoiceNames(settings.lang)
   const canInstall = useCanInstall()
+  const kept = KEPT_SAYS[useKept()]
+  const unsaved = useUnsaved()
   const { tell } = useClips()
 
   if (!unlocked) {
@@ -85,6 +99,15 @@ export function Parents() {
         <h1>For grown-ups</h1>
       </header>
       <main className="parents-body">
+        {unsaved && (
+          <section className="panel">
+            <h2>Not saved</h2>
+            <p className="hint warn">
+              This device would not store the latest progress, so it is gone once the app is closed. Usually there is no
+              room left, or the browser is in private mode. Make some room, or save a copy now.
+            </p>
+          </section>
+        )}
         {copyFirst && <KeepCopy key={cleared} />}
         <section className="panel">
           <h2>Your child</h2>
@@ -232,9 +255,17 @@ export function Parents() {
                   or the browser menu, then "Install".
                 </p>
               )}
+              {device === 'ios' && (
+                <p className="hint">
+                  Best done before the first round: Safari can clear away the progress of a page that has not been
+                  opened for a week, and the app on the home screen starts with a progress of its own. To take along
+                  what was won in Safari, save a copy here and open it there.
+                </p>
+              )}
               <p className="hint">Once installed it opens full screen and works without the internet.</p>
             </>
           )}
+          {kept && <p className="hint">{kept}</p>}
         </section>
 
         {!copyFirst && <KeepCopy key={cleared} />}
@@ -370,8 +401,9 @@ export function Parents() {
         <section className="panel">
           <h2>Chinese words</h2>
           <p className="hint">
-            The words of the Panda Bus, and the forty characters of Lantern Night and Dragon Dance. Tap one to hear it,
-            and say it together. The voice is a computer's: if you speak Mandarin, yours is the better one to copy.
+            The words of the Panda Bus, and the {CHARACTERS.length} characters of Lantern Night and Dragon Dance. Tap
+            one to hear it, and say it together. The voice is a computer's: if you speak Mandarin, yours is the better
+            one to copy.
           </p>
           {[...WORD_SETS, ...CHARACTER_SETS.map((set) => ({ ...set, title: `Characters: ${set.title}` }))].map(
             (set) => (

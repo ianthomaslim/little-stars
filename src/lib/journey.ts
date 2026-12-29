@@ -80,7 +80,7 @@ export function nextUp(save: Travelled): GameId {
   const fresh = PATH.find((id) => isNew(save, id))
   // Straight after hard rounds comes something she can do, not something new.
   const others = met.filter((id) => id !== last && (stuck(id) === 0 || stuck(id) >= LEAVE_AFTER))
-  const breather = last !== undefined && stuck(last) > 0 && others.length > 0
+  const breather = last !== undefined && stuck(last) > 0 && others.some((id) => stuck(id) === 0)
   if (fresh && since >= between(met.length) && !breather) return fresh
 
   // Another kind of thing than the last one if there is a choice: sums after sums is a long morning.

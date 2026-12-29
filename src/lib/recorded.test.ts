@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import contents from '../assets/speech/contents.json'
 import { said } from '../said/rounds'
 import { clausesOf, piecesFor } from './pieces'
-import { evenedBy } from './recorded'
+import { evenedBy, latest, letGo, withoutName } from './recorded'
 import { PLAYER_NAME } from './store'
 
 const packs = contents.packs as { file: string; pieces: [string, number][] }[]
@@ -33,6 +33,30 @@ describe('finding a sentence among the recordings', () => {
     expect(ids('The cookie costs eight.', have(...all))).toEqual(['The cookie costs 8|f'])
     expect(ids('The cookie costs eight.', have(...all.slice(0, 4)))).toEqual(['The cookie costs|o', '8|f'])
     expect(ids('The cookie costs nine.', have(...all))).toBeUndefined()
+  })
+})
+
+describe('a name that was not recorded', () => {
+  it('is left out, with the comma before it', () => {
+    expect(withoutName('Hello, Mia! Well done, Mia.', 'Mia')).toBe('Hello! Well done.')
+    expect(withoutName('Hello Mia!', 'Mia')).toBe('Hello!')
+    expect(withoutName('Hello J. (Jo)!', 'J. (Jo)')).toBe('Hello!')
+  })
+
+  it('is not cut out of the middle of another word', () => {
+    expect(withoutName('See you on Sunday, Sun!', 'Sun')).toBe('See you on Sunday!')
+    expect(withoutName('An Anna', 'An')).toBe('An Anna')
+    expect(withoutName('It is Bée, Bé.', 'Bé')).toBe('It is Bée.')
+  })
+})
+
+describe('what is kept ready', () => {
+  it('is what was used last', () => {
+    const kept = new Map([1, 2, 3, 4].map((n) => [n, `${n}`]))
+    expect(latest(kept, 1)).toBe('1')
+    expect(latest(kept, 9)).toBeUndefined()
+    letGo(kept, 2)
+    expect([...kept.keys()]).toEqual([4, 1])
   })
 })
 

@@ -4,6 +4,7 @@ import { emojiName } from '../data/emoji'
 import { NUMBER_WORDS, UPPER } from '../data/letters'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { pickWeighted, sample, shuffle, type Rng } from '../lib/random'
+import type { RoundResult } from '../lib/store'
 import { digitalTime, timeWords } from './clock'
 import { range } from './numerals'
 import { emoji, glyph, shape, type Visual } from './types'
@@ -248,5 +249,18 @@ export function gridFor(cardCount: number): { tall: [number, number]; wide: [num
       return { tall: [3, 4], wide: [4, 3] }
     default:
       return { tall: [4, 4], wide: [4, 4] }
+  }
+}
+
+/** How a round went: how many wrong turns there were, and how many pairs the hand found for her. */
+export function memoryResult(pairs: number, misses: number, helped: number): RoundResult {
+  return {
+    asked: pairs,
+    firstTry: Math.max(0, pairs - misses - helped),
+    stars: Math.max(1, pairs - Math.floor(misses / 2) - helped),
+    // Moving up needs fewer wrong turns than there are pairs: better than guessing.
+    outcome: misses + helped * 2 <= pairs ? 'up' : 'same',
+    // Turning cards over without looking takes far more goes than this, and wins no sticker. Nor does following the hand.
+    earned: misses <= pairs * 3 && helped * 2 <= pairs,
   }
 }

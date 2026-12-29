@@ -116,6 +116,13 @@ describe('the way through the games', () => {
     }
   })
 
+  it('goes on to something new when everything she has met is too hard', () => {
+    resetProgress()
+    const played = play(80, () => ({ right: 0.2, earned: false }))
+    // Every game is given its four goes and then left, and no two of them go round and round.
+    expect(new Set(played).size).toBeGreaterThan(8)
+  })
+
   it('brings back sooner what went badly', () => {
     const gap = (right: number) => {
       resetProgress()

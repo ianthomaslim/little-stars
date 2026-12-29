@@ -1,11 +1,11 @@
 /** A level that teaches letters, numbers or words is not left behind with most of them never met. */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { LOWER, UPPER } from '../data/letters'
 import { GAME_IDS, MAX_LEVEL } from '../data/games'
 import { seededRng } from '../lib/random'
 import { finishRound, getState, itemWeight, outcomeFor, recordItem, resetProgress, setLevel } from '../lib/store'
 import { makeRound } from './index'
-import { readyToGoUp, thingsAt } from './ready'
+import { lookAhead, readyToGoUp, thingsAt } from './ready'
 
 const met = (...keys: string[]) => Object.fromEntries(keys.map((key) => [key, { seen: 1, missed: 0 }]))
 const capitals = UPPER.map((l) => `L:${l}`)
@@ -25,6 +25,23 @@ describe('what a level asks about', () => {
     for (const game of ['sums', 'bonds', 'patterns', 'shop', 'clock', 'memory', 'paint'] as const) {
       expect(thingsAt(game, 2), game).toEqual([])
     }
+  })
+})
+
+describe('working it out ahead of time', () => {
+  it('finds the same, a little at a time, and stops when it is done or no longer wanted', () => {
+    vi.useFakeTimers()
+    const stop = lookAhead('letters', 1)
+    vi.advanceTimersByTime(1000)
+    stop()
+    expect(vi.getTimerCount()).toBe(0)
+    lookAhead('letters', 1)
+    vi.advanceTimersByTime(20_000)
+    expect(vi.getTimerCount()).toBe(0)
+    vi.useRealTimers()
+    const asked = new Set(thingsAt('letters', 1))
+    expect(asked.size).toBeGreaterThan(3)
+    expect([...asked].every((key) => capitals.includes(key))).toBe(true)
   })
 })
 

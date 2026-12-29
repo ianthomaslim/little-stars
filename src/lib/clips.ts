@@ -6,8 +6,8 @@
  * They go out through the same sound system as the effects. Like `speak`,
  * playing always settles, so no game can get stuck on a recording.
  */
-import { SENTENCES, soundOf } from './recorded'
-import { audio, awake } from './sfx'
+import { latest, letGo, SENTENCES, soundOf } from './recorded'
+import { audio, awake, heard } from './sfx'
 import { stopSpeaking } from './speech'
 import { getState } from './store'
 
@@ -31,12 +31,14 @@ for (const [path, url] of Object.entries(urls)) {
 export const hasClip = (name: string): boolean => name in urlOf
 export const clipNames = (): string[] => Object.keys(urlOf)
 
-/** The recordings decoded so far. A phone needs a moment for each, so a game asks for its own ahead of time. */
+/** The latest recordings, ready to play. A phone needs a moment for each, so a game asks for its own ahead of time. */
 const ready = new Map<string, Promise<AudioBuffer | null>>()
+const KEPT = 150
 
 function clip(ctx: AudioContext, name: string): Promise<AudioBuffer | null> {
-  const known = ready.get(name)
+  const known = latest(ready, name)
   if (known) return known
+  letGo(ready, KEPT)
   if (isSentence(name)) {
     const said = soundOf(ctx, name).catch(() => null)
     ready.set(name, said)
@@ -138,13 +140,7 @@ export async function playLine(line: Line, onPart?: (at: number) => void): Promi
       }
       at += buffer.duration
     })
-    // By the clock rather than by the "ended" event, which some browsers forget to send. In small steps, so that
-    // whoever is waiting hears at once when the line is cut short.
-    const end = at
-    while (mine === turn && ctx.currentTime < end) {
-      await pause(Math.min(120, Math.max(10, (end - ctx.currentTime) * 1000)))
-      if (ctx.state !== 'running' && !(await awake(ctx))) break
-    }
+    await heard(ctx, at, () => mine === turn)
   } catch {
     // Without the recordings the game goes on by its pictures and letters.
   }

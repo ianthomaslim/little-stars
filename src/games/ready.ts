@@ -31,20 +31,40 @@ const ENOUGH = 18
 /** Rounds looked at to find out what a level asks about: enough for 40 words, five at a time. */
 const SAMPLES = 60
 
-const found = new Map<string, readonly string[]>()
+/** What has been found so far, and in how many rounds of the sample. */
+type Search = { looked: number; things: Set<string> }
+const searches = new Map<string, Search>()
+
+/** Looks at one more round. False when there is nothing left to look at. */
+function lookOn(game: GameId, level: number): boolean {
+  const id = `${game}:${level}`
+  const search = searches.get(id) ?? { looked: 0, things: new Set() }
+  searches.set(id, search)
+  if (search.looked >= SAMPLES) return false
+  search.looked++
+  for (const key of roundKeys(game, level, search.looked)) if (key && oneByOne(key)) search.things.add(key)
+  return true
+}
 
 /** The letters, numbers, words and characters a level asks about. Empty for a level about an idea. */
 export function thingsAt(game: GameId, level: number): readonly string[] {
-  const id = `${game}:${level}`
-  const known = found.get(id)
-  if (known) return known
-  const keys = new Set<string>()
-  for (let seed = 1; seed <= SAMPLES; seed++) {
-    for (const key of roundKeys(game, level, seed)) if (key && oneByOne(key)) keys.add(key)
-  }
-  const things = [...keys]
-  found.set(id, things)
-  return things
+  while (lookOn(game, level));
+  return [...searches.get(`${game}:${level}`)!.things]
+}
+
+/** One small step, a few milliseconds long, and time to draw before the next. */
+const STEP_MS = 80
+
+/**
+ * Works out a little at a time what this level and the next one ask about, while she plays: all at once would hold up
+ * the end of the round for more than a second on a slow tablet. Returns how to stop.
+ */
+export function lookAhead(game: GameId, level: number): () => void {
+  if (level >= MAX_LEVEL[game]) return () => {}
+  const timer = setInterval(() => {
+    if (!lookOn(game, level) && !lookOn(game, level + 1)) clearInterval(timer)
+  }, STEP_MS)
+  return () => clearInterval(timer)
 }
 
 function roundKeys(game: GameId, level: number, seed: number): (string | undefined)[] {

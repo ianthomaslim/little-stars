@@ -8,6 +8,7 @@
  * is, the files of the old one are gone, and with them the voice of every
  * game that was not opened before.
  */
+import { useSyncExternalStore } from 'react'
 import { TAKES_TURNS, TAKE_OVER } from './takeover'
 
 /** Where she is: before "play" is tapped, in a game, or anywhere in between. */
@@ -39,6 +40,26 @@ export function nowAt(next: Moment): void {
   changeIfFree()
 }
 
+/** Whether the whole app is on the device yet. 'unknown' where it is not kept at all, or before that is clear. */
+export type Kept = 'unknown' | 'fetching' | 'all' | 'failed'
+
+let kept: Kept = 'unknown'
+const listeners = new Set<() => void>()
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+export function useKept(): Kept {
+  return useSyncExternalStore(subscribe, () => kept)
+}
+
+/** A worker is only ever active once every file is stored. */
+export function keptNow({ active, waiting, installing }: Partial<ServiceWorkerRegistration>): Kept {
+  return active || waiting ? 'all' : installing ? 'fetching' : 'failed'
+}
+
 export function keepUpToDate(): void {
   const workers = navigator.serviceWorker as ServiceWorkerContainer | undefined
   if (!workers || !import.meta.env.PROD || import.meta.env.MODE === 'single') return
@@ -54,12 +75,16 @@ export function keepUpToDate(): void {
   const start = async () => {
     const registration = await workers.register('./sw.js', { scope: './' })
     const look = () => {
+      kept = keptNow(registration)
+      listeners.forEach((listener) => listener())
       if (!registration.waiting || !workers.controller) return
       ready = registration.waiting
       changeIfFree()
     }
+    const follow = () => registration.installing?.addEventListener('statechange', look)
     look()
-    registration.addEventListener('updatefound', () => registration.installing?.addEventListener('statechange', look))
+    follow()
+    registration.addEventListener('updatefound', follow)
     let looked = Date.now()
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible' || Date.now() - looked < LOOK_AGAIN_MS) return

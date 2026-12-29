@@ -1,10 +1,10 @@
 /** Runs one game: the game itself, then the celebration, then on to the next one or home. */
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { RoundResult } from '../components/RoundResult'
 import { Tip } from '../components/Tip'
 import { ALWAYS_THERE, GAMES, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/games'
 import { TIPS } from '../data/tips'
-import { readyToGoUp } from '../games/ready'
+import { lookAhead, readyToGoUp } from '../games/ready'
 import { isNew, nextUp } from '../lib/journey'
 import { goHome, goInstead } from '../lib/router'
 import { breakDue } from '../lib/session'
@@ -71,6 +71,10 @@ export function Play({ game, onBreak }: Props) {
   const [tip, setTip] = useState(() => tipFor(game))
   const info = GAMES[game]
 
+  // The device's own Back button leaves too, and what was being said must not go on over the next screen.
+  useEffect(() => stopSpeaking, [])
+  useEffect(() => lookAhead(game, getState().games[game].level), [game, roundNo])
+
   /** A painting comes with its picture, to show in the celebration and to hang on her wall. */
   const finish = (result: Result, picture?: string) => {
     if (picture) void keepPicture(picture, Date.now())
@@ -83,11 +87,8 @@ export function Play({ game, onBreak }: Props) {
     setFinished({ reward, outOf: result.asked, picture, next, fresh: isNew(getState(), next) })
   }
 
-  const home = () => {
-    stopSpeaking()
-    goHome()
-  }
-  const afterRound = (carryOn: () => void) => () => {
+  /** The time is looked at whenever a round is over or left: going home in the middle is no way round it. */
+  const unlessBreak = (carryOn: () => void) => () => {
     if (breakDue()) {
       stopSpeaking()
       onBreak()
@@ -95,6 +96,10 @@ export function Play({ game, onBreak }: Props) {
       carryOn()
     }
   }
+  const home = unlessBreak(() => {
+    stopSpeaking()
+    goHome()
+  })
   const onward = () => {
     if (finished && finished.next !== game) {
       stopSpeaking()
@@ -192,8 +197,8 @@ export function Play({ game, onBreak }: Props) {
           game={game}
           next={finished.next}
           fresh={finished.fresh}
-          onNext={afterRound(onward)}
-          onHome={afterRound(home)}
+          onNext={unlessBreak(onward)}
+          onHome={home}
         />
       )}
     </div>

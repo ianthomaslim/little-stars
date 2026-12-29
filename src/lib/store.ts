@@ -209,10 +209,13 @@ export function normalise(raw: unknown): Save {
   }
 }
 
+/** What is in the storage, as this copy of the app last read or wrote it. */
+let stored: string | null = null
+
 function load(): Save {
   try {
-    const text = localStorage.getItem(KEY)
-    return text ? normalise(JSON.parse(text)) : defaultSave()
+    stored = localStorage.getItem(KEY)
+    return stored ? normalise(JSON.parse(stored)) : defaultSave()
   } catch {
     // Storage blocked or the save is unreadable: start fresh, in memory.
     return defaultSave()
@@ -220,14 +223,47 @@ function load(): Save {
 }
 
 let state: Save = load()
+/** True when the device would not store the latest progress. */
+let unsaved = false
 const listeners = new Set<() => void>()
 
 function persist(): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state))
+    const text = JSON.stringify(state)
+    localStorage.setItem(KEY, text)
+    stored = text
+    unsaved = false
   } catch {
-    // Storage full or blocked: keep playing with what is in memory.
+    // Storage full or blocked: keep playing with what is in memory. The grown-ups' area says so.
+    unsaved = true
   }
+}
+
+/**
+ * The app can be open twice, on the home screen and in a browser tab. Each copy has the whole save in memory, so
+ * without this the one used last would write over all that was won in the other.
+ */
+export function catchUp(): void {
+  try {
+    const text = localStorage.getItem(KEY)
+    if (!text || text === stored) return
+    state = normalise(JSON.parse(text))
+    stored = text
+  } catch {
+    // Not to be read: this copy goes on with what it has.
+    return
+  }
+  listeners.forEach((listener) => listener())
+}
+
+/** Takes in what another open copy has saved: as it happens, and when this one comes back into sight. */
+export function keepInStep(): void {
+  window.addEventListener('storage', (event) => {
+    if (event.key === KEY) catchUp()
+  })
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') catchUp()
+  })
 }
 
 export function getState(): Save {
@@ -256,6 +292,11 @@ function subscribe(listener: () => void): () => void {
 /** Read a slice of the save. The selector must return a stored value, not a new object. */
 export function useStore<T>(selector: (s: Save) => T): T {
   return useSyncExternalStore(subscribe, () => selector(state))
+}
+
+/** True when the latest progress is only in memory, and gone when the app is closed. */
+export function useUnsaved(): boolean {
+  return useSyncExternalStore(subscribe, () => unsaved)
 }
 
 // ---------------------------------------------------------------- actions

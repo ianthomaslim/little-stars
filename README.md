@@ -153,7 +153,7 @@ A small child shown forty tiles taps whichever is brightest and never comes back
 - **After every round there are two buttons**: home, and keep going, which shows the game it leads to.
 - **A grown-up can start any game** from the list in the grown-ups' area. Afterwards the app carries on by itself.
 
-- **Play and questions take turns** among the new ones, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Panda Bus, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Angklung, Patterns, Lantern Night, Ladybird Path, Letters, Robot Talk, Trace & Write, Shape Town, Fruit Satay, Odd One Out, Bridge Builder, Animal Safari, Party Time, Dragon Dance, Number Bonds, Treasure Map, School Bag, Story Time, Add & Take Away, Peekaboo, then the seven for the year after.
+- **Play and questions take turns** among the new ones, and the harder maths comes last: Bubble Pop, Feed Munch, I Spy, Numbers, Panda Bus, Dot to Dot, Shapes & Colours, Memory, Sound Fishing, More or Less, Puzzles, Angklung, Patterns, Lantern Night, Ladybird Path, Letters, Robot Talk, Word Wizard, Trace & Write, Shape Town, Fruit Satay, Odd One Out, Bridge Builder, Animal Safari, Party Time, Dragon Dance, Number Bonds, Treasure Map, School Bag, Story Time, Add & Take Away, Peekaboo, then the seven for the year after.
 
 The rules are in `src/lib/journey.ts`, and its test plays hundreds of rounds with players of different kinds.
 

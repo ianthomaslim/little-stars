@@ -4,11 +4,13 @@
  * paintings hang on a wall, which she can visit from here.
  */
 import { useState } from 'react'
+import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
 import { useMount } from '../lib/hooks'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import type { RoundResult } from '../lib/store'
+import { loadPictures } from '../paint/keep'
 import { NumberPainter } from '../paint/NumberPainter'
 import { PageArt } from '../paint/PageArt'
 import { PAGES, type Page } from '../paint/pages'
@@ -28,6 +30,12 @@ const ASK = 'What shall we paint?'
 export function PaintGame({ onFinish, onHome }: Props) {
   const [choice, setChoice] = useState<Choice | null>(null)
   const [wall] = useState(loadWall)
+  /** Pictures she has begun: they come first, with a brush on them. */
+  const [begun] = useState(() => loadPictures().map((picture) => picture.page))
+  const [pages] = useState(() => {
+    const first = begun.flatMap((id) => PAGES.filter((page) => page.id === id))
+    return [...first, ...PAGES.filter((page) => !first.includes(page))]
+  })
 
   useMount(() => {
     void speak(ASK)
@@ -89,14 +97,19 @@ export function PaintGame({ onFinish, onHome }: Props) {
             <span className="paint-option-label">My wall</span>
           </button>
         )}
-        {PAGES.map((page) => (
+        {pages.map((page) => (
           <button
             key={page.id}
             className="paint-option picture"
             onClick={() => start({ kind: 'colour', page })}
-            aria-label={`Colour the ${page.name}`}
+            aria-label={begun.includes(page.id) ? `Go on colouring the ${page.name}` : `Colour the ${page.name}`}
           >
             <PageArt page={page} />
+            {begun.includes(page.id) && (
+              <span className="paint-begun">
+                <Icon name="brush" />
+              </span>
+            )}
           </button>
         ))}
       </main>

@@ -76,6 +76,36 @@ export async function awake(c: AudioContext): Promise<boolean> {
   return c.state === 'running'
 }
 
+/** With the clock of the sound system standing still for this long, nothing is coming any more. */
+const STANDS_STILL_MS = 1500
+
+/**
+ * Waits until the sound that ends at `end` has been heard, or `current` says that it was cut short. By the clock
+ * rather than by the "ended" event, which some browsers forget to send, and in small steps, so that whoever is waiting
+ * hears at once when it is cut short. Now and then a device stops that clock without a word, after a phone call for
+ * example. Then the wait is over, and the sound system is started afresh.
+ */
+export async function heard(c: AudioContext, end: number, current: () => boolean): Promise<void> {
+  let at = c.currentTime
+  let moved = performance.now()
+  while (current() && c.currentTime < end) {
+    await new Promise((resolve) => setTimeout(resolve, Math.min(100, Math.max(10, (end - c.currentTime) * 1000))))
+    if (c.state !== 'running') {
+      if (!(await awake(c))) return
+      moved = performance.now()
+    } else if (c.currentTime !== at) {
+      at = c.currentTime
+      moved = performance.now()
+    } else if (performance.now() - moved > STANDS_STILL_MS) {
+      void c
+        .suspend()
+        .then(() => c.resume())
+        .catch(() => {})
+      return
+    }
+  }
+}
+
 type Note = {
   freq: number
   /** Seconds from now. */
