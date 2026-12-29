@@ -145,7 +145,7 @@ A new player starts a little way in (counting to 10, not to 5). The easiest leve
 
 ## One game at a time
 
-A small child shown thirty-nine tiles taps whichever is brightest and never comes back to the rest. So she does not choose: the home screen shows the one game that comes next, as a big picture. Beside it are always Paint & Draw and the sticker book, and between them a road to the next place for her stickers.
+A small child shown forty tiles taps whichever is brightest and never comes back to the rest. So she does not choose: the home screen shows the one game that comes next, as a big picture. Beside it are always Paint & Draw and the sticker book, and between them a road to the next place for her stickers.
 
 - **New games come in order**, the kindergarten ones first: three to begin with, then one new game after one, two and later three that she knows.
 - **Games she knows come back** just before they fade: about three rounds after the first time, then six, nine, fourteen. One that went badly comes back in half the time, one played to its last level later, and none waits much longer than twice through all of them. Two of a kind (sums after sums) do not follow each other if there is a choice. That is how the levels climb.
