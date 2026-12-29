@@ -1762,6 +1762,10 @@ p {
   animation: sticker-in 0.7s 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
+.result-jumps .visual {
+  animation: sticker-hop 0.5s ease-out;
+}
+
 /* Going home, or on to the next game: that one is bigger, in the colour of the game it leads to. */
 .result-actions {
   display: flex;
@@ -10550,6 +10554,64 @@ p {
   background: var(--gold);
 }
 
+/* The story has stopped, and she picks what comes next. */
+.scene-page.asking {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.scene-page.asking .scene-dots {
+  display: none;
+}
+
+.scene-page.asking .scene-teller {
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+.scene-picks {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: flex;
+  gap: 0.9rem;
+}
+
+.scene-picks button {
+  display: grid;
+  place-items: center;
+  width: 4.9rem;
+  height: 4.7rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.2rem var(--game),
+    0 0.45rem 0 0.2rem var(--game-shade);
+  animation: pick-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.scene-picks button:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.scene-picks button:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.scene-picks button:active {
+  translate: 0 0.25rem;
+}
+
+.scene-picks img {
+  width: 3.7rem;
+  height: 3.7rem;
+}
+
+@keyframes pick-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
 @keyframes story-in {
   from {
     opacity: 0;
@@ -10619,9 +10681,28 @@ p {
   .scene-page p {
     font-size: 1.4rem;
   }
+  .scene-page.asking {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .scene-picks {
+    align-self: start;
+    margin-top: 0.4rem;
+    gap: 0.7rem;
+  }
+  .scene-picks button {
+    width: 4rem;
+    height: 4.2rem;
+  }
+  .scene-picks img {
+    width: 3.1rem;
+    height: 3.1rem;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 480px) {
+  .scene-page.asking .scene-teller {
+    display: none;
+  }
   .scene-teller {
     width: 3rem;
     height: 3rem;

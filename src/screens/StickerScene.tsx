@@ -2,7 +2,7 @@
  * A place for her stickers. She drags them in from the tray (or taps them),
  * moves them about, makes them bigger, turns them round, and hears their
  * names. The book tells a story about whatever she has put there, acted out
- * by the stickers, and leaves the ending to her.
+ * by the stickers. Before the end it stops, and she picks what comes next.
  *
  * Nothing is won or lost here. What she makes is kept.
  */
@@ -24,7 +24,7 @@ import { GROUPS, roleOf } from '../data/cast'
 import { emojiName, emojiUrl, type EmojiId } from '../data/emoji'
 import { PLACES, type PlaceId } from '../data/places'
 import { namesOf } from '../games/names'
-import { makeTale, type Act, type Page } from '../games/tale'
+import { makeTale, NOW_YOU, whatNext, type Act, type Page } from '../games/tale'
 import { playLine, stopClips } from '../lib/clips'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { go, goHome } from '../lib/router'
@@ -49,6 +49,8 @@ const NAME_MS = 2600
 const TOOLS_MS = 20000
 /** Nothing put in yet: the words again, and the hand. */
 const IDLE_MS = 14000
+/** The story waits for her to pick a sticker: after this long it asks again, and then again, and then lets it be. */
+const ASK_AGAIN_MS = 15000
 /** A sticker takes this long to walk over to another one. */
 const WALK_MS = 850
 
@@ -86,6 +88,18 @@ type Acting = {
 }
 const RESTING: Acting = { spots: {}, eaten: [], grown: [], worn: {} }
 
+/** The page of the story that is being told. */
+type Telling = {
+  page: Page
+  at: number
+  of: number
+  /** Her turn: the story has stopped. */
+  hers?: boolean
+  /** What she can pick from, and what happens then. */
+  picks?: EmojiId[]
+  after?: (id: EmojiId) => Page[]
+}
+
 type Drag = {
   /** The finger it follows. A second one does not count. */
   pointer: number
@@ -117,7 +131,7 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
   const [held, setHeld] = useState<{ id: EmojiId; size: number } | null>(null)
   const [over, setOver] = useState(false)
   const [broom, setBroom] = useState<'ready' | 'sure' | 'undo'>('ready')
-  const [tale, setTale] = useState<{ page: Page; at: number; of: number } | null>(null)
+  const [tale, setTale] = useState<Telling | null>(null)
   const [acting, setActing] = useState(RESTING)
   const [strolling, setStrolling] = useState(false)
   /** What the last story asked her. */
@@ -148,7 +162,7 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
 
   const there = () => getState().scenes[place] ?? NONE
   const isThere = (id: EmojiId) => placed.some((p) => p.id === id)
-  const lastPage = tale !== null && tale.at === tale.of - 1
+  const lastPage = tale?.hers === true
   /** While a story is being told the stickers are busy. */
   const busy = tale !== null && !lastPage
 
@@ -596,6 +610,12 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
     settle()
   }
 
+  /** Long enough to read along, and for the stickers to get where they are going, even with no voice. */
+  const tellPage = async (page: Page) => {
+    const reading = voiceOn() ? 1400 + page.text.length * 26 : 1900 + page.text.length * 62
+    await Promise.all([tellHer(page.text), pause(reading)])
+  }
+
   const tell = async () => {
     unlockAudio()
     rest()
@@ -614,11 +634,11 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
     markGuided('tale')
     const mine = ++now.current.telling
     const live = () => alive() && now.current.telling === mine
-    const pages = makeTale(
-      place,
-      stickers.map((p) => p.id),
-      Math.random,
-    )
+    const ids = stickers.map((p) => p.id)
+    const picks = stickers.length < MOST ? whatNext(won, ids, Math.random) : []
+    const { pages, after } = makeTale(place, ids, Math.random, picks.length > 0)
+    // Two more pages come when she has picked.
+    const of = pages.length + (picks.length > 0 ? 2 : 0)
     const area = stage.current
     const worn = Object.fromEntries(
       stickers.flatMap((p) =>
@@ -628,24 +648,65 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
     act({ ...RESTING, worn })
     setStrolling(true)
     for (const [i, page] of pages.entries()) {
-      setTale({ page, at: i, of: pages.length })
+      const hers = i === pages.length - 1
+      setTale({ page, at: i, of, hers, ...(hers && { picks, after }) })
       setMoods({})
-      if (i === pages.length - 1) {
-        // Her turn: everyone goes back to where she had put them.
+      if (hers) {
+        // Everyone goes back to where she had put them.
         act(RESTING)
-        setTurn(page.text)
+        setTurn(picks.length > 0 ? null : page.text)
       } else {
         perform(page.acts, live)
       }
-      // Long enough to read along, and for the stickers to get where they are going, even with no voice.
-      const reading = voiceOn() ? 1400 + page.text.length * 26 : 1900 + page.text.length * 62
-      await Promise.all([tellHer(page.text), pause(reading)])
+      await tellPage(page)
       if (!live()) return
       await pause(450)
       if (!live()) return
     }
-    await pause(5000)
+    if (picks.length > 0) {
+      for (let again = 0; again < 2; again++) {
+        await pause(ASK_AGAIN_MS)
+        if (!live()) return
+        void tellHer(pages.at(-1)!.text)
+      }
+      await pause(ASK_AGAIN_MS)
+    } else await pause(5000)
     if (live()) endTale()
+  }
+
+  /** She has picked what comes next: it joins the others in the scene, and the story goes on with it. */
+  const goOn = async (id: EmojiId) => {
+    if (!tale?.after) return
+    const { after, at, of } = tale
+    unlockAudio()
+    stopDrag()
+    letBe()
+    const mine = ++now.current.telling
+    const live = () => alive() && now.current.telling === mine
+    const others = there()
+    setScene(place, [...others, { id, ...spotFor(place, id, others, Math.random), size: firstSize(id), flip: false }])
+    sfx.pop()
+    buzz()
+    feel(id, 'land')
+    const [next, end] = after(id)
+    setTale({ page: next, at: at + 1, of })
+    await pause(700)
+    if (!live()) return
+    perform(next.acts, live)
+    await tellPage(next)
+    if (!live()) return
+    await pause(450)
+    if (!live()) return
+    setTale({ page: end, at: at + 2, of })
+    setMoods({})
+    perform(end.acts, live)
+    sfx.star()
+    await tellPage(end)
+    if (!live()) return
+    await pause(1200)
+    if (!live()) return
+    setTurn(NOW_YOU)
+    endTale()
   }
 
   // ---------------------------------------------------------------- the screen
@@ -823,9 +884,18 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
         </div>
         <div className={`scene-dock ${over ? 'over' : ''}`}>
           {tale ? (
-            <div className="scene-page" aria-live="polite">
-              <Mascot className="scene-teller" mood={lastPage ? 'think' : 'happy'} />
+            <div className={tale.picks?.length ? 'scene-page asking' : 'scene-page'} aria-live="polite">
+              <Mascot className="scene-teller" mood={lastPage && !tale.picks?.length ? 'think' : 'happy'} />
               <p key={tale.at}>{withNames(tale.page)}</p>
+              {tale.picks && tale.picks.length > 0 && (
+                <div className="scene-picks" role="group" aria-label="What comes next?">
+                  {tale.picks.map((id) => (
+                    <button key={id} onClick={() => void goOn(id)} aria-label={emojiName(id)}>
+                      <img src={emojiUrl(id)} alt="" draggable={false} />
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="scene-dots" aria-hidden="true">
                 {Array.from({ length: tale.of }, (_, i) => (
                   <i key={i} className={i <= tale.at ? 'on' : ''} />

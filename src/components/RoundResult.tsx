@@ -1,11 +1,11 @@
 /** The celebration at the end of every round: stars, a new sticker, and the choice of going home or keeping going. */
 import { useEffect, useState } from 'react'
-import { oneOf } from '../data/emoji'
+import { emojiName, oneOf } from '../data/emoji'
 import { GAMES, type GameId } from '../data/games'
 import { PLACES } from '../data/places'
 import { cheer } from '../games/phrases'
 import { useLater } from '../lib/hooks'
-import { sfx } from '../lib/sfx'
+import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { sharePicture } from '../paint/ink'
 import { getState, placeJustOpened, playerName, type RoundReward } from '../lib/store'
@@ -41,6 +41,8 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
   const [shown, setShown] = useState(0)
   const [gate, setGate] = useState(false)
   const [awake, setAwake] = useState(false)
+  /** How often the new sticker was tapped: it jumps each time. */
+  const [jumps, setJumps] = useState(0)
   const later = useLater()
   const levelUp = reward.levelAfter > reward.levelBefore
   const [place] = useState(() => (reward.sticker && !reward.golden ? placeJustOpened(getState()) : null))
@@ -100,13 +102,25 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
         {levelUp && <p className="result-level">Level {reward.levelAfter}!</p>}
         {!reward.earned && <p className="result-note">{reward.wild ? NEXT_TIME : TOGETHER}</p>}
         {reward.sticker && (
-          <div className={reward.golden ? 'result-sticker golden' : 'result-sticker'}>
-            <VisualView visual={{ kind: 'emoji', id: reward.sticker }} />
+          <button
+            className={reward.golden ? 'result-sticker golden' : 'result-sticker'}
+            onClick={() => {
+              unlockAudio()
+              sfx.pop()
+              setJumps((n) => n + 1)
+              void speak(oneOf(reward.sticker!), { slow: true })
+            }}
+            disabled={!awake}
+            aria-label={`Your new sticker: ${emojiName(reward.sticker)}`}
+          >
+            <div key={jumps} className={jumps > 0 ? 'result-jumps' : ''}>
+              <VisualView visual={{ kind: 'emoji', id: reward.sticker }} />
+            </div>
             <span>
               {reward.golden ? 'Golden sticker!' : 'New sticker!'}
               {place && <small>{`Play ${PLACES[place].where}: see your sticker book`}</small>}
             </span>
-          </div>
+          </button>
         )}
         <div className={awake ? 'result-actions' : 'result-actions resting'}>
           <button className="result-home" onClick={onHome} disabled={!awake}>

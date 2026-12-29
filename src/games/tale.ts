@@ -1,7 +1,8 @@
 /**
  * Twinkle's stories about a scene: a few short sentences about the stickers
  * she put in it, told a page at a time while they act them out. Every story
- * stops before the end, for her to make up the rest.
+ * stops before the end: she picks who or what comes next, and it goes on with
+ * that. Then it is her turn to tell it.
  */
 import { SCARY, SOUNDS, roleOf, type Role } from '../data/cast'
 import { emojiName, oneOf, type EmojiId } from '../data/emoji'
@@ -14,6 +15,12 @@ export type Act =
   | { do: 'beside' | 'ride' | 'wear'; id: EmojiId; other: EmojiId }
 
 export type Page = { text: string; acts: Act[] }
+
+export type Tale = {
+  pages: Page[]
+  /** How it ends when she has picked this one. */
+  after: (id: EmojiId) => Page[]
+}
 
 /** Someone in the story: a sticker, or Twinkle when nobody is in the scene yet. */
 type Someone = { id: EmojiId | null; a: string; the: string }
@@ -152,6 +159,19 @@ export const YOUR_TURN = [
   'How does the story end? You tell me!',
 ]
 
+/** The same, with stickers to pick from. */
+export const PICK_ONE = [
+  'What happened next? Pick a sticker!',
+  'And then what happened? Pick a sticker!',
+  'How does the story end? Pick a sticker!',
+]
+export const NOW_YOU = 'Now you tell me the story!'
+export const THE_END = ['What a good story!', 'That was fun!', 'I like your story!'].map(
+  (well) => `The end! ${well} ${NOW_YOU}`,
+)
+/** This many to pick from. */
+const TO_PICK = 3
+
 /** These act on their own instead of being visited. */
 const COMES_TO_THEM: readonly EmojiId[] = ['leaf', 'volcano']
 const MUSIC: readonly EmojiId[] = ['guitar', 'trumpet', 'saxophone', 'drum', 'piano', 'violin']
@@ -192,11 +212,55 @@ function pageAbout(x: EmojiId, hero: Someone, pal: Someone | null, rng: Rng): Pa
   return { text: fill(chosen, words), acts }
 }
 
+/** Someone new walks in. */
+function pageOfArrival(id: EmojiId, hero: Someone, rng: Rng): Page {
+  const who = someone(id)
+  const scary = SCARY.has(id)
+  const hello = SOUNDS[id] ?? (scary ? 'Boo!' : pick(rng, HELLOS))
+  return {
+    text: scary
+      ? fill('Oh no! Here came {a}. “{hello}” But {who} only wanted to play.', { a: who.a, who: who.the, hello })
+      : fill('Then {a} came along. “{hello}” said {who}.', { a: who.a, who: who.the, hello }),
+    acts: hero.id
+      ? [
+          { do: 'beside', id, other: hero.id },
+          { do: scary ? 'wiggle' : 'hop', id: hero.id },
+        ]
+      : [{ do: 'hop', id }],
+  }
+}
+
+const pageOfSky = (id: EmojiId): Page => ({ text: IN_THE_SKY[id]!, acts: [{ do: 'wiggle', id }] })
+
+/**
+ * Stickers to pick from when the story stops: hers, not in the scene yet, and of different kinds, so that each
+ * makes another story. None when there are too few for a choice.
+ */
+export function whatNext(won: readonly EmojiId[], there: readonly EmojiId[], rng: Rng): EmojiId[] {
+  const others = shuffle(
+    rng,
+    won.filter((id) => !there.includes(id)),
+    // "The sun was shining" is a beginning more than an end.
+  ).sort((a, b) => Number(roleOf(a) === 'sky') - Number(roleOf(b) === 'sky'))
+  const kinds = new Set<Role>()
+  const [different, alike] = [[] as EmojiId[], [] as EmojiId[]]
+  for (const id of others) {
+    const kind = roleOf(id)
+    ;(kinds.has(kind) ? alike : different).push(id)
+    kinds.add(kind)
+  }
+  const some = [...different, ...alike].slice(0, TO_PICK)
+  return some.length > 1 ? some : []
+}
+
 /** How many things happen between the beginning and the end. */
 const MIDDLE = 3
 
-/** `there`: the stickers in the scene, the newest last. What she added last is always part of the story. */
-export function makeTale(place: PlaceId, there: readonly EmojiId[], rng: Rng): Page[] {
+/**
+ * `there`: the stickers in the scene, the newest last. What she added last is always part of the story.
+ * `ask`: whether there are stickers to pick from when it stops.
+ */
+export function makeTale(place: PlaceId, there: readonly EmojiId[], rng: Rng, ask = false): Tale {
   const newest = there.at(-1)
   /** The stickers of these roles in a mixed order, the newest first. */
   const some = (...roles: Role[]) =>
@@ -211,7 +275,7 @@ export function makeTale(place: PlaceId, there: readonly EmojiId[], rng: Rng): P
   const [first, second, ...others] = people
   const hero = first ? someone(first) : TWINKLE
   const pal = second ? someone(second) : null
-  const late = others.length > 0 ? someone(others.at(-1)!) : null
+  const late = others.at(-1)
   const { where } = PLACES[place]
 
   const pages: Page[] = [
@@ -221,7 +285,7 @@ export function makeTale(place: PlaceId, there: readonly EmojiId[], rng: Rng): P
     },
   ]
   const above = some('sky')[0]
-  if (above) pages.push({ text: IN_THE_SKY[above]!, acts: [{ do: 'wiggle', id: above }] })
+  if (above) pages.push(pageOfSky(above))
   if (hero.id && pal?.id) {
     const hello = SOUNDS[pal.id] ?? pick(rng, HELLOS)
     pages.push({
@@ -243,26 +307,26 @@ export function makeTale(place: PlaceId, there: readonly EmojiId[], rng: Rng): P
   ]).sort((a, b) => Number(b[0] === newest) - Number(a[0] === newest))
   const things = [0, 1, 2].flatMap((n) => kinds.flatMap((kind) => kind.slice(n, n + 1))).slice(0, MIDDLE)
   const middle = things.map((x) => pageAbout(x, hero, pal, rng))
-  if (late?.id) {
-    const scary = SCARY.has(late.id)
-    const hello = SOUNDS[late.id] ?? (scary ? 'Boo!' : pick(rng, HELLOS))
-    middle.splice(Math.ceil(middle.length / 2), 0, {
-      text: scary
-        ? fill('Oh no! Here came {a}. “{hello}” But {who} only wanted to play.', { a: late.a, who: late.the, hello })
-        : fill('Then {a} came along. “{hello}” said {who}.', { a: late.a, who: late.the, hello }),
-      acts: [
-        { do: 'beside', id: late.id, other: hero.id! },
-        { do: scary ? 'wiggle' : 'hop', id: hero.id! },
-      ],
-    })
-  }
+  if (late) middle.splice(Math.ceil(middle.length / 2), 0, pageOfArrival(late, hero, rng))
   pages.push(...middle)
 
-  const everyone = [first, second, late?.id].filter((id): id is EmojiId => !!id)
+  const everyone = [first, second, late].filter((id): id is EmojiId => !!id)
   pages.push({
     text: everyone.length > 1 ? pick(rng, TOGETHER) : fill(pick(rng, ALONE), { who: hero.the }),
     acts: everyone.map((id) => ({ do: 'spin', id })),
   })
-  pages.push({ text: pick(rng, YOUR_TURN), acts: [] })
-  return pages
+  pages.push({ text: pick(rng, ask ? PICK_ONE : YOUR_TURN), acts: [] })
+
+  const after = (id: EmojiId): Page[] => {
+    const role = roleOf(id)
+    return [
+      role === 'who' ? pageOfArrival(id, hero, rng) : role === 'sky' ? pageOfSky(id) : pageAbout(id, hero, pal, rng),
+      {
+        text: pick(rng, THE_END),
+        // What was eaten is gone.
+        acts: [...everyone, ...(role === 'food' && id !== 'egg' ? [] : [id])].map((who) => ({ do: 'hop', id: who })),
+      },
+    ]
+  }
+  return { pages, after }
 }

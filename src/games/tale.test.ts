@@ -8,7 +8,7 @@ import { sample, seededRng } from '../lib/random'
 import { MOST, SIZES, firstSize, readScenes, spotFor, wornBy, type Placed } from '../lib/scene'
 import { hasClip } from '../lib/clips'
 import { namesOf } from './names'
-import { YOUR_TURN, makeTale, type Page } from './tale'
+import { NOW_YOU, PICK_ONE, YOUR_TURN, makeTale, whatNext, type Page } from './tale'
 
 const SEEDS = Array.from({ length: 120 }, (_, i) => i + 1)
 const ROLES: Role[] = ['who', 'food', 'ride', 'play', 'wear', 'find', 'sky', 'plant', 'big']
@@ -34,7 +34,7 @@ describe('stories', () => {
       for (const seed of SEEDS) {
         const rng = seededRng(seed)
         const there = sample(rng, STICKERS, seed % 14)
-        check(makeTale(place, there, rng), there)
+        check(makeTale(place, there, rng).pages, there)
       }
   }
 
@@ -81,14 +81,14 @@ describe('stories', () => {
     for (const id of STICKERS)
       for (const others of [[], ['cow'], ['cow', 'pig']] as EmojiId[][]) {
         if (others.includes(id)) continue
-        const pages = makeTale('farm', [...others, id], seededRng(others.length))
+        const { pages } = makeTale('farm', [...others, id], seededRng(others.length))
         expect(textOf(pages).toLowerCase(), id).toContain(emojiName(id))
         expect(actors(pages), id).toContain(id)
       }
   })
 
   it('are about Twinkle when nobody is there', () => {
-    const told = textOf(makeTale('beach', ['cake', 'ball'], seededRng(3)))
+    const told = textOf(makeTale('beach', ['cake', 'ball'], seededRng(3)).pages)
     expect(told).toContain('Twinkle the star')
     expect(told).toContain('cake')
     expect(told).toContain('ball')
@@ -96,7 +96,43 @@ describe('stories', () => {
 
   it('differ from one telling to the next', () => {
     const there: EmojiId[] = ['cow', 'pig', 'cake', 'ball', 'car', 'sun', 'tree', 'hat']
-    expect(new Set(SEEDS.map((seed) => textOf(makeTale('farm', there, seededRng(seed))))).size).toBeGreaterThan(80)
+    expect(new Set(SEEDS.map((seed) => textOf(makeTale('farm', there, seededRng(seed)).pages))).size).toBeGreaterThan(
+      80,
+    )
+  })
+})
+
+describe('the end of a story', () => {
+  it('goes on with the sticker she picks, whichever it is', () => {
+    for (const id of STICKERS)
+      for (const others of [[], ['cake'], ['cow'], ['cow', 'pig', 'cake', 'sun', 'dog']] as EmojiId[][]) {
+        if (others.includes(id)) continue
+        const tale = makeTale('farm', others, seededRng(others.length + id.length), true)
+        expect(PICK_ONE).toContain(tale.pages.at(-1)!.text)
+        const [page, end] = tale.after(id)
+        expect(page.text.toLowerCase(), id).toContain(emojiName(id))
+        expect(page.text).toMatch(/^[“]?[A-Z]/)
+        expect(page.text).not.toMatch(/[{}|]|undefined|null| {2}|[.!?] “?[a-z]/)
+        expect(actors([page]), id).toContain(id)
+        expect(end.text).toMatch(new RegExp(`^The end! .+ ${NOW_YOU}$`))
+        for (const actor of actors([page, end])) expect([...others, id]).toContain(actor)
+      }
+  })
+
+  it('offers three stickers of different kinds that are not in the scene', () => {
+    const won: EmojiId[] = ['cow', 'pig', 'dog', 'cat', 'cake', 'apple', 'car', 'hat']
+    for (const seed of SEEDS) {
+      const some = whatNext(won, ['cow', 'cake'], seededRng(seed))
+      expect(some).toHaveLength(3)
+      expect(new Set(some.map(roleOf)).size).toBe(3)
+      expect(some.some((id) => id === 'cow' || id === 'cake')).toBe(false)
+    }
+  })
+
+  it('offers what there is, and nothing when that is no choice', () => {
+    expect(whatNext(['cow', 'pig', 'dog'], ['cow'], seededRng(1)).sort()).toEqual(['dog', 'pig'])
+    expect(whatNext(['cow', 'pig'], ['cow'], seededRng(1))).toEqual([])
+    expect(whatNext(['cow'], ['cow'], seededRng(1))).toEqual([])
   })
 })
 

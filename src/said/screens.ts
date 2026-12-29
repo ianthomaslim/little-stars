@@ -13,7 +13,7 @@ import { namesOf } from '../games/names'
 import { FOODS, foodName, WISHES } from '../games/party'
 import { cheer, tryAgain, yes } from '../games/phrases'
 import { faceName, makePopRound, makeSumRound, nextFace, wrongSay } from '../games/pop'
-import { makeTale } from '../games/tale'
+import { makeTale, NOW_YOU, PICK_ONE, THE_END } from '../games/tale'
 import { makeWordRound, spelledSay } from '../games/words'
 import { pick, seededRng, shuffle, type Rng } from '../lib/random'
 import { PLAYER_NAME } from '../lib/store'
@@ -80,6 +80,9 @@ const ALWAYS = [
   'Put some stickers in first. Then I will tell you a story!',
   'Tap a sticker, or pull it into the picture.',
   'Tap the book to hear a story.',
+  ...PICK_ONE,
+  ...THE_END,
+  NOW_YOU,
   // The games
   "Let's count together. Tap the food the hand shows.",
   'The plate is full.',
@@ -188,7 +191,8 @@ export function screens(seeds: number, from = 1): string[] {
     const rng = seededRng(seed * 104729)
     for (let i = 0; i < 4; i++) {
       const tale = makeTale(pick(rng, PLACE_IDS), shuffle(rng, STICKERS).slice(0, 1 + (i % 4) * 2), rng)
-      add(...tale.map((page) => page.text))
+      add(...tale.pages.map((page) => page.text))
+      for (let n = 0; n < 4; n++) add(...tale.after(pick(rng, STICKERS)).map((page) => page.text))
     }
     for (const level of levelsOf('dots'))
       for (const puzzle of makeDotRound(level, rng)) {

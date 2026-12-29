@@ -1,6 +1,6 @@
 # Little Stars
 
-Learning games for a child in kindergarten, and for the year after. Thirty-eight games: thirty-one for getting ready for primary school and seven more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, building bridges, leading a ladybird home, a puppet theatre, little story books, pictures made of shapes, jigsaw puzzles, memory cards and a paint box. Three of them teach the start of reading: the sounds in words, the sound of each letter, and putting sounds together. Three more teach first words and characters of Chinese (Mandarin), and three teach reading in Bahasa Indonesia, by syllables. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, sums told as a story, picture graphs, comparing, shapes, patterns and sorting, then letters and early writing. The later seven go on to counting in twos, fives and tens, sums in the head, spelling, building sentences, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
+Learning games for a child in kindergarten, and for the year after. Thirty-nine games: thirty-two for getting ready for primary school and seven more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, building bridges, leading a ladybird home, a puppet theatre, little story books, pictures made of shapes, jigsaw puzzles, memory cards and a paint box. Three of them teach the start of reading: the sounds in words, the sound of each letter, and putting sounds together. Three more teach first words and characters of Chinese (Mandarin), and three teach reading in Bahasa Indonesia, by syllables. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, sums told as a story, picture graphs, comparing, shapes, patterns and sorting, then letters and early writing. The later seven go on to counting in twos, fives and tens, sums in the head, spelling, building sentences, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
 
 The app chooses what to play next, so the home screen shows one big game to tap, with painting and the sticker book beside it. New games come one at a time, and the ones a child knows come back in between.
 
@@ -34,6 +34,17 @@ It is a web app that installs to the home screen of an Android phone or tablet (
   <img src="docs/shop.png" width="150" alt="Star Shop: a fox sells a drum for 11, and a 10 coin and a 1 coin are on the tray" />
   <img src="docs/share.png" width="150" alt="Fair Shares: nine oranges being shared between an owl, a cow and a koala" />
   <img src="docs/clock.png" width="150" alt="Tick Tock: a clock set to half past nine" />
+</p>
+<p>
+  <img src="docs/story.png" width="150" alt="Story Time: a little book open at a page about a chicken on a farm, with the words lit up" />
+  <img src="docs/puppets.png" width="150" alt="Puppet Show: a tiger puppet beside a bed, and a sentence with a word missing" />
+  <img src="docs/safari.png" width="150" alt="Animal Safari: a bat, a turtle, a fish and a dog, and the question who can fly" />
+  <img src="docs/bridge.png" width="150" alt="Bridge Builder: three pigs at a river, and planks of different lengths" />
+</p>
+<p>
+  <img src="docs/town.png" width="150" alt="Shape Town: the shadow of a house, and shapes to build it with" />
+  <img src="docs/bag.png" width="150" alt="School Bag: a bag with a face, and a table of things to pack" />
+  <img src="docs/ladybird.png" width="150" alt="Ladybird Path: a garden of squares with a ladybird, a flower and stones, and arrows to plan the way" />
 </p>
 <p>
   <img src="docs/bonds.png" width="150" alt="A number bond being shown: counters counted aloud and a hand pointing at the answer" />
@@ -251,7 +262,7 @@ At the top of the sticker book are nine places for the stickers she has won: a f
 
 - **Making a scene.** A tap puts a sticker where such a thing belongs (a bird in the air, a boat on the water), or she drags it where she wants it. A sticker in the picture can be moved, made bigger or smaller, turned round, or put back by dragging it to the tray. The one moved last lies on top, so a hat goes on a cow. With nine stickers or more, the tray is sorted into friends, things to eat, things that go, toys and treasures, and outside.
 - **Hearing its name.** A tapped sticker hops and says its name, with the word beside it. Tapping again says it in Bahasa Indonesia and then in Chinese, for the words the games have taught.
-- **A story.** The Story button has Twinkle tell a short story about whatever is in the picture, a sentence at a time, in big letters to read along, while the stickers act it out: the cow meets the pig, drives the tractor and shares the cake. It is a different story every time, the sticker put in last is always in it, and it stops before the end: "What happened next? You tell me!" Telling the rest aloud, to anyone who will listen, is the point of it.
+- **A story.** The Story button has Twinkle tell a short story about whatever is in the picture, a sentence at a time, in big letters to read along, while the stickers act it out: the cow meets the pig, drives the tractor and shares the cake. It is a different story every time, the sticker put in last is always in it, and it stops before the end: "What happened next? Pick a sticker!" Of three stickers that are not in the picture yet she picks one; it joins the others, and the story ends with it. Then it is her turn: "Now you tell me the story!" Telling it aloud, to anyone who will listen, is the point of it.
 - **Tidying up.** The broom puts every sticker back. It asks first, and one more tap undoes it.
 
 ## How it is designed for a four-year-old
