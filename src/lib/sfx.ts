@@ -117,10 +117,12 @@ type Note = {
   to?: number
 }
 
-function play(notes: Note[]): void {
-  if (!getState().settings.sfx) return
+/** Plays the notes. What it returns stops those that are still to come. */
+function play(notes: Note[]): () => void {
+  if (!getState().settings.sfx) return () => {}
   const c = audio()
-  if (!c || c.state !== 'running') return
+  if (!c || c.state !== 'running') return () => {}
+  const playing: OscillatorNode[] = []
   const now = c.currentTime
   for (const n of notes) {
     const start = now + (n.at ?? 0)
@@ -137,7 +139,9 @@ function play(notes: Note[]): void {
     osc.connect(amp).connect(c.destination)
     osc.start(start)
     osc.stop(start + dur + 0.02)
+    playing.push(osc)
   }
+  return () => playing.forEach((osc) => osc.stop())
 }
 
 export const sfx = {
@@ -168,10 +172,10 @@ export const sfx = {
       ]),
     ),
   /** A line of a song on the angklung: bamboo tubes, two to a note and an octave apart, shaken as long as the note lasts. */
-  angklung: (notes: readonly number[], beatMs: number) => {
+  angklung: (notes: readonly number[], beatMs: number): (() => void) => {
     const beat = beatMs / 1000
     const shake = 0.062
-    play(
+    return play(
       notes.flatMap((freq, n) => {
         const last = n === notes.length - 1
         return Array.from({ length: Math.round((beat * (last ? 2.4 : 1)) / shake) }, (_, k) => k).flatMap((k) => {

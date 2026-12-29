@@ -305,9 +305,9 @@ function GuestTable(props: TableProps) {
       enjoy(picnic.done)
       return
     }
-    void slip(result.say).then((current) => {
-      if (!current || now.current.busy || now.current.coaching) return
-      // The food goes back to the pile, laid out so that the groups can be seen.
+    void slip(result.say).then(() => {
+      if (now.current.busy || now.current.coaching) return
+      // Also when the speaker was tapped in between: until this is done no friend can be tapped. The food goes back to the pile, laid out so that the groups can be seen.
       at.current.serving = false
       setServing(false)
       setServed(0)
@@ -480,6 +480,11 @@ function GroupTable(props: TableProps) {
     if (s.busy || at.current.step !== 'build') return
     unlockAudio()
     if (s.coaching && at.current.groups.length !== picnic.many) return
+    if (at.current.groups.length === 0) {
+      void say(picnic.say, true)
+      wait()
+      return
+    }
     const result = checkGroups(picnic, at.current.groups)
     if (!result.ok) {
       void slip(result.say)
@@ -491,12 +496,12 @@ function GroupTable(props: TableProps) {
     const ask = `${picnic.many} groups of ${picnic.each}. How many ${things} altogether?`
     goOn(ask)
     sleep(Infinity)
-    void say(ask).then((current) => {
+    void say(ask).then(() => {
       if (!alive()) return
       if (s.coaching) countUp(say)
       else {
         wake()
-        if (current) wait()
+        if (!s.busy) wait()
       }
     })
   }

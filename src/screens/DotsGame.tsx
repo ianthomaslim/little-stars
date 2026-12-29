@@ -11,7 +11,7 @@ import { Hand } from '../components/Hand'
 import { TopBar } from '../components/TopBar'
 import { COLORS } from '../data/shapes'
 import { makeDotRound, slipsAllowed, type DotPuzzle } from '../games/dots'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
@@ -73,11 +73,12 @@ export function DotsGame({ onFinish, onHome }: Props) {
     changing: true,
     done: false,
     quietUntil: 0,
-    drawing: false,
+    /** The finger that draws the line, while it is down. */
+    pen: null as number | null,
     marks: round.map(() => null) as (boolean | null)[],
   })
   const voice = useRef(0)
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const idle = useRef<(() => void) | null>(null)
 
   const say = (text: string, shown = false) => {
     const mine = ++voice.current
@@ -89,7 +90,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
   }
 
   const rest = () => {
-    if (idle.current) clearTimeout(idle.current)
+    idle.current?.()
     idle.current = null
   }
 
@@ -102,7 +103,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
   /** Waits for the next dot. First the words, then the dot lights up. */
   const watch = (stage = 0) => {
     rest()
-    idle.current = setTimeout(
+    idle.current = whenIdle(
       () => {
         idle.current = null
         const s = now.current
@@ -125,7 +126,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
     s.wrong = 0
     s.helped = false
     s.changing = false
-    s.drawing = false
+    s.pen = null
     setIndex(i)
     setJoined(0)
     setFound(false)
@@ -158,7 +159,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
     const s = now.current
     const puzzle = round[s.index]
     s.changing = true
-    s.drawing = false
+    s.pen = null
     rest()
     const clean = s.firstTime || (!s.helped && s.wrong <= slipsAllowed(puzzle.picture.points.length))
     s.marks = s.marks.map((m, i) => (i === s.index ? clean : m))
@@ -211,7 +212,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
       s.wrongAll++
     }
     s.quietUntil = performance.now() + QUIET_MS
-    s.drawing = false
+    s.pen = null
     setBand(null)
     setWrongDot(dot)
     later(() => setWrongDot(null), 450)
@@ -251,10 +252,13 @@ export function DotsGame({ onFinish, onHome }: Props) {
     if (s.done || s.changing) return
     unlockAudio()
     if (performance.now() < s.quietUntil) return
-    e.currentTarget.setPointerCapture?.(e.pointerId)
-    s.drawing = true
     const p = pointOf(e)
-    if (far(p, round[s.index].picture.points[s.joined]) <= REACH) {
+    const found = far(p, round[s.index].picture.points[s.joined]) <= REACH
+    // The side of her hand may rest on the picture as well: while a line is drawn, another touch only counts if it is right.
+    if (s.pen !== null && !e.isPrimary && !found) return
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    s.pen = e.pointerId
+    if (found) {
       join()
       return
     }
@@ -265,7 +269,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
 
   const move = (e: PointerEvent<SVGSVGElement>) => {
     const s = now.current
-    if (!s.drawing || s.done || s.changing) return
+    if (s.pen !== e.pointerId || s.done || s.changing) return
     const p = pointOf(e)
     if (far(p, round[s.index].picture.points[s.joined]) <= REACH_DRAWN) {
       join()
@@ -277,8 +281,9 @@ export function DotsGame({ onFinish, onHome }: Props) {
     else if (s.joined > 0) setBand(p)
   }
 
-  const up = () => {
-    now.current.drawing = false
+  const up = (e: PointerEvent<SVGSVGElement>) => {
+    if (now.current.pen !== e.pointerId) return
+    now.current.pen = null
     setBand(null)
   }
 

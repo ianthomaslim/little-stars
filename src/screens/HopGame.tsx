@@ -37,6 +37,8 @@ const IDLE_MS = [10000, 11000]
 const WILD = 6
 /** How long the frog sits in the water before climbing back. */
 const SPLASH_MS = 620
+/** How long it sits on the far bank, at the least. */
+const LAND_MS = 2700
 
 export function HopGame({ onFinish, onHome }: Props) {
   const [round] = useState<Crossing[]>(() => makeHopRound(getState().games.hop.level, Math.random, itemWeight))
@@ -61,6 +63,8 @@ export function HopGame({ onFinish, onHome }: Props) {
     slips: 0,
     wrong: 0,
     firstTime: false,
+    /** The pad to hop on is lit up. */
+    lit: false,
     /** The frog is in the air or in the water, or the next pond is on its way. */
     busy: false,
     done: false,
@@ -114,15 +118,20 @@ export function HopGame({ onFinish, onHome }: Props) {
   const crossing = () => round[now.current.index]
   const standingOn = () => crossing().path[now.current.at]
 
+  /** Shows the pad. It counts once, however long she then looks at it. */
+  const light = () => {
+    const s = now.current
+    if (!s.firstTime && !s.lit) s.slips++
+    s.lit = true
+    setGlow(true)
+  }
+
   const wait = (stage = 0) => {
     watch(
       () => {
         const s = now.current
         if (s.done || s.busy) return
-        if (stage >= 1) {
-          if (!s.firstTime) s.slips++
-          setGlow(true)
-        }
+        if (stage >= 1) light()
         void say(nextAsk(crossing(), standingOn()), true)
         wait(stage + 1)
       },
@@ -135,6 +144,7 @@ export function HopGame({ onFinish, onHome }: Props) {
     s.index = i
     s.at = 0
     s.slips = 0
+    s.lit = false
     s.busy = false
     s.firstTime = needsGuide(round[i].guide)
     setIndex(i)
@@ -179,11 +189,14 @@ export function HopGame({ onFinish, onHome }: Props) {
     setMarks(s.marks)
     sfx.correct()
     buzz()
-    void say(crossedSay(crossing(), Math.random), true)
-    later(() => {
-      if (s.index + 1 < round.length) start(s.index + 1)
-      else finish()
-    }, 3000)
+    // The numbers are heard to the end: the pattern is what the pond was for.
+    const moment = new Promise<void>((resolve) => later(resolve, LAND_MS))
+    void Promise.all([say(crossedSay(crossing(), Math.random), true), moment]).then(() =>
+      later(() => {
+        if (s.index + 1 < round.length) start(s.index + 1)
+        else finish()
+      }, 300),
+    )
   }
 
   const hop = (row: number, col: number) => {
@@ -199,6 +212,7 @@ export function HopGame({ onFinish, onHome }: Props) {
       }
       s.at = row + 1
       setAt(s.at)
+      s.lit = false
       setGlow(false)
       sfx.pop()
       void say(String(number))
@@ -239,8 +253,7 @@ export function HopGame({ onFinish, onHome }: Props) {
     const s = now.current
     if (s.done || s.busy || s.at >= HOPS) return
     unlockAudio()
-    if (!s.firstTime) s.slips++
-    setGlow(true)
+    light()
     void say(nextTold(crossing(), standingOn(), crossing().path[s.at + 1]), true)
     wait(1)
   }

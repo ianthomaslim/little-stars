@@ -37,6 +37,8 @@ type Props = {
 }
 
 type Drag = {
+  /** The finger that carries it. */
+  pointer: number
   slot: number
   startX: number
   startY: number
@@ -197,7 +199,13 @@ export function TownGame({ onFinish, onHome }: Props) {
     wait()
   }
 
-  useMount(() => start(0))
+  useMount(() => {
+    start(0)
+    // The hand points at a place on the screen, and that has moved when the device is turned.
+    const turned = () => setHand(null)
+    window.addEventListener('resize', turned)
+    return () => window.removeEventListener('resize', turned)
+  })
 
   const finish = () => {
     const s = now.current
@@ -281,11 +289,21 @@ export function TownGame({ onFinish, onHome }: Props) {
     const s = now.current
     const piece = s.tray[slot]
     const matrix = board.current?.getScreenCTM()
-    if (piece === null || s.busy || s.drag || !matrix) return
+    // A first finger on the screen means that nothing is being carried any more, whatever became of the last one.
+    if (piece === null || s.busy || (s.drag && !e.isPrimary) || !matrix) return
     unlockAudio()
     e.currentTarget.setPointerCapture?.(e.pointerId)
     const lift = e.pointerType === 'mouse' ? 0 : LIFT
-    s.drag = { slot, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY - lift, lift, moved: false }
+    s.drag = {
+      pointer: e.pointerId,
+      slot,
+      startX: e.clientX,
+      startY: e.clientY,
+      x: e.clientX,
+      y: e.clientY - lift,
+      lift,
+      moved: false,
+    }
     setHeld({ slot, piece, unit: matrix.a })
     setHand(null)
   }
@@ -302,7 +320,7 @@ export function TownGame({ onFinish, onHome }: Props) {
 
   const carry = (e: PointerEvent<HTMLButtonElement>) => {
     const d = now.current.drag
-    if (!d) return
+    if (!d || d.pointer !== e.pointerId) return
     d.x = e.clientX
     d.y = e.clientY - d.lift
     if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > DRAGGED) d.moved = true
@@ -326,10 +344,11 @@ export function TownGame({ onFinish, onHome }: Props) {
     wait()
   }
 
-  const letGo = () => {
+  const letGo = (e: PointerEvent<HTMLButtonElement>) => {
     const s = now.current
     const d = s.drag
-    if (!d) return
+    // Another finger that lifts does not make her drop what she is carrying.
+    if (!d || d.pointer !== e.pointerId) return
     s.drag = null
     setHeld(null)
     if (!d.moved) {
@@ -344,7 +363,8 @@ export function TownGame({ onFinish, onHome }: Props) {
     tryAt(d.slot, at[0], at[1])
   }
 
-  const dropped = () => {
+  const dropped = (e: PointerEvent<HTMLButtonElement>) => {
+    if (now.current.drag?.pointer !== e.pointerId) return
     now.current.drag = null
     setHeld(null)
   }

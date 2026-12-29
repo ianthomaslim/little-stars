@@ -1,7 +1,7 @@
 /** What the newer games share: saying things aloud, and noticing when nothing has happened for a while. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { clipsOn, playLine, stopClips, type Line } from './clips'
-import { useAlive, useLater } from './hooks'
+import { useAlive, useLater, whenIdle } from './hooks'
 import { speak, voiceOn } from './speech'
 
 /** With no voice, how long words that are shown stay up before the game goes on: about a reading. */
@@ -13,8 +13,8 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * going, and `caption` holds the words when they should also be shown (hints
  * and explanations, for a grown-up to read along).
  *
- * The promise from `say` is true when nothing else has been said since, so
- * what follows can be skipped once the game has moved on.
+ * The promise from `say` is true when it was said to the end and nothing else
+ * has been said since, so what follows can be skipped once the game has moved on.
  */
 export function useSay(): {
   say: (text: string, shown?: boolean) => Promise<boolean>
@@ -31,11 +31,11 @@ export function useSay(): {
       setTalking(true)
       setCaption(shown ? text : null)
       // With the voice off `speak` is over at once: words meant to be read still get their moment.
-      const spoken = voiceOn() || !shown ? speak(text) : speak(text).then(() => pause(readingMs(text)))
-      return spoken.then(() => {
+      const spoken = voiceOn() || !shown ? speak(text) : pause(readingMs(text)).then(() => true)
+      return spoken.then((through) => {
         const current = alive() && turn.current === mine
         if (current) setTalking(false)
-        return current
+        return current && through
       })
     },
     [alive],
@@ -92,16 +92,16 @@ export function useClips(): {
  * it, and it is cleared when the screen goes away.
  */
 export function useIdle(): { watch: (fn: () => void, ms: number) => void; rest: () => void } {
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const waiting = useRef<(() => void) | null>(null)
   const rest = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = null
+    waiting.current?.()
+    waiting.current = null
   }, [])
   const watch = useCallback(
     (fn: () => void, ms: number) => {
       rest()
-      timer.current = setTimeout(() => {
-        timer.current = null
+      waiting.current = whenIdle(() => {
+        waiting.current = null
         fn()
       }, ms)
     },

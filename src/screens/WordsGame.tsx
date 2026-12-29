@@ -37,6 +37,8 @@ const GUIDE = 'words'
 const IDLE_MS = [12000, 12000]
 /** This many wrong letters in a round, and it was tapping every tile: no stars for that. */
 const WILD = 8
+/** The same wrong letter again within this time is a shaky finger. */
+const DOUBLE_TAP_MS = 600
 /** One wrong letter in a word is a slip, and costs nothing: the word's star goes with the second. */
 const SLIPS_ALLOWED = 1
 const PRAISE: PhraseId[] = ['yes', 'well', 'gotit', 'brilliant', 'right']
@@ -94,6 +96,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
     /** Wrong letters in this word. */
     slips: 0,
     wrong: 0,
+    missed: { tile: -1, at: 0 },
     /** The train is leaving, or the next is rolling in. */
     busy: false,
     done: false,
@@ -207,9 +210,11 @@ export function WordsGame({ onFinish, onHome }: Props) {
       })
       return
     }
-    void say(`${yes(Math.random)} ${spelledSay(spelling().word)}`, true)
-    later(() => setLeaving(true), 1900)
-    later(next, 3100)
+    const moment = new Promise<void>((resolve) => later(resolve, 1900))
+    void Promise.all([say(`${yes(Math.random)} ${spelledSay(spelling().word)}`, true), moment]).then(() => {
+      setLeaving(true)
+      later(next, 1200)
+    })
   }
 
   const tap = (tile: number) => {
@@ -233,7 +238,10 @@ export function WordsGame({ onFinish, onHome }: Props) {
       }
       return
     }
-    // Not the next letter: it stays put, and is named.
+    // Not the next letter: it stays put, and is named. A shaky finger taps twice: that is one mistake, not two.
+    const time = performance.now()
+    if (s.missed.tile === tile && time - s.missed.at < DOUBLE_TAP_MS) return
+    s.missed = { tile, at: time }
     s.slips++
     if (!s.firstTime && s.slips > SLIPS_ALLOWED) s.clean = false
     s.misses++

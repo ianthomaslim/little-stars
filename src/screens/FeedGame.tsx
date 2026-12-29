@@ -24,7 +24,7 @@ import {
   type Order,
   type Piece,
 } from '../games/feed'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -41,6 +41,8 @@ const same = (a: Piece, b: Piece) => a.food === b.food && Boolean(a.ten) === Boo
 
 /** With nothing done: the order again, then counting together. */
 const IDLE_MS = [12000, 14000]
+/** How long Munch is happy, at the least. */
+const HAPPY_MS = 2100
 /** This many plates handed over wrong in a round, and it was guessing: no stars for that. */
 const WILD = 6
 
@@ -105,7 +107,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
     wrong: 0,
   })
   const voice = useRef(0)
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const idle = useRef<(() => void) | null>(null)
 
   const say = (text: string, shown = false) => {
     const mine = ++voice.current
@@ -138,13 +140,13 @@ export function FeedGame({ onFinish, onHome }: Props) {
   }
 
   const rest = () => {
-    if (idle.current) clearTimeout(idle.current)
+    idle.current?.()
     idle.current = null
   }
 
   const watch = (stage = 0) => {
     rest()
-    idle.current = setTimeout(
+    idle.current = whenIdle(
       () => {
         idle.current = null
         const s = now.current
@@ -244,12 +246,15 @@ export function FeedGame({ onFinish, onHome }: Props) {
     const after = 350 + bites.length * 230
     later(() => {
       setMood('happy')
-      void say(order().yum, true)
+      // The thanks are heard to the end: they say how many it was, and what two parts make together.
+      const moment = new Promise<void>((resolve) => later(resolve, HAPPY_MS))
+      void Promise.all([say(order().yum, true), moment]).then(() =>
+        later(() => {
+          if (s.index + 1 < round.length) start(s.index + 1)
+          else finish()
+        }, 300),
+      )
     }, after)
-    later(() => {
-      if (s.index + 1 < round.length) start(s.index + 1)
-      else finish()
-    }, after + 2100)
   }
 
   const add = (item: Item) => {
@@ -272,7 +277,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
       void say(`${all}. Now tap the green button to feed Munch.`, true)
       return
     }
-    void speak(countSay(item.food))
+    void say(countSay(item.food))
     if (!s.coaching) watch()
   }
 
@@ -282,7 +287,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
     unlockAudio()
     keep(s.items.map((it) => (it.id === item.id ? { ...it, at: null } : it)))
     sfx.tap()
-    void speak(countSay(item.food))
+    void say(countSay(item.food))
     watch()
   }
 
@@ -318,12 +323,14 @@ export function FeedGame({ onFinish, onHome }: Props) {
   }
 
   const replay = () => {
-    if (now.current.done) return
+    if (now.current.done || now.current.busy) return
     unlockAudio()
     const id = voice.current + 1
     void say(order().say).then(() => {
-      if (!alive() || voice.current !== id || now.current.done || now.current.busy) return
-      if (now.current.firstTime) coach()
+      const s = now.current
+      // Counting together goes on where it was: starting it afresh would clear the plate.
+      if (!alive() || voice.current !== id || s.done || s.busy || s.coaching) return
+      if (s.firstTime) coach()
       else watch()
     })
   }

@@ -11,7 +11,7 @@ import { VisualView } from '../components/Visual'
 import { describe } from '../games/describe'
 import { MEMORY_SAY, buildDeck, gridFor, kindFor, memoryResult, missSay, type MemoryCard } from '../games/memory'
 import { yes } from '../games/phrases'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, type RoundResult } from '../lib/store'
@@ -52,7 +52,7 @@ export function MemoryGame({ onFinish, onHome }: Props) {
   const later = useLater()
   const alive = useAlive()
   const voice = useRef(0)
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const idle = useRef<(() => void) | null>(null)
   const pairs = deck.length / 2
 
   const say = (text: string) => {
@@ -65,8 +65,8 @@ export function MemoryGame({ onFinish, onHome }: Props) {
 
   /** Brings the hand back after a long wait. */
   const watch = () => {
-    if (idle.current) clearTimeout(idle.current)
-    idle.current = setTimeout(() => {
+    idle.current?.()
+    idle.current = whenIdle(() => {
       if (!alive()) return
       setGuiding(true)
       say(MEMORY_SAY[kind])
@@ -78,7 +78,7 @@ export function MemoryGame({ onFinish, onHome }: Props) {
     say(MEMORY_SAY[kind])
     watch()
     return () => {
-      if (idle.current) clearTimeout(idle.current)
+      idle.current?.()
     }
   })
 
@@ -110,7 +110,7 @@ export function MemoryGame({ onFinish, onHome }: Props) {
       const found = card.matched ?? `${card.say}.`
       say(done ? found : `${found} ${yes(Math.random)}`)
       if (done) {
-        if (idle.current) clearTimeout(idle.current)
+        idle.current?.()
         later(() => {
           onFinish(memoryResult(pairs, misses, nowHelped))
         }, 1200)

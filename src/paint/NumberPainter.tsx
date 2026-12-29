@@ -13,7 +13,7 @@ import { Hand } from '../components/Hand'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
 import { COLORS, type ColorId } from '../data/shapes'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { pick } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak, voiceOn } from '../lib/speech'
@@ -68,7 +68,7 @@ export function NumberPainter({ onFinish, onHome }: Props) {
   })
   const script = useRef(0)
   const voice = useRef(0)
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const idle = useRef<(() => void) | null>(null)
   const later = useLater()
   const alive = useAlive()
 
@@ -88,7 +88,7 @@ export function NumberPainter({ onFinish, onHome }: Props) {
   }
 
   const rest = () => {
-    if (idle.current) clearTimeout(idle.current)
+    idle.current?.()
     idle.current = null
   }
 
@@ -121,7 +121,7 @@ export function NumberPainter({ onFinish, onHome }: Props) {
   /** Waits for a tap: first the instruction again, then the hand. */
   const watch = (stage = 0) => {
     rest()
-    idle.current = setTimeout(
+    idle.current = whenIdle(
       () => {
         idle.current = null
         if (!alive() || now.current.finished) return

@@ -56,6 +56,9 @@ const writes = (kind: WizardKind) => kind === 'build' || kind === 'name'
 const picks = (kind: WizardKind) => kind === 'read' || kind === 'monster'
 const lettersAtStart = (task: WizardTask) => (writes(task.kind) ? ['', '', ''] : [...(task.from ?? task.word)])
 
+/** The same wrong letter again within this time is a shaky finger. */
+const DOUBLE_TAP_MS = 600
+
 export function WizardGame({ onFinish, onHome }: Props) {
   const [round] = useState<WizardTask[]>(() =>
     makeWizardRound(getState().games.wizard.level, Math.random, clipsOn(), itemWeight),
@@ -90,6 +93,7 @@ export function WizardGame({ onFinish, onHome }: Props) {
     filled: 0,
     misses: 0,
     wrong: 0,
+    missed: { tile: -1, at: 0 },
     busy: false,
     done: false,
     shakes: 0,
@@ -279,6 +283,10 @@ export function WizardGame({ onFinish, onHome }: Props) {
       return
     }
     if (letter !== word[s.filled]) {
+      // The same tile again at once is a shaky finger: one mistake, not two.
+      const time = performance.now()
+      if (s.missed.tile === i && time - s.missed.at < DOUBLE_TAP_MS) return
+      s.missed = { tile: i, at: time }
       sfx.wrong()
       miss(`tile-${letter}`)
       void speak([soundClip(soundOfLetter(letter)), 500, ...againLine(task(), GAPS[1])], spelled())

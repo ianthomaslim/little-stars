@@ -87,7 +87,16 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
   const { watch, rest } = useIdle()
   const later = useLater()
   const alive = useAlive()
-  const now = useRef({ clean: true, firstTime: false, coaching: false, busy: false, tries: 0, ask: opening })
+  const now = useRef({
+    clean: true,
+    firstTime: false,
+    coaching: false,
+    busy: false,
+    /** `asked` has had its turn. */
+    followed: false,
+    tries: 0,
+    ask: opening,
+  })
 
   const wait = (stage = 0, ms = IDLE_MS[Math.min(stage, IDLE_MS.length - 1)]) => {
     watch(() => {
@@ -97,7 +106,7 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
         together()
         return
       }
-      void say(s.ask)
+      void say(s.ask).then(heardIt)
       wait(stage + 1)
     }, ms)
   }
@@ -113,12 +122,20 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
     coach(say)
   }
 
+  /** What follows once the question has been heard to its end, also when the speaker was tapped on the way there. */
+  function heardIt(current: boolean) {
+    const s = now.current
+    if (!current || s.firstTime || s.coaching || s.busy || s.followed) return
+    s.followed = true
+    asked?.(say)
+  }
+
   useMount(() => {
     const s = now.current
     s.firstTime = needsGuide(guide)
     void say(opening).then((current) => {
       if (!alive() || s.coaching) return
-      if (!s.firstTime) asked?.(say)
+      if (!s.firstTime) heardIt(current)
       else if (current) together()
       // The opening words were cut short (the speaker was tapped): it is still shown, a little later.
       else wait(1, FIRST_SHOW_MS)
@@ -182,7 +199,7 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
     onReplay: () => {
       if (now.current.busy) return
       unlockAudio()
-      void say(now.current.ask)
+      void say(now.current.ask).then(heardIt)
     },
     onShowMe: () => {
       unlockAudio()

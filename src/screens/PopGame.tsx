@@ -24,7 +24,7 @@ import {
   type Face,
   type PopTarget,
 } from '../games/pop'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak, voiceOn } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -211,7 +211,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     wrong: 0,
   })
   const voice = useRef(0)
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const idle = useRef<(() => void) | null>(null)
 
   const say = (text: string, shown = false) => {
     const mine = ++voice.current
@@ -231,14 +231,14 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     keep(now.current.bubbles.map((b) => (b.id === id ? { ...b, state } : b)))
 
   const rest = () => {
-    if (idle.current) clearTimeout(idle.current)
+    idle.current?.()
     idle.current = null
   }
 
   /** Waits for a right pop. First the words again, then the bubbles to pop light up. */
   const watch = (stage = 0) => {
     rest()
-    idle.current = setTimeout(
+    idle.current = whenIdle(
       () => {
         idle.current = null
         const s = now.current

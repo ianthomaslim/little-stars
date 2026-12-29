@@ -388,14 +388,29 @@ function HowLong({ task, ...round }: ClockProps) {
       sleep(Infinity)
       setRead(null)
       setShown(false)
-      void say('Watch the long hand. Half way round is half an hour, and all the way round is one hour.', true)
+      const told = say('Watch the long hand. Half way round is half an hour, and all the way round is one hour.', true)
       run(() => {
-        setShown(true)
-        wake()
-        void say(`That is ${LONG_WORDS[gap]}. Tap ${LONG_WORDS[gap]}.`, true)
+        const mine = showing.current
+        // The hands may be there before the sentence is over: it is heard to the end.
+        void told.then(() => {
+          if (!alive() || showing.current !== mine) return
+          setShown(true)
+          wake()
+          void say(`That is ${LONG_WORDS[gap]}. Tap ${LONG_WORDS[gap]}.`, true)
+        })
       })
     },
   )
+
+  const replay = () => {
+    if (read !== null && !now.current.busy) {
+      // The answers are being read out: that stops, or the next one would cut the question short.
+      showing.current++
+      setRead(null)
+      wake()
+    }
+    bar.onReplay()
+  }
 
   const choose = (answer: number) => {
     const s = now.current
@@ -417,7 +432,7 @@ function HowLong({ task, ...round }: ClockProps) {
 
   return (
     <div className="screen clock">
-      <TopBar prompt={task.text} {...bar} />
+      <TopBar prompt={task.text} {...bar} onReplay={replay} />
       <main className="clock-body long">
         <div className="clock-pair">
           <div className="clock-small">

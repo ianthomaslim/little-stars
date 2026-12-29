@@ -259,7 +259,7 @@ export function Parents() {
                 <p className="hint">
                   Best done before the first round: Safari can clear away the progress of a page that has not been
                   opened for a week, and the app on the home screen starts with a progress of its own. To take along
-                  what was won in Safari, save a copy here and open it there.
+                  what was won in Safari, save a copy here and bring it back there.
                 </p>
               )}
               <p className="hint">Once installed it opens full screen and works without the internet.</p>

@@ -98,18 +98,21 @@ function Letters({ letters }: { letters: string }) {
 function FishBody({ letters, tint, flip }: { letters: string; tint: string; flip: boolean }) {
   return (
     <>
-      <svg className={flip ? 'fish-art flip' : 'fish-art'} viewBox="0 0 140 96" aria-hidden="true">
-        <g className="fish-tail">
+      <span className={flip ? 'fish-art flip' : 'fish-art'} aria-hidden="true">
+        {/* A drawing of its own: a part that moves inside a drawing has all of it drawn afresh for every frame. */}
+        <svg className="fish-tail" viewBox="0 0 140 96">
           <path d="M34 48C20 30 8 22 4 26c-4 6 4 14 4 22s-8 16-4 22c4 4 16-4 30-22z" fill={FIN[tint]} />
-        </g>
-        <path d="M66 16C74 2 92 2 98 14z" fill={FIN[tint]} />
-        <path d="M70 82c4 10 18 12 24 2z" fill={FIN[tint]} />
-        <ellipse cx={82} cy={48} rx={54} ry={37} fill={tint} />
-        <ellipse cx={72} cy={49} rx={31} ry={29} fill="#fff" />
-        <circle cx={117} cy={40} r={7.5} fill="#fff" />
-        <circle cx={119} cy={41} r={4} fill="#2b2a4c" />
-        <path d="M122 58q6 1 9-4" fill="none" stroke="#2b2a4c" strokeWidth={3} strokeLinecap="round" />
-      </svg>
+        </svg>
+        <svg viewBox="0 0 140 96">
+          <path d="M66 16C74 2 92 2 98 14z" fill={FIN[tint]} />
+          <path d="M70 82c4 10 18 12 24 2z" fill={FIN[tint]} />
+          <ellipse cx={82} cy={48} rx={54} ry={37} fill={tint} />
+          <ellipse cx={72} cy={49} rx={31} ry={29} fill="#fff" />
+          <circle cx={117} cy={40} r={7.5} fill="#fff" />
+          <circle cx={119} cy={41} r={4} fill="#2b2a4c" />
+          <path d="M122 58q6 1 9-4" fill="none" stroke="#2b2a4c" strokeWidth={3} strokeLinecap="round" />
+        </svg>
+      </span>
       <b className={`fish-letters of-${letters.length} ${flip ? 'flip' : ''}`}>
         <Letters letters={letters} />
       </b>

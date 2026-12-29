@@ -273,7 +273,7 @@ At the top of the sticker book are nine places for the stickers she has won: a f
 
 - **Nothing needs reading.** Every question is spoken aloud by a friendly star called Twinkle.
 - **Nobody loses.** There are no crosses and no scores to fail. A wrong answer leads to help, and every round finishes.
-- **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. A round that needed a lot of help is something else: it ends with "We did it together!", and the first round of a new game always wins its sticker. (Memory keeps its sticker back in the same way when the cards are turned at random.) The play games have short rounds of their own: five things to pop, to feed, to find or to catch, six passengers for the bus, six lines of a song, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped. It wins stars but never a sticker, so the places in the sticker book open with the games.
+- **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. A round that needed a lot of help is something else: it ends with "We did it together!", and the first round of a new game always wins its sticker. (Memory keeps its sticker back in the same way when the cards are turned at random, or when the pointing hand found most of the pairs.) The play games have short rounds of their own: five things to pop, to feed, to find or to catch, six passengers for the bus, six lines of a song, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped. It wins stars but never a sticker, so the places in the sticker book open with the games.
 - **Plenty to collect.** The sticker book has 200 stickers, one for each round of a game won, never the same one twice, and there are places to play with them. When the book is full, each round won turns one of them to gold.
 - **Pictures can be kept.** A finished painting is shown on the reward card and hangs on her wall afterwards, and a grown-up can save or share it from either. It goes nowhere unless they do.
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Letters, numbers and words have to be learned one by one, so a level that teaches them is not left behind until most of them have come up, and the rest come back a question at a time.
@@ -292,7 +292,7 @@ The app has to be opened from a web address once. After that it lives on the dev
    - **iPad or iPhone:** it must be Safari. Tap **Share** (the square with an arrow), then **Add to Home Screen**. No question ever pops up on these devices, and it does not work from a browser inside another app.
    - **Android:** in Chrome, open the menu (the three dots) and choose **Add to Home screen** or **Install app**. Chrome sometimes offers it by itself, but not always.
    - **A computer:** in Chrome or Edge, the install button at the end of the address bar, or the menu, then **Install**.
-3. Open it from the new icon. It runs full screen and works offline.
+3. Open it from the new icon. It runs full screen. The first time, leave it open for a few minutes with a good connection, while it stores everything on the device (about 100 MB). The grown-ups' area says when that is done; from then on every game works offline, with its voice.
 
 The same steps, for the device in hand, are in the grown-ups' area under **Install on this device**, with an install button where the browser allows one.
 
@@ -305,7 +305,7 @@ There is no account and no server, so levels, stars, stickers and the scenes mad
 - **Save a copy** makes a small text file, `little-stars-2026-12-28.txt`. On a phone or tablet it goes to the share sheet, to send to your own email, a chat with yourself or a cloud drive; on a computer it is a download. Nothing is sent unless you do it.
 - **Bring back a copy** reads such a file, on the same device or a new one. It shows what is in the copy and what is on the device before anything changes. What was there is put aside (the last three times), and **Change back** returns to it. The same goes for progress cleared with **Start again**.
 - **A dot on the padlock** of the home screen says it is time for a copy: after the first twenty rounds, then after every sixty.
-- **On an iPhone or iPad**, the app on the home screen and the page in Safari each keep their own progress. To move it across, save a copy in one and bring it back in the other.
+- **On an iPhone or iPad**, the app on the home screen and the page in Safari each keep their own progress. To move it across, save a copy in one and bring it back in the other. Safari can also clear away the progress of a page that has not been opened for a week; the app on the home screen is safe from that.
 
 The copy holds a name typed in the grown-ups' area, if there is one, and the settings, but no paintings.
 
@@ -343,7 +343,7 @@ The built app is a folder of plain files (`dist/`), so any static web host will 
 
 On a free GitHub account, Pages needs the repository to be public. To keep the code private, connect the repository to Cloudflare Pages, Netlify or Vercel instead: build command `npm run build`, output folder `dist`.
 
-Installed copies update themselves: the next time the app is opened with a connection, it fetches the new version in the background. It changes over on the start screen, or while the app is out of sight, and never in the middle of a game.
+Installed copies update themselves: the next time the app is opened with a connection, it fetches the new version in the background. It changes over on the start screen, or while the app is out of sight, and never in the middle of a game. Until then the old version keeps all its files, so its voice stays.
 
 ## How the code is laid out
 

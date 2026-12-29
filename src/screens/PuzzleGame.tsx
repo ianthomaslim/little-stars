@@ -27,7 +27,7 @@ import {
   type Piece,
   type Tile,
 } from '../games/puzzle'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { shuffle } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
@@ -42,6 +42,8 @@ type Props = {
 }
 
 type Drag = {
+  /** The finger that carries it. */
+  pointer: number
   piece: number
   slot: number
   startX: number
@@ -231,6 +233,8 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     drag: null as Drag | null,
     wrong: 0,
     helped: 0,
+    /** The piece whose place was shown last. */
+    shown: null as number | null,
     firstTime: false,
     done: false,
   })
@@ -238,7 +242,7 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
   const float = useRef<SVGSVGElement>(null)
   const slots = useRef<(HTMLButtonElement | null)[]>([])
   const voice = useRef(0)
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const idle = useRef<(() => void) | null>(null)
 
   const text = `Make the ${page.name}`
   const opening = model
@@ -255,7 +259,7 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
   }
 
   const rest = () => {
-    if (idle.current) clearTimeout(idle.current)
+    idle.current?.()
     idle.current = null
   }
 
@@ -274,7 +278,9 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     const kind = pieces[piece].kind
     const place = s.placed[piece] === null ? piece : pieces.findIndex((p, i) => s.placed[i] === null && p.kind === kind)
     if (place < 0) return
-    if (!free && !s.firstTime) s.helped++
+    // The same piece shown again, because she is still looking, is not another help.
+    if (!free && !s.firstTime && s.shown !== piece) s.helped++
+    s.shown = piece
     setHint({ slot, place })
     const from = slots.current[slot]?.getBoundingClientRect()
     const box = board.current?.getBoundingClientRect()
@@ -293,7 +299,7 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
   /** Waits for a piece to go in. First the words again, then one piece is shown its place. */
   const watch = (stage = 0) => {
     rest()
-    idle.current = setTimeout(
+    idle.current = whenIdle(
       () => {
         idle.current = null
         const s = now.current
@@ -372,18 +378,26 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     // A first-time player is shown one piece on its way, once the screen has settled.
     if (s.firstTime) later(() => show(true), 900)
     watch()
-    return rest
+    // The hand points at a place on the screen, and that has moved when the device is turned.
+    const turned = () => setWay(null)
+    window.addEventListener('resize', turned)
+    return () => {
+      window.removeEventListener('resize', turned)
+      rest()
+    }
   })
 
   const grab = (e: PointerEvent<HTMLButtonElement>, slot: number) => {
     const s = now.current
     const piece = s.tray[slot]
     const box = board.current?.getBoundingClientRect()
-    if (piece === null || s.done || s.drag || !box) return
+    // A first finger on the screen means that nothing is being carried any more, whatever became of the last one.
+    if (piece === null || s.done || (s.drag && !e.isPrimary) || !box) return
     unlockAudio()
     e.currentTarget.setPointerCapture?.(e.pointerId)
     const lift = e.pointerType === 'mouse' ? 0 : LIFT
     s.drag = {
+      pointer: e.pointerId,
       piece,
       slot,
       startX: e.clientX,
@@ -410,17 +424,18 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
 
   const carry = (e: PointerEvent<HTMLButtonElement>) => {
     const d = now.current.drag
-    if (!d) return
+    if (!d || d.pointer !== e.pointerId) return
     d.x = e.clientX
     d.y = e.clientY - d.lift
     if (Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > DRAGGED) d.moved = true
     follow(float.current)
   }
 
-  const letGo = () => {
+  const letGo = (e: PointerEvent<HTMLButtonElement>) => {
     const s = now.current
     const d = s.drag
-    if (!d) return
+    // Another finger that lifts does not make her drop what she is carrying.
+    if (!d || d.pointer !== e.pointerId) return
     s.drag = null
     setHeld(null)
     if (!d.moved) {
@@ -439,7 +454,8 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     else refuse(d.slot)
   }
 
-  const dropped = () => {
+  const dropped = (e: PointerEvent<HTMLButtonElement>) => {
+    if (now.current.drag?.pointer !== e.pointerId) return
     now.current.drag = null
     setHeld(null)
   }

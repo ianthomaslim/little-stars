@@ -230,7 +230,7 @@ function sayHow(): void {
   hush()
   void speak(HOW)
 }
-async function sayGlyph(glyph: Glyph, how: boolean, opening: string | null = null): Promise<void> {
+async function sayGlyph(glyph: Glyph, how: boolean, opening: string | null = null): Promise<unknown> {
   const mine = hush()
   if (opening) return speak(how ? `${opening} ${HOW}` : `${opening} Trace ${glyph.name}.`)
   if (glyph.set !== 'hanzi') return speak(how ? `Trace ${glyph.name}. ${HOW}` : `Trace ${glyph.name}.`)
@@ -239,7 +239,7 @@ async function sayGlyph(glyph: Glyph, how: boolean, opening: string | null = nul
   if (how && mine === turn) await speak(HOW)
 }
 /** Praise, or for a character its word once more, now that it is written. */
-function sayDone(glyph: Glyph, praise: string | null): Promise<void> {
+function sayDone(glyph: Glyph, praise: string | null): Promise<unknown> {
   hush()
   if (praise) return speak(praise)
   return glyph.set === 'hanzi' ? playLine([250, ...said(BY_HANZI[glyph.id])]) : speak(yes(Math.random))

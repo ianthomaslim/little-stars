@@ -22,6 +22,30 @@ export function useLater(): (fn: () => void, ms: number) => void {
   }, [])
 }
 
+/**
+ * A timer for help that comes when nothing happens. Only the time she is there counts: when the app has been out of
+ * sight the wait begins afresh, so that she does not come back to an answer that is given away already. Returns how to
+ * call it off.
+ */
+export function whenIdle(fn: () => void, ms: number): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const stop = () => {
+    clearTimeout(timer)
+    document.removeEventListener('visibilitychange', begin)
+  }
+  const begin = () => {
+    clearTimeout(timer)
+    if (document.visibilityState === 'hidden') return
+    timer = setTimeout(() => {
+      stop()
+      fn()
+    }, ms)
+  }
+  document.addEventListener('visibilitychange', begin)
+  begin()
+  return stop
+}
+
 /** True until the component unmounts. For guarding work that finishes later (speech, promises). */
 export function useAlive(): () => boolean {
   const alive = useRef(true)

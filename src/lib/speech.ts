@@ -85,11 +85,16 @@ export type SpeakOptions = {
 
 /**
  * Says the text, replacing anything already being said. The promise resolves
- * when the speech ends, is replaced, or cannot be spoken.
+ * when the speech ends, is replaced, or cannot be spoken: false if something
+ * else has been said in its place.
  */
-export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
+export function speak(text: string, options: SpeakOptions = {}): Promise<boolean> {
   const mine = ++token
-  if (!getState().settings.voice || !text.trim()) return Promise.resolve()
+  if (!getState().settings.voice || !text.trim()) return Promise.resolve(true)
+  return tell(text, options, mine).then(() => mine === token)
+}
+
+function tell(text: string, options: SpeakOptions, mine: number): Promise<void> {
   if (!recordedOn()) {
     if (document.visibilityState !== 'hidden') return speakByDevice(text, options, mine)
     // The app has been left for the moment.

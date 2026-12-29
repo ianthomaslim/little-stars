@@ -102,6 +102,8 @@ export function AngklungGame({ onFinish, onHome }: Props) {
   const { watch, rest } = useIdle()
   const later = useLater()
 
+  /** Stops the music: it does not play on when she leaves. */
+  const silence = useRef(() => {})
   const now = useRef({
     /** The new word was asked for once more. */
     again: false,
@@ -200,6 +202,7 @@ export function AngklungGame({ onFinish, onHome }: Props) {
     loadLines([['bunyikan', 'mana', 'ini', 'dengar', ...ID_PRAISE].map((p) => idPhrase(p as 'ini'))])
     if (now.current.firstTime) loadLines([[idPhrase('ayoangklung')]])
     start(0)
+    return () => silence.current()
   })
 
   const finish = () => {
@@ -219,12 +222,17 @@ export function AngklungGame({ onFinish, onHome }: Props) {
     })
   }
 
+  /** Plays a line of the song. */
+  const music = (line: Parameters<typeof notesOf>[0]) => {
+    silence.current = sfx.angklung(notesOf(line), BEAT_MS)
+  }
+
   /** Everybody plays the last two lines. */
   const together = () => {
     setRinging('all')
     const [first, last] = song.lines.slice(-2)
-    sfx.angklung(notesOf(first), BEAT_MS)
-    later(() => sfx.angklung(notesOf(last), BEAT_MS), lineMs(first))
+    music(first)
+    later(() => music(last), lineMs(first))
     later(finish, lineMs(first) + lineMs(last) + 500)
   }
 
@@ -250,7 +258,7 @@ export function AngklungGame({ onFinish, onHome }: Props) {
     const words: Line = [sukuClip(suku), ...(s.index % 2 === 1 ? [180, idPhrase(pick(Math.random, ID_PRAISE))] : [])]
     void tell(words, forGrownUp(suku)).then((current) => {
       if (!current) return
-      sfx.angklung(notesOf(line), BEAT_MS)
+      music(line)
       later(
         () => {
           if (s.index + 1 < round.length) start(s.index + 1)

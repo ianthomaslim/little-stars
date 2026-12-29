@@ -28,7 +28,7 @@ import { tryAgain } from '../games/phrases'
 import { RUSH_MS, movedAbout, roundScore } from '../games/round'
 import type { Question, Stimulus } from '../games/types'
 import { loadLines, playLine, stopClips, type Line } from '../lib/clips'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak, voiceOn } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -177,7 +177,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   // Everything said in sequence is a "script". Starting a new one stops the one before.
   const script = useRef(0)
   const voice = useRef(0)
-  const idle = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const idle = useRef<(() => void) | null>(null)
 
   const stimulus = (aided && question.aid) || question.stimulus
   const scene = sceneFor(stimulus, solved)
@@ -208,7 +208,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   }
 
   const rest = () => {
-    if (idle.current) clearTimeout(idle.current)
+    idle.current?.()
     idle.current = null
   }
 
@@ -245,7 +245,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   /** Waits for a tap. Each time the wait runs out she gets a little more help. */
   const watch = (stage = 0) => {
     rest()
-    idle.current = setTimeout(
+    idle.current = whenIdle(
       () => {
         idle.current = null
         if (!alive() || now.current.solved) return
@@ -268,7 +268,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
   /** With the answer pointed out, keeps saying which one to tap until she does. */
   const remind = () => {
     rest()
-    idle.current = setTimeout(() => {
+    idle.current = whenIdle(() => {
       idle.current = null
       if (!alive() || now.current.solved) return
       const id = begin()
@@ -334,6 +334,13 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     }
   })
 
+  /** Two wrong answers, and the way has not been shown yet: whatever she tapped in between, it is next. */
+  const stuck = wrong.length >= 2 || (wrong.length > 0 && wrong.length === question.choices.length - 1)
+  const helpNow = () => {
+    now.current.helped = true
+    void coach()
+  }
+
   const choose = (i: number) => {
     const state = now.current
     if (state.solved || !state.awake || wrong.includes(i)) return
@@ -366,20 +373,16 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     const hurried = performance.now() - state.wokeAt < RUSH_MS
     if (hurried) onHurry()
     sleep(hurried ? HURRIED_PAUSE_MS : WRONG_PAUSE_MS)
-    const stuck = nowWrong.length >= 2 || nowWrong.length === question.choices.length - 1
+    const enough = nowWrong.length >= 2 || nowWrong.length === question.choices.length - 1
     explain()
     const why = question.choices[i].wrongSay ?? tryAgain(Math.random)
-    const help = stuck ? why : `${why} ${question.hint}`
+    const help = enough ? why : `${why} ${question.hint}`
     const said = hurried ? `${SLOW_DOWN} ${help}` : help
     // When there is no room for all of it, the words that explain are the ones to show.
-    void say(said, said.length > BUBBLE ? help : said, stuck ? undefined : question.sounds).then(() => {
+    void say(said, said.length > BUBBLE ? help : said, enough ? undefined : question.sounds).then(() => {
       if (!live(id)) return
-      if (stuck) {
-        state.helped = true
-        void coach()
-      } else {
-        watch()
-      }
+      if (enough) helpNow()
+      else watch()
     })
   }
 
@@ -391,8 +394,10 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     const things = [...state.counted, thing]
     mark(things)
     sfx.pop()
-    begin()
-    void speak(countAloud(scene, things, scene?.places))
+    const id = begin()
+    void speak(countAloud(scene, things, scene?.places)).then(() => {
+      if (stuck && !pointing && live(id)) helpNow()
+    })
     if (pointing) remind()
     else watch()
   }
@@ -404,6 +409,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     void say(question.say).then(() => {
       if (!live(id)) return
       if (pointing) remind()
+      else if (stuck) helpNow()
       // The first of its kind is still shown how it is done, just a little later.
       else if (now.current.firstTime && !now.current.helped) void coach()
       else watch()
