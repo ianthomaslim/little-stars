@@ -26,7 +26,54 @@ export function audio(): AudioContext | null {
 /** Browsers keep audio silent until the first touch. Call this from a tap. */
 export function unlockAudio(): void {
   const c = audio()
-  if (c && c.state === 'suspended') void c.resume().catch(() => {})
+  if (c && c.state !== 'running' && c.state !== 'closed') void c.resume().catch(() => {})
+}
+
+/**
+ * A phone switched to silent also silences web sounds, but not its own talking voice. This asks for the same for the
+ * recorded one: without it a child hears nothing on a phone that somebody has switched to silent.
+ */
+export function playEvenOnSilent(): void {
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
+  if (session && session.type !== 'playback') session.type = 'playback'
+}
+
+const away = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
+
+/** Settles as soon as the app can be seen: at once, unless it has been left for the moment. */
+export function inSight(): Promise<void> {
+  if (!away()) return Promise.resolve()
+  return new Promise((resolve) => {
+    const look = () => {
+      if (away()) return
+      document.removeEventListener('visibilitychange', look)
+      resolve()
+    }
+    document.addEventListener('visibilitychange', look)
+  })
+}
+
+/** Nothing more is heard while the app is out of sight. What was being said goes on when she is back. */
+export function quietWhenAway(): void {
+  let playing = false
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return
+    if (away()) {
+      playing = ctx.state === 'running'
+      void ctx.suspend().catch(() => {})
+    } else if (playing) {
+      void ctx.resume().catch(() => {})
+    }
+  })
+}
+
+/** Waits until she is here, and sees to it that sound can be heard. False when the device does not allow it. */
+export async function awake(c: AudioContext): Promise<boolean> {
+  await inSight()
+  playEvenOnSilent()
+  if (c.state !== 'running')
+    await Promise.race([c.resume().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 300))])
+  return c.state === 'running'
 }
 
 type Note = {

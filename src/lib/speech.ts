@@ -10,7 +10,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { loadRecorded, playRecorded, recordedOn, stopRecorded } from './recorded'
 import { getState, type VoiceLang } from './store'
-import { audio } from './sfx'
+import { audio, inSight } from './sfx'
 import { pickVoice, voiceNames } from './voices'
 
 let voices: SpeechSynthesisVoice[] = []
@@ -55,6 +55,9 @@ export function initSpeech(): void {
   loadRecorded()
   const s = synth()
   if (!s) return
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') s.cancel()
+  })
   refreshVoices()
   s.addEventListener?.('voiceschanged', refreshVoices)
 }
@@ -87,7 +90,13 @@ export type SpeakOptions = {
 export function speak(text: string, options: SpeakOptions = {}): Promise<void> {
   const mine = ++token
   if (!getState().settings.voice || !text.trim()) return Promise.resolve()
-  if (!recordedOn()) return speakByDevice(text, options, mine)
+  if (!recordedOn()) {
+    if (document.visibilityState !== 'hidden') return speakByDevice(text, options, mine)
+    // The app has been left for the moment.
+    return inSight().then(() => {
+      if (mine === token) return speakByDevice(text, options, mine)
+    })
+  }
   hush()
   return playRecorded(text, () => mine === token).then((said) => {
     if (!said && mine === token) return speakByDevice(text, options, mine)

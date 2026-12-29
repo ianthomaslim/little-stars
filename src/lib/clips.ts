@@ -6,7 +6,7 @@
  * They go out through the same sound system as the effects. Like `speak`,
  * playing always settles, so no game can get stuck on a recording.
  */
-import { audio } from './sfx'
+import { audio, awake } from './sfx'
 import { stopSpeaking } from './speech'
 import { getState } from './store'
 
@@ -71,12 +71,6 @@ export function stopClips(): void {
   playing = []
 }
 
-/** A phone switched to silent also silences web sounds, but not its own talking voice. Ask for the same for this one. */
-function playEvenOnSilent(): void {
-  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
-  if (session && session.type !== 'playback') session.type = 'playback'
-}
-
 /** How long to wait for the recordings before going on without them. */
 const FETCH_WAIT_MS = 4000
 
@@ -92,13 +86,12 @@ export async function playLine(line: Line, onPart?: (at: number) => void): Promi
   const ctx = getState().settings.voice ? audio() : null
   if (!ctx || ctx.state === 'closed') return
   try {
-    playEvenOnSilent()
-    if (ctx.state !== 'running') await Promise.race([ctx.resume(), pause(300)])
+    await awake(ctx)
     const buffers = await Promise.race([
       Promise.all(line.map((part) => (typeof part === 'string' ? clip(ctx, part) : null))),
       pause(FETCH_WAIT_MS).then(() => null),
     ])
-    if (mine !== turn || !buffers || (ctx.state as string) !== 'running') return
+    if (mine !== turn || !buffers || ctx.state !== 'running') return
     const start = ctx.currentTime + 0.04
     let at = start
     line.forEach((part, i) => {
@@ -128,7 +121,7 @@ export async function playLine(line: Line, onPart?: (at: number) => void): Promi
     const end = at
     while (mine === turn && ctx.currentTime < end) {
       await pause(Math.min(120, Math.max(10, (end - ctx.currentTime) * 1000)))
-      if ((ctx.state as string) !== 'running') break
+      if (ctx.state !== 'running' && !(await awake(ctx))) break
     }
   } catch {
     // Without the recordings the game goes on by its pictures and letters.

@@ -2,11 +2,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { initSpeech } from './lib/speech'
+import { quietWhenAway } from './lib/sfx'
 import { getState } from './lib/store'
 import { keepUpToDate } from './lib/update'
 import './styles/app.css'
 
 initSpeech()
+quietWhenAway()
 
 // Keep the app available offline, and pick up new versions quietly.
 keepUpToDate()

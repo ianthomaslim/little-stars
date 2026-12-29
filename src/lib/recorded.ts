@@ -10,7 +10,7 @@
  * has one.
  */
 import { piecesFor, type Step } from './pieces'
-import { audio } from './sfx'
+import { audio, awake } from './sfx'
 import { getState, playerName, PLAYER_NAME } from './store'
 
 /** For each pack: its file, and the pieces in it in order with the number of bytes of each. */
@@ -177,15 +177,15 @@ export async function playRecorded(text: string, current: () => boolean): Promis
   const ctx = audio()
   if (!ctx || ctx.state === 'closed') return false
   try {
+    await awake(ctx)
     const late = pause(WAIT_MS)
     await Promise.race([open(), late])
     if (!current()) return true
     const steps = stepsFor(text)
     if (!steps) return false
-    if (ctx.state !== 'running') await Promise.race([ctx.resume(), pause(300)])
     const sounds = await Promise.race([Promise.all(steps.map(({ id }) => piece(ctx, id))), late.then(() => null)])
     if (!current()) return true
-    if (!sounds || sounds.some((sound) => !sound) || (ctx.state as string) !== 'running') return false
+    if (!sounds || sounds.some((sound) => !sound) || ctx.state !== 'running') return false
     stopRecorded()
     let at = ctx.currentTime + 0.03
     steps.forEach(({ rest }, i) => {
@@ -200,7 +200,7 @@ export async function playRecorded(text: string, current: () => boolean): Promis
     // whoever is waiting hears at once when it is cut short.
     while (current() && ctx.currentTime < at) {
       await pause(Math.min(100, Math.max(10, (at - ctx.currentTime) * 1000)))
-      if ((ctx.state as string) !== 'running') break
+      if (ctx.state !== 'running' && !(await awake(ctx))) break
     }
     return true
   } catch {
