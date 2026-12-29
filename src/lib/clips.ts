@@ -48,9 +48,14 @@ function clip(ctx: AudioContext, name: string): Promise<AudioBuffer | null> {
   const url = urlOf[name]
   const made: Promise<AudioBuffer | null> = url
     ? fetch(url)
-        .then((response) => response.arrayBuffer())
-        // The older form with callbacks: some iPads do not have the other.
-        .then((bytes) => new Promise<AudioBuffer>((done, failed) => void ctx.decodeAudioData(bytes, done, failed)))
+        .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(new Error('not there'))))
+        // The older form with callbacks: some iPads do not have the other. Where there are both, both would complain.
+        .then(
+          (bytes) =>
+            new Promise<AudioBuffer>((done, failed) => {
+              void (ctx.decodeAudioData(bytes, done, failed) as Promise<AudioBuffer> | undefined)?.catch(() => {})
+            }),
+        )
         .catch(() => {
           // Not to be had this time (no connection on the very first visit): try again when it is next wanted.
           ready.delete(name)

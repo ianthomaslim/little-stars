@@ -10,6 +10,7 @@ import {
   type PrecacheEntry,
 } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
+import { TAKES_TURNS, TAKE_OVER } from './lib/takeover'
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -45,7 +46,21 @@ self.addEventListener('install', (event) => {
   event.waitUntil(fetchAhead().catch(() => {}))
 })
 
-void self.skipWaiting()
+/**
+ * Once a new version is in charge the files of the old one are cleared away, and the page that is still open would be
+ * without its voice. So it waits until that page says that nobody is playing. If the page is closed first, it is
+ * simply there the next time.
+ */
+self.addEventListener('message', (event) => {
+  if (event.data === TAKE_OVER) void self.skipWaiting()
+})
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.has(TAKES_TURNS).then((known) => {
+      if (!known) void self.skipWaiting()
+    }),
+  )
+})
 clientsClaim()
 precacheAndRoute(files)
 cleanupOutdatedCaches()

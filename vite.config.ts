@@ -25,7 +25,8 @@ export default defineConfig(({ mode }) => {
       single && viteSingleFile({ removeViteModuleLoader: true }),
       VitePWA({
         disable: single,
-        registerType: 'autoUpdate',
+        // The page does that itself: see src/lib/update.ts.
+        injectRegister: false,
         strategies: 'injectManifest',
         srcDir: 'src',
         filename: 'sw.ts',

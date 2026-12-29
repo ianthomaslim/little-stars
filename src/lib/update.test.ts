@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('virtual:pwa-register', () => ({ registerSW: vi.fn() }))
-const { mayReload } = await import('./update')
+import { describe, expect, it } from 'vitest'
+import { mayReload } from './update'
 
 describe('taking in a new version', () => {
   it('never interrupts a game, not even while the app is out of sight', () => {
