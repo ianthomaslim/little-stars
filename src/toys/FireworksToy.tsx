@@ -281,7 +281,7 @@ export function FireworksToy({ onBack }: ToyProps) {
         }}
       >
         <button
-          className={`round-btn fw-show ${show ? 'on' : ''}`}
+          className={`round-btn at-end fw-show ${show ? 'on' : ''}`}
           onClick={play}
           aria-label={show ? 'Stop the show' : 'The big show'}
         >

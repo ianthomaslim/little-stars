@@ -2,12 +2,12 @@
 
 Learning games for a child in kindergarten, and for the year after. Forty games: thirty-three for getting ready for primary school and seven more for the first year there. Some are play first and practice second: popping bubbles, feeding a hungry creature, joining dots into pictures, catching fish, playing I Spy, building bridges, leading a ladybird home, a puppet theatre, little story books, pictures made of shapes, jigsaw puzzles, memory cards and a paint box. Four of them teach the start of reading: the sounds in words, the sound of each letter, putting sounds together, and changing one letter to make a new word. Three more teach first words and characters of Chinese (Mandarin), and three teach reading in Bahasa Indonesia, by syllables. The rest ask questions, with maths first: counting and numbers, number bonds, adding and taking away, sums told as a story, picture graphs, comparing, shapes, patterns and sorting, then letters and early writing. The later seven go on to counting in twos, fives and tens, sums in the head, spelling, building sentences, paying with coins, sharing equally and telling the time. The maths follows the way Singapore primary schools teach it.
 
-The app chooses what to play next, so the home screen shows one big game to tap, with painting and the sticker book beside it. New games come one at a time, and the ones a child knows come back in between.
+The app chooses what to play next, so the home screen shows one big game to tap, with painting, a toy box and the sticker book beside it. New games come one at a time, and the ones a child knows come back in between.
 
 It is a web app that installs to the home screen of an Android phone or tablet (and iPad or iPhone) straight from a link. No app store, no developer account, no adverts, no sign-in. Once installed it works without the internet, and nothing a child does ever leaves the device.
 
 <p>
-  <img src="docs/home.png" width="150" alt="Home screen: one big game to play next, a road to the next prize, and painting and stickers below" />
+  <img src="docs/home.png" width="150" alt="Home screen: one big game to play next, a road to the next prize, and painting, the toy box and stickers below" />
   <img src="docs/pop.png" width="150" alt="Bubble Pop: numbered bubbles float up the screen" />
   <img src="docs/feed.png" width="150" alt="Feed Munch: a purple creature asks for six oranges, and three are on its plate" />
   <img src="docs/dots.png" width="150" alt="Dot to Dot: numbered dots, joined as far as nine" />
@@ -145,7 +145,7 @@ A new player starts a little way in (counting to 10, not to 5). The easiest leve
 
 ## One game at a time
 
-A small child shown forty tiles taps whichever is brightest and never comes back to the rest. So she does not choose: the home screen shows the one game that comes next, as a big picture. Beside it are always Paint & Draw and the sticker book, and between them a road to the next place for her stickers.
+A small child shown forty tiles taps whichever is brightest and never comes back to the rest. So she does not choose: the home screen shows the one game that comes next, as a big picture. Beside it are always the toy box, Paint & Draw and the sticker book, and between them a road to the next place for her stickers.
 
 - **New games come in order**, the kindergarten ones first: three to begin with, then one new game after one, two and later three that she knows.
 - **Games she knows come back** just before they fade: about three rounds after the first time, then six, nine, fourteen. One that went badly comes back in half the time, one played to its last level later, and none waits much longer than twice through all of them. Two of a kind (sums after sums) do not follow each other if there is a choice. That is how the levels climb.
@@ -269,6 +269,24 @@ At the top of the sticker book are nine places for the stickers she has won: a f
 - **A story.** The Story button has Twinkle tell a short story about whatever is in the picture, a sentence at a time, in big letters to read along, while the stickers act it out: the cow meets the pig, drives the tractor and shares the cake. It is a different story every time, the sticker put in last is always in it, and it stops before the end: "What happened next? Pick a sticker!" Of three stickers that are not in the picture yet she picks one; it joins the others, and the story ends with it. Then it is her turn: "Now you tell me the story!" Telling it aloud, to anyone who will listen, is the point of it.
 - **Tidying up.** The broom puts every sticker back. It asks first, and one more tap undoes it.
 
+## The toy box
+
+Beside the games is a box with things to play with just for fun, in the way of painting. There is nothing to win in it and nothing to lose: no stars, no levels, no clock, and nothing that calls her back. What she makes is kept, a show or a song comes to an end by itself, and a play timer set by a grown-up counts here too.
+
+<p>
+  <img src="docs/fireworks.png" width="150" alt="Fireworks: hearts, stars and balls of light over a town by the water, with Twinkle and three animals watching" />
+  <img src="docs/mirror.png" width="150" alt="Magic Mirror: a flower of coloured lines, drawn with one finger and mirrored all round" />
+  <img src="docs/band.png" width="150" alt="Animal Band: six animals with instruments on a stage, and eight coloured bars to play on" />
+  <img src="docs/kitchen.png" width="150" alt="Little Kitchen: a cake of three tiers with cherries, strawberries and candles" />
+</p>
+
+- **Fireworks.** A tap on the night sky sends a rocket up that opens right there, as a ball, a heart, a star, a flower or a smile, in any colour. A finger that moves leaves glitter. The big show goes along with a tune.
+- **Magic Mirror.** Every line is drawn again all round the middle, so that a scribble becomes a butterfly, a flower or a snowflake: symmetry to play with. The picture can turn like a kaleidoscope and hang on the wall next to her paintings.
+- **Animal Band.** Each animal she taps joins in, always in time and in tune with the others. She plays along on eight bars, on a xylophone, a gamelan, an angklung or a piano, and the parrot plays back what she played. For eleven old songs a star shows which bar comes next, as slowly as she likes, and at the end the whole song is played for her.
+- **Little Kitchen.** Cakes with up to three tiers, pizzas and ice creams, in any flavour and with anything on top. Candles can be blown out, the pizza goes into the oven, and then her friends come and eat it all up.
+
+On special days (New Year, Chinese New Year, Eid, Kartini Day, Children's Day, Independence Day, Christmas) the start and the home screen are dressed up, Twinkle says the greeting of the day, and there is a toy to celebrate with. The days that follow the moon are filled in up to 2030, in `src/data/festive.ts`.
+
 ## How it is designed for a four-year-old
 
 - **Nothing needs reading.** Every question is spoken aloud by a friendly star called Twinkle.
@@ -353,6 +371,7 @@ src/
   games/        question makers for each game, with the hint and the walk-through for every question, and the rules and
                 pictures of the play games, and the stories about the stickers (plain functions, tested)
   tracing/      the strokes for every line, number and letter, and finger-following
+  toys/         the toy box: fireworks, the magic mirror, the band and the kitchen, and what is kept of them
   paint/        the paint box: brush strokes and stickers, the pictures to colour, paint by numbers
   screens/      one file per screen
   components/   shared pieces: pictures, ten frames and number bonds, the pointing hand, the mascot, the reward card

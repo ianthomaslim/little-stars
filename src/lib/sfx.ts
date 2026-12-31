@@ -106,7 +106,39 @@ export async function heard(c: AudioContext, end: number, current: () => boolean
   }
 }
 
-type Note = {
+/** Up to here a sound goes out as it is. */
+const KNEE = 0.6
+/** Louder than this together never happens: it is as far as the curve goes. */
+const LOUDEST = 3
+
+/** What a level becomes on its way out: soft sounds stay as they are, and many at once are rounded off, not cut off. */
+export const softened = (level: number): number => {
+  const loud = Math.abs(level)
+  if (loud <= KNEE) return level
+  const room = 0.98 - KNEE
+  return Math.sign(level) * (KNEE + room * Math.tanh((loud - KNEE) / room))
+}
+
+let door: { to: AudioNode; of: AudioContext } | null = null
+
+/** Where all effects go through on their way to the speaker: a whole band and a sky full of fireworks must not crackle. */
+function out(c: AudioContext): AudioNode {
+  if (door?.of === c) return door.to
+  let to: AudioNode = c.destination
+  if (typeof c.createWaveShaper === 'function') {
+    const inlet = c.createGain()
+    inlet.gain.value = 1 / LOUDEST
+    const shaper = c.createWaveShaper()
+    const points = 1025
+    shaper.curve = Float32Array.from({ length: points }, (_, i) => softened(((i / (points - 1)) * 2 - 1) * LOUDEST))
+    inlet.connect(shaper).connect(c.destination)
+    to = inlet
+  }
+  door = { to, of: c }
+  return to
+}
+
+export type Note = {
   freq: number
   /** Seconds from now. */
   at?: number
@@ -117,8 +149,14 @@ type Note = {
   to?: number
 }
 
+/** The time on the clock of the sound system, in seconds, or null while nothing can be heard. */
+export const soundClock = (): number | null => {
+  const c = audio()
+  return c?.state === 'running' && getState().settings.sfx ? c.currentTime : null
+}
+
 /** Plays the notes. What it returns stops those that are still to come. */
-function play(notes: Note[]): () => void {
+export function play(notes: Note[]): () => void {
   if (!getState().settings.sfx) return () => {}
   const c = audio()
   if (!c || c.state !== 'running') return () => {}
@@ -136,7 +174,7 @@ function play(notes: Note[]): () => void {
     amp.gain.setValueAtTime(0.0001, start)
     amp.gain.exponentialRampToValueAtTime(peak, start + 0.012)
     amp.gain.exponentialRampToValueAtTime(0.0001, start + dur)
-    osc.connect(amp).connect(c.destination)
+    osc.connect(amp).connect(out(c))
     osc.start(start)
     osc.stop(start + dur + 0.02)
     playing.push(osc)
@@ -144,7 +182,7 @@ function play(notes: Note[]): () => void {
   return () => playing.forEach((osc) => osc.stop())
 }
 
-type Hiss = {
+export type Hiss = {
   /** Seconds from now. */
   at?: number
   dur?: number
@@ -160,7 +198,7 @@ type Hiss = {
 let noise: AudioBuffer | null = null
 
 /** Plays a hiss for each. Quiet where sounds are switched off, like `play`. */
-function hiss(parts: Hiss[]): void {
+export function hiss(parts: Hiss[]): void {
   if (!getState().settings.sfx) return
   const c = audio()
   if (!c || c.state !== 'running') return
@@ -183,7 +221,7 @@ function hiss(parts: Hiss[]): void {
     amp.gain.setValueAtTime(0.0001, start)
     amp.gain.exponentialRampToValueAtTime(gain, start + Math.min(0.02, dur / 4))
     amp.gain.exponentialRampToValueAtTime(0.0001, start + dur)
-    source.connect(band).connect(amp).connect(c.destination)
+    source.connect(band).connect(amp).connect(out(c))
     source.start(start, Math.random() * 0.5)
     source.stop(start + dur + 0.02)
   }
@@ -301,6 +339,8 @@ export const sfx = {
       })),
     ])
   },
+  /** A breath that blows out a candle. */
+  puff: () => hiss([{ freq: 900, to: 380, dur: 0.38, gain: 0.16, tight: 0.7 }]),
   /** One note on little bells, by its step on the scale. */
   bell: (step: number) => {
     const freq = stepFreq(step + 7)

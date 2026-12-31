@@ -48,6 +48,39 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <circle cx={50} cy={35} r={5} fill="#ff8ad4" />
         </svg>
       )
+    case 'band':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          {['#ff5a5f', '#ffb52e', '#ffe066', '#5fd38a', '#4db4ff', '#b98bff'].map((colour, i) => (
+            <rect
+              key={colour}
+              x={8 + i * 14.2}
+              y={36 + i * 1.5}
+              width={11.5}
+              height={32 - i * 3}
+              rx={3.5}
+              fill={colour}
+            />
+          ))}
+          <image href={emojiUrl('elephant')} x={6} y={4} width={30} height={30} />
+          <image href={emojiUrl('cat')} x={36} y={3} width={28} height={28} />
+          <image href={emojiUrl('bird')} x={66} y={5} width={27} height={27} />
+        </svg>
+      )
+    case 'kitchen':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <ellipse cx={50} cy={64} rx={40} ry={5} fill="#fff" />
+          <path d="M20 40h60v20q-30 8-60 0z" fill="#ee7a98" />
+          <path d="M20 40v9q5 7 10 0t10 0 10 0 10 0 10 0 10 0v-9z" fill="#ff9db5" />
+          <ellipse cx={50} cy={40} rx={30} ry={6} fill="#ffb7c9" />
+          <path d="M31 24h38v14q-19 6-38 0z" fill="#eed79f" />
+          <ellipse cx={50} cy={24} rx={19} ry={4.5} fill="#fff6e0" />
+          <image href={emojiUrl('strawberry')} x={41} y={6} width={18} height={18} />
+          <image href={emojiUrl('cherries')} x={22} y={28} width={13} height={13} />
+          <image href={emojiUrl('kiwi')} x={66} y={29} width={12} height={12} />
+        </svg>
+      )
   }
 }
 

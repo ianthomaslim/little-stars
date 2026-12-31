@@ -5,7 +5,7 @@
  */
 
 /** In the order they stand in the box. */
-export const TOY_IDS = ['fireworks', 'mirror'] as const
+export const TOY_IDS = ['fireworks', 'mirror', 'band', 'kitchen'] as const
 
 export type ToyId = (typeof TOY_IDS)[number]
 
@@ -36,6 +36,22 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     color: '#b0418f',
     shade: '#86306c',
     about: 'Drawing that is mirrored all round, into butterflies, flowers and snowflakes: symmetry to play with.',
+  },
+  band: {
+    id: 'band',
+    title: 'Animal Band',
+    say: 'Animal band',
+    color: '#d9622b',
+    shade: '#a94517',
+    about: 'Animals who play together in time, eight bars to play along on, and eleven songs to follow note by note.',
+  },
+  kitchen: {
+    id: 'kitchen',
+    title: 'Little Kitchen',
+    say: 'Little kitchen',
+    color: '#c23f55',
+    shade: '#932a3d',
+    about: 'Cakes, pizzas and ice creams made just as she likes them, for her animal friends to eat up.',
   },
 }
 

@@ -112,8 +112,6 @@
 }
 
 .topbar > .round-btn.fw-show {
-  grid-area: marks;
-  justify-self: end;
   background: var(--gold);
   box-shadow: 0 0.22rem 0 var(--gold-shade);
 }

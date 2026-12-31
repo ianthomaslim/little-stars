@@ -34,9 +34,21 @@ import {
   wrongSay as wrongPart,
 } from '../paint/task'
 import { WALL_SAY } from '../paint/wall'
+import { SONGS } from '../toys/band'
+import { DISHES, DRAWN, FLAVOURS, isDrawn, SAUCES, toppingsFor } from '../toys/kitchen'
 import { FOLDS } from '../toys/mirror'
 import { SKY_COLOURS } from '../toys/sky'
-import { BRUSH_NAMES, FIREWORK_SAYS, MIRROR_SAYS, SHAPE_NAMES, TOYS_ASK } from '../toys/words'
+import {
+  BAND_SAYS,
+  BRUSH_NAMES,
+  DISH_NAMES,
+  FIREWORK_SAYS,
+  INSTRUMENT_NAMES,
+  KITCHEN_SAYS,
+  MIRROR_SAYS,
+  SHAPE_NAMES,
+  TOYS_ASK,
+} from '../toys/words'
 import { GLYPHS } from '../tracing/glyphs'
 import { LITTLE_WORDS, PICTURE_WORDS } from '../tracing/words'
 import { ANSWERS } from './answers'
@@ -128,6 +140,14 @@ const ALWAYS = [
   ...Object.values(MIRROR_SAYS),
   ...Object.values(BRUSH_NAMES),
   ...Object.values(FOLDS).map(({ name }) => name),
+  ...Object.values(BAND_SAYS),
+  ...Object.values(INSTRUMENT_NAMES),
+  ...SONGS.map(({ name }) => `${name}. ${BAND_SAYS.follow}`),
+  ...Object.values(KITCHEN_SAYS).flat(),
+  ...DISHES.map((dish) => `${DISH_NAMES[dish]}! ${KITCHEN_SAYS.how}`),
+  ...DISHES.flatMap(toppingsFor).map((id) => (isDrawn(id) ? DRAWN[id] : emojiName(id))),
+  ...Object.values(FLAVOURS).map(({ name }) => name),
+  ...Object.values(SAUCES).map(({ name }) => name),
   // Special days
   ...FESTIVE.flatMap(({ title, invite }) => [
     invite,

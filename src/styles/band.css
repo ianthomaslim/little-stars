@@ -1,0 +1,390 @@
+/* The Animal Band: a stage with six seats, instruments to choose from, and eight bars to play on. */
+.band-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem 0.4rem;
+  padding: 1.5rem 0.6rem 0.5rem;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 50% 120%, rgba(255, 224, 150, 0.35), transparent 65%),
+    linear-gradient(#5a1f4d, #7c2b52 62%, #a8622f 62%, #c98044);
+  overflow: hidden;
+}
+
+/* The curtain along the top. */
+.band-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.3rem;
+  background: radial-gradient(circle at 50% 0, #d8384f 0 1.15rem, transparent 1.2rem) 0 0 / 2.4rem 1.3rem repeat-x;
+}
+
+.band-seat {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1.4rem;
+  container-type: size;
+}
+
+/* The light that falls on whoever is playing. */
+.band-seat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 58%, rgba(255, 238, 170, 0.75), rgba(255, 238, 170, 0) 68%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.band-seat.on::before {
+  opacity: 1;
+}
+
+.band-animal {
+  position: relative;
+  /* As large as the seat allows, in both directions. */
+  width: min(100cqw, 112cqh, 12.5rem);
+  aspect-ratio: 1.12;
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+.band-animal > img:first-child {
+  position: absolute;
+  left: 8%;
+  top: 0;
+  width: 78%;
+  height: 84%;
+  object-fit: contain;
+  opacity: 0.82;
+}
+
+.band-seat.on .band-animal > img:first-child {
+  opacity: 1;
+}
+
+.band-held {
+  position: absolute;
+  right: 4%;
+  bottom: 0;
+  width: 50%;
+  height: 50%;
+  object-fit: contain;
+}
+
+/* The bear's is a big one: it stands on the floor. */
+.band-held.violin {
+  width: 60%;
+  height: 66%;
+  right: -2%;
+}
+
+.band-tools {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.band-tools > .band-pick {
+  width: clamp(3.1rem, 15vmin, 5rem);
+  height: max(2.9rem, 44px);
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+
+.band-tools > .band-pick.on {
+  outline: 0.22rem solid var(--gold);
+  outline-offset: 0.05rem;
+}
+
+.band-pick > svg {
+  width: 74%;
+  height: 74%;
+}
+
+.band-tools > .band-parrot {
+  background: #d8f3e3;
+  box-shadow: 0 0.2rem 0 #9ed3b6;
+}
+
+.band-parrot > img {
+  width: 2.5rem;
+  height: 2.5rem;
+  max-width: 80%;
+}
+
+.band-bars {
+  position: relative;
+  flex: none;
+  height: 34%;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(0.18rem, 1vmin, 0.5rem);
+  align-items: center;
+  padding: 0.4rem 0.3rem;
+  border-radius: 1.2rem;
+  background:
+    linear-gradient(transparent 22%, #b98a56 22% 27%, transparent 27% 72%, #b98a56 72% 77%, transparent 77%), #efe0c8;
+  touch-action: none;
+}
+
+.band-bars > .band-bar {
+  position: relative;
+  min-width: 0;
+  height: calc(100% - var(--short) * 34%);
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0 0 12%;
+  border-radius: 0.8rem;
+  background: var(--bar);
+  color: #fff;
+  font-size: clamp(1rem, 4.6vmin, 1.8rem);
+  font-weight: 700;
+  text-shadow: 0 0.08rem 0.16rem rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 -0.35rem 0 rgba(0, 0, 0, 0.16),
+    inset 0 0.25rem 0 rgba(255, 255, 255, 0.35);
+  touch-action: none;
+}
+
+.band-bars.gamelan {
+  background: linear-gradient(transparent 60%, #a3262e 60%), #f1d9a2;
+}
+
+.band-bars.gamelan > .band-bar {
+  background: linear-gradient(100deg, #ffe49a, #dca52d 45%, #ffe08a 60%, #c98d17);
+  border: 0.18rem solid var(--bar);
+  border-radius: 0.5rem;
+  color: #5b3a00;
+  text-shadow: none;
+}
+
+.band-bars.angklung {
+  background:
+    linear-gradient(#7c5426 0 0.5rem, transparent 0.5rem calc(100% - 0.5rem), #7c5426 calc(100% - 0.5rem)), #e6efd6;
+}
+
+.band-bars.angklung > .band-bar {
+  background:
+    linear-gradient(
+      transparent 30%,
+      rgba(120, 80, 30, 0.45) 30% 32%,
+      transparent 32% 66%,
+      rgba(120, 80, 30, 0.45) 66% 68%,
+      transparent 68%
+    ),
+    linear-gradient(90deg, #d9b26a, #f7e2ad 35%, #d2a659);
+  border-radius: 99rem 99rem 0.6rem 0.6rem;
+  color: #fff;
+}
+
+.band-bars.angklung > .band-bar > span {
+  min-width: 1.4em;
+  border-radius: 99rem;
+  background: var(--bar);
+}
+
+.band-bars.piano {
+  gap: 0.12rem;
+  background: #2b2a4c;
+}
+
+.band-bars.piano > .band-bar {
+  height: 100%;
+  border-radius: 0.3rem 0.3rem 0.8rem 0.8rem;
+  background: linear-gradient(#fff 70%, #e9e9f2);
+  color: #fff;
+}
+
+.band-bars.piano > .band-bar > span {
+  min-width: 1.4em;
+  border-radius: 99rem;
+  background: var(--bar);
+}
+
+.band-bar.next {
+  z-index: 1;
+  outline: 0.25rem solid var(--gold);
+  outline-offset: 0.08rem;
+}
+
+/* Twinkle stands on the bar that comes next. */
+.band-bar > .band-star {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  width: clamp(2rem, 9.5vmin, 4.4rem);
+  height: auto;
+  margin-left: calc(clamp(2rem, 9.5vmin, 4.4rem) / -2);
+  animation: band-hop 0.9s ease-in-out infinite;
+}
+
+@keyframes band-hop {
+  50% {
+    transform: translateY(-14%);
+  }
+}
+
+/* The line of the song, as notes of colour that go up and down. */
+.band-sheet {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0 0.4rem;
+}
+
+.band-sheet > .mascot {
+  width: clamp(3.4rem, 17vmin, 7rem);
+  height: auto;
+}
+
+.band-notes {
+  height: 100%;
+  max-height: 12rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0.15rem;
+  padding: 0 0.5rem;
+  border-radius: 1.2rem;
+  background:
+    repeating-linear-gradient(transparent 0 calc(20% - 0.08rem), rgba(43, 42, 76, 0.16) calc(20% - 0.08rem) 20%),
+    #fffaf0;
+}
+
+.band-notes > i {
+  flex: 0 1 2.3rem;
+  min-width: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  font-size: clamp(0.72rem, 3vmin, 1.15rem);
+  font-weight: 700;
+  font-style: normal;
+  transform: translateY(calc((0.5 - var(--high)) * 3.6rem));
+}
+
+.band-notes > i.past {
+  opacity: 0.35;
+}
+
+.band-notes > i.now {
+  flex-shrink: 0;
+  outline: 0.2rem solid var(--gold);
+  outline-offset: 0.1rem;
+}
+
+/* The songs to choose from. */
+.band-songs {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: calc(var(--pad) + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right))
+    calc(var(--pad) + env(safe-area-inset-bottom)) calc(var(--pad) + env(safe-area-inset-left));
+  background: linear-gradient(#fff1d8, #ffe3ea);
+}
+
+.band-list {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr));
+  grid-auto-rows: minmax(6rem, 1fr);
+  gap: 0.6rem;
+  overflow-y: auto;
+  padding-bottom: 0.4rem;
+  touch-action: pan-y;
+}
+
+.band-list > button {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem;
+  border-radius: 1.2rem;
+  background: var(--card);
+  box-shadow: 0 0.25rem 0 var(--edge);
+}
+
+.band-list img {
+  height: 100%;
+  max-height: 4.6rem;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+
+.band-list span {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+@media (orientation: landscape) {
+  .band-stage {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* A phone held sideways: the instruments stand beside the bars. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .screen.band {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+  .band > .topbar,
+  .band > .band-stage {
+    grid-column: 1 / -1;
+  }
+  .band > .band-stage {
+    padding-top: 1.1rem;
+  }
+  .band > .band-bars {
+    height: auto;
+  }
+  .band-tools {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0.3rem;
+    align-content: center;
+  }
+  .band-tools > .band-parrot {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-bar > .band-star {
+    animation: none;
+  }
+}

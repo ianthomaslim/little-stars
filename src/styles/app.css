@@ -216,6 +216,12 @@ p {
   grid-area: home;
 }
 
+/* One more button, at the other end of the bar. */
+.topbar > .round-btn.at-end {
+  grid-area: marks;
+  justify-self: end;
+}
+
 .marks {
   grid-area: marks;
   justify-self: end;

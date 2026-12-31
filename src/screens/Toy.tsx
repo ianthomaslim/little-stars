@@ -4,7 +4,9 @@ import type { ToyId } from '../data/toys'
 import { goInstead } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
+import { BandToy } from '../toys/BandToy'
 import { FireworksToy } from '../toys/FireworksToy'
+import { KitchenToy } from '../toys/KitchenToy'
 import { MirrorToy } from '../toys/MirrorToy'
 
 type Props = {
@@ -16,6 +18,8 @@ type Props = {
 const PARTS = {
   fireworks: FireworksToy,
   mirror: MirrorToy,
+  band: BandToy,
+  kitchen: KitchenToy,
 } satisfies Record<ToyId, unknown>
 
 export function Toy({ toy, onBreak }: Props) {
