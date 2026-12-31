@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { festiveOn } from './data/festive'
 import { GAMES } from './data/games'
 import { nextUp } from './lib/journey'
 import { goHome, resetToHome, useRoute } from './lib/router'
@@ -14,12 +15,14 @@ import { Play } from './screens/Play'
 import { Start } from './screens/Start'
 import { StickerScene } from './screens/StickerScene'
 import { Stickers } from './screens/Stickers'
+import { Toy } from './screens/Toy'
+import { ToyBox } from './screens/ToyBox'
 
 export default function App() {
   const [started, setStarted] = useState(false)
   const [onBreak, setOnBreak] = useState(false)
   const route = useRoute()
-  const playing = route.screen === 'play' || route.screen === 'scene'
+  const playing = route.screen === 'play' || route.screen === 'scene' || route.screen === 'toy'
 
   // A new version waits until it does not interrupt anything. In the grown-ups' area the app can be out of
   // sight because a file is being chosen, so that counts as being busy too.
@@ -31,7 +34,13 @@ export default function App() {
       // This tap is what allows sound: speak from inside it so phones let the voice through.
       unlockAudio()
       sfx.tap()
-      void speak(`Hello ${playerName(getState())}! Let's play ${GAMES[nextUp(getState())].say}!`)
+      const name = playerName(getState())
+      const today = festiveOn(new Date())
+      void speak(
+        today
+          ? `${today.title}, ${name}! ${today.invite}`
+          : `Hello ${name}! Let's play ${GAMES[nextUp(getState())].say}!`,
+      )
       startSession()
       resetToHome()
       setStarted(true)
@@ -56,6 +65,10 @@ export default function App() {
     case 'scene':
       if (!placeOpen(getState(), route.place)) return <Stickers />
       return <StickerScene key={route.place} place={route.place} onBreak={() => setOnBreak(true)} />
+    case 'toys':
+      return <ToyBox />
+    case 'toy':
+      return <Toy key={route.toy} toy={route.toy} onBreak={() => setOnBreak(true)} />
     case 'parents':
       return <Parents />
     default:

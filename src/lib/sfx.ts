@@ -144,6 +144,56 @@ function play(notes: Note[]): () => void {
   return () => playing.forEach((osc) => osc.stop())
 }
 
+type Hiss = {
+  /** Seconds from now. */
+  at?: number
+  dur?: number
+  gain?: number
+  /** The pitch of the hiss, and where it goes by the end: low is a rumble, high a crackle. */
+  freq: number
+  to?: number
+  /** Narrow (5) sounds like a whistle in the wind, wide (0.7) like a wave. */
+  tight?: number
+}
+
+/** A second of noise, made once: what rain, a wave, a shaker and a crackle are made of. */
+let noise: AudioBuffer | null = null
+
+/** Plays a hiss for each. Quiet where sounds are switched off, like `play`. */
+function hiss(parts: Hiss[]): void {
+  if (!getState().settings.sfx) return
+  const c = audio()
+  if (!c || c.state !== 'running') return
+  if (!noise || noise.sampleRate !== c.sampleRate) {
+    noise = c.createBuffer(1, c.sampleRate, c.sampleRate)
+    const data = noise.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+  }
+  for (const { at = 0, dur = 0.2, gain = 0.1, freq, to, tight = 0.8 } of parts) {
+    const start = c.currentTime + at
+    const source = c.createBufferSource()
+    source.buffer = noise
+    source.loop = true
+    const band = c.createBiquadFilter()
+    band.type = 'bandpass'
+    band.Q.value = tight
+    band.frequency.setValueAtTime(freq, start)
+    if (to) band.frequency.exponentialRampToValueAtTime(to, start + dur)
+    const amp = c.createGain()
+    amp.gain.setValueAtTime(0.0001, start)
+    amp.gain.exponentialRampToValueAtTime(gain, start + Math.min(0.02, dur / 4))
+    amp.gain.exponentialRampToValueAtTime(0.0001, start + dur)
+    source.connect(band).connect(amp).connect(c.destination)
+    source.start(start, Math.random() * 0.5)
+    source.stop(start + dur + 0.02)
+  }
+}
+
+/** The steps of a scale in C, from middle C up: 1 is do, 8 is the do above it. */
+const SCALE = [0, 2, 4, 5, 7, 9, 11]
+export const stepFreq = (step: number): number =>
+  261.63 * 2 ** (Math.floor((step - 1) / 7) + SCALE[(((step - 1) % 7) + 7) % 7] / 12)
+
 export const sfx = {
   tap: () => play([{ freq: 520, dur: 0.06, wave: 'triangle', gain: 0.12 }]),
   pop: () => play([{ freq: 700, to: 320, dur: 0.09, wave: 'sine', gain: 0.16 }]),
@@ -231,6 +281,42 @@ export const sfx = {
   hop: (step: number) => {
     const freq = 392 * 2 ** ((Math.min(step, 14) * 2) / 12)
     play([{ freq, to: freq * 1.35, dur: 0.1, wave: 'sine', gain: 0.13 }])
+  },
+  /** A rocket goes up: a soft whistle, as long as it climbs. */
+  rocket: (seconds: number) => {
+    play([{ freq: 520, to: 1500, dur: seconds, wave: 'sine', gain: 0.028 }])
+    hiss([{ freq: 900, to: 2600, dur: seconds, gain: 0.03, tight: 1.5 }])
+  },
+  /** ...and opens: a far, low thump, and the crackle of the sparks. */
+  boom: () => {
+    play([{ freq: 130, to: 42, dur: 0.42, wave: 'sine', gain: 0.24 }])
+    hiss([
+      { freq: 500, to: 160, dur: 0.3, gain: 0.09 },
+      ...Array.from({ length: 7 }, (_, i) => ({
+        at: 0.28 + i * 0.085 + Math.random() * 0.05,
+        dur: 0.035,
+        gain: 0.03 - i * 0.003,
+        freq: 3200 + Math.random() * 2600,
+        tight: 2,
+      })),
+    ])
+  },
+  /** One note on little bells, by its step on the scale. */
+  bell: (step: number) => {
+    const freq = stepFreq(step + 7)
+    play([
+      { freq, dur: 0.9, wave: 'sine', gain: 0.14 },
+      { freq: freq * 2.76, dur: 0.35, wave: 'sine', gain: 0.03 },
+      { freq: freq * 5.4, dur: 0.12, wave: 'sine', gain: 0.012 },
+    ])
+  },
+  /** The same bells, short and soft: for something that rings again and again while she draws. */
+  chime: (step: number) => {
+    const freq = stepFreq(step + 7)
+    play([
+      { freq, dur: 0.42, wave: 'sine', gain: 0.055 },
+      { freq: freq * 2.76, dur: 0.14, wave: 'sine', gain: 0.012 },
+    ])
   },
   star: () =>
     play([

@@ -2,12 +2,14 @@
 import { COLOR_IDS } from '../data/shapes'
 import { CVC_WORDS, MONSTER_NAMES } from '../data/cvc'
 import { EMOJI_IDS, emojiName, emojiPlural, oneOf, type EmojiId } from '../data/emoji'
+import { FESTIVE } from '../data/festive'
 import { GAMES, GAME_IDS } from '../data/games'
 import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
 import { PLACES, PLACE_IDS, prizeSaid } from '../data/places'
 import { PHRASES, RHYMES, SOUND_COUNTS, SPY_PICTURES, TWO_STARTS, rhymeOf } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
 import { TIPS } from '../data/tips'
+import { TOY_IDS, TOYS } from '../data/toys'
 import { makeDotRound } from '../games/dots'
 import { crossedSay, makeHopRound, nextAsk, nextTold, splashHint, togetherSay } from '../games/hop'
 import { ownSound, type SpyPlace, type SpyTask } from '../games/ispy'
@@ -32,6 +34,9 @@ import {
   wrongSay as wrongPart,
 } from '../paint/task'
 import { WALL_SAY } from '../paint/wall'
+import { FOLDS } from '../toys/mirror'
+import { SKY_COLOURS } from '../toys/sky'
+import { BRUSH_NAMES, FIREWORK_SAYS, MIRROR_SAYS, SHAPE_NAMES, TOYS_ASK } from '../toys/words'
 import { GLYPHS } from '../tracing/glyphs'
 import { LITTLE_WORDS, PICTURE_WORDS } from '../tracing/words'
 import { ANSWERS } from './answers'
@@ -113,6 +118,22 @@ const ALWAYS = [
   'Find the card that goes with this one.',
   'Not ten.',
   'What letter does it start with? What comes next?',
+  // The toy box
+  'Toy box',
+  TOYS_ASK,
+  ...TOY_IDS.map((id) => TOYS[id].say),
+  ...Object.values(FIREWORK_SAYS),
+  ...Object.values(SHAPE_NAMES),
+  ...Object.keys(SKY_COLOURS),
+  ...Object.values(MIRROR_SAYS),
+  ...Object.values(BRUSH_NAMES),
+  ...Object.values(FOLDS).map(({ name }) => name),
+  // Special days
+  ...FESTIVE.flatMap(({ title, invite }) => [
+    invite,
+    `${title}, ${PLAYER_NAME}! ${invite}`,
+    `${title}, ${PLAYER_NAME}! ${FIREWORK_SAYS.tap}`,
+  ]),
 ]
 
 const inLine = (line: Line): string[] => line.filter(isSentence)

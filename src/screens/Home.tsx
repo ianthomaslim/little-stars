@@ -1,14 +1,19 @@
 /**
  * The home screen. There is one game to play, the one that comes next, as a
  * big picture to tap: the app chooses it (see journey.ts), so there is
- * nothing to choose from and nothing to miss. Painting and the sticker book
- * are always beside it, and a small door for grown-ups.
+ * nothing to choose from and nothing to miss. Painting, the toy box and the
+ * sticker book are always beside it, and a small door for grown-ups. On a
+ * special day it wears its best, with something to celebrate with.
  */
+import { useState } from 'react'
+import { Festoon } from '../components/Festoon'
 import { GameIcon } from '../components/GameIcon'
 import { Icon, Star } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
 import { SmallScene } from '../components/SmallScene'
+import { ToyBoxIcon, ToyIcon } from '../components/ToyIcon'
 import { emojiUrl } from '../data/emoji'
+import { festiveOn, type Festive } from '../data/festive'
 import { GAMES, MAX_LEVEL } from '../data/games'
 import { PLACE_IDS, PLACES, prizeSaid, stickersToOpen } from '../data/places'
 import { STICKERS } from '../data/stickers'
@@ -24,6 +29,7 @@ export function Home() {
   const stickers = useStore((s) => s.stickers)
   const golden = useStore((s) => s.golden)
   const allOpen = useStore((s) => s.settings.allOpen)
+  const [today] = useState(() => festiveOn(new Date()))
   // Everything else is worked out from the whole save, which does not change while this screen is up.
   const save = getState()
   const next = nextUp(save)
@@ -40,9 +46,10 @@ export function Home() {
 
   return (
     <div className="screen home">
+      {today && <Festoon day={today.id} />}
       <header className="home-header">
         <Mascot className="home-mascot" />
-        <h1 className="home-hello">{`Hi, ${name}!`}</h1>
+        <h1 className="home-hello">{today ? `${today.title}, ${name}!` : `Hi, ${name}!`}</h1>
         <div className="home-stars" role="img" aria-label={`${stars} stars`}>
           <Star />
           <span>{stars}</span>
@@ -73,17 +80,38 @@ export function Home() {
             <Icon name="play" filled />
           </span>
         </button>
-        <Prize won={stickers.length} golden={golden.length} allOpen={allOpen} />
-        <button className="tile tile-paint" onClick={() => open('/play/paint', GAMES.paint.say)}>
-          <GameIcon game="paint" />
-          <span className="tile-title">{GAMES.paint.title}</span>
-        </button>
-        <button className="tile tile-stickers" onClick={() => open('/stickers', 'Sticker book')}>
-          <img src={emojiUrl('books')} alt="" draggable={false} />
-          <span className="tile-title">Stickers</span>
-        </button>
+        {today ? (
+          <Celebrate today={today} onClick={() => open(`/toy/${today.toy}`, today.invite)} />
+        ) : (
+          <Prize won={stickers.length} golden={golden.length} allOpen={allOpen} />
+        )}
+        <div className="home-always">
+          <button className="tile tile-paint" onClick={() => open('/play/paint', GAMES.paint.say)}>
+            <GameIcon game="paint" />
+            <span className="tile-title">{GAMES.paint.title}</span>
+          </button>
+          <button className="tile tile-toys" onClick={() => open('/toys', 'Toy box')}>
+            <ToyBoxIcon />
+            <span className="tile-title">Toy box</span>
+          </button>
+          <button className="tile tile-stickers" onClick={() => open('/stickers', 'Sticker book')}>
+            <img src={emojiUrl('books')} alt="" draggable={false} />
+            <span className="tile-title">Stickers</span>
+          </button>
+        </div>
       </main>
     </div>
+  )
+}
+
+/** On a special day: what there is to celebrate with. It takes the place of the prize, which is back tomorrow. */
+function Celebrate({ today, onClick }: { today: Festive; onClick: () => void }) {
+  return (
+    <button className="home-prize home-party" onClick={onClick}>
+      <ToyIcon toy={today.toy} />
+      <span>{today.invite}</span>
+      <Icon name="play" filled />
+    </button>
   )
 }
 

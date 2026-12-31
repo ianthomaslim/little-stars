@@ -1,0 +1,73 @@
+/**
+ * The special days of the year. On such a day the start and the home screen are dressed up, Twinkle says the
+ * greeting that goes with it, and there is a toy to celebrate with. The day after it is gone again: nothing
+ * is missed by not being there.
+ */
+import type { ToyId } from './toys'
+
+export type FestiveId = 'newyear' | 'imlek' | 'lebaran' | 'kartini' | 'children' | 'merdeka' | 'christmas' | 'birthday'
+
+export type Festive = {
+  id: FestiveId
+  /** The greeting without a name: on the start screen, before anybody has said who is there. */
+  title: string
+  /** What there is to do today, on the button and spoken. */
+  invite: string
+  toy: ToyId
+}
+
+const DAYS: Record<FestiveId, Festive> = {
+  newyear: { id: 'newyear', title: 'Happy New Year', invite: "Let's make fireworks!", toy: 'fireworks' },
+  imlek: { id: 'imlek', title: 'Happy Chinese New Year', invite: "Let's make fireworks!", toy: 'fireworks' },
+  lebaran: { id: 'lebaran', title: 'Happy Eid', invite: "Let's make fireworks!", toy: 'fireworks' },
+  kartini: { id: 'kartini', title: 'Happy Kartini Day', invite: "Let's make fireworks!", toy: 'fireworks' },
+  children: { id: 'children', title: "Happy Children's Day", invite: "Let's make fireworks!", toy: 'fireworks' },
+  merdeka: { id: 'merdeka', title: 'Happy Independence Day', invite: "Let's make fireworks!", toy: 'fireworks' },
+  christmas: { id: 'christmas', title: 'Merry Christmas', invite: "Let's make fireworks!", toy: 'fireworks' },
+  birthday: { id: 'birthday', title: 'Happy birthday', invite: "Let's make fireworks!", toy: 'fireworks' },
+}
+export const FESTIVE = Object.values(DAYS)
+
+/** The same day every year: month, day, and the last day it is still celebrated. */
+const FIXED: [FestiveId, month: number, first: number, last: number][] = [
+  ['newyear', 1, 1, 2],
+  ['kartini', 4, 21, 21],
+  ['children', 7, 23, 23],
+  ['merdeka', 8, 17, 17],
+  ['christmas', 12, 24, 26],
+]
+
+/**
+ * The days that follow the moon, by year: first and last day. Eid is fixed only shortly before, by looking at
+ * the moon, and may be a day earlier or later: the days around it are taken along.
+ */
+const BY_MOON: Record<number, Partial<Record<FestiveId, [first: string, last: string]>>> = {
+  2027: { imlek: ['02-05', '02-08'], lebaran: ['03-09', '03-12'] },
+  2028: { imlek: ['01-25', '01-28'], lebaran: ['02-26', '02-29'] },
+  2029: { imlek: ['02-12', '02-13'], lebaran: ['02-14', '02-17'] },
+  2030: { imlek: ['02-02', '02-03'], lebaran: ['02-04', '02-07'] },
+}
+
+const two = (n: number) => String(n).padStart(2, '0')
+/** "03-09": sorts as the calendar does. */
+export const dayKey = (day: Date): string => `${two(day.getMonth() + 1)}-${two(day.getDate())}`
+
+/** What there is to celebrate on this day, if anything. `birthday` is hers as "03-09", or empty when nobody typed it in. */
+export function festiveOn(day: Date, birthday = ''): Festive | null {
+  const today = dayKey(day)
+  // A child born on the 29th of February has a birthday every year.
+  const hers = birthday === '02-29' && new Date(day.getFullYear(), 1, 29).getMonth() !== 1 ? '02-28' : birthday
+  if (hers && today === hers) return DAYS.birthday
+  const moon = Object.entries(BY_MOON[day.getFullYear()] ?? {}) as [FestiveId, [string, string]][]
+  const found = moon.find(([, [first, last]]) => first <= today && today <= last)
+  if (found) return DAYS[found[0]]
+  const fixed = FIXED.find(
+    ([, month, first, last]) => day.getMonth() + 1 === month && first <= day.getDate() && day.getDate() <= last,
+  )
+  // The evening before the first of January belongs to it.
+  if (today === '12-31' && day.getHours() >= 17) return DAYS.newyear
+  return fixed ? DAYS[fixed[0]] : null
+}
+
+/** The year that has begun, or is about to: what the fireworks write in the sky. */
+export const yearOf = (day: Date): number => day.getFullYear() + (dayKey(day) === '12-31' ? 1 : 0)

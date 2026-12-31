@@ -1,0 +1,144 @@
+/* Magic Mirror: dark paper, on which every line shines. */
+.mirror-paper {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: radial-gradient(circle, #2b2f86, #171948 78%);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.mirror-paper > canvas,
+.mirror-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Where the mirrors stand. */
+.mirror-lines path {
+  stroke: #fff;
+  stroke-width: 0.35;
+  stroke-dasharray: 1.2 1.8;
+  opacity: 0.2;
+}
+
+.mirror-paper.blank .mirror-lines path {
+  opacity: 0.42;
+}
+
+.mirror-paper > canvas.turning {
+  animation: mirror-turn 9s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+
+@keyframes mirror-turn {
+  50% {
+    transform: rotate(180deg) scale(0.72);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mirror-paper > .mirror-hand {
+  position: absolute;
+  left: calc(50% + 6vmin);
+  top: calc(50% - 16vmin);
+  width: clamp(2.8rem, 12vmin, 5rem);
+  pointer-events: none;
+  animation: mirror-show 2.6s ease-in-out 4 both;
+}
+
+@keyframes mirror-show {
+  0% {
+    transform: translate(-6vmin, 10vmin);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(8vmin, -4vmin);
+  }
+  85% {
+    transform: translate(12vmin, 8vmin);
+    opacity: 1;
+  }
+  to {
+    transform: translate(12vmin, 8vmin);
+    opacity: 0;
+  }
+}
+
+.topbar > .mirror-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.mirror-tools {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 1.2rem;
+}
+
+.mirror-tools .fw-pick svg {
+  transform: scale(var(--thick, 1));
+}
+
+/* A narrow screen: the mirror and the brushes share a row, the colours have the next. */
+@media (max-width: 29.5rem) {
+  .mirror-tools {
+    gap: 0.4rem 0;
+    justify-content: space-evenly;
+  }
+  .mirror-tools > .fw-row {
+    gap: 0.2rem;
+  }
+  .mirror-tools > .mirror-colours {
+    width: 100%;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+  .mirror-tools > .fw-row:not(.mirror-colours) > .fw-pick {
+    width: 2.6rem;
+  }
+  .mirror-tools > .fw-row:not(.mirror-colours) > .fw-pick:nth-child(n + 7) {
+    display: grid;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .screen.mirror {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .mirror > .topbar {
+    grid-column: 1 / -1;
+  }
+  .mirror-tools {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    gap: 0.35rem;
+  }
+  .mirror-tools > .fw-row {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mirror-paper > canvas.turning,
+  .mirror-hand {
+    animation: none;
+  }
+}

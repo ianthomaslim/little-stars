@@ -1,0 +1,217 @@
+/* Fireworks: the night, the town by the water, and what is chosen below. */
+.fw-night {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  touch-action: none;
+  cursor: crosshair;
+  isolation: isolate;
+}
+
+.town-night,
+.town-night > *,
+.fw-sky,
+.fw-glow {
+  position: absolute;
+  pointer-events: none;
+}
+
+.town-night,
+.fw-sky,
+.fw-glow {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.town-night {
+  background: linear-gradient(#0a0d38, #1c2064 48%, #40388c 74%, #8d5a9e calc(100% - var(--water)));
+}
+
+.town-stars {
+  inset: 0 0 34%;
+  background-image:
+    radial-gradient(circle, #fff 0 0.09rem, transparent 0.12rem),
+    radial-gradient(circle, rgba(255, 255, 255, 0.75) 0 0.06rem, transparent 0.09rem),
+    radial-gradient(circle, rgba(255, 240, 200, 0.9) 0 0.07rem, transparent 0.1rem);
+  background-size:
+    7.3rem 6.1rem,
+    4.7rem 5.3rem,
+    9.1rem 7.7rem;
+  background-position:
+    1rem 2rem,
+    3rem 0.6rem,
+    5rem 4rem;
+  opacity: 0.8;
+}
+
+.town-moon {
+  right: 7%;
+  top: 6%;
+  width: clamp(2.4rem, 9vmin, 4.6rem);
+}
+
+.town-roofs {
+  left: 0;
+  bottom: var(--water);
+  width: 100%;
+  height: clamp(4.6rem, 24%, 11rem);
+  display: flex;
+  justify-content: center;
+}
+
+.town-part {
+  flex: none;
+  height: 100%;
+  /* The houses at the ends touch: no gap between one part and the next. */
+  margin: 0 -0.05rem;
+}
+
+.town-part.beside {
+  transform: scaleX(-1);
+}
+
+.town-windows {
+  fill: #ffd76e;
+}
+
+.town-water {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--water);
+  background:
+    repeating-linear-gradient(rgba(255, 255, 255, 0.07) 0 0.1rem, transparent 0.1rem 0.75rem),
+    linear-gradient(#5b4691, #1a1d5c 70%);
+}
+
+.fw-glow {
+  opacity: 0;
+}
+
+/* Twinkle and friends on the bank, looking up. */
+.fw-crowd {
+  position: absolute;
+  left: 3%;
+  bottom: 2%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.15rem;
+  pointer-events: none;
+}
+
+.fw-crowd > * {
+  width: clamp(2rem, 8.5vmin, 4rem);
+  height: auto;
+}
+
+.fw-crowd > .mascot {
+  width: clamp(2.5rem, 10.5vmin, 5rem);
+}
+
+.topbar > .round-btn.fw-show {
+  grid-area: marks;
+  justify-self: end;
+  background: var(--gold);
+  box-shadow: 0 0.22rem 0 var(--gold-shade);
+}
+
+.topbar > .round-btn.fw-show.on {
+  background: var(--card);
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+
+.fw-tools {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 1.4rem;
+}
+
+.fw-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.fw-row > .fw-pick {
+  width: max(2.9rem, 44px);
+  height: max(2.9rem, 44px);
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background: #2a2d78;
+  color: #ffe9a8;
+  box-shadow: 0 0.2rem 0 #171a4f;
+}
+
+.fw-row > .fw-pick:active {
+  transform: translateY(0.12rem);
+  box-shadow: 0 0.08rem 0 #171a4f;
+}
+
+.fw-row > .fw-pick.on {
+  outline: 0.22rem solid var(--gold);
+  outline-offset: 0.06rem;
+}
+
+.fw-pick svg {
+  width: 68%;
+  height: 68%;
+}
+
+.fw-pick.fw-paint {
+  border-radius: 50%;
+}
+
+.fw-paint i {
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: var(--ink-of);
+}
+
+.fw-paint.rainbow i {
+  background: conic-gradient(#ff5a5f, #ff9a3c, #ffe066, #5ff08a, #5cb8ff, #c58bff, #ff8ad4, #ff5a5f);
+}
+
+/* A narrow screen has room for six of each: the ones that are easiest to know. */
+@media (max-width: 29.5rem) {
+  .fw-row > .fw-pick:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+@media (min-width: 29.6rem) and (max-width: 46rem) and (orientation: portrait) {
+  .fw-tools {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* A phone held sideways: the choices stand beside the sky. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .screen.fw {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .fw > .topbar {
+    grid-column: 1 / -1;
+  }
+  .fw-tools {
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+  .fw-row {
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.2rem;
+  }
+  .fw-row > .fw-pick:nth-child(n + 7) {
+    display: none;
+  }
+}

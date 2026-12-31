@@ -1282,20 +1282,28 @@ p {
   }
 }
 
-/* What comes next, big; under it the way to the next prize; then painting and the stickers.
-   On a wide screen those two stand beside it. */
+/* What comes next, big; under it the way to the next prize; then painting, the toy box and the stickers.
+   On a wide screen those three stand beside it. */
 .home-main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr) auto minmax(0, 0.4fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 0.36fr);
+  gap: var(--gap);
+}
+
+/* What is always there. */
+.home-always {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--gap);
 }
 
 .home-next {
   position: relative;
-  grid-column: 1 / -1;
   min-width: 0;
   min-height: 0;
   margin-bottom: 0.45rem;
@@ -1374,7 +1382,6 @@ p {
 
 /* The road to the next place for her stickers: Twinkle's star is as far along it as she is. */
 .home-prize {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -1464,6 +1471,11 @@ p {
   --game-shade: #83543a;
 }
 
+.tile-toys {
+  --game: #17a2a2;
+  --game-shade: #0f7a7c;
+}
+
 .tile-stickers img {
   width: 100%;
   height: 100%;
@@ -1474,23 +1486,21 @@ p {
 
 @media (orientation: landscape) {
   .home-main {
-    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
   }
   .home-next {
     grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-  .home-main > .tile-paint {
-    grid-column: 2;
     grid-row: 1;
   }
-  .home-main > .tile-stickers {
+  .home-always {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1 / span 2;
+    grid-template-columns: minmax(0, 1fr);
   }
   .home-prize {
-    grid-row: 3;
+    grid-column: 1;
+    grid-row: 2;
   }
 }
 
@@ -1516,6 +1526,11 @@ p {
   }
   .prize-end {
     height: 2.5rem;
+  }
+  .home-always > .tile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    grid-template-rows: minmax(0, 1fr);
+    padding: 0.4rem 0.7rem;
   }
 }
 

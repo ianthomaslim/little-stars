@@ -24,6 +24,7 @@ const PATHS = {
   flip: 'M12 4v16M8 8.5 4 12l4 3.5M16 8.5l4 3.5-4 3.5',
   putback: 'M12 3.5v9M8 9l4 4 4-4M4 14v5.5h16V14',
   save: 'M12 4v10.5M7.5 10.5 12 15l4.5-4.5M5 19.5h14',
+  frame: 'M12 3 7 7.5M12 3l5 4.5M4.5 7.5h15v12h-15zM7.5 16.5l3.2-3.7 2.5 2.5 1.5-1.5 2 2.7',
 } as const
 
 export type IconName = keyof typeof PATHS

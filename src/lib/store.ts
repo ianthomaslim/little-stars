@@ -9,6 +9,7 @@ import { ALWAYS_THERE, GAME_IDS, MAX_LEVEL, START_LEVEL, type GameId } from '../
 import { PLACE_IDS, PLACES, stickersToOpen, type PlaceId } from '../data/places'
 import { STICKERS } from '../data/stickers'
 import { clearWall } from '../paint/wall'
+import { clearToys } from '../toys/keep'
 import { afterAnswer, weightOf } from './adapt'
 import { pastJourney, REMEMBERED, travelled, type Journey } from './journey'
 import { pick, type Rng } from './random'
@@ -467,8 +468,12 @@ export function copyDue(save: Save): boolean {
   return roundsAtRisk(save) >= (save.copied.at > 0 ? COPY_AFTER : FIRST_COPY_AFTER)
 }
 
-/** Clears progress, stickers (and the scenes made with them), stars and the wall of paintings. The name and settings stay. */
+/**
+ * Clears progress, stickers (and the scenes made with them), stars, the wall of paintings and what was made with the
+ * toys. The name and settings stay.
+ */
 export function resetProgress(): void {
   clearWall()
+  clearToys()
   setState((s) => ({ ...defaultSave(), profile: s.profile, settings: s.settings }))
 }

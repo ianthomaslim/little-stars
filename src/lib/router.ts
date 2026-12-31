@@ -7,12 +7,15 @@
 import { useSyncExternalStore } from 'react'
 import { GAME_IDS, type GameId } from '../data/games'
 import { isPlace, type PlaceId } from '../data/places'
+import { isToy, type ToyId } from '../data/toys'
 
 export type Route =
   | { screen: 'home' }
   | { screen: 'play'; game: GameId }
   | { screen: 'stickers' }
   | { screen: 'scene'; place: PlaceId }
+  | { screen: 'toys' }
+  | { screen: 'toy'; toy: ToyId }
   | { screen: 'parents' }
 
 const HOME: Route = { screen: 'home' }
@@ -24,6 +27,8 @@ export function parseRoute(hash: string): Route {
   }
   if (parts[0] === 'scene' && isPlace(parts[1])) return { screen: 'scene', place: parts[1] }
   if (parts[0] === 'stickers') return { screen: 'stickers' }
+  if (parts[0] === 'toys') return { screen: 'toys' }
+  if (parts[0] === 'toy' && isToy(parts[1])) return { screen: 'toy', toy: parts[1] }
   if (parts[0] === 'parents') return { screen: 'parents' }
   return HOME
 }
@@ -40,6 +45,7 @@ const listeners = new Set<() => void>()
 function same(a: Route, b: Route): boolean {
   if (a.screen === 'play' && b.screen === 'play') return a.game === b.game
   if (a.screen === 'scene' && b.screen === 'scene') return a.place === b.place
+  if (a.screen === 'toy' && b.screen === 'toy') return a.toy === b.toy
   return a.screen === b.screen
 }
 

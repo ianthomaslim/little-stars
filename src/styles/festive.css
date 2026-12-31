@@ -1,0 +1,105 @@
+/* A special day: what hangs along the top, the button to celebrate, and the night of a new year on the start screen. */
+.festoon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: env(safe-area-inset-top);
+  height: 2.6rem;
+  display: flex;
+  justify-content: space-between;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.festoon > svg {
+  flex: none;
+  width: 1.7rem;
+  margin: 0 0.18rem;
+  height: auto;
+  align-self: flex-start;
+  transform: translateY(calc(var(--dip) * 0.5rem - 0.2rem));
+}
+
+.screen.home:has(> .festoon) {
+  padding-top: calc(var(--pad) + env(safe-area-inset-top) + 1.7rem);
+}
+
+.home-prize.home-party {
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0 1rem;
+  border-radius: 1.75rem;
+  background: linear-gradient(100deg, #23266e, #4b3a97 60%, #8d4f9c);
+  color: #fff;
+  font-size: clamp(1.15rem, 4.4vmin, 1.6rem);
+  font-weight: 700;
+  box-shadow: 0 0.25rem 0 #171a4f;
+}
+
+.home-prize.home-party:active {
+  box-shadow: 0 0.1rem 0 #171a4f;
+}
+
+.home-party .game-icon {
+  flex: none;
+  width: 4.2rem;
+  height: 88%;
+}
+
+.home-party > .icon {
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0.35rem;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .festoon {
+    height: 1.7rem;
+  }
+  .festoon > svg {
+    width: 1.1rem;
+  }
+  .screen.home:has(> .festoon) {
+    padding-top: calc(var(--pad) + env(safe-area-inset-top) + 0.7rem);
+  }
+}
+
+/* The start screen on such a day: a night sky with fireworks. */
+.screen.start.at-night {
+  background: linear-gradient(#0a0d38, #1c2064 48%, #40388c 80%, #7a4f97);
+}
+
+.start-fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.at-night > :not(.start-fireworks, .start-sky, .festoon) {
+  position: relative;
+}
+
+.at-night .start-title {
+  color: #fff;
+}
+
+.start-greeting {
+  font-size: clamp(1.5rem, 6.6vmin, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: #ffd95a;
+}
+
+.start-words {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.2rem, 1vmin, 0.6rem);
+}
