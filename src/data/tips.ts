@@ -506,6 +506,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Look at the numbers on the recipe.',
     'Draw it with your finger: a jug, and its glasses.',
   ],
+  snacks: [
+    'Look at the number on the coin. The golden one is a dollar.',
+    'Is the number bigger or smaller?',
+    'Put the biggest coin in first, if it is not too much.',
+    'Put the biggest coin first, and count on from there.',
+    'How many tens are missing to 100?',
+    'Begin with the biggest note that is not too much.',
+    'Listen for the dollars first. They stand before the dot.',
+    'First the dollars, and then the cents.',
+    'Count up from the price until you come to what you paid.',
+    'Put the two prices together, or look which one is smaller.',
+  ],
   tv: [
     'Listen for the last word. That is who it is.',
     'Listen for the last word. That is what the guest likes.',

@@ -1,0 +1,799 @@
+/* ------------------------------------------------------------- snack machine
+ *
+ * A room with a friendly machine in it, and somebody who is hungry. The machine is a container of its own: whatever
+ * is in it is measured by the machine, and it only has to be made wider or smaller.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.snacks .topbar {
+  position: relative;
+  z-index: 8;
+}
+.snack-room {
+  --wide: min(70cqw, 92cqh);
+  /* With a shirt below and a thought above, somebody is two and a quarter times as high as wide. */
+  --guest: min(27cqw, calc((100cqh - 2.2rem) / 2.3));
+  --floor: 7cqh;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(0.5rem, 1.8vh, 1rem);
+  padding: 0.35rem 0 0.4rem;
+}
+.snack-room.has-tray {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.snack-room * {
+  box-sizing: border-box;
+}
+.snack-room button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------------------------------------------- the room */
+
+.snack-stage {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  border: 0.3rem solid #fff;
+  border-radius: 1.4rem;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  user-select: none;
+}
+.snack-wall {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#8a6a9c, #8a6a9c) 0 82cqh / 100% 1.4cqh no-repeat,
+    repeating-linear-gradient(90deg, #a98bbd 0 15cqmin, #b497c7 15cqmin 30cqmin) 0 83.4cqh / 100% 20cqh no-repeat,
+    radial-gradient(circle at 50% 50%, #fff3c4 0 1.1cqmin, transparent 1.3cqmin) 0 0 / 15cqmin 15cqmin,
+    linear-gradient(#bfe6ea, #dcf3ec);
+}
+.snack-lamp {
+  position: absolute;
+  top: 0;
+  right: 4cqw;
+  width: min(18cqw, 24cqh);
+}
+
+/* ---------------------------------------------- the machine */
+
+.snack-machine {
+  container-type: size;
+  position: absolute;
+  bottom: var(--floor);
+  left: max(2.5cqw, calc(40cqw - var(--wide) / 2));
+  width: var(--wide);
+  height: 90cqh;
+  border-radius: 6cqmin 6cqmin 3cqmin 3cqmin;
+  background: linear-gradient(90deg, #e4523d 0 86%, #c53c29);
+  box-shadow:
+    inset 0 0 0 0.25rem #fff3,
+    0 0.5rem 0.9rem rgb(50 30 70 / 0.28);
+}
+.snack-machine::before,
+.snack-machine::after {
+  content: '';
+  position: absolute;
+  bottom: -2.6cqh;
+  width: 13cqw;
+  height: 3cqh;
+  background: #6b2a22;
+  border-radius: 0 0 0.4rem 0.4rem;
+}
+.snack-machine::before {
+  left: 8cqw;
+}
+.snack-machine::after {
+  right: 8cqw;
+}
+.snack-top {
+  position: absolute;
+  inset: 1.5cqh 0 auto;
+  height: 15cqh;
+  display: grid;
+  place-items: center;
+}
+.snack-top > svg {
+  height: 100%;
+  width: auto;
+}
+.snack-eyes {
+  transform-origin: 60px 18px;
+  animation: snack-blinks 5.2s linear infinite;
+}
+.snack-glass {
+  position: absolute;
+  inset: 17cqh 31cqw 21cqh 5cqw;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  border: 0.28rem solid #fff;
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(
+      115deg,
+      transparent 42%,
+      #ffffff8c 42.5% 50%,
+      transparent 50.5% 54%,
+      #ffffff66 54.5% 57%,
+      transparent 57.5%
+    ),
+    linear-gradient(#35507c, #4b6da3);
+  background-blend-mode: soft-light, normal;
+  overflow: hidden;
+}
+.snack-room .snack-place {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: end;
+  min-width: 0;
+  min-height: 0;
+  padding: 3% 1% 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(#0000 88%, #d6e2f0 88%);
+}
+.snack-place > img {
+  width: auto;
+  height: min(100%, 29cqw);
+  max-width: 96%;
+  aspect-ratio: 1;
+  align-self: center;
+  object-fit: contain;
+  filter: drop-shadow(0 0.2rem 0.1rem rgb(10 20 50 / 0.35));
+  transition: opacity 0.2s;
+}
+.snack-place > b {
+  z-index: 1;
+  min-width: 62%;
+  margin-bottom: 1%;
+  padding: 0 0.3em;
+  border-radius: 0.3em;
+  background: #fff6d8;
+  box-shadow: 0 0.12rem 0 rgb(20 30 60 / 0.3);
+  color: #4b2c0a;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(0.95rem, 7.4cqw, 2rem);
+  line-height: 1.3;
+  text-align: center;
+}
+.snack-place.is-other > img {
+  opacity: 0.55;
+}
+.snack-place.is-wanted {
+  background:
+    radial-gradient(closest-side, #ffe89a 20%, #ffe89a00 96%) 50% 42% / 100% 84% no-repeat,
+    linear-gradient(#0000 88%, #d6e2f0 88%);
+}
+.snack-place.is-empty > img {
+  animation: snack-falls 0.5s ease-in both;
+}
+.snack-place.is-asleep {
+  cursor: default;
+}
+.snack-place.is-asleep > img {
+  opacity: 0.7;
+}
+.snack-place.is-right > b {
+  background: #baf0ae;
+}
+.snack-place.is-left {
+  opacity: 0.45;
+}
+.snack-place.is-wrong {
+  animation: snack-no 0.4s;
+}
+.snack-panel {
+  position: absolute;
+  inset: 17cqh 4cqw 21cqh 72cqw;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  align-content: start;
+  gap: 3.4cqh;
+}
+.snack-display {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: 19cqh;
+  padding: 0.1rem 0;
+  border: 0.2rem solid #ffffffb8;
+  border-radius: 0.6rem;
+  background: #1e2b3c;
+  color: #8dffb0;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1rem, 8.6cqw, 2.5rem);
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+.snack-display > b {
+  animation: snack-pops 0.25s ease-out;
+}
+.snack-display > .is-price {
+  color: #ffd76a;
+  font-size: 0.82em;
+  animation: none;
+}
+.snack-display > .is-price + b {
+  border-top: 0.12rem solid #4a5d78;
+}
+.is-cross .snack-display > b:last-child {
+  color: #ff9a8b;
+}
+.snack-slit {
+  display: block;
+  width: 2.2cqw;
+  min-width: 0.45rem;
+  height: 12cqh;
+  border-radius: 1rem;
+  background: #2a1210;
+  box-shadow: 0 0 0 0.4rem #ffd76a;
+}
+.snack-room .snack-back {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 20cqw, 4.2rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0.2rem solid #fff;
+  border-radius: 50%;
+  background: #ffb52e;
+  box-shadow: 0 0.25rem 0 #8f2818;
+  color: #5b3000;
+}
+.snack-back > svg {
+  width: 66%;
+}
+.snack-flap {
+  position: absolute;
+  inset: auto 14cqw 3.5cqh;
+  height: 14.5cqh;
+  display: grid;
+  place-items: center;
+  border: 0.25rem solid #8f2818;
+  border-radius: 0.8rem;
+  background: linear-gradient(#3b1410, #6b2a22);
+  overflow: hidden;
+}
+.snack-dropped {
+  width: auto;
+  height: 94%;
+  animation: snack-drops 0.38s cubic-bezier(0.3, 0, 0.7, 1.5);
+}
+.snack-machine.is-glad {
+  animation: snack-shakes 0.45s;
+}
+
+/* ---------------------------------------------- who is hungry */
+
+.snack-guest {
+  --body: #86c9a8;
+  position: absolute;
+  right: 1.5cqw;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  width: var(--guest);
+  animation: snack-waits 3.4s ease-in-out infinite alternate;
+}
+.snack-guest > img,
+.snack-guest > .mascot {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  width: 92%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.snack-guest > i {
+  width: 88%;
+  height: calc(var(--guest) * 0.55);
+  margin-top: -9%;
+  border-radius: 46% 46% 0 0;
+  background: var(--body);
+}
+.snack-guest > .snack-bite {
+  z-index: 2;
+  width: 46%;
+  align-self: end;
+  translate: 0 22%;
+  animation: snack-bites 1.5s linear both;
+}
+.snack-guest.is-eating > img:not(.snack-bite) {
+  animation: snack-chews 0.36s ease-in-out 5;
+}
+.snack-wish {
+  position: absolute;
+  right: 4%;
+  bottom: calc(100% + 1.4rem);
+  display: grid;
+  place-items: center;
+  width: 86%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.2rem 0.4rem rgb(50 30 70 / 0.2);
+}
+.snack-wish::before,
+.snack-wish::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+.snack-wish::before {
+  bottom: -0.55rem;
+  left: 40%;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.snack-wish::after {
+  bottom: -1.1rem;
+  left: 48%;
+  width: 0.45rem;
+  height: 0.45rem;
+}
+.snack-wish > img {
+  width: 62%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* ---------------------------------------------- the money */
+
+.snack-tray {
+  display: grid;
+  justify-items: center;
+}
+.snack-purse {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.35rem, 1.8vmin, 0.9rem);
+  max-width: 44rem;
+  padding: clamp(0.45rem, 2vmin, 0.9rem) clamp(0.6rem, 3vmin, 1.2rem);
+  border: 0.22rem dashed #c98d5a;
+  border-radius: 1.6rem;
+  background: #f3c58e;
+  box-shadow: 0 0.3rem 0 #c98d5a;
+}
+.snack-purse.is-table {
+  gap: clamp(0.6rem, 3vmin, 1.5rem);
+}
+.snack-purse.is-shown {
+  padding-block: 0.4rem;
+}
+.snack-room .snack-money {
+  --coin: clamp(3.3rem, 16.5vmin, 5.8rem);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--coin);
+  height: var(--coin);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transition:
+    opacity 0.2s,
+    scale 0.2s;
+}
+.is-table .snack-money {
+  --coin: clamp(3.7rem, 19vmin, 7rem);
+}
+.is-shown .snack-money {
+  --coin: clamp(2.8rem, 13vmin, 4.6rem);
+}
+.snack-money:active {
+  scale: 0.92;
+}
+.snack-coin {
+  display: block;
+  width: auto;
+  height: auto;
+  filter: drop-shadow(0 0.18rem 0 rgb(80 50 20 / 0.35));
+}
+.snack-money > .snack-coin {
+  width: var(--coin);
+}
+.snack-money > .snack-note {
+  width: calc(var(--coin) * 1.62);
+  filter: drop-shadow(0 0.18rem 0 rgb(80 50 20 / 0.35));
+}
+.snack-room .snack-money.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+.snack-money.is-left,
+.is-asleep > .snack-money {
+  opacity: 0.55;
+}
+.snack-money.is-wrong {
+  animation: snack-no 0.4s;
+}
+.snack-hand {
+  position: absolute;
+  z-index: 5;
+  top: 46%;
+  left: 42%;
+  width: clamp(2.6rem, 12vmin, 4.6rem);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgb(20 20 50 / 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* ---------------------------------------------- three amounts */
+
+.snack-amounts {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.6rem, 3vw, 1.6rem);
+}
+.snack-room .snack-amount {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: clamp(5.2rem, 26vmin, 9rem);
+  height: clamp(4.2rem, 17vmin, 6.6rem);
+  padding: 0 0.5rem;
+  background: var(--card);
+  border: 0.25rem solid #fff;
+  border-radius: 1.3rem;
+  box-shadow: 0 0.35rem 0 var(--edge);
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.6rem, 8vmin, 3rem);
+  transition: opacity 0.25s;
+}
+.snack-amounts.is-asleep .snack-amount {
+  opacity: 0.55;
+  cursor: default;
+}
+.snack-amount.is-right {
+  border-color: var(--go);
+  opacity: 1 !important;
+}
+.snack-amount.is-left {
+  opacity: 0.35;
+}
+.snack-amount.is-wrong {
+  animation: snack-no 0.4s;
+}
+
+/* her coins behind the glass */
+.snack-coins {
+  grid-area: 1 / 1 / -1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  place-content: space-evenly;
+  justify-items: center;
+  align-items: end;
+}
+.snack-coins > span {
+  display: grid;
+  justify-items: center;
+}
+.snack-coins > span:nth-child(3):last-child {
+  grid-column: 1 / -1;
+}
+.snack-coins .snack-coin {
+  width: min(28cqw, 22cqh);
+}
+.snack-coins b,
+.snack-steps > b {
+  color: #fff6d8;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(0.95rem, 6.6cqw, 1.8rem);
+  line-height: 1.15;
+  animation: snack-pops 0.3s ease-out;
+}
+/* two things together: one above the other */
+.is-both .snack-glass,
+.is-change .snack-glass {
+  grid-template-columns: minmax(0, 1fr);
+}
+.is-both .snack-place:first-child::after {
+  content: '+';
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 6%;
+  color: #ffd76a;
+  font-family: 'Andika', sans-serif;
+  font-size: 18cqw;
+  font-weight: 700;
+  line-height: 0;
+}
+.is-change .snack-glass {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  row-gap: 1cqh;
+}
+.snack-paid {
+  display: grid;
+  place-items: center;
+  padding: 1cqh 0;
+}
+.snack-paid > .snack-coin {
+  width: min(20cqw, 18cqh);
+}
+.snack-paid > .snack-note {
+  width: min(32cqw, 30cqh);
+}
+.snack-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 3.4cqw;
+  padding: 0 2% 1cqh;
+}
+.snack-steps > b {
+  font-size: clamp(0.95rem, 6cqw, 1.5rem);
+}
+.snack-steps > b:first-child {
+  color: #ffd76a;
+}
+.snack-rolled {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1cqw;
+  height: 100%;
+}
+.snack-rolled > svg {
+  width: auto;
+  height: min(12cqh, 15cqw);
+  animation: snack-drops 0.3s ease-out;
+}
+
+/* ---------------------------------------------- who has more */
+
+.snack-two {
+  position: absolute;
+  inset: 3cqh 2.5cqw;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3cqw;
+}
+.snack-room .snack-hands {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  min-width: 0;
+  padding: 2cqh 0 1cqh;
+  border: 0.28rem solid #fff;
+  border-radius: 1.4rem;
+  background: #fffaecd9;
+  box-shadow: 0 0.35rem 0 rgb(80 50 100 / 0.35);
+  transition: opacity 0.25s;
+}
+.snack-hands > .snack-guest {
+  --guest: min(34cqw, 34cqh);
+  position: relative;
+  right: auto;
+}
+.snack-heap {
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  gap: 0.35rem;
+  padding: 0 4%;
+}
+.snack-heap > .snack-coin {
+  width: min(18.5cqw, 17cqh);
+}
+.snack-sum {
+  position: absolute;
+  top: 2cqh;
+  right: 3cqw;
+  z-index: 4;
+  padding: 0 0.4em;
+  border-radius: 0.5em;
+  background: #1e2b3c;
+  color: #8dffb0;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.2rem, 6cqmin, 2.2rem);
+  animation: snack-pops 0.3s ease-out;
+}
+.snack-two.is-asleep .snack-hands {
+  opacity: 0.7;
+}
+.snack-hands.is-right {
+  border-color: var(--go);
+}
+.snack-hands.is-left {
+  opacity: 0.45;
+}
+.snack-hands.is-wrong {
+  animation: snack-no 0.4s;
+}
+
+/* ---------------------------------------------- snacks for everybody */
+
+.is-party .snack-machine {
+  --wide: min(56cqw, 70cqh);
+  left: calc(50cqw - var(--wide) / 2);
+  height: 78cqh;
+  bottom: 18cqh;
+  animation: snack-dances 0.8s ease-in-out infinite alternate;
+}
+.snack-crowd {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: end;
+}
+.snack-crowd > .snack-guest {
+  --guest: min(28cqw, 36cqh);
+  position: relative;
+  right: auto;
+  animation: snack-hops 0.7s ease-in-out infinite;
+}
+.snack-crowd > .is-star {
+  animation-delay: -0.35s;
+}
+.snack-crowd .snack-bite {
+  animation: none;
+  transition: scale 0.25s;
+}
+.snack-crowd[data-bites='1'] .snack-bite {
+  scale: 0.8;
+}
+.snack-crowd[data-bites='2'] .snack-bite {
+  scale: 0.55;
+}
+.snack-crowd[data-bites='3'] .snack-bite {
+  scale: 0;
+}
+
+/* ---------------------------------------------- held sideways: the money lies beside the machine */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .snack-room.has-tray {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .snack-tray {
+    align-content: center;
+    min-width: 9rem;
+  }
+  .snack-purse {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+  .snack-purse.of-7 {
+    grid-template-columns: repeat(3, auto);
+  }
+  .snack-amounts {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .snack-room .snack-amount {
+    min-width: 7.5rem;
+    height: clamp(3.2rem, 20vh, 5rem);
+    font-size: 1.8rem;
+  }
+}
+
+/* ---------------------------------------------- how it moves */
+
+@keyframes snack-waits {
+  to {
+    transform: translateY(3%) rotate(1.5deg);
+  }
+}
+@keyframes snack-hops {
+  40% {
+    transform: translateY(-9%) rotate(-2deg);
+  }
+}
+@keyframes snack-dances {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+@keyframes snack-blinks {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes snack-falls {
+  30% {
+    transform: translateY(-6%);
+  }
+  to {
+    transform: translateY(240%);
+  }
+}
+@keyframes snack-drops {
+  from {
+    transform: translateY(-120%) rotate(-20deg);
+  }
+}
+@keyframes snack-shakes {
+  20%,
+  60% {
+    transform: translateX(-0.25rem);
+  }
+  40%,
+  80% {
+    transform: translateX(0.25rem);
+  }
+}
+@keyframes snack-pops {
+  from {
+    scale: 0.4;
+  }
+  70% {
+    scale: 1.12;
+  }
+}
+@keyframes snack-bites {
+  0%,
+  22% {
+    scale: 1;
+  }
+  26%,
+  50% {
+    scale: 0.75;
+  }
+  54%,
+  78% {
+    scale: 0.45;
+  }
+  84%,
+  100% {
+    scale: 0;
+  }
+}
+@keyframes snack-chews {
+  50% {
+    transform: scale(1.05, 0.94);
+  }
+}
+@keyframes snack-no {
+  25% {
+    transform: translateX(-0.5rem);
+  }
+  75% {
+    transform: translateX(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snacks *,
+  .snacks *::before,
+  .snacks *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -388,6 +388,23 @@ export function GameIcon({ game }: { game: GameId }) {
           </svg>
         </svg>
       )
+    case 'snacks':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={26} y={2} width={48} height={66} rx={7} fill="#fff" />
+          <rect x={31} y={8} width={28} height={38} rx={3} fill="#ffb3a6" />
+          <circle cx={39} cy={18} r={5.5} fill="#ffd94a" />
+          <circle cx={51.5} cy={18} r={5.5} fill="#7cc8f5" />
+          <circle cx={39} cy={35} r={5.5} fill="#8fdc7c" />
+          <path d="M46 40L51.500 29L57 40Z" fill="#d8432f" />
+          <path d="M31 27H59" stroke="#fff" strokeWidth={3} />
+          <rect x={63} y={9} width={7} height={9} rx={1.5} fill="#9a2817" />
+          <path d="M66.500 23V33" stroke="#9a2817" strokeWidth={3} strokeLinecap="round" />
+          <rect x={31} y={51} width={28} height={11} rx={3} fill="#9a2817" />
+          <circle cx={85} cy={30} r={11} fill="#ffd94a" stroke="#fff" strokeWidth={3} />
+          <path d="M85 24V36" stroke="#9a5b04" strokeWidth={3.5} strokeLinecap="round" />
+        </svg>
+      )
     case 'juice':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
