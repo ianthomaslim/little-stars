@@ -44,6 +44,7 @@ import { DANCE_CLIPS } from '../toys/dancewords'
 import { DRESSUP_CLIPS } from '../toys/dresswords'
 import { GARDEN_CLIPS } from '../toys/gardenwords'
 import { DOCTOR_CLIPS } from '../toys/doctorwords'
+import { SONG_CLIPS } from '../toys/songs'
 import { TRAIN_CLIPS } from '../toys/trainwords'
 import { TV_CLIPS } from '../data/tv'
 
@@ -181,6 +182,7 @@ describe('recordings', () => {
       ...COPYCAT_CLIPS,
       ...TRAIN_CLIPS,
       ...TV_CLIPS,
+      ...SONG_CLIPS,
     ]
       .filter(({ tongue }) => tongue === 'zh')
       .map(({ clip }) => clip),

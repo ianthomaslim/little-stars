@@ -190,6 +190,31 @@ export function play(notes: Note[]): () => void {
   return () => playing.forEach((osc) => osc.stop())
 }
 
+/** The same for notes that are held, as a flute or a voice does: as loud at the end as at the beginning. */
+export function hold(notes: Note[]): () => void {
+  if (!getState().settings.sfx) return () => {}
+  const c = audio()
+  if (!c || c.state !== 'running') return () => {}
+  const now = c.currentTime
+  const playing = notes.map(({ freq, at = 0, dur = 0.3, wave = 'sine', gain = 0.1 }) => {
+    const osc = c.createOscillator()
+    const amp = c.createGain()
+    const start = now + at
+    osc.type = wave
+    osc.frequency.setValueAtTime(freq, start)
+    amp.gain.setValueAtTime(0.0001, start)
+    amp.gain.linearRampToValueAtTime(gain, start + 0.025)
+    amp.gain.linearRampToValueAtTime(gain * 0.72, start + Math.min(0.16, dur * 0.5))
+    amp.gain.setValueAtTime(gain * 0.72, start + Math.max(dur * 0.5, dur - 0.06))
+    amp.gain.linearRampToValueAtTime(0.0001, start + dur)
+    osc.connect(amp).connect(out(c))
+    osc.start(start)
+    osc.stop(start + dur + 0.02)
+    return osc
+  })
+  return () => playing.forEach((osc) => osc.stop())
+}
+
 export type Hiss = {
   /** Seconds from now. */
   at?: number

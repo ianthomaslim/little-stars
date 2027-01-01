@@ -35,7 +35,7 @@ function Melting({ id }: { id: MeltId }) {
   const { goes, stays, puddle } = MELTERS[id]
   return (
     <>
-      <svg className={`lab-puddle ${id}`} viewBox="0 0 80 20" aria-hidden="true" focusable="false">
+      <svg className={`lab-puddle is-${id}`} viewBox="0 0 80 20" aria-hidden="true" focusable="false">
         <path d="M4 11q-2 -7 14 -7q18 -5 34 -1q24 -1 24 7q2 8 -19 7q-20 4 -34 1q-18 1 -19 -7z" fill={puddle} />
         <path d="M16 9q10 -3 22 -2" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" opacity={0.6} />
       </svg>
@@ -43,7 +43,7 @@ function Melting({ id }: { id: MeltId }) {
         {goes}
       </svg>
       {stays && (
-        <svg className={`lab-stays ${id}`} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <svg className={`lab-stays is-${id}`} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
           {stays}
         </svg>
       )}

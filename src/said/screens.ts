@@ -12,7 +12,7 @@ import { PHRASES, RHYMES, SOUND_COUNTS, SPY_PICTURES, TWO_STARTS, rhymeOf } from
 import { STICKERS } from '../data/stickers'
 import { RIDE_SAYS } from '../data/rides'
 import { TIPS } from '../data/tips'
-import { TOY_IDS, TOYS } from '../data/toys'
+import { DRAWERS, TOY_IDS, TOYS } from '../data/toys'
 import { makeDotRound } from '../games/dots'
 import { crossedSay, makeHopRound, nextAsk, nextTold, splashHint, togetherSay } from '../games/hop'
 import { ownSound, type SpyPlace, type SpyTask } from '../games/ispy'
@@ -86,6 +86,7 @@ import {
   SAND_SAYS,
   SAND_TOOLS,
   SCENE_NAMES,
+  SING_SAYS,
   THEATRE_SAYS,
   PATTERN_NAMES,
   PICK_NAMES,
@@ -101,6 +102,7 @@ import {
   TRAIN_SAYS,
   WISH_SAYS,
 } from '../toys/words'
+import { SONG_WORDS } from '../toys/songs'
 import { STARTERS } from '../toys/theatre'
 import { GLYPHS } from '../tracing/glyphs'
 import { LITTLE_WORDS, PICTURE_WORDS } from '../tracing/words'
@@ -187,6 +189,7 @@ const ALWAYS = [
   // The toy box
   'Toy box',
   TOYS_ASK,
+  ...DRAWERS.map(({ say }) => say),
   ...TOY_IDS.map((id) => TOYS[id].say),
   ...Object.values(FIREWORK_SAYS),
   ...Object.values(SHAPE_NAMES),
@@ -226,6 +229,7 @@ const ALWAYS = [
     Object.values(names),
   ),
   ...STARTERS.map(({ say }) => say),
+  ...SONG_WORDS,
   ...[
     HOUSE_SAYS,
     WISH_SAYS,
@@ -236,6 +240,7 @@ const ALWAYS = [
     SAND_TOOLS,
     SCENE_NAMES,
     THEATRE_SAYS,
+    SING_SAYS,
   ].flatMap((words) => Object.values(words)),
   ...[GARDEN_SAYS, SEED_NAMES, READY_SAYS, GIFT_SAYS, ANIMAL_NAMES].flatMap((words) => Object.values(words)),
   ...AUTHOR_ENGLISH.map((text) => text.replaceAll(NAME, PLAYER_NAME)),

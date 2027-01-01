@@ -322,7 +322,7 @@ export function FireworksToy({ onBack }: ToyProps) {
           {PAINT_ORDER.map((id) => (
             <button
               key={id}
-              className={`fw-pick fw-paint ${id} ${paint === id ? 'on' : ''}`}
+              className={`fw-pick fw-paint is-${id} ${paint === id ? 'on' : ''}`}
               style={id === 'rainbow' ? undefined : ({ '--ink-of': SKY_COLOURS[id] } as CSSProperties)}
               onClick={() => {
                 unlockAudio()

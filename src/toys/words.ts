@@ -441,3 +441,14 @@ export const THEATRE_SAYS = {
   deaf: 'I cannot hear you, but I can see the puppets. Here we go!',
   hint: 'What happens next?',
 }
+
+// ---------------------------------------------------------------- Sing Along
+
+export const SING_SAYS = {
+  how: 'Choose a song, and sing along!',
+  ready: 'Sing with me!',
+  bravo: 'What a lovely song! Bravo!',
+  record: 'Record yourself, and listen!',
+  listen: 'And now, listen to yourself!',
+  deaf: 'I cannot hear you. But you can sing along!',
+}

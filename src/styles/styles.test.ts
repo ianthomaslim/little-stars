@@ -45,4 +45,15 @@ describe('the styles of the games', () => {
     }
     expect(clashes).toEqual([])
   })
+
+  it('are not named after a thing: the house to hide in is not the toy house', () => {
+    const screens = import.meta.glob<string>('../**/*.tsx', { query: '?raw', import: 'default', eager: true })
+    const bare = Object.entries(screens).flatMap(([file, code]) =>
+      [...code.matchAll(/className=\{`([^`]*)`/g)].flatMap(([, names]) =>
+        [...names.matchAll(/(?:^|\s)(\$\{[\w.]*\bid\})/g)].map(([, name]) => `${file}: ${name}`),
+      ),
+    )
+    expect(Object.keys(screens).length).toBeGreaterThan(100)
+    expect(bare).toEqual([])
+  })
 })

@@ -712,8 +712,9 @@ export function Parents() {
         <footer className="about">
           <p>
             Little Stars {__APP_VERSION__}. No adverts, no accounts, no tracking: everything stays on this device,
-            unless you save a copy. Only the Copycats and My Theatre use the microphone, while its red button is on.
-            What the Copycats hear is never stored. My Theatre keeps the last six films, with the voice, on this device.
+            unless you save a copy. Only the Copycats, Sing Along and My Theatre use the microphone, while its red
+            button is on. What the Copycats hear is never stored, and a song she has sung is forgotten when she leaves
+            it. My Theatre keeps the last six films, with the voice, on this device.
           </p>
           <p>
             Pictures: Fluent Emoji by Microsoft (

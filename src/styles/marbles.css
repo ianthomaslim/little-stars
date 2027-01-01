@@ -546,8 +546,8 @@
 }
 
 /* These two are hers. */
-.mar-tile.mine,
-.mar-tile.more {
+.mar-tile.is-mine,
+.mar-tile.is-more {
   background: #ffe6c9;
   box-shadow: 0 0.26rem 0 #e5bd8c;
   color: #c98a45;

@@ -4,28 +4,37 @@
  * that calls her back. What she makes is kept.
  */
 
-/** In the order they stand in the box. */
-export const TOY_IDS = [
-  'books',
-  'author',
-  'house',
-  'garden',
-  'doctor',
-  'dance',
-  'dressup',
-  'copycat',
-  'theatre',
-  'marbles',
-  'sand',
-  'train',
-  'fireworks',
-  'mirror',
-  'band',
-  'kitchen',
-  'tank',
+/** The drawers of the box, few enough toys in each that every one has a big picture. */
+export const DRAWERS = [
+  {
+    id: 'stories',
+    say: 'Stories',
+    picture: 'books',
+    color: '#7a5bc7',
+    toys: ['books', 'author', 'theatre', 'copycat'],
+  },
+  {
+    id: 'friends',
+    say: 'Friends',
+    picture: 'teddy',
+    color: '#2f9e8a',
+    toys: ['house', 'doctor', 'dressup', 'kitchen', 'garden', 'tank'],
+  },
+  { id: 'music', say: 'Music', picture: 'drum', color: '#d9622b', toys: ['sing', 'band', 'dance'] },
+  {
+    id: 'making',
+    say: 'Making things',
+    picture: 'hammer',
+    color: '#158f76',
+    toys: ['sand', 'marbles', 'train', 'mirror', 'fireworks'],
+  },
 ] as const
 
-export type ToyId = (typeof TOY_IDS)[number]
+export type DrawerId = (typeof DRAWERS)[number]['id']
+export type ToyId = (typeof DRAWERS)[number]['toys'][number]
+export const TOY_IDS: readonly ToyId[] = DRAWERS.flatMap(({ toys }) => [...toys])
+/** Nothing to play with while the sounds are off. */
+export const NEEDS_SOUND: readonly ToyId[] = ['band', 'sing']
 
 export type ToyInfo = {
   id: ToyId
@@ -170,6 +179,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     color: '#d9622b',
     shade: '#a94517',
     about: 'Animals who play together in time, eight bars to play along on, and eleven songs to follow note by note.',
+  },
+  sing: {
+    id: 'sing',
+    title: 'Sing Along',
+    say: 'Sing along',
+    color: '#7d4fc4',
+    shade: '#5b3699',
+    about:
+      'Seventeen songs in English, Bahasa Indonesia and Mandarin. The words light up one syllable after the other, in time with the tune, and that is how many children come to recognise their first words. She counts ducklings, spells Bingo, says the alphabet, and can hear herself afterwards: what she sings is forgotten when she leaves, and never stored or sent.',
   },
   kitchen: {
     id: 'kitchen',

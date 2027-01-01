@@ -121,6 +121,25 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <circle cx={50} cy={35} r={5} fill="#ff8ad4" />
         </svg>
       )
+    case 'sing':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <circle cx={50} cy={37} r={31} fill="#2b2a4c" />
+          <g fill="none" stroke="#fff" opacity={0.25}>
+            <circle cx={50} cy={37} r={26} />
+            <circle cx={50} cy={37} r={21} />
+            <circle cx={50} cy={37} r={16} />
+          </g>
+          <circle cx={50} cy={37} r={11} fill="#ffc62e" />
+          <circle cx={50} cy={37} r={2.4} fill="#2b2a4c" />
+          <path d="M78 46V20l15 -4v25" stroke="#ff6f9c" strokeWidth={4} fill="none" strokeLinejoin="round" />
+          <ellipse cx={73.5} cy={46} rx={6} ry={4.6} fill="#ff6f9c" />
+          <ellipse cx={88.5} cy={41} rx={6} ry={4.6} fill="#ff6f9c" />
+          <path d="M17 34V12" stroke="#43b86a" strokeWidth={4} strokeLinecap="round" />
+          <path d="M17 12q10 2 9 12" stroke="#43b86a" strokeWidth={4} fill="none" strokeLinecap="round" />
+          <ellipse cx={12.5} cy={35} rx={6} ry={4.6} fill="#43b86a" />
+        </svg>
+      )
     case 'band':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

@@ -606,7 +606,7 @@ export function MarblesToy({ onBack }: ToyProps) {
             {WALL_IDS.map((id) => (
               <button
                 key={id}
-                className={`mar-tile ${id} ${id === shown?.at ? 'on' : ''}`}
+                className={`mar-tile is-${id} ${id === shown?.at ? 'on' : ''}`}
                 onClick={() => pick(id)}
                 aria-label={WALL_NAMES[id]}
                 aria-pressed={id === shown?.at}

@@ -137,7 +137,7 @@ export function RideEnd({ ride, marks, onDone }: Props) {
       </div>
       {ride.id === 'flowers' &&
         (['butterfly', 'bee', 'ladybug'] as const).map((id) => (
-          <img key={id} className={`ride-visitor ${id}`} src={emojiUrl(id)} alt="" draggable={false} />
+          <img key={id} className={`ride-visitor is-${id}`} src={emojiUrl(id)} alt="" draggable={false} />
         ))}
       <p className="ride-says">{ride.end}</p>
     </div>

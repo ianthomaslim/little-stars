@@ -590,7 +590,7 @@ export function SandToy({ onBack }: ToyProps) {
           {COLOUR_IDS.map((id) => (
             <button
               key={id}
-              className={`sand-pick sand-ink ${id} ${colour === id ? 'on' : ''}`}
+              className={`sand-pick sand-ink is-${id} ${colour === id ? 'on' : ''}`}
               style={id === 'rainbow' ? undefined : ({ '--ink-of': COLOURS[id] } as CSSProperties)}
               onClick={() => dip(id)}
               aria-label={id}

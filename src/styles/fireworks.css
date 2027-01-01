@@ -172,7 +172,7 @@
   background: var(--ink-of);
 }
 
-.fw-paint.rainbow i {
+.fw-paint.is-rainbow i {
   background: conic-gradient(#ff5a5f, #ff9a3c, #ffe066, #5ff08a, #5cb8ff, #c58bff, #ff8ad4, #ff5a5f);
 }
 

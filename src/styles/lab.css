@@ -1040,7 +1040,7 @@
   animation: lab-puddle 2.2s 0.5s both;
 }
 /* It stays on its plate. */
-.lab-out > .lab-puddle.butter {
+.lab-out > .lab-puddle.is-butter {
   z-index: 1;
   inset: auto 6% 6%;
   width: 88%;
@@ -1052,14 +1052,14 @@
 .lab-stays {
   animation: lab-left-over 2.2s 0.4s both;
 }
-.lab-stays.snowman {
+.lab-stays.is-snowman {
   --fall: 48%;
 }
-.lab-stays.icecream {
+.lab-stays.is-icecream {
   --lie: 74deg;
   --fall: 8%;
 }
-.lab-stays.icelolly {
+.lab-stays.is-icelolly {
   --lie: -82deg;
   --fall: 14%;
 }

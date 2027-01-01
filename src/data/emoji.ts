@@ -367,6 +367,10 @@ const ENTRIES = {
   chili: { name: 'chilli', plural: 'chillies' },
   noodles: { name: 'noodles', plural: 'noodles', as: 'many' },
   soup: { name: 'soup', plural: 'soup', as: 'some' },
+  // from head to tail, for the farm and the sleigh of Sing Along
+  wholecow: { name: 'cow' },
+  wholepig: { name: 'pig' },
+  wholehorse: { name: 'horse' },
 } satisfies Record<string, Entry>
 
 export type EmojiId = keyof typeof ENTRIES

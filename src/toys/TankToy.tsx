@@ -585,7 +585,7 @@ function Water({ tank, hello, onKeep, onMake, onBack }: WaterProps) {
 function Standing({ placed: { id, x, y }, open }: { placed: Placed; open: boolean }) {
   return (
     <div
-      className={`tank-thing ${id}`}
+      className={`tank-thing is-${id}`}
       data-thing={id}
       style={{
         left: `${(x * 100).toFixed(2)}%`,

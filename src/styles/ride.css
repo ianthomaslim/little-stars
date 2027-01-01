@@ -334,14 +334,14 @@
   animation: ride-visit 2.9s ease-in-out 0.2s both;
 }
 
-.ride-visitor.bee {
+.ride-visitor.is-bee {
   top: 24%;
   width: 11vmin;
   animation-delay: 0.45s;
   animation-direction: reverse;
 }
 
-.ride-visitor.ladybug {
+.ride-visitor.is-ladybug {
   top: 44%;
   width: 8vmin;
   animation-delay: 0.7s;
@@ -600,11 +600,11 @@
     left: 20%;
   }
 
-  .ride-visitor.bee {
+  .ride-visitor.is-bee {
     left: 62%;
   }
 
-  .ride-visitor.ladybug {
+  .ride-visitor.is-ladybug {
     left: 42%;
   }
 }

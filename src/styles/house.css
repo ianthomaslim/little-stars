@@ -531,7 +531,7 @@
 }
 
 /* At the table the hands are under it. */
-.house-piece.table .house-bite {
+.house-piece.is-table .house-bite {
   bottom: 46%;
 }
 

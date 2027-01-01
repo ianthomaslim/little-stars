@@ -19,6 +19,7 @@ import { MarblesToy } from '../toys/MarblesToy'
 import { MirrorToy } from '../toys/MirrorToy'
 import { SandToy } from '../toys/SandToy'
 import { TankToy } from '../toys/TankToy'
+import { SingToy } from '../toys/SingToy'
 import { TheatreToy } from '../toys/TheatreToy'
 import { TrainToy } from '../toys/TrainToy'
 
@@ -44,6 +45,7 @@ const PARTS = {
   fireworks: FireworksToy,
   mirror: MirrorToy,
   band: BandToy,
+  sing: SingToy,
   kitchen: KitchenToy,
   tank: TankToy,
 } satisfies Record<ToyId, unknown>

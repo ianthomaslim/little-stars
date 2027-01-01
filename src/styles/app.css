@@ -9976,7 +9976,7 @@ p {
 }
 
 /* A magician's hat stands on its head. */
-.peek-place.hat img {
+.peek-place.in-the-hat img {
   transform: rotate(180deg);
 }
 

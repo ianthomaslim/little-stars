@@ -224,10 +224,10 @@
   background: var(--ink-of);
   box-shadow: inset 0 -0.2rem 0 rgba(0, 0, 0, 0.13);
 }
-.sand-ink.rainbow > i {
+.sand-ink.is-rainbow > i {
   background: conic-gradient(#ff5a5f, #ffb52e, #ffe066, #5fd38a, #4db4ff, #b98bff, #ff5a5f);
 }
-.sand-ink.sparkle > i {
+.sand-ink.is-sparkle > i {
   background:
     radial-gradient(circle at 32% 30%, #fff 0 9%, transparent 11%),
     radial-gradient(circle at 68% 46%, #fff 0 7%, transparent 9%),

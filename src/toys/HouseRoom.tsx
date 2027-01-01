@@ -168,7 +168,7 @@ export function HouseRoom(props: Props) {
         return (
           <span
             key={id}
-            className={`house-piece ${id} ${state.on ? 'on' : ''}`}
+            className={`house-piece is-${id} ${state.on ? 'on' : ''}`}
             data-piece={id}
             style={{ left: `${x}%`, bottom: units(y), width: units(w), height: units(h) }}
           >

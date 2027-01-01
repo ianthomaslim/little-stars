@@ -427,7 +427,7 @@ export function MirrorToy({ onBack }: ToyProps) {
           {COLOURS.map((id) => (
             <button
               key={id}
-              className={`fw-pick fw-paint ${id} ${colour === id ? 'on' : ''}`}
+              className={`fw-pick fw-paint is-${id} ${colour === id ? 'on' : ''}`}
               style={id === 'rainbow' ? undefined : ({ '--ink-of': SKY_COLOURS[id] } as CSSProperties)}
               onClick={choose(() => setColour(id), id === 'rainbow' ? 'Rainbow' : id)}
               aria-label={id}

@@ -59,6 +59,7 @@ import { GARDEN_CLIPS } from '../toys/gardenwords'
 import { PULAU_CLIPS } from '../data/nusantara'
 import { WARUNG_CLIPS } from '../data/warung'
 import { DOCTOR_CLIPS } from '../toys/doctorwords'
+import { SONG_CLIPS } from '../toys/songs'
 import { TRAIN_CLIPS } from '../toys/trainwords'
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
@@ -124,6 +125,7 @@ describe('the recordings', () => {
       ...TRAIN_CLIPS,
       ...WARUNG_CLIPS,
       ...PULAU_CLIPS,
+      ...SONG_CLIPS,
     ]
       .filter(({ tongue }) => tongue === 'id')
       .map(({ clip }) => clip)

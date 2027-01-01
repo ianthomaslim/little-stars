@@ -425,7 +425,7 @@ export function PeekabooGame({ onFinish, onHome }: Props) {
           ) : (
             <>
               <div
-                className={`peek-place ${place.id} ${phase === 'tell' ? '' : 'waiting'} ${lid === 'shut' ? '' : 'away'}`}
+                className={`peek-place in-the-${place.id} ${phase === 'tell' ? '' : 'waiting'} ${lid === 'shut' ? '' : 'away'}`}
               >
                 <img src={emojiUrl(place.picture)} alt="" draggable={false} />
                 {plate !== null && (
