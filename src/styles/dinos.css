@@ -1,0 +1,858 @@
+/* Dino Dig: the sand, the bench with the bones, the living animal and the park. */
+.dino-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* ---------------------------------------------------------------- the sand */
+
+.dino-site {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 0.35rem solid #8a5a34;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 20% 30%, rgba(90, 58, 26, 0.35) 0 0.5rem, transparent 0.6rem) 0 0 / 7rem 6rem,
+    radial-gradient(circle at 70% 60%, rgba(255, 224, 170, 0.22) 0 0.35rem, transparent 0.45rem) 0 0 / 5rem 7rem,
+    linear-gradient(#a8743f, #8d5d30);
+  touch-action: none;
+  cursor: none;
+  isolation: isolate;
+}
+.dino-site > canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dino-buried {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.dino-buried > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dino-buried.is-out {
+  z-index: 2;
+  animation: dino-out 0.7s ease-out;
+}
+@keyframes dino-out {
+  35% {
+    scale: 1.22;
+    filter: drop-shadow(0 0 0.7rem #fff3b8);
+  }
+}
+.dino-dust {
+  position: absolute;
+  left: -0.25rem;
+  top: -0.25rem;
+  z-index: 3;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #f0d49a;
+  pointer-events: none;
+}
+.dino-glitter,
+.dino-show {
+  position: absolute;
+  z-index: 3;
+  width: 4.4rem;
+  height: 4.4rem;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.dino-glitter {
+  animation: dino-glitter 1.2s ease-in-out infinite;
+}
+.dino-glitter > svg,
+.dino-show > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dino-show {
+  animation: dino-show 1.5s ease-in-out infinite alternate;
+}
+@keyframes dino-glitter {
+  50% {
+    transform: scale(0.45) rotate(45deg);
+    opacity: 0.5;
+  }
+}
+@keyframes dino-show {
+  from {
+    transform: translate(-2.6rem, 1rem);
+  }
+  to {
+    transform: translate(3.4rem, 1.6rem);
+  }
+}
+.dino-brush {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.dino-brush.is-down {
+  opacity: 1;
+}
+.dino-brush > svg {
+  position: absolute;
+  left: -1.1rem;
+  top: -5rem;
+  width: 3.8rem;
+  height: 5.7rem;
+  transform: rotate(18deg);
+  transform-origin: 50% 90%;
+}
+
+/* ---------------------------------------------------------------- the bench */
+
+.dino-bench {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.dino-board {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  border-radius: var(--radius);
+  background: #f6e7c6;
+  box-shadow: inset 0 0 0 0.35rem #d9bd88;
+}
+.dino-frame {
+  position: relative;
+  width: min(94cqw, calc(92cqh * 240 / 170));
+  aspect-ratio: 240 / 170;
+}
+.dino-skeleton {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dino-outline > path {
+  fill: #dcc493;
+}
+.dino-set {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: dino-in 0.34s ease-out;
+}
+@keyframes dino-in {
+  from {
+    transform: scale(1.18);
+  }
+}
+.dino-frame.is-whole {
+  animation: dino-whole 0.6s ease-in-out;
+}
+@keyframes dino-whole {
+  40% {
+    transform: scale(1.05);
+  }
+}
+.dino-place {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0;
+  background: none;
+  animation: dino-place 0.9s ease-in-out infinite alternate;
+}
+.dino-place::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+  border: 0.22rem dashed #e08a1e;
+  border-radius: 1rem;
+}
+.dino-place > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes dino-place {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+.dino-tray {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(4.6rem, 11vh, 8rem);
+  gap: calc(var(--gap) * 0.7);
+}
+.dino-tray.of-7 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.dino-bone {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5rem;
+  border-radius: 1.1rem;
+  background: #c99a5f;
+  box-shadow: inset 0 0.25rem 0 rgba(90, 58, 26, 0.28);
+  touch-action: none;
+  cursor: grab;
+}
+.dino-bone > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.dino-bone.is-held > svg,
+.dino-bone.is-set > svg {
+  opacity: 0;
+}
+.dino-bone.is-set {
+  background: #e2cba0;
+  box-shadow: none;
+  cursor: default;
+}
+.dino-bone.is-lit {
+  box-shadow: 0 0 0 0.24rem #e08a1e;
+}
+.dino-held {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  pointer-events: none;
+  filter: drop-shadow(0 0.5rem 0.35rem rgba(70, 44, 16, 0.35));
+}
+.dino-held > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dino-point {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 46%;
+  width: 3.6rem;
+  height: 3.6rem;
+  pointer-events: none;
+  animation: dino-point 1.1s ease-in-out infinite;
+}
+.dino-point > svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes dino-point {
+  50% {
+    transform: translateY(0.7rem);
+  }
+}
+
+@media (orientation: landscape) {
+  .dino-bench {
+    flex-direction: row;
+  }
+  .dino-tray,
+  .dino-tray.of-7 {
+    width: clamp(12rem, 30vw, 22rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- where they live */
+
+.dino-meet {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.dino-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  border-radius: var(--radius);
+  background: linear-gradient(#bfe6fb, #eaf7ff 62%);
+  isolation: isolate;
+}
+.dino-land {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.dino-land > * {
+  position: absolute;
+  display: block;
+}
+.dino-sun {
+  right: 7cqmin;
+  top: 6cqmin;
+  width: 15cqmin;
+  height: 15cqmin;
+  border-radius: 50%;
+  background: #ffd95c;
+  box-shadow: 0 0 0 2.6cqmin rgba(255, 217, 92, 0.3);
+}
+.dino-volcano {
+  left: 6cqw;
+  bottom: 38cqh;
+  width: min(54cqw, 62cqh);
+}
+.dino-smoke {
+  animation: dino-smoke 5s ease-in-out infinite alternate;
+}
+@keyframes dino-smoke {
+  to {
+    transform: translate(7px, -5px);
+  }
+}
+.dino-hills {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 58cqh;
+}
+.dino-lake {
+  right: 8cqw;
+  bottom: 30cqh;
+  width: 46cqw;
+  height: 10cqh;
+}
+.dino-palm {
+  bottom: 42cqh;
+  height: 36cqh;
+}
+.dino-palm.is-left {
+  left: -3cqw;
+}
+.dino-palm.is-right {
+  right: -2cqw;
+  bottom: 46cqh;
+  height: 28cqh;
+  transform: scaleX(-1);
+}
+.dino-fern {
+  bottom: -2cqh;
+  height: 15cqmin;
+}
+.dino-fern.is-left {
+  left: 2cqw;
+}
+.dino-fern.is-right {
+  right: 3cqw;
+}
+
+/* ---------------------------------------------------------------- alive */
+
+.dino-scale {
+  --wide: min(92cqw, calc(78cqh * 240 / 170));
+  position: absolute;
+  left: 50%;
+  bottom: 9cqh;
+  z-index: 1;
+  width: var(--wide);
+  aspect-ratio: 240 / 170;
+  margin-left: calc(var(--wide) / -2);
+  transition:
+    width 0.5s ease-in-out,
+    margin-left 0.5s ease-in-out,
+    bottom 0.5s ease-in-out;
+}
+.is-measured > .dino-scale {
+  --wide: min(88cqw, calc(62cqh * 240 / 170));
+  bottom: 23cqh;
+}
+.dino-self {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+}
+.dino-self > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dino-rattle {
+  animation: dino-rattle 0.13s linear infinite alternate;
+}
+@keyframes dino-rattle {
+  from {
+    transform: rotate(-1.4deg) translateX(-0.3%);
+  }
+  to {
+    transform: rotate(1.4deg) translateX(0.3%);
+  }
+}
+.dino-self.is-new {
+  animation: dino-new 0.7s ease-out;
+}
+@keyframes dino-new {
+  from {
+    transform: scale(0.86);
+    filter: brightness(2.2) saturate(0.2);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+}
+.dino-tail {
+  animation: dino-tail 2.3s ease-in-out infinite alternate;
+}
+@keyframes dino-tail {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.dino-neck {
+  animation: dino-neck 2.9s ease-in-out infinite alternate;
+}
+@keyframes dino-neck {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+.dino-eye {
+  animation: dino-blink 4.3s linear infinite;
+}
+@keyframes dino-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.dino-wing {
+  animation: dino-wing 1.3s ease-in-out infinite alternate;
+}
+.dino-wing.is-far {
+  animation-name: dino-wing-far;
+}
+@keyframes dino-wing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes dino-wing-far {
+  from {
+    transform: rotate(9deg);
+  }
+  to {
+    transform: rotate(-7deg);
+  }
+}
+.dino-self.does-call > svg {
+  animation: dino-hop 0.5s ease-out 2;
+}
+.dino-self.does-call .dino-neck {
+  animation: dino-call 0.5s ease-in-out 2 alternate;
+}
+.dino-self.does-eat .dino-neck {
+  animation: dino-bite 0.32s ease-in-out 4;
+}
+.dino-self.does-shake .dino-neck {
+  animation: dino-shake 0.3s ease-in-out 4;
+}
+@keyframes dino-hop {
+  45% {
+    transform: translateY(-4%);
+  }
+}
+@keyframes dino-call {
+  to {
+    transform: rotate(-11deg);
+  }
+}
+@keyframes dino-bite {
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes dino-shake {
+  25% {
+    transform: rotate(-5deg) translateX(-2px);
+  }
+  75% {
+    transform: rotate(4deg) translateX(3px);
+  }
+}
+.dino-food {
+  position: absolute;
+  left: var(--mouth-x);
+  top: var(--mouth-y);
+  width: 16%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: dino-fly 0.62s ease-out;
+}
+.dino-food > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes dino-fly {
+  from {
+    transform: translateY(60cqh) scale(1.3);
+  }
+  60% {
+    transform: translateY(-8cqh) scale(1.1);
+  }
+}
+.dino-food.is-eaten {
+  animation: dino-eaten 1.2s steps(3, end) forwards;
+}
+@keyframes dino-eaten {
+  to {
+    transform: scale(0);
+  }
+}
+.dino-food.is-left {
+  animation: dino-left 0.9s ease-in 0.35s both;
+}
+@keyframes dino-left {
+  to {
+    transform: translateY(50cqh) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+/* A girl and a few cars, each as big as they were beside it. */
+.dino-child {
+  position: absolute;
+  left: 4%;
+  bottom: 4%;
+  z-index: 2;
+  height: calc(var(--wide) * var(--metre) * 1.25);
+  aspect-ratio: 100 / 150;
+  animation: dino-beside 0.5s ease-out backwards;
+}
+.dino-child > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dino-cars {
+  position: absolute;
+  left: 0;
+  top: 99%;
+  display: flex;
+  animation: dino-drive 0.9s ease-out backwards;
+}
+.dino-cars > svg {
+  flex: none;
+  display: block;
+  width: calc(var(--wide) * var(--metre) * var(--long));
+  height: auto;
+}
+@keyframes dino-beside {
+  from {
+    transform: translateY(20%);
+    opacity: 0;
+  }
+}
+@keyframes dino-drive {
+  from {
+    transform: translateX(-120%);
+  }
+}
+.is-measured > .dino-scale.of-raptor {
+  --wide: min(50cqw, calc(54cqh * 240 / 170));
+  margin-left: calc(var(--wide) / -1.15);
+  bottom: 12cqh;
+}
+.of-raptor > .dino-child {
+  left: 92%;
+}
+
+/* ---------------------------------------------------------------- below it */
+
+.dino-row {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(var(--gap) * 0.8);
+}
+.dino-pick {
+  box-sizing: border-box;
+  flex: 0 1 6.5rem;
+  min-width: 0;
+  height: clamp(3.6rem, 9vh, 5.6rem);
+  padding: 0.4rem;
+  border-radius: 1.1rem;
+  background: var(--card);
+  box-shadow: 0 0.28rem 0 var(--edge);
+}
+.dino-pick:active {
+  transform: translateY(0.18rem);
+  box-shadow: 0 0.1rem 0 var(--edge);
+}
+.dino-pick > svg,
+.dino-pick > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.dino-pick.is-on {
+  background: var(--gold);
+  box-shadow: 0 0.28rem 0 var(--gold-shade);
+}
+.dino-pick.is-go {
+  background: #cfeec0;
+  box-shadow: 0 0.28rem 0 #93c47c;
+}
+.dino-dig {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 1 12rem;
+  min-width: 0;
+  height: clamp(4.6rem, 12vh, 7rem);
+  padding: 0.5rem 0.8rem;
+  border-radius: 1.3rem;
+  background: var(--gold);
+  box-shadow: 0 0.35rem 0 var(--gold-shade);
+}
+.dino-dig:active {
+  transform: translateY(0.2rem);
+  box-shadow: 0 0.12rem 0 var(--gold-shade);
+}
+.dino-dig > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dino-dig > .dino-point {
+  left: 62%;
+  top: 12%;
+  width: 3.2rem;
+  height: 3.2rem;
+}
+.dino-count {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1.15rem);
+  gap: 0.4rem;
+}
+.dino-count > i {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--edge);
+}
+.dino-count > i.is-found {
+  background: #55b95f;
+}
+
+/* ---------------------------------------------------------------- the park */
+
+.dino-walker {
+  --unit: min(46cqw, 34cqh);
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqh);
+  z-index: var(--z, 1);
+  width: calc(var(--unit) * var(--big, 1));
+  aspect-ratio: 240 / 170;
+  padding: 0;
+  background: none;
+  animation: dino-stroll calc(11s + var(--n) * 1.3s) ease-in-out calc(var(--n) * -2.7s) infinite;
+}
+.dino-walker > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: dino-turn calc(11s + var(--n) * 1.3s) step-end calc(var(--n) * -2.7s) infinite;
+}
+.dino-walker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@keyframes dino-stroll {
+  0%,
+  10% {
+    transform: translateX(-6%);
+  }
+  45%,
+  60% {
+    transform: translateX(14%);
+  }
+  95%,
+  100% {
+    transform: translateX(-6%);
+  }
+}
+@keyframes dino-turn {
+  0% {
+    transform: none;
+  }
+  54% {
+    transform: scaleX(-1);
+  }
+  98% {
+    transform: none;
+  }
+}
+.is-walking .dino-leg {
+  animation: dino-leg 1.5s ease-in-out infinite alternate;
+}
+.is-walking .dino-leg.is-far,
+.is-walking .dino-leg.is-front:not(.is-far) {
+  animation-direction: alternate-reverse;
+}
+.is-walking .dino-leg.is-far.is-front {
+  animation-direction: alternate;
+}
+@keyframes dino-leg {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.at-ptero {
+  --x: 36;
+  --y: 3;
+  --big: 0.95;
+}
+.at-long {
+  --x: 2;
+  --y: 20;
+  --big: 1.3;
+}
+.at-para {
+  --x: 52;
+  --y: 30;
+}
+.at-stego {
+  --x: 4;
+  --y: 48;
+  --z: 2;
+}
+.at-trike {
+  --x: 50;
+  --y: 50;
+  --z: 2;
+}
+.at-raptor {
+  --x: 37;
+  --y: 84;
+  --z: 5;
+  --big: 0.62;
+}
+.at-rex {
+  --x: 2;
+  --y: 69;
+  --z: 3;
+  --big: 1.1;
+}
+.at-ankylo {
+  --x: 51;
+  --y: 70;
+  --z: 3;
+}
+@container (min-aspect-ratio: 1 / 1) {
+  .dino-walker {
+    --unit: min(27cqw, 62cqh);
+  }
+  .at-ptero {
+    --x: 34;
+    --y: 1;
+    --big: 0.8;
+  }
+  .at-long {
+    --x: 3;
+    --y: 10;
+    --big: 1.2;
+  }
+  .at-para {
+    --x: 38;
+    --y: 32;
+    --big: 0.95;
+  }
+  .at-rex {
+    --x: 66;
+    --y: 20;
+    --big: 1.1;
+  }
+  .at-stego {
+    --x: 4;
+    --y: 52;
+  }
+  .at-trike {
+    --x: 31;
+    --y: 54;
+    --z: 3;
+  }
+  .at-ankylo {
+    --x: 71;
+    --y: 53;
+  }
+  .at-raptor {
+    --x: 57;
+    --y: 66;
+    --big: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dino-main *,
+  .dino-walker,
+  .dino-food {
+    animation: none;
+  }
+  .dino-food.is-left,
+  .dino-food.is-eaten {
+    visibility: hidden;
+  }
+}

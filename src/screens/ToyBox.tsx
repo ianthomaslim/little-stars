@@ -1,4 +1,4 @@
-/** The toy box: four drawers, and in each a few toys with big pictures, all of them always there. */
+/** The toy box: five drawers, and in each a few toys with big pictures, all of them always there. */
 import { useState } from 'react'
 import { TopBar } from '../components/TopBar'
 import { ToyIcon } from '../components/ToyIcon'

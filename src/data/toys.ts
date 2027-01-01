@@ -18,7 +18,7 @@ export const DRAWERS = [
     say: 'Friends',
     picture: 'teddy',
     color: '#2f9e8a',
-    toys: ['house', 'doctor', 'dressup', 'kitchen', 'garden', 'tank'],
+    toys: ['house', 'doctor', 'dressup', 'kitchen'],
   },
   { id: 'music', say: 'Music', picture: 'drum', color: '#d9622b', toys: ['sing', 'band', 'dance'] },
   {
@@ -26,7 +26,14 @@ export const DRAWERS = [
     say: 'Making things',
     picture: 'hammer',
     color: '#158f76',
-    toys: ['blocks', 'sand', 'marbles', 'train', 'mirror', 'fireworks'],
+    toys: ['blocks', 'marbles', 'train', 'mirror', 'fireworks'],
+  },
+  {
+    id: 'outside',
+    say: 'Exploring',
+    picture: 'dinosaur',
+    color: '#467f27',
+    toys: ['dinos', 'garden', 'sand', 'tank'],
   },
 ] as const
 
@@ -119,6 +126,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#85520a',
     about:
       'She draws rails with her finger, and a train drives on them, over bridges and through tunnels. Animals ride from station to station and name the places in English, Bahasa Indonesia or Mandarin. Planning a way, loops and points to play with.',
+  },
+  dinos: {
+    id: 'dinos',
+    title: 'Dino Dig',
+    say: 'Dino dig',
+    color: '#a8571f',
+    shade: '#7b3d12',
+    about:
+      'She brushes the sand away with a finger, finds bone after bone, and puts the skeleton together. Then the animal comes alive, calls, shows what it likes to eat and how big it was beside a girl, a car or a bus, and moves into her park. Eight animals from the time of the dinosaurs, each with a few true things about it.',
   },
   doctor: {
     id: 'doctor',

@@ -35,6 +35,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <circle cx={92} cy={60} r={1.8} fill="#fff" />
         </svg>
       )
+    case 'dinos':
+      return <DinoIcon />
     case 'garden':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -438,3 +440,40 @@ export function ToyBoxIcon() {
     </svg>
   )
 }
+
+/** Half under the sand still: a skull with its horns, and the brush. */
+const DinoIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <path d="M0 70V50Q24 38 50 46T100 44V70Z" fill="#f3d9a0" />
+    <g transform="translate(40 40) scale(0.92)">
+      <path
+        d="M-4 10Q-26 8 -28 -18Q-26 -42 -4 -44Q12 -40 14 -14Z"
+        fill="#fff6e2"
+        stroke="#8a5a34"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8 -12Q16 -34 38 -42Q28 -26 18 -8ZM30 -6Q34 -16 44 -20Q42 -8 38 -1Z"
+        fill="#fff"
+        stroke="#8a5a34"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <path
+        d="M-6 -10Q14 -20 32 -6Q44 4 46 20Q40 18 36 14Q22 22 2 16Q-8 8 -6 -10Z"
+        fill="#fff6e2"
+        stroke="#8a5a34"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <circle cx={14} cy={-2} r={4.4} fill="#6d4a28" />
+      <circle cx={34} cy={7} r={2.3} fill="#6d4a28" />
+      <ellipse cx={-12} cy={-23} rx={4.5} ry={7.5} fill="#d9b98a" />
+    </g>
+    <path d="M0 70V60Q20 50 42 58T100 56V70Z" fill="#e5bd78" />
+    <circle cx={12} cy={62} r={1.6} fill="#b98d4c" />
+    <circle cx={70} cy={64} r={1.6} fill="#b98d4c" />
+    <circle cx={90} cy={61} r={1.3} fill="#b98d4c" />
+  </svg>
+)

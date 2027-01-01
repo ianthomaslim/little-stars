@@ -50,6 +50,7 @@ const OWN = {
   lives: 'lˈɪvz',
   angklung: 'ˈaŋklʊŋ',
   nian: 'njˈɛn',
+  parasaurolophus: 'pˌaɹəsɔːɹˈɒləfəs',
 }
 
 /** Small words are said differently from place to place ("a", "the", "to"), and the phonemizer looks at the place. */

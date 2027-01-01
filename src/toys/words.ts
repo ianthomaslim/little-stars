@@ -5,6 +5,8 @@ import { emojiName } from '../data/emoji'
 import { numberWord } from '../data/letters'
 import type { Instrument } from './band'
 import type { PlaceId as BlockPlace, Tool as BlockTool } from './blocks'
+import { DINOS, type Food } from './dinos'
+import type { PieceId as Bone } from './dinoshape'
 import type { Body, Extra, Eyes, Paint, Pattern, Tail } from './fish'
 import type { Gift, Seed } from './garden'
 import type { Animal } from './gardenguests'
@@ -498,3 +500,43 @@ export const BLOCK_PLACES: Record<BlockPlace, string> = {
 /** For an idea: how many blocks it takes. Roofs and trees are not counted. */
 export const blocksNeeded = (n: number): string =>
   n === 0 ? 'It takes no blocks at all.' : n === 1 ? 'It takes one block.' : `It takes ${numberWord(n)} blocks.`
+
+// ---------------------------------------------------------------- Dino Dig
+
+export const DINO_SAYS = {
+  dig: 'Something is hidden in the sand! Brush it away with your finger.',
+  all: 'You found all the bones!',
+  build: 'Now put the bones where they belong.',
+  there: 'Look, it goes here!',
+  park: 'This is your dinosaur park!',
+  first: 'Dinosaurs lived a long, long time ago.',
+  full: 'You have found them all!',
+  feed: 'What does it like to eat?',
+}
+
+/** Said when a part of the skeleton comes out of the sand, and when she takes it. */
+export const BONE_NAMES: Record<Bone, string> = {
+  skull: 'The head!',
+  ribs: 'The ribs!',
+  tail: 'The tail!',
+  back: 'The back legs!',
+  front: 'The front legs!',
+  plates: 'The plates from its back!',
+  wings: 'The wings!',
+}
+
+export const FOOD_YES: Record<Food, string> = {
+  leaves: 'Yum! It eats leaves.',
+  meat: 'Yum! It eats meat.',
+  fish: 'Yum! It eats fish.',
+}
+export const FOOD_NO: Record<Food, string> = {
+  leaves: 'No, thank you! It does not eat leaves.',
+  meat: 'No, thank you! It does not eat meat.',
+  fish: 'No, thank you! It does not eat fish.',
+}
+
+export const DINO_ENGLISH: string[] = [
+  ...[DINO_SAYS, BONE_NAMES, FOOD_YES, FOOD_NO].flatMap((words) => Object.values(words)),
+  ...Object.values(DINOS).flatMap(({ name, facts, size }) => [`${name}!`, ...facts, size]),
+]
