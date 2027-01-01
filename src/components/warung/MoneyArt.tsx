@@ -32,7 +32,7 @@ function Turtle() {
   )
 }
 
-function Orangutan() {
+export function Orangutan() {
   return (
     <g>
       <path d="M40 2C18 2 6 18 6 40c0 24 14 36 34 36s34-12 34-36C74 18 62 2 40 2Z" fill="#c4622d" />
@@ -59,7 +59,7 @@ function Orangutan() {
   )
 }
 
-function Komodo() {
+export function Komodo() {
   return (
     <g>
       <path d="M4 62q12 8 26 2 8-4 12-14" fill="none" stroke="#7d6a45" strokeWidth={9} strokeLinecap="round" />
@@ -81,7 +81,7 @@ function Komodo() {
 }
 
 /** The bird of paradise, with its long golden feathers. */
-function Cendrawasih() {
+export function Cendrawasih() {
   return (
     <g>
       <path d="M36 34Q18 38 8 74 30 70 42 50Z" fill="#ffd34d" />

@@ -31,6 +31,7 @@ import { makeSleepyRound } from './sleepy'
 import { makeSaysRound } from './says'
 import { makeTopsyRound } from './topsy'
 import { makeTwinsRound } from './twins'
+import { makePulauRound } from './pulau'
 import { makeWarungRound } from './warung'
 import { makeVanRound } from './van'
 import { makeFogRound } from './fog'
@@ -82,6 +83,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   brush: (level, rng, weigh) => makeBrushRound(level, rng, weigh).map((t) => t.key),
   angklung: (level, rng, weigh) => makeAngklungRound(level, rng, weigh).map((t) => t.key),
   satay: (level, rng, weigh) => makeSateRound(level, rng, weigh).map((t) => t.key),
+  pulau: (level, rng, weigh) => makePulauRound(level, rng, weigh).map((t) => t.key),
   warung: (level, rng, weigh) => makeWarungRound(level, rng, weigh).map((t) => t.key),
   treasure: (level, rng, weigh) => makeTreasureMap(level, rng, weigh).clues.map((c) => c.key),
   party: (level, rng, weigh) => makeParty(level, rng, weigh).questions.map((q) => q.key),

@@ -6,13 +6,16 @@
  * A piece that does not come next will not go on. It says its syllable, and
  * the fruit rests for a moment, so trying every piece takes longer than
  * listening for the right one.
+ *
+ * When the last one has eaten, all of them come back to the cart, each with a
+ * stick of their own, to say thank you.
  */
 import { useRef, useState, type CSSProperties } from 'react'
 import { Hand } from '../components/Hand'
 import { Look } from '../components/Look'
 import { KataText } from '../components/Suku'
 import { TopBar } from '../components/TopBar'
-import { idPhrase, written } from '../data/bahasa'
+import { ID_PHRASES, idPhrase, written } from '../data/bahasa'
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { makeSateRound, pieceClip, wantLine, wholeLine, type SateTask } from '../games/sate'
 import { clipsOn, loadLines, type Line } from '../lib/clips'
@@ -36,6 +39,8 @@ const IDLE_MS = [9000, 11000]
 const WILD = 6
 const REST_MS = 1200
 const BITE_MS = 520
+/** How long they all stay at the cart at the end. */
+const PARTY_MS = 3000
 
 /** Pieces of fruit: the flesh, its edge, and whether the letters on it are white. */
 const FRUIT: [flesh: string, edge: string, light: boolean][] = [
@@ -53,6 +58,19 @@ const fruitStyle = (piece: number): CSSProperties => {
   return { '--flesh': flesh, '--rind': edge, '--on': light ? '#fff' : '#2b2a4c' } as CSSProperties
 }
 
+/** A stick of fruit in somebody's paw. */
+function SmallSate({ first }: { first: number }) {
+  return (
+    <svg viewBox="0 0 30 84">
+      <path d="M15 2v80" stroke="#C99A5B" strokeWidth={3} strokeLinecap="round" />
+      {[0, 1, 2].map((i) => {
+        const [flesh, edge] = FRUIT[(first + i) % FRUIT.length]
+        return <circle key={i} cx={15} cy={16 + i * 19} r={9} fill={flesh} stroke={edge} strokeWidth={2} />
+      })}
+    </svg>
+  )
+}
+
 export function SateGame({ onFinish, onHome }: Props) {
   const [round] = useState<SateTask[]>(() => makeSateRound(getState().games.satay.level, Math.random, itemWeight))
   const [customers] = useState(() => shuffle(Math.random, CUSTOMERS))
@@ -62,7 +80,7 @@ export function SateGame({ onFinish, onHome }: Props) {
   /** The pieces on the stick, by their place in the tray. */
   const [threaded, setThreaded] = useState<number[]>([])
   const [eaten, setEaten] = useState(0)
-  const [phase, setPhase] = useState<'thread' | 'eat' | 'away'>('thread')
+  const [phase, setPhase] = useState<'thread' | 'eat' | 'away' | 'party'>('thread')
   const [asleep, setAsleep] = useState(true)
   const [shaken, setShaken] = useState<{ piece: number; n: number } | null>(null)
   const [glow, setGlow] = useState(false)
@@ -177,6 +195,14 @@ export function SateGame({ onFinish, onHome }: Props) {
     })
   }
 
+  /** Everybody who has had something comes back: "Terima kasih!" */
+  const thank = () => {
+    setPhase('party')
+    sfx.patter()
+    later(finish, PARTY_MS)
+    later(() => void tell([idPhrase('makasih')]), 800)
+  }
+
   /** The stick is full: "bo... la... bola. Enak!" */
   const serve = () => {
     const s = now.current
@@ -201,7 +227,7 @@ export function SateGame({ onFinish, onHome }: Props) {
       if (n <= stick.length) sfx.munch()
     }
     const last = s.index + 1 === round.length
-    const line: Line = [...clips.flatMap((clip) => [clip, 260]), 60, ...whole, 260, idPhrase(last ? 'makasih' : 'enak')]
+    const line: Line = [...clips.flatMap((clip) => [clip, 260]), 60, ...whole, 260, idPhrase('enak')]
     later(() => {
       setPhase('eat')
       let bites = 0
@@ -215,7 +241,7 @@ export function SateGame({ onFinish, onHome }: Props) {
         later(() => {
           setPhase('away')
           later(() => {
-            if (last) finish()
+            if (last) thank()
             else start(s.index + 1)
           }, 420)
         }, 350)
@@ -282,6 +308,7 @@ export function SateGame({ onFinish, onHome }: Props) {
   const letters = Math.max(...pieces.map((piece) => written(piece).length))
   const next = nextPiece(round[index], threaded)
   const eating = phase === 'eat'
+  const party = phase === 'party'
   return (
     <div className="screen sate-game">
       <TopBar
@@ -294,9 +321,20 @@ export function SateGame({ onFinish, onHome }: Props) {
         marks={marks}
         current={index}
       />
-      <main className="sate-body">
+      <main className={`sate-body ${party ? 'party' : ''}`}>
         <div className="sate-cart">
           <div className="sate-awning" aria-hidden="true" />
+          {party && <b className="sate-thanks">{ID_PHRASES.makasih}</b>}
+          {party && (
+            <div className="sate-party" aria-hidden="true">
+              {round.map((_, i) => (
+                <span key={i} style={{ '--i': i } as CSSProperties}>
+                  <img src={emojiUrl(customers[i % customers.length])} alt="" draggable={false} />
+                  <SmallSate first={i * 2} />
+                </span>
+              ))}
+            </div>
+          )}
           <div className={`sate-customer ${phase}`} key={index}>
             <img
               key={eating ? `bite-${eaten}` : 'waiting'}

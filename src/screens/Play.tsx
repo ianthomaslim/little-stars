@@ -46,6 +46,7 @@ import { WarungGame } from './WarungGame'
 import { VanGame } from './VanGame'
 import { PeekabooGame } from './PeekabooGame'
 import { PopGame } from './PopGame'
+import { PulauGame } from './PulauGame'
 import { PuppetGame } from './PuppetGame'
 import { PuzzleGame } from './PuzzleGame'
 import { QuizGame } from './QuizGame'
@@ -203,6 +204,8 @@ export function Play({ game, onBreak }: Props) {
         <AngklungGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'satay' ? (
         <SateGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'pulau' ? (
+        <PulauGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'warung' ? (
         <WarungGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'treasure' ? (

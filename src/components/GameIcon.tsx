@@ -391,6 +391,33 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M56 30h20v5H56Z" fill="#e5483b" />
         </svg>
       )
+    case 'pulau':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M4 52q12-7 23 0t23 0 23 0 23 0v16H4Z" fill="#bfeaf7" />
+          <path d="M2 50Q6 38 20 40q12 2 12 10-4 6-16 6-12 0-14-6Z" fill="#8fd07c" />
+          <path d="M70 50q2-14 16-13 12 2 12 12-6 8-16 7-10-1-12-6Z" fill="#ffc531" />
+          <path
+            d="M16 41q0-12 4-18M20 23q-8-4-13 2M20 23q8-4 13 2M20 23q-3-8-9-8M20 23q4-8 10-7"
+            stroke="#2f8a4e"
+            strokeWidth={3.4}
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path d="M51 46V6" stroke="#6d3d18" strokeWidth={3.4} strokeLinecap="round" />
+          <path d="M54 9q19 8 20 30H54Z" fill="#fff" />
+          <path d="M48 13Q32 22 30 39h18Z" fill="#ff6b5e" />
+          <path
+            d="M24 44h56q-3 17-19 17H43Q27 61 24 44Z"
+            fill="#a8622c"
+            stroke="#6d3d18"
+            strokeWidth={2.4}
+            strokeLinejoin="round"
+          />
+          <path d="M28 50h48" stroke="#ffe9c4" strokeWidth={3} />
+          <path d="M4 62q12-6 23 0t23 0 23 0 23 0v8H4Z" fill="#7fd0e8" />
+        </svg>
+      )
     case 'treasure':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

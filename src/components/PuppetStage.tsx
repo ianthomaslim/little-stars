@@ -165,6 +165,32 @@ type Props = {
   cheering: boolean
 }
 
+/** The ears of everybody who came to see it, from the left: a cat, a bear, a rabbit, a mouse, a dog and a cat. */
+const EARS = [
+  'M-13 -8l-1 -16 12 8zM13 -8l1 -16 -12 8z',
+  'M-18 -11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0M5 -11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0',
+  'M-9 -10q-9 -22 -1 -23 8 1 6 21zM9 -10q9 -22 1 -23 -8 1 -6 21z',
+  'M-24 -9a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M6 -9a9 9 0 1 0 18 0a9 9 0 1 0 -18 0',
+  'M-10 -12q-12 -4 -13 12 8 8 11 -3zM10 -12q12 -4 13 12 -8 8 -11 -3z',
+  'M-13 -8l-1 -16 12 8zM13 -8l1 -16 -12 8z',
+]
+
+/** The backs of their heads, in front of the stage. They are quiet until there is something to clap for. */
+function Audience() {
+  return (
+    <g className="stage-crowd" fill="#4a3a9a" clipPath="url(#stage-hall)">
+      {EARS.map((ears, i) => (
+        <g key={i} transform={`translate(${35 + i * 50} 203)`}>
+          <g className="stage-head">
+            <path d={ears} />
+            <ellipse rx={16.5} ry={15} />
+          </g>
+        </g>
+      ))}
+    </g>
+  )
+}
+
 export function PuppetStage({ scene, closed, cheering }: Props) {
   const { prop, where, act } = scene
   const who = scene.who === 'twinkle' ? (['twinkle'] as const) : scene.who
@@ -191,6 +217,9 @@ export function PuppetStage({ scene, closed, cheering }: Props) {
         </linearGradient>
         <clipPath id="stage-inside">
           <rect x={10} y={8} width={300} height={180} rx={10} />
+        </clipPath>
+        <clipPath id="stage-hall">
+          <rect x={4} y={120} width={312} height={90} rx={16} />
         </clipPath>
       </defs>
       <rect x={4} y={2} width={312} height={208} rx={16} fill="var(--game-shade)" />
@@ -249,6 +278,7 @@ export function PuppetStage({ scene, closed, cheering }: Props) {
         stroke="#e0a100"
         strokeWidth={2}
       />
+      <Audience />
     </svg>
   )
 }

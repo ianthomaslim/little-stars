@@ -8,6 +8,7 @@
  * for a moment, so tapping every fish gets nowhere fast.
  */
 import { useRef, useState, type CSSProperties } from 'react'
+import { FarShore, SeaBed } from '../components/FishSea'
 import { Mascot } from '../components/Mascot'
 import { TopBar } from '../components/TopBar'
 import { emojiName, emojiUrl } from '../data/emoji'
@@ -422,6 +423,7 @@ export function FishGame({ onFinish, onHome }: Props) {
       />
       <main ref={sea} className={`fish-sea ${quiet ? 'quiet' : ''}`}>
         <div className="fish-sky">
+          <FarShore />
           <div className="fish-boat">
             <Mascot mood={cheer ? 'cheer' : 'happy'} className="fish-captain" />
             <svg viewBox="0 0 200 90" aria-hidden="true">
@@ -439,9 +441,7 @@ export function FishGame({ onFinish, onHome }: Props) {
           </div>
         </div>
         <div className="fish-water">
-          <svg className="fish-weed" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 60V46q50-14 110-4t130-4 160 6v16z" fill="#E9D8A6" />
-          </svg>
+          <SeaBed />
           {fish.map((f) => {
             const flip = !still && f.lane % 2 === 1
             return (

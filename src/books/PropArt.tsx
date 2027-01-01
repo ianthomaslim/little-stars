@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { STAR } from '../components/starPath'
 import { emojiUrl } from '../data/emoji'
 import { KEDOU_ART } from './art/kedou'
+import { PASAR_ART } from './art/pasar'
 import { SEMUT_ART } from './art/semut'
 import { RAIN_ART } from './art/rain'
 import { DUCKLING_ART } from './art/duckling'
@@ -1626,6 +1627,7 @@ const ART: Record<PropId, ReactNode> = {
   ...RAIN_ART,
   ...SEMUT_ART,
   ...KEDOU_ART,
+  ...PASAR_ART,
 }
 
 export function PropArt({ id }: { id: PropId }) {

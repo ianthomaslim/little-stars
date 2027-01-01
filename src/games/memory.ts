@@ -236,6 +236,19 @@ export function missSay(kind: MemoryKind, first: MemoryCard, second: MemoryCard)
   return second.say
 }
 
+/** What is written on the balloon of a pair that was found: Aa, 3+7, 3:00. A picture has no writing: it is on its balloon itself. */
+export function balloonText(pair: readonly MemoryCard[]): string | null {
+  const texts = pair.flatMap(({ visual }) => (visual.kind === 'glyph' ? [visual.text.replaceAll(' ', '')] : []))
+  if (texts.length === 0) return null
+  if (texts.length === 1) return texts[0]
+  const [first, second] = texts
+  if (pair[0].value !== undefined) return [first, second].sort((a, b) => Number(a) - Number(b)).join('+')
+  if (pair[0].sum !== undefined) return pair[0].sum ? `${first}=${second}` : `${second}=${first}`
+  // A capital comes before its small letter; of a number and its word it is the word.
+  if (first.length === 1 && second.length === 1) return [first, second].sort().join('')
+  return first.length > second.length ? first : second
+}
+
 /** Columns and rows for a deck, for a tall screen and for a wide one. */
 export function gridFor(cardCount: number): { tall: [number, number]; wide: [number, number] } {
   switch (cardCount) {

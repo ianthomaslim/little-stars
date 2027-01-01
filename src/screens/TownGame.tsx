@@ -6,7 +6,8 @@
  */
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Hand } from '../components/Hand'
-import { BlockShape, Squares, TownArt, TownDots } from '../components/TownArt'
+import { Friend } from '../components/HideFriends'
+import { BlockShape, Squares, TownArt, TownDots, TownLand } from '../components/TownArt'
 import { TopBar } from '../components/TopBar'
 import { COLORS } from '../data/shapes'
 import { TURNS, boxOf } from '../data/town'
@@ -56,7 +57,9 @@ const LIFT = 40
 const DRAGGED = 10
 const IDLE_MS = [14000, 14000, 18000]
 const ADMIRE_MS = 1700
-const TOWN_MS = 2600
+const TOWN_MS = 4200
+/** They come down the road to see what she has built. */
+const GUESTS = ['dog', 'rabbit', 'bear', 'frog'] as const
 /** This many wrong places in a round, and it was trying them all: no stars for that. */
 const WILD = 9
 /** Room round the picture, in squares. */
@@ -412,10 +415,24 @@ export function TownGame({ onFinish, onHome }: Props) {
         current={index}
       />
       {stage === 'town' ? (
-        <main className="town-row" aria-label={TOWN_DONE} style={{ ['--n' as string]: round.length }}>
-          {round.map((one) => (
-            <TownArt key={one.picture.id} picture={one.picture} />
-          ))}
+        <main
+          className="town-end"
+          aria-label={TOWN_DONE}
+          style={{ '--n': round.length, '--rows': Math.ceil(round.length / 2) } as CSSProperties}
+        >
+          <TownLand />
+          <div className="town-row">
+            {round.map((one) => (
+              <TownArt key={one.picture.id} picture={one.picture} />
+            ))}
+          </div>
+          <div className="town-guests dance">
+            {GUESTS.map((id, i) => (
+              <span key={id} style={{ ['--i' as string]: i }}>
+                <Friend id={id} />
+              </span>
+            ))}
+          </div>
         </main>
       ) : (
         <main className="town-body">

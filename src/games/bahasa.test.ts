@@ -56,6 +56,7 @@ import { COPYCAT_CLIPS } from '../toys/copycatwords'
 import { DANCE_CLIPS } from '../toys/dancewords'
 import { DRESSUP_CLIPS } from '../toys/dresswords'
 import { GARDEN_CLIPS } from '../toys/gardenwords'
+import { PULAU_CLIPS } from '../data/nusantara'
 import { WARUNG_CLIPS } from '../data/warung'
 import { DOCTOR_CLIPS } from '../toys/doctorwords'
 import { TRAIN_CLIPS } from '../toys/trainwords'
@@ -122,6 +123,7 @@ describe('the recordings', () => {
       ...COPYCAT_CLIPS,
       ...TRAIN_CLIPS,
       ...WARUNG_CLIPS,
+      ...PULAU_CLIPS,
     ]
       .filter(({ tongue }) => tongue === 'id')
       .map(({ clip }) => clip)

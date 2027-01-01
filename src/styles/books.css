@@ -809,3 +809,11 @@
     animation: none !important;
   }
 }
+
+/* The smallest phones: a page with four lines on it still has all of them in sight. */
+@media (max-width: 345px) and (max-height: 620px) {
+  .tale-words:not(.zh) {
+    gap: 0.16em;
+    line-height: 1.22;
+  }
+}

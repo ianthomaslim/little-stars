@@ -8,6 +8,18 @@ import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { PLACES, type Place } from '../games/says'
 import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
 import { twinsLabel } from '../games/twins'
+import {
+  ARAH,
+  HARTA_PULAU,
+  PULAU,
+  pulauOf,
+  WARGA,
+  type Arah,
+  type HartaId,
+  type Muatan,
+  type PulauId,
+  type WargaId,
+} from '../data/nusantara'
 import { aboutGood, written as rupiah, type GoodId } from '../data/warung'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
@@ -372,6 +384,29 @@ export function itemLabel(key: string): string {
     }
     case 'twins':
       return twinsLabel(value)
+    case 'pulau': {
+      const [kind, what] = value.split('-')
+      const about = (one: string) =>
+        one in WARGA ? WARGA[one as WargaId].means : (HARTA_PULAU[one as HartaId]?.means ?? one)
+      const island = (id: string) => PULAU[id as PulauId]?.name ?? id
+      switch (kind) {
+        case 'rumah':
+          return `Islands: where ${about(what)} lives`
+        case 'bentuk':
+          return `Islands: the shape of ${island(what)}`
+        case 'harta':
+        case 'asal':
+          return `Islands: where ${about(what)} ${kind === 'harta' ? 'is from, by ear' : 'is from, remembered'}`
+        case 'dua':
+          return `Islands: two stops, and the second one is ${island(what)}`
+        case 'arah':
+          return `Compass: ${what} (${ARAH[what as Arah]?.means ?? what})`
+        case 'baca':
+          return `Islands, read: ${island(pulauOf(what as Muatan))}`
+        default:
+          return `Islands: ${island(value)}`
+      }
+    }
     case 'warung': {
       const [kind, what, price] = value.split('-')
       switch (kind) {

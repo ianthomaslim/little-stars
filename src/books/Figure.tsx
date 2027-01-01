@@ -269,6 +269,17 @@ export function Face({ who, asleep }: { who: Who; asleep: boolean }) {
   )
 }
 
+/** A foot without a shoe, with its middle at 0, 0, in a sandal that is a little too big, or in none. */
+export function Foot({ sandal }: { sandal: boolean }) {
+  return (
+    <>
+      {sandal && <ellipse cx={0.6} cy={3.2} rx={11.5} ry={4.2} fill="#2f6cd6" />}
+      <ellipse cy={sandal ? 0 : 1} rx={8.4} ry={4.8} fill="#ffc83d" />
+      {sandal && <path d="M-4 3Q1 -7 7 2.4" stroke="#2f6cd6" strokeWidth={2.8} strokeLinecap="round" fill="none" />}
+    </>
+  )
+}
+
 const limb = ([x1, y1, x2, y2, x3, y3]: Limb) => `M${x1} ${y1}L${x2} ${y2}${x3 === undefined ? '' : `L${x3} ${y3}`}`
 const end = ([, , x2, y2, x3, y3]: Limb) => ({ x: x3 ?? x2, y: y3 ?? y2 })
 
@@ -415,6 +426,7 @@ export function Figure({ who, pose, wears, face, inside }: FigureProps) {
   const [legs1, arms1] = [legColour(outfit, look), sleeveColour(outfit, look)]
   const paws = who === 'panda' ? look.limb : look.skin
   const human = look.belly === look.skin
+  const barefoot = outfit?.split('-')[2]
   const front = arm === 'front' || pose === 'hold' || pose === 'doze' || pose === 'pull'
   const Arms = (
     <>
@@ -449,14 +461,13 @@ export function Figure({ who, pose, wears, face, inside }: FigureProps) {
         />
       ))}
       {legs.map((leg, i) => (
-        <ellipse
-          key={i}
-          cx={end(leg).x + (sunk ? 0 : 3)}
-          cy={end(leg).y + 2}
-          rx={8.5}
-          ry={5.4}
-          fill={human ? '#6b4a3a' : paws}
-        />
+        <g key={i} transform={`translate(${end(leg).x + (sunk ? 0 : 3)} ${end(leg).y + 2})`}>
+          {barefoot ? (
+            <Foot sandal={barefoot === 'sandals' || i === 0} />
+          ) : (
+            <ellipse rx={8.5} ry={5.4} fill={human ? '#6b4a3a' : paws} />
+          )}
+        </g>
       ))}
       {!front && arm !== 'over' && Arms}
       <ellipse cx={50} cy={87} rx={22.5} ry={30} fill={look.skin} />

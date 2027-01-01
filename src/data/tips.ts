@@ -446,6 +446,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Read the first sentence, and think. Then read the second one.',
     'Read the question. Then look at the picture.',
   ],
+  pulau: [
+    'Listen to the name, and look for that island on the map.',
+    'Sail to any island, and you will hear its name.',
+    'The small islands have names, too. Look closely.',
+    'The names stand on the map. Where does your friend live?',
+    'Look at the shape in the picture. Is it long, or round?',
+    'Listen to the end. The name of the island comes last.',
+    'Say both names to yourself. Which one comes first?',
+    'Find your boat first. Then look at the letters on the compass.',
+    'Think of your passport. On which page was it?',
+    'Read it slowly. Which island is in the letter?',
+  ],
   warung: [
     'Look at the big number first. The small noughts say thousand.',
     'Which number is on the tag? Look for the same one on a note.',

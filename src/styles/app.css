@@ -2150,13 +2150,70 @@ p {
 
 /* ------------------------------------------------------------ memory */
 
+/* The cards lie over a meadow. */
 .memory-grid {
+  position: relative;
   flex: 1;
   min-width: 0;
   min-height: 0;
   container-type: size;
   display: grid;
   place-items: center;
+  padding: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 75% 22% at 12% 100%, #a9dc92 99%, transparent),
+    radial-gradient(ellipse 90% 32% at 86% 100%, #bfe6a8 99%, transparent), linear-gradient(#c9ebfd, #f2fbff 80%);
+}
+
+/* All found: one after the other the cards go, and there is the sky for the balloons. */
+.memory-cards.away .memory-cell {
+  pointer-events: none;
+  animation: memory-off 0.35s ease-in calc(var(--i) * 35ms) both;
+}
+
+@keyframes memory-off {
+  30% {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+.memory-party {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The balloons, and under them Twinkle on the strings. */
+.memory-bunch {
+  position: relative;
+  width: min(92cqw, 88cqh, 32rem);
+  animation: memory-rise 2.3s cubic-bezier(0.25, 0.7, 0.35, 1) 0.45s both;
+}
+
+.memory-bunch > svg {
+  display: block;
+  width: 100%;
+}
+
+.memory-bunch .memory-flyer {
+  width: 25%;
+  margin: -2.5% auto 0;
+}
+
+@keyframes memory-rise {
+  from {
+    transform: translateY(115cqh) rotate(-5deg);
+  }
+  60% {
+    transform: translateY(8cqh) rotate(3deg);
+  }
 }
 
 .memory-cards {
@@ -7008,6 +7065,59 @@ p {
   border-top: 0.25rem solid #d9f4ff;
 }
 
+/* Far off behind the boat. What does not fit beside it is left out: on a phone that is all but the island. */
+.fish-shore {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+}
+
+.fish-island {
+  position: absolute;
+  left: max(-1rem, 50cqw - 44rem);
+  bottom: -0.1rem;
+  height: 74%;
+  opacity: 0.85;
+}
+
+.fish-hills {
+  position: absolute;
+  right: max(-2rem, 50cqw - 46rem);
+  bottom: -0.1rem;
+  height: 46%;
+  opacity: 0.85;
+}
+
+.fish-cloud {
+  position: absolute;
+  height: 26%;
+  opacity: 0.8;
+}
+
+.fish-cloud.one {
+  left: 27%;
+  top: 9%;
+}
+
+.fish-cloud.two {
+  right: 20%;
+  top: 20%;
+}
+
+@container (max-width: 40rem) {
+  .fish-hills,
+  .fish-cloud {
+    display: none;
+  }
+}
+
+/* What grows and lies on the bottom, behind the fish. */
+.fish-bed {
+  position: absolute;
+  inset: 0;
+}
+
 .fish-weed {
   position: absolute;
   inset: auto 0 0;
@@ -7015,8 +7125,45 @@ p {
   height: 12%;
 }
 
+.fish-plant {
+  position: absolute;
+  bottom: 4cqh;
+  height: min(58cqh, 62cqw);
+  opacity: 0.6;
+}
+
+.fish-plant.left {
+  left: -1cqw;
+}
+
+.fish-plant.right {
+  right: -1cqw;
+  height: min(44cqh, 50cqw);
+}
+
+.fish-plant.flip {
+  transform: scaleX(-1);
+}
+
+.fish-stones,
+.fish-coral {
+  position: absolute;
+  height: min(12cqh, 5rem);
+}
+
+.fish-stones {
+  left: 14%;
+  bottom: 3cqh;
+}
+
+.fish-coral {
+  right: 15%;
+  bottom: 4cqh;
+  height: min(15cqh, 6.4rem);
+}
+
 .fish-lane {
-  --f: min(33cqw, 33.5cqh, 11rem);
+  --f: min(33cqw, 33.5cqh, 14rem);
   position: absolute;
   left: 0;
   width: 100%;
@@ -7056,7 +7203,7 @@ p {
 
 @media (max-aspect-ratio: 1) {
   .fish-lane {
-    --f: min(33cqw, 31cqh, 11rem);
+    --f: min(33cqw, 31cqh, 14rem);
   }
 }
 
@@ -8962,6 +9109,99 @@ p {
   }
   60% {
     transform: scale(0.95, 1.07);
+  }
+}
+
+/* The end: everybody who had something comes back, and has the whole cart. */
+.sate-body.party {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.party .sate-shelf,
+.party .sate-stick,
+.party .sate-customer {
+  display: none;
+}
+
+.sate-party {
+  --one: min(28cqw, 30cqh);
+  position: absolute;
+  inset: 12cqh 2cqw 5cqh;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-end;
+  gap: 2cqh 3cqw;
+  animation: customer-in 0.7s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+}
+
+/* What they all say, to be read. */
+.sate-thanks {
+  position: absolute;
+  left: 50%;
+  top: 30cqh;
+  padding: 0.35em 0.75em;
+  border-radius: 1em;
+  background: #fff;
+  color: var(--ink);
+  font-size: min(10.5cqw, 9cqh);
+  line-height: 1.15;
+  white-space: nowrap;
+  translate: -50% 0;
+  box-shadow: 0 0.12em 0 rgba(90, 40, 10, 0.18);
+  animation: pop-in 0.35s 0.8s both;
+}
+
+.sate-thanks::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 98%;
+  margin-left: -0.35em;
+  border: 0.35em solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+
+.sate-party > span {
+  position: relative;
+  width: var(--one);
+  height: var(--one);
+  animation: sate-hop 0.42s ease-in-out calc(0.7s + var(--i) * 0.13s) infinite alternate both;
+}
+
+.sate-party img {
+  width: 100%;
+  height: 100%;
+}
+
+.sate-party svg {
+  position: absolute;
+  right: -9%;
+  bottom: -4%;
+  height: 74%;
+  transform: rotate(14deg);
+}
+
+@keyframes sate-hop {
+  from {
+    transform: translateY(0) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-13%) rotate(4deg);
+  }
+}
+
+@container (min-aspect-ratio: 5 / 4) {
+  .sate-thanks {
+    top: 15cqh;
+  }
+
+  .sate-party {
+    --one: min(16.5cqw, 52cqh);
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    padding-bottom: 6cqh;
   }
 }
 

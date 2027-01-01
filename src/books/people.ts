@@ -14,7 +14,8 @@ export type Look = {
   /** What they have on unless a story says otherwise. */
   wears?: Outfit
 }
-export type Outfit = `${'dress' | 'shirt' | 'overalls' | 'scarf' | 'apron'}-${Cloth}`
+/** Everybody has brown shoes on, unless it says that they wear sandals, or only one. */
+export type Outfit = `${'dress' | 'shirt' | 'overalls' | 'scarf' | 'apron'}-${Cloth}${'' | '-sandals' | '-onesandal'}`
 export type Cloth = 'red' | 'blue' | 'green' | 'yellow' | 'pink' | 'purple' | 'white' | 'brown'
 
 const SKIN = { skin: '#ffc83d', belly: '#ffc83d', limb: '#fdbb11' }

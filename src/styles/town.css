@@ -143,24 +143,103 @@
 }
 
 /* At the end all that was built stands side by side. */
-.town-row {
+.town-end {
+  position: relative;
   flex: 1;
   min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: 1.4rem;
+  background: linear-gradient(#a9dcfb, #e6f6ff 50%);
+}
+
+.town-land > * {
+  position: absolute;
+}
+
+.town-sun {
+  left: 4%;
+  top: 3%;
+  width: min(19cqw, 19cqh);
+}
+
+.town-cloud {
+  width: min(25cqw, 32cqh);
+}
+
+.town-cloud.one {
+  left: 34%;
+  top: 9%;
+}
+
+.town-cloud.two {
+  right: 5%;
+  top: 4%;
+}
+
+.town-hills {
+  inset: auto 0 0;
+  width: 100%;
+  height: 78%;
+}
+
+/* The road is for the guests; everything she built stands on the grass behind it. */
+.town-road {
+  inset: auto 0 0;
+  height: 13%;
+  background: linear-gradient(#f3ddb0, #e6c88f);
+  border-top: 0.3rem solid #d9b878;
+}
+
+.town-row {
+  position: absolute;
+  inset: 12% 0 21%;
   display: flex;
   flex-wrap: wrap;
-  align-content: center;
+  align-content: flex-end;
   align-items: flex-end;
   justify-content: center;
-  gap: 1.2rem 1rem;
-  padding: 1rem;
-  border-radius: 1.4rem;
-  background: linear-gradient(#bfe6ff 0 26%, #9bd672 26%);
+  gap: 1rem 4%;
+  padding: 0 3%;
 }
 
 .town-row svg {
-  width: 40%;
-  max-height: 46%;
+  width: 44%;
+  max-height: calc((100% - (var(--rows) - 1) * 1rem) / var(--rows));
   animation: town-rise 0.6s cubic-bezier(0.2, 1.5, 0.5, 1) backwards;
+}
+
+.town-guests {
+  --tall: min(21cqh, 24cqw);
+  position: absolute;
+  inset: auto 0 3%;
+  display: flex;
+  justify-content: center;
+  gap: 4cqw;
+}
+
+/* They hurry in one behind the other, and then they wave. */
+.town-guests > span {
+  width: calc(var(--tall) * 0.68);
+  animation: town-come 1.3s cubic-bezier(0.2, 0.6, 0.4, 1) calc(1.1s + var(--i) * 0.12s) backwards;
+}
+
+@keyframes town-come {
+  from {
+    transform: translateX(-110cqw);
+  }
+  20% {
+    transform: translate(-80cqw, -12%) rotate(4deg);
+  }
+  40% {
+    transform: translateX(-50cqw) rotate(-3deg);
+  }
+  60% {
+    transform: translate(-25cqw, -12%) rotate(4deg);
+  }
+  80% {
+    transform: translateX(-8cqw) rotate(-2deg);
+  }
 }
 
 .town-row svg:nth-child(2) {
@@ -184,9 +263,13 @@
 }
 
 @media (orientation: landscape) {
+  .town-row {
+    flex-wrap: nowrap;
+  }
   .town-row svg {
-    width: calc((100% - 6rem) / var(--n));
-    max-height: 82%;
+    width: calc(88% / var(--n));
+    max-width: 30cqw;
+    max-height: 100%;
   }
   .town-body {
     grid-template-rows: minmax(0, 1fr);
@@ -212,6 +295,7 @@
 @media (prefers-reduced-motion: reduce) {
   .town-paper.made .town-board,
   .town-row svg,
+  .town-guests > span,
   .town-hint,
   .puzzle-hand.town-tap {
     animation: none;

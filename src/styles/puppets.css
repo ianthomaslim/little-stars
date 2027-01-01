@@ -221,6 +221,18 @@
   transform-origin: center;
   animation: stage-star 0.7s ease-in-out infinite alternate;
 }
+/* Whoever came to see it bobs up and down for a while when a sentence is whole. */
+.stage.cheering .stage-head {
+  animation: stage-clap 0.36s ease-in-out 4 alternate;
+}
+.stage-crowd > g:nth-child(even) .stage-head {
+  animation-delay: 0.16s;
+}
+@keyframes stage-clap {
+  to {
+    transform: translateY(-9px);
+  }
+}
 @keyframes stage-star {
   to {
     transform: scale(2.6);
@@ -344,7 +356,7 @@
 }
 
 /* On its side: the stage on the left, the words on the right. */
-@media (orientation: landscape) and (max-height: 520px) {
+@media (orientation: landscape) and (max-height: 720px) {
   .puppets-body {
     flex-direction: row;
   }

@@ -5,6 +5,7 @@ import type { PlaceId } from '../friends/things'
 import { FARMYARD, lakeIn } from './art/duckling'
 import { HIGHSKY, HILLSTREAM, SEA_AND_HILLS } from './art/rain'
 import { POND } from './art/kedou'
+import { PASAR } from './art/pasar'
 import type { BackdropId } from './places'
 
 /** The school is that of Good Friends. */
@@ -49,6 +50,7 @@ const SKY: Record<Here, [string, string]> = {
   seaandhills: ['#8fd6fb', '#e8f7ff'],
   hillstream: ['#a9d4ef', '#eaf6fb'],
   pond: ['#a9e2fb', '#eefaf0'],
+  pasar: ['#ffe0b0', '#fff6e0'],
 }
 
 const Cloud = ({ x, y, s = 1, o = 0.95 }: { x: number; y: number; s?: number; o?: number }) => (
@@ -777,6 +779,7 @@ const LAND: Record<Here, ReactNode> = {
   seaandhills: SEA_AND_HILLS,
   hillstream: HILLSTREAM,
   pond: POND,
+  pasar: PASAR,
 }
 
 export function Backdrop({ place }: { place: BackdropId }) {

@@ -1,0 +1,734 @@
+/* ------------------------------------------------------------ Sail the Islands
+ *
+ * The sea fills the screen, with the map in the middle of it, and below it is the deck of her boat with whoever sails
+ * along. On a low, wide screen the deck stands beside the sea. On the map everything is measured in --deg, which is
+ * one degree of the map, so that it is the same picture on every screen.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed here
+ * to have the last word.
+ */
+
+.pulau .topbar {
+  position: relative;
+  z-index: 5;
+}
+
+.pulau-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  overflow: hidden;
+  background: #63c4e2;
+}
+
+.pulau-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------- the map */
+
+.pulau-sea {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.pulau-map {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  container-type: size;
+  cursor: pointer;
+  --deg: calc(100cqw / var(--wide));
+}
+
+.pulau-map > * {
+  --deg: calc(100cqw / var(--wide));
+}
+
+.pulau-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pulau-island {
+  transition: opacity 0.35s;
+}
+
+.pulau-island.closed {
+  opacity: 0.42;
+}
+
+/* The one that is pointed at has a light round it. */
+.pulau-island.shown > g path {
+  stroke: #fff4a3;
+  stroke-width: 0.75px;
+  paint-order: stroke;
+  animation: pulau-light 1.1s ease-in-out infinite;
+}
+
+.pulau-wake {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.26;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.02 0.8;
+  opacity: 0.85;
+}
+
+.pulau-place,
+.pulau-visit,
+.pulau-boat {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.pulau-tap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max(2.75rem, calc(var(--deg) * 3));
+  height: max(2.75rem, calc(var(--deg) * 3));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.pulau-tap:disabled {
+  pointer-events: none;
+}
+
+.pulau-sign {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  font-size: clamp(0.72rem, calc(var(--deg) * 1.05), 1.5rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #1f3346;
+  paint-order: stroke;
+  -webkit-text-stroke: 0.22em #fffef6;
+  pointer-events: none;
+  animation: fade-in 0.4s;
+}
+
+.pulau-found {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--deg) * 0.55);
+  width: max(1.9rem, calc(var(--deg) * 3.2));
+  height: max(1.9rem, calc(var(--deg) * 3.2));
+  margin-left: calc(max(1.9rem, calc(var(--deg) * 3.2)) / -2);
+  pointer-events: none;
+  animation: pop-in 0.5s both;
+}
+
+/* Each find has a place of its own, where the boat in the harbour does not lie in front of it. */
+.pulau-place.at-sumatra .pulau-found {
+  left: calc(var(--deg) * -0.7);
+}
+
+.pulau-place.at-jawa .pulau-found {
+  left: calc(var(--deg) * 2.9);
+  bottom: calc(var(--deg) * 0.35);
+}
+
+.pulau-place.at-bali .pulau-found {
+  bottom: calc(var(--deg) * -1.9);
+}
+
+.pulau-place.at-bali .pulau-sign {
+  left: calc(var(--deg) * 0.4);
+  top: calc(var(--deg) * 1.55);
+}
+
+.pulau-place.at-sulawesi .pulau-found {
+  left: calc(var(--deg) * -0.7);
+}
+
+.pulau-place.at-nusa .pulau-found {
+  left: calc(var(--deg) * 5.2);
+  bottom: calc(var(--deg) * -1.5);
+}
+
+.pulau-place.at-papua .pulau-found {
+  left: calc(var(--deg) * 1.3);
+  bottom: calc(var(--deg) * -4.1);
+}
+
+.pulau-place .pulau-hand {
+  position: absolute;
+  left: calc(var(--deg) * 0.3);
+  top: calc(var(--deg) * 0.3);
+  z-index: 6;
+  width: max(2.6rem, calc(var(--deg) * 3.4));
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* At the right edge of the map the hand comes from the other side. */
+.pulau-place.at-edge .pulau-hand {
+  left: auto;
+  right: calc(var(--deg) * 0.3);
+  scale: -1 1;
+}
+
+.pulau-boat {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.pulau-rocks {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--deg) * -0.9);
+  width: max(2.4rem, calc(var(--deg) * 3.5));
+  margin-left: calc(max(2.4rem, calc(var(--deg) * 3.5)) / -2);
+  transform-origin: 50% 90%;
+  animation: pulau-rock 3.4s ease-in-out infinite;
+}
+
+.pulau-rocks.left .pulau-ship {
+  transform: scaleX(-1);
+}
+
+.pulau-ship {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.14rem 0.1rem rgba(10, 50, 80, 0.35));
+}
+
+/* Whoever lives on an island says what it is called. */
+.pulau-visit {
+  z-index: 7;
+  pointer-events: none;
+}
+
+.pulau-visit .pulau-art {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: max(4rem, calc(var(--deg) * 5));
+  height: max(4rem, calc(var(--deg) * 5));
+  margin-left: calc(max(4rem, calc(var(--deg) * 5)) / -2);
+  animation: pop-in 0.35s both;
+}
+
+/* `--x` is how far along the map it stands, 0 to 100: near an edge the words go inwards. */
+.pulau-visit b {
+  position: absolute;
+  left: 0;
+  top: 0.3rem;
+  transform: translateX(calc(var(--x) * -1%));
+  padding: 0.35rem 0.75rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(0.95rem, calc(var(--deg) * 1.1), 1.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  box-shadow: 0 0.2rem 0 rgba(20, 60, 90, 0.18);
+}
+
+/* ---------------------------------------------- the postcard */
+
+.pulau-card {
+  position: absolute;
+  z-index: 9;
+  left: 50%;
+  top: 50%;
+  width: min(78cqw, 62cqh, 21rem);
+  aspect-ratio: 1.12;
+  margin: 0;
+  translate: -50% -50%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  padding: 0.7rem 0.7rem 0.4rem;
+  border-radius: 1.1rem;
+  background: #fffdf4;
+  box-shadow: 0 0.5rem 1.4rem rgba(10, 50, 80, 0.35);
+  pointer-events: none;
+  animation: pulau-card-in 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.pulau-card-land {
+  position: absolute;
+  inset: 0.7rem 0.7rem 2.6rem;
+  border-radius: 0.7rem;
+  background: #bfe7f3;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.pulau-card-land .pulau-outline {
+  width: 92%;
+  height: 92%;
+  opacity: 0.35;
+}
+
+.pulau-card-art {
+  position: relative;
+  min-height: 0;
+  height: 92%;
+  align-self: center;
+  aspect-ratio: 1;
+  animation: bob 1.4s ease-in-out infinite;
+}
+
+.pulau-card b {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.pulau-outline {
+  display: block;
+}
+
+/* ---------------------------------------------- the deck */
+
+.pulau-deck {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: clamp(5.6rem, 17vh, 11rem);
+  padding: 0.7rem calc(var(--pad) + 0.2rem) calc(0.7rem + env(safe-area-inset-bottom));
+  background: repeating-linear-gradient(#c98b4e 0 1.5rem, #bd7d40 1.5rem 1.62rem);
+  border-top: 0.42rem solid #8a5427;
+  box-shadow: 0 -0.25rem 0 #fff3d6;
+}
+
+.pulau-mate {
+  flex: none;
+  width: clamp(4.6rem, 21vmin, 9rem);
+  height: clamp(4.6rem, 21vmin, 9rem);
+}
+
+.pulau-mate.as-thing {
+  padding: 0.3rem;
+  border-radius: 1rem;
+  background: #fff8e6;
+  box-shadow: 0 0.2rem 0 rgba(80, 40, 10, 0.3);
+}
+
+.pulau-mate .mascot {
+  width: 100%;
+  height: 100%;
+}
+
+.pulau-mate.talks {
+  animation: pulau-nod 0.7s ease-in-out infinite;
+}
+
+.pulau-mate.glad {
+  animation: cheer 0.7s ease-in-out infinite;
+}
+
+.pulau-bubble {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 24rem;
+  min-height: 2.9rem;
+  padding: 0.55rem 1rem;
+  border-radius: 1.3rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(1.1rem, 4.6vmin, 1.7rem);
+  font-weight: 600;
+  line-height: 1.18;
+  text-align: left;
+  box-shadow: 0 0.2rem 0 rgba(80, 40, 10, 0.3);
+}
+
+.pulau-bubble::before {
+  content: '';
+  position: absolute;
+  left: -0.62rem;
+  top: 50%;
+  margin-top: -0.55rem;
+  border: 0.55rem solid transparent;
+  border-right-color: #fff;
+  border-left: 0;
+}
+
+.pulau-bubble span {
+  display: block;
+  animation: fade-in 0.25s;
+}
+
+.pulau-photo {
+  flex: none;
+  width: clamp(4.6rem, 20vmin, 9rem);
+  height: clamp(4.6rem, 20vmin, 9rem);
+  padding: 0.4rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgba(80, 40, 10, 0.3);
+  rotate: 4deg;
+}
+
+.pulau-photo .pulau-outline {
+  width: 100%;
+  height: 100%;
+  border-radius: 0.3rem;
+  background: #bfe7f3;
+}
+
+.pulau-compass {
+  flex: none;
+  width: clamp(4.8rem, 20vmin, 10rem);
+  height: auto;
+}
+
+.pulau-letter {
+  font-family: var(--ui);
+  font-size: 17px;
+  font-weight: 700;
+  fill: #6d3d18;
+}
+
+.pulau-compass .shown .pulau-letter {
+  fill: #d23c2c;
+}
+
+.pulau-compass .shown path {
+  animation: pulau-glow 1.2s ease-in-out infinite;
+}
+
+.pulau-stops {
+  flex: none;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.pulau-stops b {
+  display: grid;
+  place-items: center;
+  width: clamp(2.8rem, 11vmin, 5rem);
+  height: clamp(2.8rem, 11vmin, 5rem);
+  border-radius: 50%;
+  background: #f6e3c3;
+  color: #8a5427;
+  font-size: clamp(1.3rem, 5vmin, 2.2rem);
+  line-height: 1;
+}
+
+.pulau-stops b.now {
+  background: #fff;
+  color: var(--ink);
+  outline: 0.25rem solid #ffc531;
+}
+
+.pulau-stops b.done {
+  background: #dff3d6;
+}
+
+.pulau-stops .pulau-outline {
+  width: 74%;
+  height: 74%;
+  animation: pop-in 0.4s both;
+}
+
+/* The letter: what stands in it is large, and nobody says it unless the speaker is tapped. */
+.pulau-post {
+  position: relative;
+  flex: 0 1 30rem;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 4.2rem;
+  padding: 0.7rem 0.8rem 0.7rem 1.1rem;
+  border-radius: 0.5rem;
+  background: #fffdf2;
+  color: var(--ink);
+  font-size: clamp(1.3rem, 5.4vmin, 2.1rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  letter-spacing: 0.02em;
+  border: 0.4rem solid transparent;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      #e2533f 0 0.6rem,
+      #fff 0.6rem 1.2rem,
+      #4a8fd0 1.2rem 1.8rem,
+      #fff 1.8rem 2.4rem
+    )
+    8;
+  box-shadow: 0 0.2rem 0 rgba(80, 40, 10, 0.3);
+}
+
+.pulau-post i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #1e88b0;
+  color: #fff;
+}
+
+/* ---------------------------------------------- the passport */
+
+.pulau-paspor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  padding: 0.6rem;
+  background: #1f6f8f;
+  border-radius: 1.4rem 1.4rem 0 0;
+  container-type: size;
+}
+
+.pulau-pages {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.pulau-page {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0.3rem 0.35rem 0.35rem;
+  border-radius: 0.8rem;
+  background: #fff9e8;
+}
+
+.pulau-page h2 {
+  font-size: clamp(0.85rem, 3.4cqmin, 1.3rem);
+  line-height: 1.15;
+  text-align: center;
+  color: #1f6f8f;
+}
+
+.pulau-page > div {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.2rem;
+}
+
+.pulau-stamp {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.12rem;
+  border-radius: 0.6rem;
+}
+
+/* Still to be found: a shadow, and nothing more. */
+.pulau-stamp .pulau-art {
+  filter: brightness(0);
+  opacity: 0.13;
+}
+
+.pulau-stamp.has .pulau-art {
+  filter: none;
+  opacity: 1;
+}
+
+.pulau-stamp.fresh .pulau-art {
+  animation: pulau-stamped 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+.pulau-stamp.busy {
+  background: #ffe39a;
+}
+
+.pulau-go {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 3.3rem;
+  border-radius: 1.7rem;
+  background: #34b36b;
+  color: #fff;
+  box-shadow: 0 0.25rem 0 #1f8a4d;
+}
+
+/* ---------------------------------------------- other screens */
+
+@container (min-aspect-ratio: 1 / 1) {
+  .pulau-pages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .pulau-room {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .pulau-deck {
+    flex-direction: column;
+    gap: 0.45rem;
+    width: clamp(10rem, 25vw, 15rem);
+    padding: 0.5rem 0.6rem;
+    border-top: 0;
+    border-left: 0.42rem solid #8a5427;
+    box-shadow: -0.25rem 0 0 #fff3d6;
+  }
+
+  .pulau-bubble {
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  .pulau-bubble::before {
+    left: 50%;
+    top: -0.62rem;
+    margin: 0 0 0 -0.55rem;
+    border: 0.55rem solid transparent;
+    border-bottom-color: #fff;
+    border-top: 0;
+  }
+
+  .pulau-post {
+    flex: none;
+    width: 100%;
+    font-size: 1.15rem;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .pulau-paspor {
+    flex-direction: row;
+  }
+
+  .pulau-pages {
+    height: 100%;
+  }
+
+  .pulau-go {
+    width: 3.3rem;
+    height: 4.4rem;
+  }
+}
+
+/* A small telephone: every island has a line of its own, so that each picture is large enough for a finger. */
+@container (max-width: 345px) and (max-aspect-ratio: 1 / 1) {
+  .pulau-pages {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    gap: 0.2rem;
+  }
+
+  .pulau-page {
+    grid-template: minmax(0, 1fr) / 4.6rem minmax(0, 1fr);
+    align-items: center;
+    padding: 0 0.3rem;
+  }
+
+  .pulau-page h2 {
+    text-align: left;
+  }
+
+  .pulau-page > div {
+    height: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.1rem;
+  }
+
+  .pulau-stamp {
+    padding: 0;
+  }
+}
+
+@media (max-width: 350px) and (orientation: portrait) {
+  .pulau-paspor {
+    gap: 0.3rem;
+    padding: 0.35rem;
+  }
+
+  .pulau-go {
+    height: 44px;
+  }
+}
+
+@keyframes pulau-light {
+  50% {
+    stroke: #fff;
+    stroke-width: 1.15px;
+  }
+}
+
+@keyframes pulau-glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes pulau-rock {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes pulau-nod {
+  50% {
+    transform: translateY(-4%) rotate(-2deg);
+  }
+}
+
+@keyframes pulau-card-in {
+  from {
+    transform: scale(0.3) rotate(-8deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pulau-stamped {
+  from {
+    transform: scale(2.1) rotate(14deg);
+    opacity: 0;
+  }
+}

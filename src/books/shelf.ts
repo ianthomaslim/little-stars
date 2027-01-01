@@ -31,6 +31,7 @@ import { WOLF } from './stories/wolfboy'
 import { RAIN } from './stories/rain'
 import { SEMUT } from './stories/semut'
 import { KEDOU } from './stories/kedou'
+import { PASAR } from './stories/pasar'
 
 export const BOOKS: readonly Book[] = [
   FRIEND,
@@ -55,6 +56,7 @@ export const BOOKS: readonly Book[] = [
   KANCIL,
   SEMUT,
   TIMUN,
+  PASAR,
   LEBARAN,
   LUOBO,
   PEARS,
