@@ -2,7 +2,9 @@
 import type { Board } from './bookmarks'
 import type { Who } from '../books/people'
 import { emojiName } from '../data/emoji'
+import { numberWord } from '../data/letters'
 import type { Instrument } from './band'
+import type { PlaceId as BlockPlace, Tool as BlockTool } from './blocks'
 import type { Body, Extra, Eyes, Paint, Pattern, Tail } from './fish'
 import type { Gift, Seed } from './garden'
 import type { Animal } from './gardenguests'
@@ -452,3 +454,47 @@ export const SING_SAYS = {
   listen: 'And now, listen to yourself!',
   deaf: 'I cannot hear you. But you can sing along!',
 }
+
+// ---------------------------------------------------------------- Little Builder
+
+export const BLOCK_SAYS = {
+  how: 'Tap, and a block comes down. What will you build?',
+  worlds: 'Where would you like to build?',
+  idea: 'Can you build this one too?',
+  built: 'You built it! Just like in the picture!',
+  home: 'Somebody moves into your house!',
+  duck: 'A duck comes to your pond!',
+  grown: 'Your house has one more floor now!',
+  full: 'That is as high as it goes!',
+  turn: 'Let us look from the other side.',
+  night: 'Good night, little town!',
+  day: 'Good morning, little town!',
+}
+
+export const BLOCK_TOOLS: Record<BlockTool, string> = {
+  block: 'A block',
+  window: 'A window',
+  door: 'A door',
+  roof: 'A roof',
+  tower: 'The top of a tower',
+  flag: 'A flag',
+  tree: 'A tree',
+  flowers: 'Flowers',
+  lamp: 'A lamp',
+  path: 'A path',
+  water: 'Water',
+  hammer: 'The hammer takes it away.',
+}
+
+export const BLOCK_PLACES: Record<BlockPlace, string> = {
+  meadow: 'A green meadow',
+  island: 'An island',
+  village: 'A little village',
+  castle: 'A castle',
+  desert: 'The desert',
+  snow: 'In the snow',
+}
+
+/** For an idea: how many blocks it takes. Roofs and trees are not counted. */
+export const blocksNeeded = (n: number): string =>
+  n === 0 ? 'It takes no blocks at all.' : n === 1 ? 'It takes one block.' : `It takes ${numberWord(n)} blocks.`

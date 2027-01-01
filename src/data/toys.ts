@@ -26,7 +26,7 @@ export const DRAWERS = [
     say: 'Making things',
     picture: 'hammer',
     color: '#158f76',
-    toys: ['sand', 'marbles', 'train', 'mirror', 'fireworks'],
+    toys: ['blocks', 'sand', 'marbles', 'train', 'mirror', 'fireworks'],
   },
 ] as const
 
@@ -101,6 +101,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#714c10',
     about:
       'A box of coloured sand to pour with a finger, with water, snow, seeds and sunshine. Sand sinks, water finds its level, snow melts, clouds rain, and a seed that gets a drink becomes a flower. Nothing to get right: she tries things out and sees what happens.',
+  },
+  blocks: {
+    id: 'blocks',
+    title: 'Little Builder',
+    say: 'Little builder',
+    color: '#c2571f',
+    shade: '#8f3c11',
+    about:
+      'A board to build on with wooden blocks: houses with windows and roofs, towers, paths, ponds and trees. Turn the board and see the town from all sides, and somebody moves into every house. A small picture shows an idea to build too, if she likes: seeing in a flat picture how a solid thing is put together, and how many blocks are hidden in it, is part of the mathematics of Grade 1.',
   },
   train: {
     id: 'train',

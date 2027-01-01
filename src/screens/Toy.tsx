@@ -17,6 +17,7 @@ import { HouseToy } from '../toys/HouseToy'
 import { KitchenToy } from '../toys/KitchenToy'
 import { MarblesToy } from '../toys/MarblesToy'
 import { MirrorToy } from '../toys/MirrorToy'
+import { BlocksToy } from '../toys/BlocksToy'
 import { SandToy } from '../toys/SandToy'
 import { TankToy } from '../toys/TankToy'
 import { SingToy } from '../toys/SingToy'
@@ -40,6 +41,7 @@ const PARTS = {
   copycat: CopycatToy,
   theatre: TheatreToy,
   marbles: MarblesToy,
+  blocks: BlocksToy,
   sand: SandToy,
   train: TrainToy,
   fireworks: FireworksToy,

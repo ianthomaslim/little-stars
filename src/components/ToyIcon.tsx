@@ -90,6 +90,25 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <path d="M0 64H100V70H0Z" fill="#b0702a" />
         </svg>
       )
+    case 'blocks':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M33 38l15 8v15l-15 8l-15 -8v-15z" fill="#ffd43b" />
+          <path d="M33 38l15 8l-15 8l-15 -8z" fill="#ffe488" />
+          <path d="M33 54l15 -8v15l-15 8z" fill="#dba915" />
+          <path d="M67 38l15 8v15l-15 8l-15 -8v-15z" fill="#4fbf6b" />
+          <path d="M67 38l15 8l-15 8l-15 -8z" fill="#8edba0" />
+          <path d="M67 54l15 -8v15l-15 8z" fill="#369a51" />
+          <path d="M50 30l15 8v15l-15 8l-15 -8v-15z" fill="#3f8ef0" />
+          <path d="M50 30l15 8l-15 8l-15 -8z" fill="#86b9f8" />
+          <path d="M50 47l15 -8v15l-15 8z" fill="#2a6cc4" />
+          <path d="M50 15l15 8v15l-15 8l-15 -8v-15z" fill="#f6f3ec" />
+          <path d="M50 15l15 8l-15 8l-15 -8z" fill="#ffffff" />
+          <path d="M50 31l15 -8v15l-15 8z" fill="#d5cfe0" />
+          <path d="M50 -2L68 24L50 33L32 24Z" fill="#f2555a" />
+          <path d="M50 -2L68 24L50 33Z" fill="#c93a42" />
+        </svg>
+      )
     case 'sand':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

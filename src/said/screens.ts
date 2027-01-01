@@ -86,6 +86,10 @@ import {
   SAND_SAYS,
   SAND_TOOLS,
   SCENE_NAMES,
+  BLOCK_PLACES,
+  BLOCK_SAYS,
+  BLOCK_TOOLS,
+  blocksNeeded,
   SING_SAYS,
   THEATRE_SAYS,
   PATTERN_NAMES,
@@ -102,6 +106,7 @@ import {
   TRAIN_SAYS,
   WISH_SAYS,
 } from '../toys/words'
+import { blocksIn, IDEAS, planOf } from '../toys/blocks'
 import { SONG_WORDS } from '../toys/songs'
 import { STARTERS } from '../toys/theatre'
 import { GLYPHS } from '../tracing/glyphs'
@@ -228,6 +233,7 @@ const ALWAYS = [
   ...[BODY_NAMES, TAIL_NAMES, PATTERN_NAMES, EYE_NAMES, EXTRA_NAMES, PAINT_NAMES, THING_NAMES].flatMap((names) =>
     Object.values(names),
   ),
+  ...IDEAS.map((idea) => blocksNeeded(blocksIn(planOf(idea)))),
   ...STARTERS.map(({ say }) => say),
   ...SONG_WORDS,
   ...[
@@ -241,6 +247,9 @@ const ALWAYS = [
     SCENE_NAMES,
     THEATRE_SAYS,
     SING_SAYS,
+    BLOCK_SAYS,
+    BLOCK_TOOLS,
+    BLOCK_PLACES,
   ].flatMap((words) => Object.values(words)),
   ...[GARDEN_SAYS, SEED_NAMES, READY_SAYS, GIFT_SAYS, ANIMAL_NAMES].flatMap((words) => Object.values(words)),
   ...AUTHOR_ENGLISH.map((text) => text.replaceAll(NAME, PLAYER_NAME)),
