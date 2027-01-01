@@ -15,6 +15,7 @@ import type { Dish } from './kitchen'
 import type { Kind } from './marbles'
 import type { WallId } from './marblewall'
 import type { Brush } from './mirror'
+import { WORLDS } from './space'
 import type { Tool as SandTool } from './sand'
 import type { SceneId } from './sandscenes'
 import type { SkyShape } from './sky'
@@ -539,4 +540,24 @@ export const FOOD_NO: Record<Food, string> = {
 export const DINO_ENGLISH: string[] = [
   ...[DINO_SAYS, BONE_NAMES, FOOD_YES, FOOD_NO].flatMap((words) => Object.values(words)),
   ...Object.values(DINOS).flatMap(({ name, facts, size }) => [`${name}!`, ...facts, size]),
+]
+
+export const SPACE_SAYS = {
+  pad: 'Tap the rocket to change it. Then press the button!',
+  up: 'Lift off!',
+  map: 'Where shall we fly?',
+  way: 'Steer the rocket and catch the stars!',
+  full: 'You have been everywhere!',
+}
+
+/** How many she has caught on the way, from one to ten. */
+export const SPACE_CAUGHT: string[] = Array.from({ length: 10 }, (_, n) =>
+  n === 0 ? 'You caught 1 star!' : `You caught ${n + 1} stars!`,
+)
+
+export const SPACE_ENGLISH: string[] = [
+  ...Object.values(SPACE_SAYS),
+  ...SPACE_CAUGHT,
+  ...['5', '4', '3', '2', '1'],
+  ...Object.values(WORLDS).flatMap(({ name, facts, jump, thing, size }) => [`${name}!`, ...facts, jump, thing, size]),
 ]

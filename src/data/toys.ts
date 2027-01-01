@@ -33,7 +33,7 @@ export const DRAWERS = [
     say: 'Exploring',
     picture: 'dinosaur',
     color: '#467f27',
-    toys: ['dinos', 'garden', 'sand', 'tank'],
+    toys: ['dinos', 'space', 'garden', 'sand', 'tank'],
   },
 ] as const
 
@@ -135,6 +135,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#7b3d12',
     about:
       'She brushes the sand away with a finger, finds bone after bone, and puts the skeleton together. Then the animal comes alive, calls, shows what it likes to eat and how big it was beside a girl, a car or a bus, and moves into her park. Eight animals from the time of the dinosaurs, each with a few true things about it.',
+  },
+  space: {
+    id: 'space',
+    title: 'Space Trip',
+    say: 'Space trip',
+    color: '#4a47a8',
+    shade: '#33317c',
+    about:
+      'She makes a rocket her own, counts down from five, steers it between the stars and lands on the Moon or on one of the eight planets. Each has something to discover and a few true things to hear, shows how big it is beside Earth, and lets her jump exactly as high as she could there.',
   },
   doctor: {
     id: 'doctor',

@@ -37,6 +37,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       )
     case 'dinos':
       return <DinoIcon />
+    case 'space':
+      return <SpaceIcon />
     case 'garden':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -475,5 +477,29 @@ const DinoIcon = () => (
     <circle cx={12} cy={62} r={1.6} fill="#b98d4c" />
     <circle cx={70} cy={64} r={1.6} fill="#b98d4c" />
     <circle cx={90} cy={61} r={1.3} fill="#b98d4c" />
+  </svg>
+)
+
+/** A rocket between a planet with rings and the stars. */
+const SpaceIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <g fill="#ffe066">
+      <path d="M12 14l2 4.500 5 .5-3.700 3.300 1.100 4.900-4.400-2.500-4.400 2.500 1.100-4.900-3.700-3.300 5-.5z" />
+      <circle cx={34} cy={60} r={2.2} />
+      <circle cx={92} cy={56} r={2.2} />
+      <circle cx={30} cy={10} r={1.8} />
+      <circle cx={60} cy={6} r={1.8} />
+    </g>
+    <circle cx={79} cy={22} r={13} fill="#f0d79a" />
+    <path d="M67.500 20Q79 25 91.500 20V25Q79 30 67.500 25Z" fill="#dcb76c" />
+    <path d="M60 28A20 5.500 -14 1 0 98 16" fill="none" stroke="#fff3cf" strokeWidth={3.5} strokeLinecap="round" />
+    <g transform="translate(40 40) rotate(38)">
+      <path d="M-7 21Q-8 31 0 38Q8 31 7 21Z" fill="#ff9d2e" />
+      <path d="M-10 4Q-20 10 -19 22Q-13 17 -9 18ZM10 4Q20 10 19 22Q13 17 9 18Z" fill="#c42f2b" />
+      <path d="M0 -32Q15 -18 12 6Q11 15 8 21H-8Q-11 15 -12 6Q-15 -18 0 -32Z" fill="#fff" />
+      <path d="M0 -32Q9 -24 11.500 -13H-11.500Q-9 -24 0 -32Z" fill="#e8483f" />
+      <circle r={6.5} cy={-3} fill="#4a47a8" />
+      <circle r={4.6} cy={-3} fill="#9fd8f5" />
+    </g>
   </svg>
 )

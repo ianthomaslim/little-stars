@@ -51,6 +51,7 @@ const OWN = {
   angklung: 'ˈaŋklʊŋ',
   nian: 'njˈɛn',
   parasaurolophus: 'pˌaɹəsɔːɹˈɒləfəs',
+  uranus: 'jˈʊəɹənəs',
 }
 
 /** Small words are said differently from place to place ("a", "the", "to"), and the phonemizer looks at the place. */

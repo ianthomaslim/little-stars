@@ -1,0 +1,1013 @@
+/* Space Trip: the launch pad, the way between the stars, and the planets. Everything is measured by the stage. */
+.space-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.space-place {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.space-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+  border-radius: var(--radius);
+  background: linear-gradient(#171a45, #2b2c6d);
+  isolation: isolate;
+  user-select: none;
+}
+.space-stage svg,
+.space-stage img {
+  display: block;
+}
+.space-globe,
+.space-rocket,
+.space-astronaut {
+  display: block;
+  overflow: visible;
+}
+.space-row {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gap);
+}
+/* (Every hand is as wide as what it points at: here it is not.) */
+.space .space-hand {
+  position: absolute;
+  z-index: 9;
+  left: 55%;
+  top: 48%;
+  width: 3.6rem;
+  height: 3.6rem;
+  pointer-events: none;
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* stars: two sheets of dots */
+.space-stars {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #fff 0 1.1px, transparent 1.6px) 12px 20px / 92px 104px,
+    radial-gradient(circle, #ffe9a8 0 1.5px, transparent 2.1px) 58px 74px / 148px 132px,
+    radial-gradient(circle, #cfe0ff 0 0.9px, transparent 1.4px) 34px 52px / 66px 78px;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- the launch pad */
+
+.space-stage.is-pad {
+  background: linear-gradient(#8fb7f0, #ffd9b8 78%);
+}
+.space-dusk {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(#171a45, #4a47a8);
+}
+.is-gone > .space-dusk {
+  opacity: 1;
+  transition: opacity 1.6s ease-in 0.7s;
+}
+.space-padland,
+.space-ship {
+  --tall: min(70cqh, 88cqw);
+}
+.space-padland {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.space-field {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 40cqh;
+}
+.space-tower {
+  position: absolute;
+  left: calc(50cqw - 0.53 * var(--tall));
+  bottom: 11cqh;
+  height: calc(1.06 * var(--tall));
+}
+.space-lamp {
+  animation: space-lamp 1s steps(2, jump-none) infinite;
+}
+@keyframes space-lamp {
+  to {
+    opacity: 0.25;
+  }
+}
+.space-block {
+  position: absolute;
+  left: calc(50cqw - 0.56 * var(--tall));
+  bottom: 7cqh;
+  width: calc(0.94 * var(--tall));
+  height: 5cqh;
+  border-radius: 0.5rem;
+  background: linear-gradient(#aeb6c8 40%, #848da4 40%);
+}
+.space-ship {
+  position: absolute;
+  left: calc(50cqw - var(--tall) / 4);
+  bottom: 11cqh;
+  width: calc(var(--tall) / 2);
+  height: var(--tall);
+}
+.space-ship > svg {
+  width: 100%;
+  height: 100%;
+}
+.is-gone > .space-ship {
+  animation: space-lift 2.5s cubic-bezier(0.6, 0, 0.9, 0.4) both;
+}
+@keyframes space-lift {
+  0%,
+  8% {
+    transform: none;
+  }
+  12% {
+    transform: translate(-0.6%, 0);
+  }
+  16% {
+    transform: translate(0.6%, -0.5%);
+  }
+  20% {
+    transform: translate(-0.6%, -1%);
+  }
+  to {
+    transform: translate(0, -190%);
+  }
+}
+.space-part {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border-radius: 1rem;
+}
+.space-part.is-nose {
+  top: 0;
+  height: 30%;
+}
+.space-part.is-pilot {
+  top: 30%;
+  height: 24%;
+}
+.space-part.is-paint {
+  top: 54%;
+  height: 30%;
+}
+.space-fire {
+  transform-origin: 50px 150px;
+  animation: space-fire 0.14s linear infinite alternate;
+}
+@keyframes space-fire {
+  to {
+    transform: scale(0.9, 0.78);
+  }
+}
+.space-smoke > i {
+  position: absolute;
+  bottom: 2cqh;
+  left: 50cqw;
+  width: 20cqh;
+  height: 20cqh;
+  margin-left: -10cqh;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+}
+.is-gone > .space-smoke > i {
+  animation: space-smoke 2.3s ease-out both;
+}
+.space-smoke > i:nth-child(1) {
+  --to: -42cqh;
+}
+.space-smoke > i:nth-child(2) {
+  --to: 42cqh;
+}
+.space-smoke > i:nth-child(3) {
+  --to: -24cqh;
+  animation-delay: 0.12s;
+}
+.space-smoke > i:nth-child(4) {
+  --to: 24cqh;
+  animation-delay: 0.16s;
+}
+.space-smoke > i:nth-child(5) {
+  --to: -8cqh;
+  animation-delay: 0.3s;
+}
+.space-smoke > i:nth-child(6) {
+  --to: 9cqh;
+  animation-delay: 0.36s;
+}
+@keyframes space-smoke {
+  from {
+    transform: scale(0.3);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(var(--to), -4cqh) scale(1.7);
+    opacity: 0;
+  }
+}
+.space-row > .space-count {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(5.2rem, 13vh, 7.6rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0.4rem solid #fff;
+  border-radius: 50%;
+  background: #e8483f;
+  box-shadow: 0 0.4rem 0 #a92a25;
+  color: #fff;
+  font-size: clamp(2.4rem, 7vh, 4rem);
+  line-height: 1;
+}
+.space-count:active {
+  transform: translateY(0.25rem);
+  box-shadow: 0 0.15rem 0 #a92a25;
+}
+.space-count > b {
+  animation: space-pop 0.3s ease-out;
+}
+@keyframes space-pop {
+  from {
+    scale: 1.7;
+    opacity: 0.2;
+  }
+}
+
+/* ---------------------------------------------------------------- the map */
+
+.space-orbits {
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(
+    circle at 0 0,
+    transparent 0 calc(11cqmax - 1.5px),
+    rgb(255 255 255 / 0.13) calc(11cqmax - 1px) 11cqmax,
+    transparent calc(11cqmax + 0.5px)
+  );
+}
+.space-sun {
+  position: absolute;
+  left: -19cqmin;
+  top: -19cqmin;
+  width: 46cqmin;
+  height: 46cqmin;
+  border-radius: 50%;
+  background: radial-gradient(circle at 62% 62%, #fff3b0, #ffd23f 45%, #ff9d2e);
+  box-shadow: 0 0 9cqmin 3cqmin rgb(255 190 70 / 0.55);
+}
+.space-world-pick {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  justify-items: center;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  background: none;
+  color: #fff;
+  translate: -50% -50%;
+}
+.space-world-pick > span {
+  position: relative;
+  display: block;
+  width: calc(var(--w) * 1cqmin);
+  transition: scale 0.2s;
+}
+.space-world-pick:active > span {
+  scale: 1.12;
+}
+.space-world-pick > b {
+  margin-top: 0.1rem;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(0.9rem, 3.4cqmin, 1.4rem);
+  line-height: 1.15;
+  text-shadow: 0 1px 3px #171a45;
+}
+.space .space-world-pick > .space-hand {
+  left: 46%;
+  top: 30%;
+}
+.space-been {
+  position: absolute;
+  right: -0.7rem;
+  top: -0.6rem;
+  width: 1.45rem;
+  height: 1.45rem;
+}
+@container (min-aspect-ratio: 1/1) {
+  .space-world-pick {
+    left: var(--lx);
+    top: var(--ly);
+  }
+  .space-world-pick > span {
+    width: calc(var(--w) * 1.35cqmin);
+  }
+  .space-sun {
+    left: -34cqmin;
+    top: 20cqmin;
+    width: 60cqmin;
+    height: 60cqmin;
+  }
+  .space-orbits {
+    background: repeating-radial-gradient(
+      circle at 0 50%,
+      transparent 0 calc(10.5cqw - 1.5px),
+      rgb(255 255 255 / 0.13) calc(10.5cqw - 1px) 10.5cqw,
+      transparent calc(10.5cqw + 0.5px)
+    );
+  }
+}
+.space-comet {
+  position: absolute;
+  top: 6%;
+  left: 0;
+  width: 4rem;
+  height: 0.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, transparent, #bfe4fb 70%, #fff);
+  animation: space-comet 7s linear infinite;
+}
+@keyframes space-comet {
+  from {
+    transform: translate(-5rem, 0) rotate(16deg);
+  }
+  45%,
+  to {
+    transform: translate(110cqw, 32cqw) rotate(16deg);
+  }
+}
+
+/* ---------------------------------------------------------------- on the way */
+
+.space-stage.is-way {
+  touch-action: none;
+  cursor: none;
+}
+.is-way > .space-stars {
+  inset: -792px 0 0;
+  animation: space-drift 9s linear infinite;
+}
+.is-way > .space-stars.is-close {
+  opacity: 0.8;
+  scale: 1.9;
+  transform-origin: 50% 0;
+  animation-duration: 5s;
+}
+@keyframes space-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(792px);
+  }
+}
+.space-ahead {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 60cqmin;
+  margin: -30cqmin 0 0 -30cqmin;
+  transform: scale(0.02);
+  opacity: 0;
+}
+.is-near > .space-ahead {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 1.3s cubic-bezier(0.2, 0.7, 0.4, 1),
+    opacity 0.3s;
+}
+.space-drift,
+.space-flying {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.space-drift {
+  visibility: hidden;
+}
+.space-drift > i {
+  position: absolute;
+  left: max(-7cqw, -8cqh);
+  top: max(-7cqw, -8cqh);
+  width: min(14cqw, 16cqh);
+  height: min(14cqw, 16cqh);
+}
+.space-drift.is-caught > i {
+  animation: space-caught 0.4s ease-out both;
+}
+.space-drift.is-bumped > i {
+  animation: space-bumped 0.7s ease-out both;
+}
+@keyframes space-caught {
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+@keyframes space-bumped {
+  to {
+    transform: translate(3rem, -5rem) rotate(200deg) scale(0.7);
+    opacity: 0;
+  }
+}
+.space-flying {
+  z-index: 3;
+}
+.space-flying > svg {
+  position: absolute;
+  --h: min(38cqw, 42cqh);
+  left: calc(var(--h) / -4);
+  top: calc(var(--h) / -2.4);
+  width: calc(var(--h) / 2);
+  height: var(--h);
+}
+.space .space-hand.is-steering {
+  left: 46%;
+  top: 80%;
+  animation: space-steer 2s ease-in-out infinite alternate;
+}
+@keyframes space-steer {
+  from {
+    transform: translateX(-24cqw);
+  }
+  to {
+    transform: translateX(24cqw);
+  }
+}
+.space-caught {
+  position: absolute;
+  right: 0.7rem;
+  top: 0.6rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.8rem 0.15rem 0.4rem;
+  border-radius: 2rem;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-family: 'Andika', sans-serif;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+.space-caught > svg {
+  width: 1.9rem;
+}
+.space-caught > b {
+  min-width: 1.1em;
+  text-align: center;
+  animation: space-pop 0.3s ease-out;
+}
+
+/* ---------------------------------------------------------------- there */
+
+.space-land {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.space-land > * {
+  position: absolute;
+}
+.space-hills {
+  inset: auto -1px -1px;
+  width: calc(100% + 2px);
+  height: 46cqh;
+}
+.space-stage.on-mercury {
+  background: linear-gradient(#0c0d22, #2a2433);
+}
+.space-stage.on-venus {
+  background: linear-gradient(#c9812e, #f3c669 70%);
+}
+.space-stage.on-earth {
+  background: linear-gradient(#8ed0f8, #e4f6ff 70%);
+}
+.space-stage.on-moon {
+  background: #10122e;
+}
+.space-stage.on-mars {
+  background: linear-gradient(#b98a6c, #f0c29a 62%);
+}
+.space-land.is-mars > .space-stars {
+  opacity: 0;
+}
+.space-stage.on-jupiter {
+  background: linear-gradient(#2a1c33, #6b4636);
+}
+.space-stage.on-saturn {
+  background: linear-gradient(#1f1d3d, #57496b);
+}
+.space-stage.on-uranus {
+  background: linear-gradient(#0e2340, #2b6078);
+}
+.space-stage.on-neptune {
+  background: linear-gradient(#0a1238, #1f3a8f);
+}
+.space-bigsun,
+.space-daysun,
+.space-farsun {
+  border-radius: 50%;
+  background: radial-gradient(#fff6c9, #ffd23f 62%);
+}
+.space-bigsun {
+  right: -8cqmin;
+  top: -8cqmin;
+  width: 52cqmin;
+  height: 52cqmin;
+  box-shadow: 0 0 10cqmin 4cqmin rgb(255 200 80 / 0.6);
+}
+.space-daysun {
+  right: 7cqmin;
+  top: 6cqmin;
+  width: 17cqmin;
+  height: 17cqmin;
+  box-shadow: 0 0 0 2.5cqmin rgb(255 217 92 / 0.35);
+}
+.space-farsun {
+  right: 12cqmin;
+  top: 12cqmin;
+  width: 9cqmin;
+  height: 9cqmin;
+}
+.space-clouds {
+  top: 7cqh;
+  left: 0;
+  width: max(100cqw, 90cqh);
+  opacity: 0.92;
+  animation: space-clouds 16s ease-in-out infinite alternate;
+}
+@keyframes space-clouds {
+  to {
+    transform: translateX(-9%);
+  }
+}
+.space-tree {
+  left: 1cqw;
+  bottom: 24cqh;
+  width: auto;
+  height: 30cqh;
+}
+.space-crater {
+  width: 30cqw;
+}
+.space-crater.is-one {
+  left: 60cqw;
+  bottom: 23cqh;
+  width: 22cqw;
+}
+.space-crater.is-two {
+  left: -6cqw;
+  bottom: 1cqh;
+}
+.space-stones {
+  left: 4cqw;
+  bottom: 3cqh;
+  width: min(40cqw, 50cqh);
+}
+
+/* who has landed */
+.space-parked {
+  position: absolute;
+  right: 3cqw;
+  bottom: 17cqh;
+  height: 46cqh;
+  aspect-ratio: 1 / 2;
+  pointer-events: none;
+}
+.space-parked > svg {
+  width: 100%;
+  height: 100%;
+}
+.space-walker {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(6cqh + var(--up, 0));
+  display: block;
+  height: min(30cqh, 46cqw);
+  aspect-ratio: 100 / 140;
+  margin-left: calc(min(30cqh, 46cqw) * -0.357);
+  pointer-events: none;
+}
+.space-walker > svg {
+  width: 100%;
+  height: 100%;
+}
+.space-walker.is-floating > svg {
+  animation: space-bob 3s ease-in-out infinite alternate;
+}
+@keyframes space-bob {
+  from {
+    transform: translateY(-4%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(5%) rotate(6deg);
+  }
+}
+.space-print {
+  position: absolute;
+  z-index: 2;
+  bottom: 5.2cqh;
+  width: 7cqmin;
+  height: 3cqmin;
+  margin-left: -3.5cqmin;
+  background:
+    radial-gradient(closest-side, #8d90a3 90%, transparent) 0 0 / 44% 100% no-repeat,
+    radial-gradient(closest-side, #8d90a3 90%, transparent) 100% 0 / 44% 100% no-repeat;
+}
+.space .space-hand.is-there {
+  left: 30cqw;
+  top: auto;
+  bottom: 12cqh;
+}
+
+/* the one thing that does something */
+.space-stage > .space-thing {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  background: none;
+}
+.space-thing > svg,
+.space-thing > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.has-ground > .space-thing {
+  left: 6cqw;
+  bottom: 27cqh;
+  width: min(36cqw, 40cqh);
+  min-width: 46px;
+  min-height: 46px;
+}
+.on-mercury > .space-thing {
+  bottom: 20cqh;
+}
+.on-venus > .space-thing {
+  left: 4cqw;
+  width: min(48cqw, 56cqh);
+  bottom: 25cqh;
+}
+.on-earth > .space-thing {
+  left: 22cqw;
+  bottom: 20cqh;
+  width: min(44cqw, 56cqh);
+}
+.on-moon > .space-thing {
+  left: 12cqw;
+  top: 9cqh;
+  bottom: auto;
+  width: 24cqmin;
+}
+.on-mars > .space-thing {
+  left: 5cqw;
+  bottom: 21cqh;
+  width: min(40cqw, 50cqh);
+}
+.is-gas > .space-thing {
+  --globe: min(74cqw, 78cqh);
+  left: calc(50cqw - var(--globe) / 2);
+  top: 7cqh;
+  width: var(--globe);
+  height: var(--globe);
+}
+.on-saturn > .space-thing {
+  --globe: min(68cqw, 86cqh);
+}
+.space-falling,
+.space-poof {
+  opacity: 0;
+}
+.is-awake .space-falling {
+  animation: space-falls 0.55s ease-in both;
+}
+.is-awake .space-poof {
+  transform-origin: 80px 170px;
+  animation: space-poofs 1s ease-out 0.5s both;
+}
+@keyframes space-falls {
+  from {
+    transform: translate(150px, -290px);
+    opacity: 1;
+  }
+  96% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes space-poofs {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+.is-awake .space-volcano {
+  animation: space-shakes 0.16s linear 7 alternate;
+}
+.is-awake .space-lava {
+  animation: space-lava 1.1s ease-out 2;
+}
+@keyframes space-shakes {
+  to {
+    transform: translateX(1.5%);
+  }
+}
+@keyframes space-lava {
+  55% {
+    transform: translateY(-70px);
+  }
+}
+.space-sea {
+  position: relative;
+}
+.space-sea > img {
+  position: absolute;
+  left: 30%;
+  bottom: 34%;
+  width: 42%;
+  height: auto;
+}
+.is-awake .space-sea > img {
+  animation: space-whale 1.3s ease-in-out 1;
+}
+@keyframes space-whale {
+  45% {
+    transform: translate(18%, -110%) rotate(-24deg);
+  }
+  75% {
+    transform: translate(34%, -20%) rotate(30deg);
+  }
+}
+.is-awake > .is-earth .space-face,
+.is-awake > .is-saturn .space-face {
+  transform-origin: 50px 50px;
+  animation: space-rolls 1.6s ease-in-out;
+}
+@keyframes space-rolls {
+  50% {
+    transform: rotate(18deg) scale(1.06);
+  }
+}
+.is-awake .space-rover {
+  animation: space-drives 2.5s ease-in-out;
+}
+@keyframes space-drives {
+  45%,
+  55% {
+    transform: translateX(46cqw);
+  }
+}
+.is-awake .space-wheel {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: space-spins 0.6s linear 4;
+}
+@keyframes space-spins {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.space-storm {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.is-awake .space-storm {
+  animation: space-storms 2.4s ease-in-out;
+}
+@keyframes space-storms {
+  30% {
+    transform: scale(1.7) rotate(200deg);
+  }
+  70% {
+    transform: scale(1.7) rotate(520deg);
+  }
+  to {
+    transform: scale(1) rotate(720deg);
+  }
+}
+.is-awake > .is-saturn .space-rings {
+  transform-origin: 50px 50px;
+  animation: space-glows 0.5s ease-in-out 4 alternate;
+}
+@keyframes space-glows {
+  to {
+    filter: brightness(1.35);
+  }
+}
+.is-awake > .is-uranus {
+  animation: space-spins 2.4s ease-in-out;
+}
+.is-awake > .is-neptune .space-face {
+  transform-origin: 50px 50px;
+  animation: space-storms 2.4s ease-in-out;
+}
+.space-wind {
+  position: absolute;
+  inset: 12cqh 0;
+  z-index: 3;
+  width: 100%;
+  height: 70cqh;
+  pointer-events: none;
+  opacity: 0.85;
+  animation: space-wind 1.3s linear 2 both;
+}
+@keyframes space-wind {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/* how big it is */
+.space-measure {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  background: rgb(16 18 46 / 0.93);
+  pointer-events: none;
+  animation: space-fades 0.25s;
+}
+@keyframes space-fades {
+  from {
+    opacity: 0;
+  }
+}
+.space-big {
+  --d: min(86cqw, 84cqh);
+  position: relative;
+  display: block;
+  width: var(--d);
+  height: var(--d);
+}
+.space-big.has-rings {
+  --d: min(74cqw, 84cqh);
+}
+.space-big > svg {
+  width: 100%;
+  height: 100%;
+}
+.space-across {
+  position: absolute;
+  inset: 0 2%;
+  display: flex;
+  align-items: center;
+}
+.has-rings > .space-across {
+  inset-inline: 12%;
+}
+.space-across > svg {
+  flex: 1;
+  min-width: 0;
+  filter: drop-shadow(0 0 2px #10122e);
+}
+.space-pair {
+  --d: min(44cqw, 76cqh);
+  display: flex;
+  align-items: center;
+  gap: 7cqw;
+}
+.space-pair > svg {
+  width: var(--d);
+  height: var(--d);
+}
+.space-pair > svg.is-small {
+  width: calc(var(--d) * var(--part));
+  height: calc(var(--d) * var(--part));
+}
+.space-moons {
+  position: absolute;
+  display: flex;
+  width: var(--d);
+}
+.space-moons > svg {
+  flex: 1;
+  min-width: 0;
+}
+.space-sunwide {
+  position: relative;
+  display: block;
+  width: 94cqmin;
+  height: 94cqmin;
+  border-radius: 50%;
+  background: radial-gradient(#fff3b0, #ffd23f 55%, #ff9d2e);
+}
+.space-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(94cqmin / 109);
+}
+.space-sunwide > svg {
+  position: absolute;
+  right: 51%;
+  bottom: 51%;
+  width: 13cqmin;
+}
+.space-pick {
+  display: grid;
+  place-items: center;
+  flex: 0 1 9rem;
+  min-width: 0;
+  height: clamp(4.2rem, 11vh, 6.4rem);
+  padding: 0.5rem;
+  border-radius: 1.2rem;
+  background: var(--card);
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+.space-pick:active {
+  transform: translateY(0.18rem);
+  box-shadow: 0 0.1rem 0 var(--edge);
+}
+.space-pick.is-on {
+  background: var(--gold);
+  box-shadow: 0 0.3rem 0 var(--gold-shade);
+}
+.space-pick.is-go {
+  background: #cfd4ff;
+  box-shadow: 0 0.3rem 0 #8f96dd;
+}
+.space-pick.is-go > svg {
+  height: clamp(3.6rem, 10vh, 5.6rem);
+  transform: rotate(52deg);
+}
+.space-two {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.space-minisun {
+  border-radius: 50%;
+  background: radial-gradient(#ffe98f, #ffc531 60%, #ff9d2e);
+}
+.space-two > :first-child {
+  width: clamp(1.3rem, 3.4vh, 2rem);
+}
+.space-two > :last-child {
+  width: clamp(2.5rem, 7vh, 4rem);
+  aspect-ratio: 1;
+}
+
+/* held sideways, on a phone: the buttons stand beside the picture */
+@media (orientation: landscape) and (max-height: 560px) {
+  .space-place {
+    flex-direction: row;
+  }
+  .space-row {
+    flex-direction: column;
+    width: 7rem;
+  }
+  .space-pick {
+    flex: none;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space *,
+  .space *::before,
+  .space *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
