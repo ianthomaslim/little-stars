@@ -83,6 +83,9 @@ import {
   movesIn,
   PAINT_NAMES,
   PART_NAMES,
+  SAND_SAYS,
+  SAND_TOOLS,
+  SCENE_NAMES,
   PATTERN_NAMES,
   PICK_NAMES,
   PIECE_NAMES,
@@ -220,7 +223,9 @@ const ALWAYS = [
   ...[BODY_NAMES, TAIL_NAMES, PATTERN_NAMES, EYE_NAMES, EXTRA_NAMES, PAINT_NAMES, THING_NAMES].flatMap((names) =>
     Object.values(names),
   ),
-  ...[HOUSE_SAYS, WISH_SAYS, PIECE_NAMES, MARBLE_SAYS, PART_NAMES].flatMap((words) => Object.values(words)),
+  ...[HOUSE_SAYS, WISH_SAYS, PIECE_NAMES, MARBLE_SAYS, PART_NAMES, SAND_SAYS, SAND_TOOLS, SCENE_NAMES].flatMap(
+    (words) => Object.values(words),
+  ),
   ...[GARDEN_SAYS, SEED_NAMES, READY_SAYS, GIFT_SAYS, ANIMAL_NAMES].flatMap((words) => Object.values(words)),
   ...AUTHOR_ENGLISH.map((text) => text.replaceAll(NAME, PLAYER_NAME)),
   ...COPYCAT_ENGLISH,

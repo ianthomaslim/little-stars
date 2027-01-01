@@ -1,0 +1,286 @@
+/* Magic Sand: the box with its sky, and below it what she can pour. */
+.topbar > .sand-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+.sand-acts > .sand-dim > svg {
+  opacity: 0.3;
+}
+.sand-acts > .sand-boxes.on {
+  background: var(--gold);
+  box-shadow: 0 0.22rem 0 var(--gold-shade);
+}
+
+.sand-stage {
+  --sand-sky: #a9dcf8;
+  --sand-low: #fdf3da;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(var(--sand-sky), var(--sand-low));
+  touch-action: none;
+  cursor: crosshair;
+  isolation: isolate;
+}
+.sand-stage.in-bottle {
+  --sand-sky: #fbe3ee;
+  --sand-low: #f7c9a8;
+}
+.sand-stage.in-heart {
+  --sand-sky: #e9dcfb;
+  --sand-low: #fbd3e4;
+}
+.sand-stage.in-glass {
+  --sand-sky: #cfe9e4;
+  --sand-low: #f6ecc9;
+}
+.sand-stage.in-falls {
+  --sand-sky: #bfe3ea;
+  --sand-low: #d9efc9;
+}
+.sand-stage.in-pots {
+  --sand-sky: #9fd3fa;
+  --sand-low: #e3f4ff;
+}
+
+.sand-box,
+.sand-box > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sand-box > canvas {
+  image-rendering: pixelated;
+}
+.sand-box.turning {
+  animation: sand-over 0.62s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes sand-over {
+  to {
+    transform: rotate(180deg);
+  }
+}
+
+.sand-friend,
+.sand-flier,
+.sand-sun {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.sand-friend {
+  width: calc(var(--square) * 15);
+  height: calc(var(--square) * 15);
+  transform-origin: 50% 90%;
+}
+.sand-flier {
+  width: calc(var(--square) * 10);
+  height: calc(var(--square) * 10);
+}
+.sand-friend > img,
+.sand-flier > img,
+.sand-sun > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sand-sun {
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.sand-sun::before {
+  content: '';
+  position: absolute;
+  inset: -5.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 110, 0.75), rgba(255, 226, 110, 0) 68%);
+}
+.sand-sun > img {
+  position: absolute;
+  left: -2.2rem;
+  top: -2.2rem;
+  width: 4.4rem;
+  height: 4.4rem;
+  max-width: none;
+  animation: sand-shine 6s linear infinite;
+}
+@keyframes sand-shine {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sand-stage > .sand-hand {
+  position: absolute;
+  left: 34%;
+  top: 18%;
+  width: clamp(2.8rem, 12vmin, 5rem);
+  pointer-events: none;
+  animation: sand-show 2.8s ease-in-out 5 both;
+}
+@keyframes sand-show {
+  0% {
+    transform: translate(-3rem, 0);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(5rem, 1.5rem);
+    opacity: 0;
+  }
+}
+
+/* The boxes to choose from. */
+.sand-shelf {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 11rem));
+  grid-auto-rows: minmax(0, 12rem);
+  place-content: center;
+  gap: 0.8rem;
+  padding: 0.8rem;
+  background: rgba(40, 42, 92, 0.42);
+  cursor: default;
+}
+.sand-shelf > .sand-tile {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5rem;
+  border-radius: 1.2rem;
+  background: #e4f4fd;
+  box-shadow: 0 0.3rem 0 rgba(30, 32, 80, 0.35);
+}
+.sand-shelf > .sand-tile.on {
+  outline: 0.28rem solid var(--gold);
+}
+.sand-tile > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sand-tools {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem 1.4rem;
+}
+.sand-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 3.3rem));
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  max-width: 30rem;
+}
+.sand-row > .sand-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: max(3rem, 45px);
+  border-radius: 0.9rem;
+  background: var(--card);
+  box-shadow: 0 0.18rem 0 var(--edge);
+}
+.sand-row > .sand-pick.on {
+  outline: 0.24rem solid var(--gold);
+  background: #fff6d8;
+}
+.sand-pick > svg,
+.sand-pick > img {
+  width: min(82%, 2.5rem);
+  height: 82%;
+  object-fit: contain;
+}
+.sand-colours {
+  transition: opacity 0.2s;
+}
+.sand-colours.quiet {
+  opacity: 0.45;
+}
+.sand-row > .sand-ink {
+  height: max(2.7rem, 44px);
+}
+.sand-ink > i {
+  width: min(74%, 2.1rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink-of);
+  box-shadow: inset 0 -0.2rem 0 rgba(0, 0, 0, 0.13);
+}
+.sand-ink.rainbow > i {
+  background: conic-gradient(#ff5a5f, #ffb52e, #ffe066, #5fd38a, #4db4ff, #b98bff, #ff5a5f);
+}
+.sand-ink.sparkle > i {
+  background:
+    radial-gradient(circle at 32% 30%, #fff 0 9%, transparent 11%),
+    radial-gradient(circle at 68% 46%, #fff 0 7%, transparent 9%),
+    radial-gradient(circle at 42% 70%, #fff 0 8%, transparent 10%), var(--ink-of);
+}
+
+/* Wide and low: everything to pour stands beside the box. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .screen.sand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .sand > .topbar {
+    grid-column: 1 / -1;
+  }
+  .sand-tools {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .sand-row {
+    grid-template-columns: repeat(2, 3rem);
+    grid-auto-rows: minmax(0, 1fr);
+    width: auto;
+  }
+  .sand-row > .sand-pick,
+  .sand-row > .sand-ink {
+    height: auto;
+    min-height: 44px;
+  }
+  .sand-shelf {
+    grid-template-columns: repeat(6, minmax(0, 7rem));
+    grid-auto-rows: minmax(0, 8rem);
+  }
+}
+@media (min-width: 46rem) and (min-height: 30rem) {
+  .sand-shelf {
+    grid-template-columns: repeat(3, minmax(0, 13rem));
+    grid-auto-rows: minmax(0, 14rem);
+  }
+}
+/* On a tablet held upright the two rows stay one above the other, and their buttons wide enough. */
+@media (min-width: 46rem) and (min-height: 30rem) and (orientation: landscape) {
+  .sand-tools {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sand-sun > img,
+  .sand-stage > .sand-hand,
+  .sand-box.turning {
+    animation: none;
+  }
+}

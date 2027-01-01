@@ -15,6 +15,7 @@ export const TOY_IDS = [
   'dressup',
   'copycat',
   'marbles',
+  'sand',
   'train',
   'fireworks',
   'mirror',
@@ -81,6 +82,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#0e6456',
     about:
       'A wall to build on: ramps, bells, a windmill, a seesaw and tunnels. She lets marbles fall from the cloud and sees what happens: cause and effect, slopes and turns to play with.',
+  },
+  sand: {
+    id: 'sand',
+    title: 'Magic Sand',
+    say: 'Magic sand',
+    color: '#9a6a1c',
+    shade: '#714c10',
+    about:
+      'A box of coloured sand to pour with a finger, with water, snow, seeds and sunshine. Sand sinks, water finds its level, snow melts, clouds rain, and a seed that gets a drink becomes a flower. Nothing to get right: she tries things out and sees what happens.',
   },
   train: {
     id: 'train',

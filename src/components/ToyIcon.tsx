@@ -65,6 +65,24 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <path d="M74 44h0M80 44h0M77 48h0" stroke="#ffe08a" strokeWidth={1.6} strokeLinecap="round" />
         </svg>
       )
+    case 'sand':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <circle cx={82} cy={15} r={9} fill="#ffe066" />
+          <path d="M0 52Q22 40 44 50T100 46V70H0Z" fill="#f7d488" />
+          <path d="M0 61Q26 51 52 60T100 56V70H0Z" fill="#ff8fb3" />
+          <path d="M0 68Q30 61 60 67T100 65V70H0Z" fill="#7cc4ff" />
+          <path d="M28 47V27" stroke="#5fc46d" strokeWidth={3} strokeLinecap="round" />
+          <path d="M28 40Q20 39 18 32Q27 31 28 40ZM28 36Q35 34 37 27Q28 28 28 36Z" fill="#5fc46d" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <ellipse key={i} cx={28} cy={12} rx={3.1} ry={5.4} fill="#fff" transform={`rotate(${i * 45} 28 20)`} />
+          ))}
+          <circle cx={28} cy={20} r={4.6} fill="#ffc62e" />
+          <path d="M60 0L57 44L66 45L63 0Z" fill="#ffe9a8" />
+          <path d="M44 50Q58 38 64 38T84 48Z" fill="#ffe9a8" />
+          <image href={emojiUrl('duck')} x={70} y={27} width={22} height={22} />
+        </svg>
+      )
     case 'mirror':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

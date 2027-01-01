@@ -11,6 +11,8 @@ import type { Dish } from './kitchen'
 import type { Kind } from './marbles'
 import type { WallId } from './marblewall'
 import type { Brush } from './mirror'
+import type { Tool as SandTool } from './sand'
+import type { SceneId } from './sandscenes'
 import type { SkyShape } from './sky'
 import type { Thing } from './tank'
 import type { Decor } from './train'
@@ -382,3 +384,42 @@ export const friendName = (who: Who): string =>
 export const movesIn = (who: Who): string => `${friendName(who)} moves in!`
 /** "The rabbit is in bed." */
 export const isThere = (who: Who, at: PieceId): string => `${friendName(who)} is ${PIECES[at].where}.`
+
+// ---------------------------------------------------------------- Magic Sand
+
+export const SAND_SAYS = {
+  how: 'Magic sand! Pour it with your finger.',
+  boxes: 'Which box would you like?',
+  over: 'Upside down!',
+  hung: 'Your picture hangs on your wall now!',
+  back: 'Here it is again.',
+  melts: 'The snow melts in the sun. Now it is water!',
+  rises: 'The sun warms the water. It goes up, and makes a cloud.',
+  rains: 'It rains! The cloud lets the water go.',
+  sinks: 'The sand sinks down to the bottom.',
+  sprouts: 'A little sprout! It is thirsty.',
+  blooms: 'It had a drink. Look how it has grown!',
+  swims: 'Splash! Now it swims.',
+  visit: 'A butterfly comes to see the flower.',
+}
+
+/** What each of the tools is called, as she takes it. */
+export const SAND_TOOLS: Record<SandTool, string> = {
+  sand: 'Sand',
+  water: 'Water',
+  seeds: 'Seeds. What will grow?',
+  snow: 'Snow',
+  sun: 'Sunshine',
+  stone: 'Stones, to build with',
+  broom: 'The broom sweeps it away.',
+  friend: 'A friend! Where shall it go?',
+}
+
+export const SCENE_NAMES: Record<SceneId, string> = {
+  beach: 'The beach',
+  bottle: 'A bottle to fill',
+  heart: 'A heart to fill',
+  glass: 'An hourglass',
+  falls: 'A waterfall',
+  pots: 'The sky garden. The little plants are thirsty.',
+}
