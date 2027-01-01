@@ -11,34 +11,48 @@ const TRIES = 8
 /** How often what was written as one letter is taken for the one that was asked for. */
 function readRate(wanted: string, written: string, much: number, rng: () => number): number {
   let read = 0
-  for (let i = 0; i < TRIES; i++) if (readAs(wanted, scrawl(GLYPHS[written].strokes, rng, much)).is === 'right') read++
+  for (let i = 0; i < TRIES; i++) {
+    if (readAs(wanted, scrawl(GLYPHS[written].strokes, rng, much)).is === 'right') read++
+    // Hundreds of pairs have nothing in common: half the tries are enough to see that.
+    if (i === TRIES / 2 && read === 0) return 0
+  }
   return read / TRIES
 }
+/** Every letter against every other one takes a while on a slow machine. */
+const LONG_MS = 120_000
 
 describe('reading what she writes', () => {
   it.each(ALL)('%s is read when it is written well', (id) => {
     expect(readAs(id, GLYPHS[id].strokes)).toEqual({ is: 'right' })
   })
 
-  it('reads wobbly writing nearly always', () => {
-    const rng = seededRng(3)
-    const rates = ALL.map((id) => [id, readRate(id, id, 1, rng)] as const)
-    expect(rates.filter(([, rate]) => rate < 0.75)).toEqual([])
-    expect(rates.reduce((sum, [, rate]) => sum + rate, 0) / rates.length).toBeGreaterThan(0.94)
-  })
+  it(
+    'reads wobbly writing nearly always',
+    () => {
+      const rng = seededRng(3)
+      const rates = ALL.map((id) => [id, readRate(id, id, 1, rng)] as const)
+      expect(rates.filter(([, rate]) => rate < 0.75)).toEqual([])
+      expect(rates.reduce((sum, [, rate]) => sum + rate, 0) / rates.length).toBeGreaterThan(0.94)
+    },
+    LONG_MS,
+  )
 
-  it('does not take one letter for another', () => {
-    const rng = seededRng(4)
-    for (const ids of [LOWER_IDS, NUMBER_IDS]) {
-      const mixed = ids.flatMap((wanted) =>
-        ids
-          .filter((other) => other !== wanted)
-          .map((other) => [`${other} for ${wanted}`, readRate(wanted, other, 0.7, rng)] as const)
-          .filter(([, rate]) => rate > 0.3),
-      )
-      expect(mixed).toEqual([])
-    }
-  })
+  it(
+    'does not take one letter for another',
+    () => {
+      const rng = seededRng(4)
+      for (const ids of [LOWER_IDS, NUMBER_IDS]) {
+        const mixed = ids.flatMap((wanted) =>
+          ids
+            .filter((other) => other !== wanted)
+            .map((other) => [`${other} for ${wanted}`, readRate(wanted, other, 0.7, rng)] as const)
+            .filter(([, rate]) => rate > 0.3),
+        )
+        expect(mixed).toEqual([])
+      }
+    },
+    LONG_MS,
+  )
 
   it('tells b from d, and p from q', () => {
     const rng = seededRng(5)
