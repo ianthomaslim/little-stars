@@ -4,8 +4,10 @@ import type { ToyId } from '../data/toys'
 import { goInstead } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
+import { AuthorToy } from '../toys/AuthorToy'
 import { BandToy } from '../toys/BandToy'
 import { BooksToy } from '../toys/BooksToy'
+import { CopycatToy } from '../toys/CopycatToy'
 import { DanceToy } from '../toys/DanceToy'
 import { DoctorToy } from '../toys/DoctorToy'
 import { FireworksToy } from '../toys/FireworksToy'
@@ -15,6 +17,7 @@ import { KitchenToy } from '../toys/KitchenToy'
 import { MarblesToy } from '../toys/MarblesToy'
 import { MirrorToy } from '../toys/MirrorToy'
 import { TankToy } from '../toys/TankToy'
+import { TrainToy } from '../toys/TrainToy'
 
 type Props = {
   toy: ToyId
@@ -24,11 +27,14 @@ type Props = {
 
 const PARTS = {
   books: BooksToy,
+  author: AuthorToy,
   house: HouseToy,
   garden: GardenToy,
   doctor: DoctorToy,
   dance: DanceToy,
+  copycat: CopycatToy,
   marbles: MarblesToy,
+  train: TrainToy,
   fireworks: FireworksToy,
   mirror: MirrorToy,
   band: BandToy,

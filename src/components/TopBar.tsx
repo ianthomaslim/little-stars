@@ -13,8 +13,8 @@ const CHINESE = /[\u4e00-\u9fff]/
 const asWritten = (text: string) =>
   text.replace(/(^|[a-z][.!?] )([a-z])(?=[a-z])/g, (_, before: string, first: string) => before + first.toUpperCase())
 
-/** A hint with more letters than this is written smaller, so that all of it is there to read. */
-const LONG = 88
+/** A hint with more letters than this is written smaller, so that all of it is there to read on the smallest phone too. */
+const LONG = 78
 
 type Props = {
   onHome: () => void

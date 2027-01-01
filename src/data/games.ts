@@ -14,31 +14,34 @@ export const GAME_IDS = [
   'bus',
   'hide',
   'dots',
+  'tracing',
   'maze',
   'shapes',
+  'fishing',
   'memory',
   'friends',
-  'fishing',
   'compare',
+  'letters',
   'puzzle',
+  'robot',
   'seesaw',
   'angklung',
+  'moles',
   'patterns',
   'lab',
+  'bonds',
   'lanterns',
   'says',
   'ladybird',
-  'letters',
-  'robot',
   'wizard',
-  'moles',
-  'tracing',
   'town',
+  'sums',
   'drums',
   'squares',
   'satay',
   'oddone',
   'fog',
+  'peekaboo',
   'detective',
   'bridge',
   'market',
@@ -50,12 +53,9 @@ export const GAME_IDS = [
   'pizza',
   'brush',
   'van',
-  'bonds',
   'treasure',
   'bag',
   'story',
-  'sums',
-  'peekaboo',
   'paint',
   // the year after
   'hop',
@@ -1479,6 +1479,12 @@ export const ALWAYS_THERE: readonly GameId[] = ['paint']
 
 /** The games in the order they come up for the first time. `journey.ts` decides what is next. */
 export const PATH: GameId[] = GAME_IDS.filter((id) => !ALWAYS_THERE.includes(id))
+
+/** What reading, writing and numbers at school stand on: these come back about twice as often as the other games. */
+export const CORE: ReadonlySet<GameId> = new Set<GameId>([
+  ...(['ispy', 'fishing', 'letters', 'robot', 'moles', 'wizard', 'tracing', 'words'] as const),
+  ...(['numbers', 'bonds', 'sums', 'peekaboo', 'hop'] as const),
+])
 
 export type Subject = 'maths' | 'music' | 'thinking' | 'world' | 'english' | 'chinese' | 'writing' | 'bahasa'
 

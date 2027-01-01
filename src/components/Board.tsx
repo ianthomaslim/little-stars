@@ -5,7 +5,7 @@
 import { emojiUrl } from '../data/emoji'
 import type { Part } from '../games/types'
 import { Piece } from './Piece'
-import { countOf, type Scene, type Thing } from './scenes'
+import { BUS_DOOR, boardsAt, busLeavesAt, countOf, type Scene, type Thing } from './scenes'
 
 const PLACES = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th']
 
@@ -63,16 +63,29 @@ type Props = {
   counted: number[]
   onCount: (index: number) => void
   label: string
+  /** She has found the answer: what is in the picture hops for joy, and a line of animals gets on its bus. */
+  glad?: boolean
 }
 
-export function Board({ scene, counted, onCount, label }: Props) {
+export function Board({ scene, counted, onCount, label, glad = false }: Props) {
+  // One after another, and the last of twenty soon enough to be seen.
+  const apart = Math.min(80, 900 / scene.things.length)
+  const boarding = glad && scene.places
+  // Everybody gets on, each with the number of its place.
+  const numbered = boarding ? scene.things.map((_, i) => i) : counted
   return (
-    <svg className="board" viewBox={`0 0 ${scene.width} ${scene.height}`} role="group" aria-label={label}>
+    <svg
+      className={`board ${boarding ? 'boarding' : ''}`}
+      viewBox={`0 0 ${scene.width} ${scene.height}`}
+      role="group"
+      aria-label={label}
+      style={boarding ? { ['--bus-leaves' as string]: `${busLeavesAt(scene.things.length)}ms` } : undefined}
+    >
       {scene.back}
       {scene.things.map((t, i) => {
-        const order = counted.indexOf(i)
+        const order = numbered.indexOf(i)
         // In a line the badge shows the place the way it is written: 1st, 2nd, 3rd.
-        const number = scene.places ? PLACES[i] : countOf(scene, counted.slice(0, order + 1))
+        const number = scene.places ? PLACES[i] : countOf(scene, numbered.slice(0, order + 1))
         const w = t.w ?? t.size
         const h = t.h ?? t.size
         const cx = t.x + w / 2
@@ -82,12 +95,17 @@ export function Board({ scene, counted, onCount, label }: Props) {
         const room = thin ? t.size * 0.28 : 0
         // A stick of ten wears its number at the top, a pair of counters between the two.
         const badge = thin ? { cy: t.y + t.size / 2, r: t.size * 0.74 } : t.pair ? { cy, r: t.size * 0.32 } : null
+        const hops = glad && !t.gone && !t.still && !t.empty && Boolean(t.emoji ?? t.dot ?? t.pair ?? t.block)
         const cross = thin ? { x: cx - t.size * 0.9, y: cy - t.size * 0.9, size: t.size * 1.8 } : t
         return (
           <g
             key={i}
-            className={`thing ${order >= 0 ? 'counted' : ''} ${t.gone ? 'gone' : ''} ${t.still ? 'still' : ''} ${t.faded ? 'faded' : ''}`}
-            style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}
+            className={`thing ${order >= 0 ? 'counted' : ''} ${t.gone ? 'gone' : ''} ${t.still ? 'still' : ''} ${t.faded ? 'faded' : ''} ${hops ? 'hops' : ''}`}
+            style={
+              boarding
+                ? { animationDelay: `${boardsAt(i)}ms`, ['--to-door' as string]: `${BUS_DOOR - cx}px` }
+                : { animationDelay: `${hops ? i * apart : Math.min(i, 12) * 40}ms` }
+            }
             onPointerDown={t.gone || t.still ? undefined : () => onCount(i)}
           >
             <rect x={t.x - room} y={t.y - room} width={w + room * 2} height={h + room * 2} fill="transparent" />

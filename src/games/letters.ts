@@ -34,6 +34,11 @@ function letterChoices(rng: Rng, letter: string, wrong: string[]): { choices: Ch
   }
 }
 
+/** A picture for a letter, to jump out of it once it is found. Not every letter has one. */
+const prizeFor = (rng: Rng, name: string): EmojiId | undefined =>
+  LETTER_PICTURES[name].length > 0 ? pick(rng, LETTER_PICTURES[name]) : undefined
+const isFor = (name: string, prize: EmojiId | undefined) => (prize ? ` ${name} is for ${emojiName(prize)}.` : '')
+
 function findLetter(
   ctx: GenContext,
   opts: { lower: boolean; count: number; tricky: boolean; heard: boolean },
@@ -44,8 +49,8 @@ function findLetter(
   // Without a voice, a "listen and find" question would be impossible: show the letter instead.
   const show = !opts.heard || !ctx.voice
   const what = opts.lower ? 'small letter' : 'letter'
-  const pictures = LETTER_PICTURES[name]
-  const word = pictures.length > 0 ? ` ${name} is for ${emojiName(pick(ctx.rng, pictures))}.` : ''
+  const prize = prizeFor(ctx.rng, name)
+  const word = isFor(name, prize)
   return {
     kind: !opts.heard ? 'match-letter' : opts.lower ? 'find-small-letter' : 'find-letter',
     text: show ? 'Tap the same letter' : `Listen! Tap the ${what}`,
@@ -55,7 +60,8 @@ function findLetter(
     stimulus: show ? { kind: 'visual', visual: glyph(letter) } : { kind: 'none' },
     choices,
     answer,
-    correctSay: `${yes(ctx.rng)} That is the ${what} ${name}.`,
+    correctSay: `${yes(ctx.rng)} That is the ${what} ${name}.${word}`,
+    prize,
     itemKey: keyOf(letter),
     topic: keyOf(letter),
   }
@@ -64,6 +70,7 @@ function findLetter(
 function capitalToSmall(ctx: GenContext): Question {
   const lower = choose(ctx, LOWER, keyOf, keyOf)
   const upper = lower.toUpperCase()
+  const prize = prizeFor(ctx.rng, upper)
   const { choices, answer } = letterChoices(ctx.rng, lower, wrongLetters(ctx.rng, lower, 3, true))
   return {
     kind: 'capital-to-small',
@@ -74,7 +81,8 @@ function capitalToSmall(ctx: GenContext): Question {
     stimulus: { kind: 'visual', visual: glyph(upper) },
     choices,
     answer,
-    correctSay: `${yes(ctx.rng)} Capital ${upper} and small ${upper}.`,
+    correctSay: `${yes(ctx.rng)} Capital ${upper} and small ${upper}.${isFor(upper, prize)}`,
+    prize,
     itemKey: keyOf(lower),
     topic: keyOf(lower),
   }

@@ -1,6 +1,6 @@
 /**
- * Paint & Draw: choose a blank page, a picture to colour, or painting by
- * numbers. Choosing is by picture, since the child cannot read yet. Finished
+ * Paint & Draw: choose a blank page, a picture to colour, drawing together
+ * with Twinkle, or painting by numbers. Choosing is by picture, since the child cannot read yet. Finished
  * paintings hang on a wall, which she can visit from here.
  */
 import { useState } from 'react'
@@ -10,7 +10,11 @@ import { useMount } from '../lib/hooks'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import type { RoundResult } from '../lib/store'
+import { DrawWithMe } from '../paint/DrawWithMe'
+import type { Op } from '../paint/ink'
 import { loadPictures } from '../paint/keep'
+import { LessonArt } from '../paint/LessonArt'
+import { DRAW_SAY, LESSON_BY_ID, LESSONS, type Lesson } from '../paint/lessons'
 import { NumberPainter } from '../paint/NumberPainter'
 import { PageArt } from '../paint/PageArt'
 import { PAGES, type Page } from '../paint/pages'
@@ -23,7 +27,14 @@ type Props = {
   onHome: () => void
 }
 
-type Choice = { kind: 'free' } | { kind: 'numbers' } | { kind: 'colour'; page: Page } | { kind: 'wall' }
+type Choice =
+  | { kind: 'free' }
+  | { kind: 'numbers' }
+  | { kind: 'colour'; page: Page }
+  | { kind: 'wall' }
+  | { kind: 'lessons' }
+  | { kind: 'lesson'; lesson: Lesson; begun?: { ops: Op[]; step: number } }
+  | { kind: 'drawn'; lesson: Lesson; ops: Op[] }
 
 const ASK = 'What shall we paint?'
 
@@ -31,9 +42,10 @@ export function PaintGame({ onFinish, onHome }: Props) {
   const [choice, setChoice] = useState<Choice | null>(null)
   const [wall] = useState(loadWall)
   /** Pictures she has begun: they come first, with a brush on them. */
-  const [begun] = useState(() => loadPictures().map((picture) => picture.page))
+  const [pictures] = useState(loadPictures)
+  const begun = pictures.map((picture) => picture.page)
   const [pages] = useState(() => {
-    const first = begun.flatMap((id) => PAGES.filter((page) => page.id === id))
+    const first = pictures.flatMap(({ page: id }) => PAGES.filter((page) => page.id === id))
     return [...first, ...PAGES.filter((page) => !first.includes(page))]
   })
 
@@ -52,7 +64,25 @@ export function PaintGame({ onFinish, onHome }: Props) {
       />
     )
   if (choice?.kind === 'numbers') return <NumberPainter onFinish={onFinish} onHome={onHome} />
-  if (choice)
+  if (choice?.kind === 'lesson')
+    return (
+      <DrawWithMe
+        lesson={choice.lesson}
+        begun={choice.begun}
+        onDrawn={(ops) => setChoice({ kind: 'drawn', lesson: choice.lesson, ops })}
+        onHome={onHome}
+      />
+    )
+  if (choice?.kind === 'drawn')
+    return (
+      <Painter
+        page={null}
+        drawing={{ id: choice.lesson.id, name: choice.lesson.name, ops: choice.ops }}
+        onFinish={onFinish}
+        onHome={onHome}
+      />
+    )
+  if (choice && choice.kind !== 'lessons')
     return <Painter page={choice.kind === 'colour' ? choice.page : null} onFinish={onFinish} onHome={onHome} />
 
   // Each kind of painting says what to do as it opens, so nothing is said here that it would cut short.
@@ -61,6 +91,46 @@ export function PaintGame({ onFinish, onHome }: Props) {
     sfx.tap()
     setChoice(next)
   }
+
+  /** One she has begun goes on where it was: at the next line, or with the colours. */
+  const draw = (lesson: Lesson) => {
+    const left = pictures.find(({ page }) => page === lesson.id)
+    if (left && left.step === undefined) return start({ kind: 'drawn', lesson, ops: left.ops })
+    start({ kind: 'lesson', lesson, begun: left && { ops: left.ops, step: left.step! } })
+  }
+
+  if (choice?.kind === 'lessons')
+    return (
+      <div className="screen paint">
+        <TopBar
+          onHome={() => {
+            sfx.tap()
+            setChoice(null)
+            void speak(ASK)
+          }}
+          back
+          prompt={DRAW_SAY.pick}
+          onReplay={() => void speak(DRAW_SAY.pick)}
+        />
+        <main className="paint-picker" key="lessons">
+          {LESSONS.map((lesson) => (
+            <button
+              key={lesson.id}
+              className="paint-option picture"
+              onClick={() => draw(lesson)}
+              aria-label={DRAW_SAY.go(lesson)}
+            >
+              <LessonArt lesson={lesson} />
+              {begun.includes(lesson.id) && (
+                <span className="paint-begun">
+                  <Icon name="brush" />
+                </span>
+              )}
+            </button>
+          ))}
+        </main>
+      </div>
+    )
 
   return (
     <div className="screen paint">
@@ -73,6 +143,17 @@ export function PaintGame({ onFinish, onHome }: Props) {
             <circle className="scribble-c" cx={80} cy={18} r={9} />
           </svg>
           <span className="paint-option-label">My picture</span>
+        </button>
+        <button
+          className="paint-option"
+          onClick={() => {
+            start({ kind: 'lessons' })
+            void speak(DRAW_SAY.pick)
+          }}
+          aria-label="Draw with me"
+        >
+          <LessonArt lesson={LESSON_BY_ID['draw-cat']} until={2} />
+          <span className="paint-option-label">Draw</span>
         </button>
         <button className="paint-option" onClick={() => start({ kind: 'numbers' })} aria-label="Paint by numbers">
           <svg className="paint-sample" viewBox="0 0 100 70" aria-hidden="true">

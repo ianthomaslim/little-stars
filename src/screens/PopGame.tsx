@@ -2,7 +2,8 @@
  * Bubble Pop: bubbles float up the screen and she pops the ones Twinkle asks
  * for. Three right ones finish each thing asked; five things make a round.
  * Sum Pop is the same game with sums in the bubbles: she pops every sum that
- * makes the number asked for, and the bubbles float more slowly.
+ * makes the number asked for, and the bubbles float more slowly. Somebody
+ * small sits in each of those, and comes down to the grass when it pops.
  *
  * A wrong bubble does not pop: it wobbles, says what it is, and the bubbles
  * go quiet for a moment, so popping everything in sight gets nowhere fast.
@@ -11,6 +12,7 @@
  */
 import { useRef, useState, type CSSProperties } from 'react'
 import { TopBar } from '../components/TopBar'
+import { emojiUrl, type EmojiId } from '../data/emoji'
 import { COLORS } from '../data/shapes'
 import { yes } from '../games/phrases'
 import {
@@ -49,6 +51,16 @@ type Bubble = {
   /** It was popped by mistake, and now says what it is worth. */
   told?: boolean
 }
+
+/** Somebody who sat in a bubble that popped: its place on the grass, and how far that is from where the bubble was. */
+type Freed = { id: number; who: EmojiId; x: number; y: number }
+
+/** Who sits in the bubbles of Sum Pop: for each number asked another kind. */
+const RIDERS: EmojiId[] = ['chick', 'hedgehog', 'frog', 'penguin', 'turtle']
+/** Where the next one stands on the grass, from 0 to 1: the three of a kind close together, the third behind the two. */
+const standsAt = (i: number): number => (Math.floor(i / POPS_EACH) + [0.26, 0.74, 0.5][i % POPS_EACH]) / RIDERS.length
+/** From the last pop to the next thing asked; longer when there is somebody on the grass, and longest at the very end. */
+const CHEER_MS = { sky: 1300, grass: 1800, end: 2900 }
 
 /**
  * A new bubble this often, up to this many at once, each staying about this
@@ -189,6 +201,9 @@ export function PopGame({ game, onFinish, onHome }: Props) {
   const [helped, setHelped] = useState(false)
   const [talking, setTalking] = useState(false)
   const [caption, setCaption] = useState<string | null>(null)
+  const [freed, setFreed] = useState<Freed[]>([])
+  const [dancing, setDancing] = useState(false)
+  const field = useRef<HTMLElement>(null)
   const later = useLater()
   const alive = useAlive()
 
@@ -267,8 +282,21 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     setPopped(0)
     setGlow(s.firstTime)
     setHelped(s.firstTime)
+    setDancing(false)
     void say(round[i].say)
     watch()
+  }
+
+  /** Somebody comes down from the bubble that popped, to the next place on the grass. */
+  const free = (bubble: Bubble, at: HTMLElement) => {
+    const sky = field.current?.getBoundingClientRect()
+    if (!sky) return
+    const from = at.getBoundingClientRect()
+    const who = RIDERS[now.current.index % RIDERS.length]
+    setFreed((all) => {
+      const x = from.left + from.width / 2 - sky.left - standsAt(all.length) * sky.width
+      return [...all, { id: bubble.id, who, x, y: from.bottom - sky.bottom }]
+    })
   }
 
   const finish = () => {
@@ -304,10 +332,17 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     setGlow(false)
     void say(yes(Math.random))
     later(() => keep([]), 450)
-    later(() => {
-      if (s.index + 1 < round.length) start(s.index + 1)
-      else finish()
-    }, 1300)
+    const last = s.index + 1 >= round.length
+    // The last one has to be down before everybody dances.
+    later(() => setDancing(true), 750)
+    if (last && game === 'sumpop') later(sfx.giggle, 1500)
+    later(
+      () => {
+        if (last) finish()
+        else start(s.index + 1)
+      },
+      game === 'pop' ? CHEER_MS.sky : last ? CHEER_MS.end : CHEER_MS.grass,
+    )
   }
 
   const spawn = () => {
@@ -357,7 +392,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     }
   })
 
-  const pop = (bubble: Bubble) => {
+  const pop = (bubble: Bubble, at: HTMLElement) => {
     const s = now.current
     if (s.done || s.changing || bubble.state !== 'up') return
     unlockAudio()
@@ -365,6 +400,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     if (bubble.right) {
       change(bubble.id, 'popped')
       later(() => remove(bubble.id), 260)
+      if (game === 'sumpop') free(bubble, at)
       sfx.pop()
       buzz()
       s.popped++
@@ -417,7 +453,26 @@ export function PopGame({ game, onFinish, onHome }: Props) {
         marks={marks}
         current={index}
       />
-      <main className={`pop-field ${quiet ? 'quiet' : ''}`}>
+      <main className={`pop-field ${quiet ? 'quiet' : ''}`} ref={field}>
+        {freed.length > 0 && (
+          <div className={`pop-grass ${dancing ? 'dancing' : ''}`} aria-hidden="true">
+            {freed.map(({ id, who, x, y }, i) => (
+              <span
+                key={id}
+                className={i % POPS_EACH === POPS_EACH - 1 ? 'behind' : ''}
+                style={
+                  {
+                    left: `${standsAt(i) * 100}%`,
+                    '--from-x': `${x}px`,
+                    '--from-y': `${y}px`,
+                  } as CSSProperties
+                }
+              >
+                <img src={emojiUrl(who)} alt="" draggable={false} style={{ animationDelay: `${(i % 5) * 90}ms` }} />
+              </span>
+            ))}
+          </div>
+        )}
         <div className="pop-count" role="img" aria-label={`${popped} of ${POPS_EACH} popped`}>
           {Array.from({ length: POPS_EACH }, (_, i) => (
             <i key={i} className={i < popped ? 'on' : ''} />
@@ -447,7 +502,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
           >
             <button
               className={`bubble ${b.face.kind} ${b.state} ${glow && b.right ? 'glow' : ''}`}
-              onPointerDown={() => pop(b)}
+              onPointerDown={(e) => pop(b, e.currentTarget)}
               aria-label={faceName(b.face)}
             >
               <FaceView face={b.face} told={b.told} />

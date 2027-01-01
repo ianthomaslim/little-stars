@@ -1,4 +1,4 @@
-/** The school bag, with what is in it looking out at the top. */
+/** The school bag, with what is in it looking out at the top, and whoever it belongs to beside it. */
 import { emojiUrl, type EmojiId } from '../data/emoji'
 
 const COLOURS = [
@@ -23,12 +23,32 @@ type Props = {
   /** Which of the bags of the round this is: each has its own colour. */
   nth: number
   shut: boolean
+  /** Whose bag it is. */
+  kid: EmojiId
+  /** Something was tapped that does not go in: the owner shakes their head. */
+  no: boolean
 }
 
-export function SchoolBag({ things, nth, shut }: Props) {
+export function SchoolBag({ things, nth, shut, kid, no }: Props) {
   const [light, dark] = COLOURS[nth % COLOURS.length]
   return (
-    <svg className={`school-bag ${shut ? 'shut' : ''}`} viewBox="0 0 200 206" aria-hidden="true">
+    <svg className={`school-bag ${shut ? 'shut' : ''}`} viewBox="-64 0 264 206" aria-hidden="true">
+      <ellipse cx={-26} cy={199} rx={30} ry={5} fill="rgba(60,40,90,0.13)" />
+      {/* A new one for each thing that goes in, so that the hop begins again. */}
+      <g key={things.length} className={`bag-kid ${things.length > 0 ? 'glad' : ''}`}>
+        <g className={no ? 'bag-no' : ''}>
+          <path d="M-42 190v6M-12 190v6" stroke="#2b2a4c" strokeWidth={9} strokeLinecap="round" />
+          <path d="M-54 190q-2 -46 28 -46t28 46z" fill={dark} />
+          <path
+            d="M-50 168q-8 8 -9 16M-2 168q8 8 9 16"
+            fill="none"
+            stroke={light}
+            strokeWidth={8}
+            strokeLinecap="round"
+          />
+          <image href={emojiUrl(kid)} x={-62} y={82} width={72} height={72} />
+        </g>
+      </g>
       <ellipse cx={100} cy={198} rx={76} ry={7} fill="rgba(60,40,90,0.13)" />
       <g className="bag-hop">
         <path d="M72 46q0 -34 28 -34t28 34" fill="none" stroke={dark} strokeWidth={9} strokeLinecap="round" />

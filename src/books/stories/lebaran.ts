@@ -32,10 +32,10 @@ export const LEBARAN: RawBook = {
     gift: 'Hadiah',
     star: 'Bintang',
   },
-  cover: ['village', 'nenek:hug 62 94 66, sari:cheer 32 95 52, ketupat 86 40 26, ketupat 14 38 22'],
+  cover: ['kampung', 'nenek:hug 62 94 66, sari:cheer 32 95 52, ketupat 86 40 26, ketupat 14 38 22'],
   pages: [
     [
-      'villagenight',
+      'kampungnight',
       'beduk 64 92 48 shake, sari:cheer 24 94 48 hop, star 16 22 7 twinkle',
       'Dug, dug, dug! Itu bunyi beduk.',
       'sari: Besok Lebaran!',
@@ -71,7 +71,7 @@ export const LEBARAN: RawBook = {
       'Belum. Masih ada sawah, sungai, dan gunung.',
     ],
     [
-      'village',
+      'kampung',
       'nenek:cheer 68 93 60 hop, sari:run 32 94 46 run, kakek:wave 88 92 58 bob',
       'nenek: Sari! Cucu Nenek sudah datang!',
       'Sari berlari dan memeluk Nenek.',
@@ -97,13 +97,13 @@ export const LEBARAN: RawBook = {
       'sari: Wah, seperti tikar kecil!',
     ],
     [
-      'villagenight',
+      'kampungnight',
       'sparkles 30 40 22 twinkle, sparkles 70 30 26 twinkle, sari:cheer 34 95 46 hop, ayah:raise 66 94 58 bob',
       'Malamnya, langit penuh kembang api.',
       'sari: Wah! Merah, hijau, kuning!',
     ],
     [
-      'villagenight',
+      'kampungnight',
       'fullmoon 78 30 16, nenek:sit 62 94 60 bob, sari:sit 36 95 48 bob, cookiejar 86 95 22',
       'sari: Nek, besok Lebaran lagi?',
       'nenek: Tahun depan, Sayang. Tetapi besok masih ada kue!',

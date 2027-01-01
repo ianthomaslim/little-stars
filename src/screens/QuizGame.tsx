@@ -18,9 +18,10 @@ import { Board } from '../components/Board'
 import { Hand } from '../components/Hand'
 import { Icon } from '../components/Icon'
 import { RideEnd } from '../components/RideEnd'
-import { countOf, sceneFor, type Scene } from '../components/scenes'
+import { boardsAt, busGoneAt, busLeavesAt, countOf, sceneFor, type Scene } from '../components/scenes'
 import { TopBar } from '../components/TopBar'
 import { VisualView } from '../components/Visual'
+import { emojiUrl } from '../data/emoji'
 import type { QuizGameId } from '../data/games'
 import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
 import { RIDES, type RideId } from '../data/rides'
@@ -55,8 +56,8 @@ const LISTEN_MS = [700, 3000]
 const WRONG_PAUSE_MS = 2000
 const HURRIED_PAUSE_MS = 3400
 const SLOW_DOWN = 'Slow down. Look first.'
-/** What the bubble holds in its three lines on the smallest phone. */
-const BUBBLE = 98
+/** What the bubble holds in its three lines on the smallest phone, where a line ends early for want of a short word. */
+const BUBBLE = 80
 const ONCE_MORE = "Let's try this one again."
 
 /** What is said when these things have been counted: "first, second" in a line, "ten, twenty" for sticks of ten. */
@@ -175,6 +176,9 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
   const [awake, setAwake] = useState(false)
   const later = useLater()
   const alive = useAlive()
+  // A number that was only heard and read: once it is found, so many little stars come out under it.
+  const found = question.choices[question.answer].visual
+  const many = /^find-(number|tens)$/.test(question.kind) && found.kind === 'glyph' ? Number(found.text) : 0
 
   // What the callbacks below need to know when they run later, after speech.
   const now = useRef({
@@ -383,11 +387,21 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
       setPointing(false)
       sfx.correct()
       buzz()
+      // The row is whole again: one after the other they hop, each with a note of its own.
+      if (stimulus.kind === 'sequence')
+        stimulus.items.forEach((_item, i) => later(() => sfx.tinkle(i + 1), HOP_MS * (i + 2)))
+      const stars = many > 20 ? many / 10 : many
+      for (let i = 0; i < stars; i++) later(() => sfx.tinkle((i % 5) + 1), manyAt(i, stars))
       onMark(firstTry)
       if (state.firstTime) markGuided(question.kind)
       // A question that was walked through as an introduction says nothing yet about what she knows.
       else if (question.itemKey) recordItem(question.itemKey, !firstTry)
-      void Promise.all([say(question.correctSay, true), pause(CELEBRATE_MS)]).then(() => {
+      // A line of animals gets on the bus, and off it goes: that is worth waiting for.
+      const riders = scene?.places ? scene.things.length : 0
+      for (let i = 0; i < riders; i++) later(sfx.flip, boardsAt(i) + 300)
+      if (riders) later(sfx.honk, busLeavesAt(riders))
+      const enjoy = riders ? busGoneAt(riders) : CELEBRATE_MS
+      void Promise.all([say(question.correctSay, true), pause(enjoy)]).then(() => {
         if (live(id)) onNext()
       })
       return
@@ -486,7 +500,7 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
         {split && (
           <section className={`stimulus ${place}`}>
             {scene ? (
-              <Board scene={scene} counted={counted} onCount={count} label={question.text} />
+              <Board scene={scene} counted={counted} onCount={count} label={question.text} glad={solved} />
             ) : stimulus.kind === 'listen' ? (
               hearAgain
             ) : (
@@ -514,12 +528,16 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
               return (
                 <button
                   key={choice.key}
-                  className={`choice ${state}`}
+                  className={`choice ${state} ${solved && isAnswer && question.prize ? 'has-prize' : ''} ${solved && isAnswer && many > 0 ? 'has-many' : ''}`}
                   onClick={() => choose(i)}
                   aria-label={describe(choice.visual)}
                   aria-disabled={isWrong || solved || !awake || (shown && !isAnswer)}
                 >
                   <VisualView visual={(aided && choice.aid) || choice.visual} />
+                  {solved && isAnswer && question.prize && (
+                    <img className="choice-prize" src={emojiUrl(question.prize)} alt="" draggable={false} />
+                  )}
+                  {solved && isAnswer && many > 0 && <Many of={many} tens={question.kind === 'find-tens'} />}
                   {shown && isAnswer && <Hand className="choice-hand" />}
                 </button>
               )
@@ -543,6 +561,24 @@ function TurnMark({ left }: { left: boolean }) {
   )
 }
 
+/** In a row that is whole again they hop one after the other. */
+/** As many little stars as the number says, in tens like the ten frames of the sums. Tens are bars of ten. */
+function Many({ of, tens }: { of: number; tens: boolean }) {
+  const count = tens ? of / 10 : of
+  return (
+    <span className={`choice-many ${tens ? 'tens' : ''} ${!tens && of > 10 ? 'two' : ''}`} aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <i key={i} style={{ animationDelay: `${manyAt(i, count)}ms` }} />
+      ))}
+    </span>
+  )
+}
+/** One after another, and the last of twenty while she is still looking. */
+const manyAt = (i: number, count: number) => 260 + i * Math.min(110, 800 / count)
+
+const HOP_MS = 130
+const hopAt = (i: number) => ({ ['--hop' as string]: `${HOP_MS * (i + 2)}ms` })
+
 function StimulusView({ stimulus, question, solved }: { stimulus: Stimulus; question: Question; solved: boolean }) {
   switch (stimulus.kind) {
     case 'visual':
@@ -553,14 +589,14 @@ function StimulusView({ stimulus, question, solved }: { stimulus: Stimulus; ques
       )
     case 'sequence':
       return (
-        <div className="sequence" style={{ ['--n' as string]: stimulus.items.length }}>
+        <div className={`sequence ${solved ? 'whole' : ''}`} style={{ ['--n' as string]: stimulus.items.length }}>
           {stimulus.items.map((item, i) =>
             item ? (
-              <div className={`sequence-item ${item.kind === 'group' ? 'boxed' : ''}`} key={i}>
+              <div className={`sequence-item ${item.kind === 'group' ? 'boxed' : ''}`} key={i} style={hopAt(i)}>
                 <VisualView visual={item} />
               </div>
             ) : (
-              <div className={`sequence-item sequence-gap ${solved ? 'filled' : ''}`} key={i}>
+              <div className={`sequence-item sequence-gap ${solved ? 'filled' : ''}`} key={i} style={hopAt(i)}>
                 {solved ? <VisualView visual={question.choices[question.answer].visual} /> : <span>?</span>}
               </div>
             ),

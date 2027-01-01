@@ -19,6 +19,61 @@
   opacity: 0.35;
 }
 
+.gar-acts > .gar-tongue {
+  color: #2c7a35;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.gar-tongue > [lang='zh'],
+.gar-word[lang='zh'] {
+  font-family: var(--kai);
+}
+
+/* What something is called, in the language she has chosen: written into the sky. */
+.gar-word {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  z-index: 9;
+  max-width: 92%;
+  margin: 0;
+  padding: 0.35rem 1.1rem 0.45rem;
+  border-radius: 1.3rem;
+  background: #fff;
+  color: #2c6a33;
+  font-size: clamp(1.15rem, 2.6vmin + 0.5rem, 1.9rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  box-shadow: 0 0.25rem 0.8rem rgb(40 80 60 / 25%);
+  pointer-events: none;
+  animation: gar-word 0.25s ease-out;
+}
+
+/* On an upright screen the cloud and the sun need the top of the sky for themselves. */
+@media (orientation: portrait) {
+  .gar-word {
+    top: 20%;
+  }
+}
+
+.gar-word > small {
+  display: block;
+  font-family: var(--learn);
+  font-size: 0.62em;
+  font-weight: 500;
+  color: #6c6a86;
+}
+
+@keyframes gar-word {
+  from {
+    transform: translateX(-50%) scale(0.6);
+  }
+}
+
 .gar-acts > .gar-sure {
   background: var(--gold);
   box-shadow: 0 0.22rem 0 var(--gold-shade);
@@ -946,6 +1001,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gar-acts > .gar-sure,
+  .gar-word,
   .gar-sways,
   .gar-wings,
   .gar-wings.fast,

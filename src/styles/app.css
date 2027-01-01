@@ -415,6 +415,13 @@ p {
   }
 }
 
+/* On an upright screen the row gets a share of the height too, and sits in the middle of it: not far above the choices, with nothing between. */
+@media (orientation: portrait) {
+  .quiz-split .quiz-body:has(.sequence) {
+    grid-template-rows: minmax(auto, 0.3fr) minmax(0, 1fr);
+  }
+}
+
 /* A question that is only heard: a big button to hear it again, then the choices. */
 .quiz-listen .quiz-body {
   grid-template-rows: auto minmax(0, 1fr);
@@ -565,6 +572,80 @@ p {
   opacity: 0.28;
 }
 
+/* What goes away is there to begin with, and goes as it is said: "5 hearts. 2 go away." */
+.thing.gone image,
+.thing.gone .thing-dot,
+.thing.gone .thing-block {
+  animation: thing-goes 0.4s ease-in 0.7s backwards;
+}
+
+.thing-cross {
+  animation: pop-in 0.25s ease-out 0.95s backwards;
+}
+
+@keyframes thing-goes {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* She has found the answer: one after another, whatever was counted jumps for joy. */
+.thing.hops {
+  animation: thing-hops 0.55s ease-in-out both;
+}
+
+.thing.hops.counted image {
+  opacity: 1;
+}
+
+@keyframes thing-hops {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-20%) scale(0.98, 1.06);
+  }
+  70% {
+    transform: translateY(0) scale(1.07, 0.93);
+  }
+}
+
+/* A line of animals gets on its bus, each in its turn, and off goes the bus. */
+.board.boarding .thing {
+  animation: gets-on 0.5s ease-in both;
+}
+
+.board.boarding .board-bus {
+  animation: bus-goes 0.8s cubic-bezier(0.5, 0, 0.9, 0.6) var(--bus-leaves) both;
+}
+
+@keyframes gets-on {
+  70% {
+    transform: translateX(var(--to-door)) scale(0.75);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(var(--to-door)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes bus-goes {
+  20% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: translateX(-136px);
+  }
+}
+
 .thing-dot {
   stroke: rgba(20, 20, 50, 0.2);
   stroke-width: 2;
@@ -687,6 +768,14 @@ p {
 
 .board-answer.solved text {
   fill: var(--ink);
+}
+
+/* The answer lands in its place. */
+.board-answer.solved,
+.bond .solved {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
 }
 
 /* Sticks of ten and single cubes. */
@@ -904,6 +993,16 @@ p {
 }
 .sequence-item:nth-child(8) {
   animation-delay: 420ms;
+}
+
+.sequence.whole > .sequence-item {
+  animation: sequence-hop 0.42s ease-out var(--hop);
+}
+
+@keyframes sequence-hop {
+  40% {
+    transform: translateY(-16%) scale(1.06);
+  }
 }
 
 .sequence-gap {
@@ -1152,6 +1251,80 @@ p {
   border-color: #cfc8b8;
   box-shadow: 0 var(--lift) 0 #cfc8b8;
   filter: grayscale(1);
+}
+
+/* The letter moves over, and out jumps what it is for. */
+.choice > .visual {
+  transition: transform 0.3s ease-out;
+}
+
+.choice.has-prize > .visual {
+  transform: translate(-17%, -12%) scale(0.72);
+}
+
+.choice-prize {
+  position: absolute;
+  right: 5%;
+  bottom: 5%;
+  width: 50%;
+  height: 50%;
+  object-fit: contain;
+  pointer-events: none;
+  animation: choice-prize 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.15s both;
+}
+
+/* Under a number that was found: so many. */
+.choice.has-many > .visual {
+  transform: translateY(-17%) scale(0.66);
+}
+
+.choice-many {
+  position: absolute;
+  inset: auto 0 7%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 13%));
+  justify-content: center;
+  gap: 3.5%;
+  pointer-events: none;
+}
+
+/* Two tens beside each other: the first one is full. */
+.choice-many.two {
+  grid-template-columns: repeat(10, minmax(0, 7.2%));
+  gap: 1.6%;
+}
+
+.choice-many > i {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffc531;
+  box-shadow: inset 0 0 0 0.1em #e79b1c;
+  animation: choice-many 0.35s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+
+/* A bar for every ten. */
+.choice-many.tens {
+  grid-template-columns: repeat(10, minmax(0, 6%));
+}
+
+.choice-many.tens > i {
+  aspect-ratio: 0.2;
+  border-radius: 0.3em;
+  background: repeating-linear-gradient(#e79b1c 0 1px, transparent 1px 10%), #ffc531;
+}
+
+@keyframes choice-many {
+  from {
+    opacity: 0;
+    transform: translateY(-120%) scale(0.2);
+  }
+}
+
+@keyframes choice-prize {
+  from {
+    transform: translate(-45%, -40%) scale(0.1) rotate(-30deg);
+    opacity: 0;
+  }
 }
 
 /*
@@ -2354,6 +2527,47 @@ p {
   filter: drop-shadow(0 0.5px 0.8px rgba(20, 20, 50, 0.35));
 }
 
+.trace-bug,
+.trace-rainbow {
+  pointer-events: none;
+}
+
+.trace-bug-legs {
+  fill: none;
+  stroke: #2b2a4c;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.trace-bug-dark {
+  fill: #2b2a4c;
+}
+
+.trace-bug-back {
+  fill: #ef4f4f;
+  stroke: #fff;
+  stroke-width: 0.7;
+}
+
+.trace-rainbow {
+  animation: trace-colours 0.5s ease-out both;
+}
+
+.trace-rainbow path {
+  fill: none;
+  stroke-width: 2.1;
+}
+
+.trace-rainbow circle {
+  fill: #cde6fb;
+}
+
+@keyframes trace-colours {
+  from {
+    opacity: 0;
+  }
+}
+
 .trace-cheer {
   position: absolute;
   top: -4%;
@@ -2883,13 +3097,89 @@ p {
 }
 
 .progress-page h3 {
-  margin: 0.9rem 0 0.4rem;
   font-size: 1.05rem;
   font-weight: 700;
 }
 
-.progress-page:first-of-type h3 {
-  margin-top: 0.5rem;
+.fold > summary,
+.progress-page > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  margin: -0.35rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold > summary::-webkit-details-marker,
+.progress-page > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary > h2,
+.progress-page > summary > h3 {
+  flex: 1;
+}
+
+.progress-page > summary > small {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.fold > summary > .icon,
+.progress-page > summary > .icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  transition: transform 0.2s;
+}
+
+.fold[open] > summary > .icon,
+.progress-page[open] > summary > .icon {
+  transform: rotate(90deg);
+}
+
+.progress-page[open] > summary {
+  margin-bottom: 0.5rem;
+}
+
+/* How far she is in each subject. */
+.glance {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.glance > li {
+  display: grid;
+  grid-template-columns: minmax(0, 9.7rem) minmax(3rem, 1fr) 5.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.glance-bar {
+  height: 0.75rem;
+  border-radius: 0.4rem;
+  background: #f1e9d8;
+  overflow: hidden;
+}
+
+.glance-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 0.4rem;
+  background: #43a86b;
+}
+
+.glance small {
+  color: var(--ink-soft);
+  font-weight: 400;
+  text-align: right;
 }
 
 /* ------------------------------------------------------------ motion */
@@ -3208,9 +3498,58 @@ p {
   font-size: calc(var(--b) * 0.44);
 }
 
-/* Sum Pop: a whole sum in each bubble, so the bubbles are a little bigger and the writing smaller. */
+/* Sum Pop: a whole sum in each bubble, so the bubbles are a little bigger and the writing smaller. And there is grass. */
 .pop-sumpop .pop-field {
   --b: clamp(4.8rem, 21vmin, 8rem);
+  background:
+    linear-gradient(#9ed17c, #bfe6a4) bottom / 100% clamp(2.2rem, 10vmin, 5rem) no-repeat,
+    linear-gradient(#cfeeff, #eaf8ff 75%);
+}
+
+/*
+ * Those who sat in the bubbles that popped, on the grass behind the bubbles. Each three of a kind stand together,
+ * the third one behind the other two: fifteen in one row would be very small on a phone.
+ */
+.pop-grass {
+  position: absolute;
+  inset: auto 0 0.4rem;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.pop-grass span {
+  position: absolute;
+  bottom: 0;
+  width: min(10.4%, 5.6rem, 15vmin);
+  translate: -50%;
+  animation: comes-down 0.75s cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+
+.pop-grass .behind {
+  z-index: -1;
+  translate: -50% -58%;
+}
+
+.pop-grass img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.pop-grass.dancing img {
+  animation: thing-hops 0.5s ease-in-out 3;
+}
+
+@keyframes comes-down {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(1.25);
+  }
+  85% {
+    transform: scale(1.12, 0.86);
+  }
+  to {
+    transform: none;
+  }
 }
 
 .bubble-text.sum {
@@ -3219,7 +3558,7 @@ p {
 }
 
 .bubble-text.sum.wide {
-  font-size: calc(var(--b) * 0.205);
+  font-size: calc(var(--b) * 0.23);
 }
 
 .bubble-text.sum.longest {
@@ -3494,6 +3833,33 @@ p {
   animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
+/* Easy to tap on a small phone too: the room between two places belongs to the food. */
+.feed-item.on-plate::after {
+  content: '';
+  position: absolute;
+  inset: -0.19rem;
+}
+
+/* One bite, on its way from the plate to Munch's mouth. */
+.feed-item.flying {
+  z-index: 3;
+  background: none;
+  animation: to-mouth 0.32s ease-in both;
+}
+
+@keyframes to-mouth {
+  0% {
+    transform: none;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--to-x), var(--to-y)) scale(0.5);
+    opacity: 0;
+  }
+}
+
 /* A box with ten in it: two rows of five, and the number. */
 .feed-box {
   width: 94%;
@@ -3578,22 +3944,46 @@ p {
 }
 
 @media (orientation: landscape) {
+  /* The plate and the food stand in the middle beside Munch, with as much room above as below. */
   .feed-body {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    align-content: center;
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
   }
   .feed-munch {
-    grid-row: 1 / span 2;
+    grid-row: 1 / -1;
+  }
+  .feed-table {
+    grid-area: 2 / 2;
+    grid-template-columns: minmax(0, 21rem) auto;
+    justify-content: center;
   }
   .feed-pile {
-    align-self: start;
+    grid-area: 3 / 2;
+  }
+}
+
+/* A phone held upright has room for a bigger Munch, and so has a tablet. */
+@media (orientation: portrait) and (min-width: 24rem) {
+  .feed-munch {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+}
+
+@media (orientation: landscape) and (min-height: 40rem) {
+  .feed-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .feed-munch {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .munch {
+    max-height: 18rem;
   }
 }
 
 @media (orientation: landscape) and (max-height: 480px) {
-  .feed-plate {
-    max-width: 17.5rem;
+  .feed-table {
+    grid-template-columns: minmax(0, 17.5rem) auto;
   }
   .feed-pile {
     max-width: 21rem;
@@ -4583,10 +4973,19 @@ p {
   transition: transform 0.4s 0.3s;
 }
 
+/* The frog lands low on the far bank, so that there is room for the crown above its eyes. */
+.hop-goal {
+  margin-top: calc(var(--pad-size) * 0.56);
+}
+
+.hop-goal img {
+  transform: translateY(-30%);
+}
+
 /* The crown is hers once the frog is across: it sits on the frog's head. */
 .hop-far.reached .hop-goal img {
   z-index: 4;
-  transform: translateY(-58%) scale(0.72);
+  transform: translateY(-92%) scale(0.72);
 }
 
 .hop-pad {
@@ -4732,6 +5131,35 @@ p {
   }
 }
 
+/* Rings in the water where the frog fell in. */
+.hop-ripple {
+  position: absolute;
+  top: calc(var(--pad-size) * -0.3);
+  left: calc(var(--pad-size) * -0.5);
+  width: var(--pad-size);
+  height: calc(var(--pad-size) * 0.72);
+  box-sizing: border-box;
+  border: 0.2rem solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  opacity: 0;
+  animation: hop-ripple 0.5s ease-out 0.12s;
+}
+
+.hop-ripple + .hop-ripple {
+  animation-delay: 0.24s;
+}
+
+@keyframes hop-ripple {
+  0% {
+    transform: scale(0.35);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
 .hop-frog.home img {
   animation: cheer 0.6s 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -4758,13 +5186,33 @@ p {
 
 /* ------------------------------------------------------------ word train */
 
+/* Out in the country, from edge to edge. */
 .words-body {
+  position: relative;
   flex: 1;
   min-height: 0;
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  /* Under the tiles there is room for the hand that shows which one. */
+  padding: 0.5rem var(--pad) calc(var(--pad) + 0.8rem);
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center;
   gap: var(--gap);
+  border-radius: 1.6rem 1.6rem 0 0;
+  overflow: hidden;
+  background: linear-gradient(#cfeeff, #f3fbe9 70%);
+}
+
+.words-body > * {
+  position: relative;
+}
+
+.words-body > .words-land {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: min(17rem, 36vh);
 }
 
 .words-picture {
@@ -4785,6 +5233,21 @@ p {
 
 .words-picture img.spelled {
   animation: cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* It is a picture of the word: after the jump for joy it jumps on to the train. */
+.words-picture img.spelled.aboard {
+  --to: translateY(75%);
+  animation:
+    cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1),
+    words-aboard 0.4s 0.7s ease-in forwards;
+}
+
+@keyframes words-aboard {
+  to {
+    transform: var(--to) scale(0.35);
+    opacity: 0;
+  }
 }
 
 /* A word that is not a thing is in a sentence, under something from it. */
@@ -4830,13 +5293,13 @@ p {
   animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
-/* The rails. The train rolls in from the left and drives off to the right. */
+/* The rails, as wide as the screen. The train rolls in from the left and drives off to the right. */
 .words-track {
-  width: 100%;
-  overflow: hidden;
-  padding: 0.3rem 0 0.2rem;
+  width: calc(100% + 2 * var(--pad));
+  box-sizing: border-box;
+  padding: 0.3rem var(--pad) 0.2rem;
   border-bottom: 0.3rem solid #b9a98a;
-  box-shadow: 0 0.5rem 0 -0.2rem #e3d7bd;
+  box-shadow: 0 0.3rem 0 #93876b;
 }
 
 .train {
@@ -4855,13 +5318,13 @@ p {
 
 @keyframes train-in {
   from {
-    transform: translateX(-105%);
+    transform: translateX(-100vw);
   }
 }
 
 @keyframes train-out {
   to {
-    transform: translateX(112%);
+    transform: translateX(100vw);
   }
 }
 
@@ -4930,6 +5393,24 @@ p {
 /* The letters to copy, at the first level. */
 .wagon i {
   color: #c9c3b6;
+}
+
+/* The picture of the word, riding along on the roof. */
+.train-rider {
+  position: absolute;
+  left: 50%;
+  bottom: 96%;
+  width: calc(var(--w) * 1.35);
+  max-width: none;
+  transform: translateX(-50%);
+  animation: train-rider 0.45s 1s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes train-rider {
+  from {
+    transform: translate(-50%, -80%) scale(0.5);
+    opacity: 0;
+  }
 }
 
 .wagon.full {
@@ -5013,26 +5494,42 @@ p {
     align-items: center;
   }
   .words-picture {
-    grid-row: 1 / span 2;
+    grid-area: 1 / 1 / span 2;
+    z-index: 1;
     height: auto;
     width: 100%;
     max-height: 100%;
     max-width: 15rem;
   }
+  .words-picture img.spelled.aboard {
+    --to: translateX(130%);
+  }
+  /* The rails go on behind the picture. */
   .words-track {
+    grid-area: 1 / 1 / 2 / -1;
     align-self: end;
+    padding-left: 32%;
   }
   .words-tiles {
     align-self: start;
+  }
+  .words-body > .words-tiles {
+    grid-area: 2 / 2;
+  }
+  .words-body > .words-land {
+    height: min(15rem, 48vh);
   }
 }
 
 @media (orientation: landscape) and (max-height: 480px) {
   .train {
-    --w: 3.6rem;
+    --w: 4.1rem;
   }
   .words-tiles {
     --t: 3rem;
+  }
+  .words-body > .words-tiles {
+    --t: 3.4rem;
   }
 }
 
@@ -5046,9 +5543,10 @@ p {
   gap: var(--gap);
 }
 
-/* The counter: the fox, the toy with its price, and the bag of what has been bought. */
+/* The counter: the fox, the toy with its price, and the shelf with what has been bought. */
 .shop-counter {
   position: relative;
+  container-type: size;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -5071,12 +5569,12 @@ p {
 }
 
 .shop-counter.of-2 .shop-item {
-  height: auto;
-  width: 94%;
-  max-width: 12rem;
+  width: min(94%, 12rem);
 }
 
+/* Above the thing, not in front of it: these are small. */
 .shop-counter.of-2 .shop-price {
+  top: -16%;
   right: 0;
   font-size: 1.8rem;
 }
@@ -5221,13 +5719,11 @@ p {
   animation: cheer 0.55s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
+/* As big as there is room for, and always square, so that the price hangs on the thing and not in the air. */
 .shop-item {
   position: relative;
-  min-height: 0;
-  height: 86%;
-  max-height: 14rem;
+  width: min(100%, 14rem, 86cqh);
   aspect-ratio: 1;
-  max-width: 100%;
 }
 
 .shop-item img {
@@ -5288,6 +5784,23 @@ p {
   animation: sticker-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
+/* Where the counter is high, a real shelf with room for what has been bought. */
+@media (min-height: 40rem) {
+  .shop-bag {
+    left: 0.8rem;
+    right: 0.8rem;
+    top: 2.4rem;
+    justify-content: space-evenly;
+    border-bottom: 0.4rem solid #c69a5b;
+    border-radius: 0.2rem;
+  }
+  .shop-bag span {
+    width: min(3.6rem, 17cqw);
+    height: min(3.6rem, 17cqw);
+    border-color: transparent;
+  }
+}
+
 .shop-pay {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -5340,7 +5853,7 @@ p {
 .coin-btn::after {
   content: '';
   position: absolute;
-  inset: -0.16rem;
+  inset: -0.19rem;
 }
 
 .coin-btn.on-tray {
@@ -5418,23 +5931,23 @@ p {
 @media (orientation: landscape) {
   .shop-body {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    align-content: center;
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
   }
+  /* The coins stand in the middle beside the counter, with as much room above as below. */
   .shop-counter {
-    grid-row: 1 / span 2;
-    height: 100%;
+    grid-row: 1 / -1;
   }
-  .shop-purse {
-    align-self: start;
+  .shop-pay,
+  .shop-body.counting .shop-tray {
+    grid-area: 2 / 2;
+  }
+  .shop-purse,
+  .shop-answers {
+    grid-area: 3 / 2;
   }
   .shop-body.counting .shop-tray {
-    align-self: end;
     justify-self: stretch;
     max-width: none;
-  }
-  .shop-body.counting .shop-answers {
-    align-self: start;
   }
 }
 
@@ -5468,7 +5981,11 @@ p {
   gap: 0.5rem;
   padding: 0.5rem 0.5rem 0.6rem;
   border-radius: var(--radius);
-  background: linear-gradient(#dff3ff 0 46%, #bfe6a4 46%);
+  background:
+    radial-gradient(circle at 86% 11%, #ffd95a 0 1.5rem, transparent 1.56rem),
+    radial-gradient(circle at 18% 13%, #fff 0 1.1rem, transparent 1.15rem),
+    radial-gradient(circle at 27% 11%, #fff 0 1.5rem, transparent 1.55rem),
+    radial-gradient(circle at 36% 13%, #fff 0 1rem, transparent 1.05rem), linear-gradient(#dff3ff 0 46%, #bfe6a4 46%);
   box-sizing: border-box;
 }
 
@@ -5612,12 +6129,40 @@ p {
     --f: 1.8rem;
   }
   .share-plate {
-    max-width: 7.2rem;
+    max-width: 8.8rem;
   }
 }
 
-/* Five friends: three and two on an upright screen. */
-@media (orientation: portrait) {
+/* A high screen has room for bigger friends. */
+@media (min-height: 40rem) {
+  .share-face img {
+    width: min(100cqw, 100cqh, 12rem);
+    height: min(100cqw, 100cqh, 12rem);
+  }
+  .share-plate {
+    max-width: 11.5rem;
+  }
+}
+
+/* On a high screen more than two friends sit in two rows, on the grass: the plates are big enough to tap then. */
+@media (orientation: portrait), (min-height: 40rem) {
+  .share-friends.of-3,
+  .share-friends.of-4,
+  .share-friends.of-5 {
+    background: linear-gradient(#cdebb4, #b5e09a);
+  }
+  .share-friends.of-3,
+  .share-friends.of-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .share-friends.of-3 .share-friend,
+  .share-friends.of-4 .share-friend {
+    grid-column: span 2;
+  }
+  .share-friends.of-3 .share-friend:nth-child(3) {
+    grid-column: 2 / span 2;
+  }
   .share-friends.of-5 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -5627,6 +6172,15 @@ p {
   }
   .share-friends.of-5 .share-friend:nth-child(4) {
     grid-column: 2 / span 2;
+  }
+}
+
+/* On a tablet held sideways two rows are not as high: smaller plates leave room for the faces. */
+@media (orientation: landscape) and (min-height: 40rem) {
+  .of-3 .share-plate,
+  .of-4 .share-plate,
+  .of-5 .share-plate {
+    max-width: 8.8rem;
   }
 }
 
@@ -5913,6 +6467,7 @@ p {
 
 /* The clock is as big a square as the space allows. */
 .clock-stage {
+  position: relative;
   min-width: 0;
   min-height: 0;
   container-type: size;
@@ -5921,10 +6476,57 @@ p {
 }
 
 .clock-face {
+  position: relative;
+  z-index: 1;
   width: min(100cqw, 100cqh);
   height: min(100cqw, 100cqh);
   touch-action: none;
   cursor: grab;
+}
+
+/* The cuckoo, as big as the corner that a round clock leaves free: it comes out from behind the clock. */
+.clock-cuckoo {
+  --side: 1;
+  --d: min(100cqw, 100cqh);
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(var(--d) * 0.25);
+  height: calc(var(--d) * 0.25);
+  transform: translate(calc(var(--d) * 0.39 * var(--side)), calc(var(--d) * -0.39)) scaleX(var(--side));
+  animation: cuckoo-out 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.clock-cuckoo img {
+  width: 100%;
+  height: 100%;
+  transform-origin: 60% 90%;
+  animation: cuckoo-calls 0.3s ease-in-out;
+}
+
+@keyframes cuckoo-out {
+  from {
+    transform: translate(calc(var(--d) * 0.16 * var(--side)), calc(var(--d) * -0.16))
+      scale(calc(0.8 * var(--side)), 0.8);
+  }
+}
+
+@keyframes cuckoo-calls {
+  45% {
+    transform: rotate(-16deg) translateY(6%);
+  }
+}
+
+/* On the other side from the long hand, whose minutes stand round the clock. */
+.clock-cuckoo.left {
+  --side: -1;
+}
+
+/* Held upright there is room above the clock. */
+@media (orientation: portrait) {
+  .clock-cuckoo {
+    transform: translate(calc(var(--d) * 0.33 * var(--side)), calc(var(--d) * -0.44)) scaleX(var(--side));
+  }
 }
 
 .clock-face.happy {
@@ -5957,6 +6559,16 @@ p {
   font-size: 19px;
   font-weight: 700;
   fill: var(--ink);
+}
+
+/* Written in front of the hands, with a white edge: the 12 can be read with the long hand on it. */
+.clock-number,
+.clock-half {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
 
 /* The hands turn about the middle of the face. */
@@ -6092,12 +6704,11 @@ p {
 }
 
 /* The sky behind the clock, where the sun and the moon go by. */
-.clock-stage.day {
-  position: relative;
+.clock-stage.day .clock-cuckoo {
+  --d: min(80cqw, 76cqh);
 }
 
 .clock-stage.day .clock-face {
-  position: relative;
   width: min(80cqw, 76cqh);
   height: min(80cqw, 76cqh);
 }
@@ -6674,6 +7285,18 @@ p {
   height: 100%;
 }
 
+/* On an upright screen the bushes start near the top: the hills begin there too, so that none of them hangs in the sky. */
+@media (orientation: portrait) {
+  .spy-garden {
+    background: linear-gradient(#cfeeff, #f3fbe9 30%, #b7df93 30%);
+  }
+
+  .spy-hills {
+    top: -7%;
+    height: 69%;
+  }
+}
+
 .spy-field {
   position: relative;
   flex: 1;
@@ -7057,14 +7680,15 @@ p {
 }
 
 .robot-letter {
-  min-width: calc(56cqw / var(--parts));
+  min-width: max(13cqw, 44px);
   padding: 0 1cqw;
   display: grid;
   place-items: center;
   border-radius: 2.6cqw;
   font-family: var(--learn);
   font-weight: 700;
-  font-size: min(20cqw, 68cqw / var(--parts));
+  /* Smaller for more parts, and for more letters: "sheep" has only three parts. */
+  font-size: min(20cqw, 68cqw / var(--parts), 82cqw / var(--letters));
   line-height: 1;
   color: var(--ink);
   transition:

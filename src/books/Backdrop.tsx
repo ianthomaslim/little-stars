@@ -29,6 +29,8 @@ const SKY: Record<Here, [string, string]> = {
   lake: ['#1b2459', '#4a57a6'],
   village: ['#ffc6b3', '#ffeadb'],
   villagenight: ['#1c2358', '#54519a'],
+  kampung: ['#9bdcfb', '#fdf3d8'],
+  kampungnight: ['#1c2358', '#5a5796'],
   river: ['#9be0f5', '#e8f9ee'],
   shore: ['#8fd9fb', '#e6f8ff'],
   street: ['#a5ddfb', '#eef9ff'],
@@ -145,6 +147,100 @@ const ZhHouse = ({ x, y, s = 1, lit = false }: { x: number; y: number; s?: numbe
     <path d="M-25.5 -30v14M-33 -23h15M25.5 -30v14M18 -23h15" stroke="#7c4a30" strokeWidth={1.4} />
   </g>
 )
+
+/** A wooden house in a Javanese village, with a stepped roof of red tiles. */
+const IdHouse = ({ x, y, s = 1, lit = false }: { x: number; y: number; s?: number; lit?: boolean }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M-44 0v-36h88V0z" fill={lit ? '#a87a4f' : '#c89058'} />
+    <path d="M-30 0v-36M-16 0v-36M16 0v-36M30 0v-36" stroke={lit ? '#8a6240' : '#a87443'} strokeWidth={1.6} />
+    <path d="M-60 -32L-34 -50H34L60 -32z" fill={lit ? '#8f4538' : '#c9573f'} />
+    <path d="M-34 -50L-20 -74H20L34 -50z" fill={lit ? '#a3523f' : '#dd6c4b'} />
+    <path d="M-22 -74H22" stroke={lit ? '#6f342b' : '#9c3d2d'} strokeWidth={4} strokeLinecap="round" />
+    <path d="M-10 0v-25h20V0z" fill={lit ? '#5d3f27' : '#7c5130'} />
+    <path d="M-36 -26h13v12h-13zM23 -26h13v12H23z" fill={lit ? '#ffe28a' : '#fff1cf'} />
+    <path d="M-52 0v-32M52 0v-32" stroke={lit ? '#7c5130' : '#9a683c'} strokeWidth={4} />
+    <path d="M-58 0H58" stroke={lit ? '#7d7390' : '#d9c9a8'} strokeWidth={5} strokeLinecap="round" />
+  </g>
+)
+
+/** A coconut palm. */
+const Palm = ({
+  x,
+  y,
+  s = 1,
+  flip = false,
+  dark = false,
+}: {
+  x: number
+  y: number
+  s?: number
+  flip?: boolean
+  dark?: boolean
+}) => (
+  <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+    <path
+      d="M0 0Q4 -50 20 -96"
+      stroke={dark ? '#5a4a5c' : '#a97b4e'}
+      strokeWidth={8}
+      strokeLinecap="round"
+      fill="none"
+    />
+    <g fill={dark ? '#2c6355' : '#3fae62'}>
+      <path d="M20 -96Q-8 -116 -28 -92 -6 -100 20 -96zM20 -96Q0 -130 -24 -124 2 -116 20 -96z" />
+      <path d="M20 -96Q48 -118 68 -94 46 -102 20 -96zM20 -96Q38 -132 62 -126 38 -116 20 -96z" />
+      <path d="M20 -96Q12 -70 -6 -62 2 -82 20 -96zM20 -96Q34 -72 52 -66 42 -84 20 -96z" />
+    </g>
+    <g fill={dark ? '#4a3a38' : '#8a5a34'}>
+      <circle cx={14} cy={-90} r={5} />
+      <circle cx={25} cy={-89} r={5} />
+    </g>
+  </g>
+)
+
+/** A village in Java: a volcano behind the rice, palms, and houses of wood. */
+const Kampung = ({ dark = false }: { dark?: boolean }) => {
+  const [hill, far, rice, water, ground, path] = dark
+    ? ['#3d4286', '#33507a', '#2f6a63', '#4c5fa0', '#3a6b55', '#8d84a6']
+    : ['#a9b8e0', '#a8d8a0', '#7ccb6a', '#bfe9f5', '#8fd47f', '#f1dcae']
+  return (
+    <>
+      <path d="M-10 176L112 66Q128 56 146 66L286 176z" fill={hill} />
+      <path
+        d="M112 66Q128 56 146 66L160 77Q146 82 136 76 126 84 116 76 108 80 100 77z"
+        fill="#fff"
+        opacity={dark ? 0.25 : 0.55}
+      />
+      <path
+        d="M128 52q-8 -12 2 -20t-2 -18"
+        stroke="#fff"
+        strokeWidth={8}
+        strokeLinecap="round"
+        fill="none"
+        opacity={dark ? 0.25 : 0.7}
+      />
+      <path d="M0 168Q110 138 210 160T400 146V300H0z" fill={far} />
+      {/* rice in steps, with water between */}
+      <path d="M210 168Q300 150 400 160V176Q300 168 196 184z" fill={rice} />
+      <path d="M0 176Q100 160 196 178L190 190Q90 174 0 190z" fill={rice} />
+      <path d="M0 190Q90 174 190 190L400 176V190L190 200Q90 186 0 200z" fill={water} />
+      <Palm x={22} y={214} s={0.92} dark={dark} />
+      <IdHouse x={92} y={212} s={0.84} lit={dark} />
+      <IdHouse x={318} y={214} s={0.94} lit={dark} />
+      <Palm x={214} y={204} s={0.66} dark={dark} />
+      <Palm x={388} y={222} s={0.98} flip dark={dark} />
+      <path d="M0 208Q200 196 400 210V300H0z" fill={ground} />
+      <path d="M150 300Q176 244 204 204H222Q238 250 290 300z" fill={path} />
+      {!dark && (
+        <g fill="#ff7fa8">
+          <circle cx={44} cy={246} r={4} />
+          <circle cx={62} cy={270} r={4} />
+          <circle cx={344} cy={250} r={4} />
+          <circle cx={366} cy={276} r={4} />
+        </g>
+      )}
+    </>
+  )
+}
 
 /** The bottom of the sea, by day or in the dark. */
 const SeaFloor = ({ dark = false }: { dark?: boolean }) => {
@@ -524,6 +620,19 @@ const LAND: Record<Here, ReactNode> = {
       <ZhHouse x={206} y={192} s={0.7} lit />
       <path d="M0 208Q200 192 400 212V300H0z" fill="#aab1dc" />
       <path d="M0 252Q200 232 400 254V300H0z" fill="#959dcd" />
+    </>
+  ),
+  kampung: (
+    <>
+      <Sun x={334} y={50} r={22} />
+      <Cloud x={196} y={34} s={0.8} />
+      <Kampung />
+    </>
+  ),
+  kampungnight: (
+    <>
+      <Stars />
+      <Kampung dark />
     </>
   ),
   river: (

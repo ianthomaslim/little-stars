@@ -19,6 +19,16 @@
   transform: translateX(calc(var(--stop) * -10%));
   transition: transform 1s cubic-bezier(0.4, 0, 0.4, 1);
 }
+/* On an upright screen the animals begin near the top: so does the land, and no bush hangs in the sky. */
+@media (orientation: portrait) {
+  .safari-body {
+    background: linear-gradient(#aee0f7, #e4f5ee 30%, #9fc566 31%);
+  }
+  .safari-hills {
+    bottom: 28%;
+    height: 70%;
+  }
+}
 .safari-hills > svg {
   position: absolute;
   inset: 0;
@@ -127,8 +137,8 @@
   transform: scale(0.95);
 }
 .spots.asleep .spot:not(.snapped) .spot-animal {
-  filter: saturate(0.75) brightness(1.06);
-  opacity: 0.8;
+  /* Paler, but not see-through: there are trees behind them. */
+  filter: saturate(0.6) contrast(0.8) brightness(1.12);
 }
 .spot.lit::before {
   content: '';

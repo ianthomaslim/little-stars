@@ -1,16 +1,18 @@
 /**
  * School Bag: listen to what is needed, and pack it. A thing that does not
- * go in stays on the table; when all of it is in, the bag shuts and is off
- * to school.
+ * go in stays on the table; when all of it is in, the bag shuts and its
+ * owner is off with it. After the last one they are all on the school bus.
  */
 import { useRef, useState } from 'react'
 import { Hand } from '../components/Hand'
 import { SchoolBag } from '../components/SchoolBag'
+import { SchoolBus } from '../components/SchoolBus'
 import { TopBar } from '../components/TopBar'
-import { emojiName, emojiUrl } from '../data/emoji'
+import { emojiName, emojiUrl, type EmojiId } from '../data/emoji'
 import { BAGS, DAYS, dayAfter, makeBagRound, notThatSay, packedSay, wanted, type Bag } from '../games/bag'
 import { yes } from '../games/phrases'
 import { useLater, useMount } from '../lib/hooks'
+import { sample } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { voiceOn } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -28,14 +30,22 @@ const NAP_MS = 1300
 /** This many wrong things in a round, and it was tapping them all: no stars for that. */
 const WILD = 8
 const OFF_MS = 2300
+/** The bus drives up to the school, and stands there for a moment. */
+const BUS_MS = 3800
+const HONK_MS = 1500
+
+/** Whose bags they are. None of them is ever a thing to pack. */
+const KIDS: EmojiId[] = ['bear', 'rabbit', 'fox', 'panda', 'frog', 'koala', 'monkey', 'mouse']
 
 export function BagGame({ onFinish, onHome }: Props) {
   const [round] = useState<Bag[]>(() => makeBagRound(getState().games.bag.level, Math.random, itemWeight))
+  const [kids] = useState(() => sample(Math.random, KIDS, BAGS))
   const [spoken] = useState(voiceOn)
   const [index, setIndex] = useState(0)
   const [packed, setPacked] = useState<number[]>([])
   const [wrong, setWrong] = useState<number | null>(null)
   const [shut, setShut] = useState(false)
+  const [riding, setRiding] = useState(false)
   const [marks, setMarks] = useState<(boolean | null)[]>(() => Array.from({ length: BAGS }, () => null))
   const [glow, setGlow] = useState(false)
   const [guiding, setGuiding] = useState(false)
@@ -114,6 +124,14 @@ export function BagGame({ onFinish, onHome }: Props) {
     })
   }
 
+  /** The last bag is packed: everybody gets on the bus. */
+  const ride = () => {
+    setRiding(true)
+    later(sfx.honk, HONK_MS)
+    const there = new Promise<void>((resolve) => later(resolve, BUS_MS))
+    void Promise.all([say('Off to school!', true), there]).then(finish)
+  }
+
   /** Everything is in: the bag shuts and goes. */
   const off = () => {
     const s = now.current
@@ -134,8 +152,8 @@ export function BagGame({ onFinish, onHome }: Props) {
     }, 420)
     const gone = new Promise<void>((resolve) => later(resolve, OFF_MS))
     const last = s.index + 1 === round.length
-    void Promise.all([say(`${yes(Math.random)} ${last ? 'Off to school!' : 'The bag is ready.'}`, true), gone]).then(
-      () => (last ? finish() : start(s.index + 1)),
+    void Promise.all([say(`${yes(Math.random)} The bag is ready.`, true), gone]).then(() =>
+      last ? ride() : start(s.index + 1),
     )
   }
 
@@ -212,67 +230,77 @@ export function BagGame({ onFinish, onHome }: Props) {
         marks={marks}
         current={Math.min(index, BAGS - 1)}
       />
-      <main className="bag-body">
-        <div className="bag-side">
-          {current.note && (
-            <ul className="bag-note" aria-label="The list">
-              {current.note.map((word, i) => (
-                <li key={word} className={packed.some((at) => current.table[at] === current.list[i]) ? 'ticked' : ''}>
-                  {word}
-                </li>
-              ))}
-            </ul>
-          )}
-          {drawn && (
-            <ol className={`bag-drawn ${current.ordered ? 'ordered' : ''}`} aria-label="The list">
-              {(current.kind === 'not' ? current.table.filter((id) => !current.list.includes(id)) : current.list).map(
-                (id, i) => (
-                  <li key={i} className={current.kind === 'not' ? 'not' : ''}>
-                    <img src={emojiUrl(id)} alt={emojiName(id)} draggable={false} />
+      {riding ? (
+        <SchoolBus kids={kids} />
+      ) : (
+        <main className="bag-body">
+          <div className="bag-side">
+            {current.note && (
+              <ul className="bag-note" aria-label="The list">
+                {current.note.map((word, i) => (
+                  <li key={word} className={packed.some((at) => current.table[at] === current.list[i]) ? 'ticked' : ''}>
+                    {word}
                   </li>
-                ),
-              )}
-            </ol>
-          )}
-          {current.days && (
-            <div className="timetable" role="table" aria-label="Timetable">
-              {DAYS.map((day) => (
-                <div
-                  key={day}
-                  role="row"
-                  className={`${current.kind === 'tomorrow' && day === current.day ? 'today' : ''} ${helping && day === need ? 'lit' : ''}`}
-                >
-                  <b>{day}</b>
-                  {current.days![day].map((id) => (
-                    <img key={id} src={emojiUrl(id)} alt={emojiName(id)} draggable={false} />
-                  ))}
-                </div>
-              ))}
+                ))}
+              </ul>
+            )}
+            {drawn && (
+              <ol className={`bag-drawn ${current.ordered ? 'ordered' : ''}`} aria-label="The list">
+                {(current.kind === 'not' ? current.table.filter((id) => !current.list.includes(id)) : current.list).map(
+                  (id, i) => (
+                    <li key={i} className={current.kind === 'not' ? 'not' : ''}>
+                      <img src={emojiUrl(id)} alt={emojiName(id)} draggable={false} />
+                    </li>
+                  ),
+                )}
+              </ol>
+            )}
+            {current.days && (
+              <div className="timetable" role="table" aria-label="Timetable">
+                {DAYS.map((day) => (
+                  <div
+                    key={day}
+                    role="row"
+                    className={`${current.kind === 'tomorrow' && day === current.day ? 'today' : ''} ${helping && day === need ? 'lit' : ''}`}
+                  >
+                    <b>{day}</b>
+                    {current.days![day].map((id) => (
+                      <img key={id} src={emojiUrl(id)} alt={emojiName(id)} draggable={false} />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className={`bag-stand ${shut ? 'leaving' : ''}`} key={index}>
+              <SchoolBag
+                things={packed.map((at) => current.table[at])}
+                nth={index}
+                shut={shut}
+                kid={kids[index]}
+                no={wrong !== null}
+              />
             </div>
-          )}
-          <div className={`bag-stand ${shut ? 'leaving' : ''}`} key={index}>
-            <SchoolBag things={packed.map((at) => current.table[at])} nth={index} shut={shut} />
           </div>
-        </div>
-        <div className={`desk of-${current.table.length} ${asleep ? 'asleep' : ''}`}>
-          {current.table.map((id, i) => {
-            const used = packed.includes(i)
-            const lit = helping && next.includes(i)
-            return (
-              <button
-                key={`${index}-${i}`}
-                className={`bag-item ${used ? 'gone' : ''} ${wrong === i ? 'shake' : ''} ${lit ? 'lit' : ''}`}
-                onClick={() => tap(i)}
-                disabled={used || shut}
-                aria-label={emojiName(id)}
-              >
-                <img src={emojiUrl(id)} alt="" draggable={false} />
-                {guiding && lit && i === next[0] && <Hand className="bag-item-hand" />}
-              </button>
-            )
-          })}
-        </div>
-      </main>
+          <div className={`desk of-${current.table.length} ${asleep ? 'asleep' : ''}`}>
+            {current.table.map((id, i) => {
+              const used = packed.includes(i)
+              const lit = helping && next.includes(i)
+              return (
+                <button
+                  key={`${index}-${i}`}
+                  className={`bag-item ${used ? 'gone' : ''} ${wrong === i ? 'shake' : ''} ${lit ? 'lit' : ''}`}
+                  onClick={() => tap(i)}
+                  disabled={used || shut}
+                  aria-label={emojiName(id)}
+                >
+                  <img src={emojiUrl(id)} alt="" draggable={false} />
+                  {guiding && lit && i === next[0] && <Hand className="bag-item-hand" />}
+                </button>
+              )
+            })}
+          </div>
+        </main>
+      )}
     </div>
   )
 }

@@ -34,8 +34,10 @@ type Props = {
   onHome: () => void
 }
 
-/** One piece of food, or a box of ten: in the pile, or on the plate (`at` is its place there). */
+/** One piece of food, or a box of ten: in the pile, on the plate (`at` is its place there), or eaten. */
 type Item = Piece & { id: number; at: number | null; locked: boolean }
+/** Where food is that Munch has eaten: not on the plate any more, and its place in the pile stays empty. */
+const EATEN = -1
 
 const same = (a: Piece, b: Piece) => a.food === b.food && Boolean(a.ten) === Boolean(b.ten)
 
@@ -43,6 +45,9 @@ const same = (a: Piece, b: Piece) => a.food === b.food && Boolean(a.ten) === Boo
 const IDLE_MS = [12000, 14000]
 /** How long Munch is happy, at the least. */
 const HAPPY_MS = 2100
+/** From one bite to the next, and how long each is on its way from the plate to Munch's mouth. */
+const BITE_MS = 230
+const FLY_MS = 320
 /** This many plates handed over wrong in a round, and it was guessing: no stars for that. */
 const WILD = 6
 
@@ -90,6 +95,9 @@ export function FeedGame({ onFinish, onHome }: Props) {
   const [coaching, setCoaching] = useState(false)
   const [talking, setTalking] = useState(false)
   const [caption, setCaption] = useState<string | null>(null)
+  /** What is on its way to Munch's mouth, and how far that is from its place on the plate. */
+  const [flying, setFlying] = useState<Record<number, { x: number; y: number }>>({})
+  const body = useRef<HTMLElement>(null)
   const later = useLater()
   const alive = useAlive()
 
@@ -186,6 +194,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
     setIndex(i)
     setCoaching(false)
     setMood('wait')
+    setFlying({})
     keep(layOut(round[i]))
     const id = voice.current + 1
     void say(round[i].say).then(() => {
@@ -215,6 +224,16 @@ export function FeedGame({ onFinish, onHome }: Props) {
     })
   }
 
+  /** One bite leaves the plate for Munch's mouth, wherever the screen has put the two. */
+  const fly = (id: number) => {
+    const from = body.current?.querySelector(`[data-food="${id}"]`)?.getBoundingClientRect()
+    const mouth = body.current?.querySelector('.munch-mouth')?.getBoundingClientRect()
+    if (!from || !mouth) return
+    const x = mouth.left + mouth.width / 2 - from.left - from.width / 2
+    const y = mouth.top + mouth.height / 2 - from.top - from.height / 2
+    setFlying((all) => ({ ...all, [id]: { x, y } }))
+  }
+
   /** Munch eats what is on the plate, one bite at a time. */
   const eat = () => {
     const s = now.current
@@ -235,15 +254,14 @@ export function FeedGame({ onFinish, onHome }: Props) {
     buzz()
     const bites = onPlate().sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
     bites.forEach((bite, n) => {
-      later(
-        () => {
-          keep(now.current.items.filter((it) => it.id !== bite.id))
-          sfx.pop()
-        },
-        350 + n * 230,
-      )
+      const off = 350 + n * BITE_MS
+      later(() => fly(bite.id), off)
+      later(() => {
+        keep(now.current.items.map((it) => (it.id === bite.id ? { ...it, at: EATEN } : it)))
+        sfx.pop()
+      }, off + FLY_MS)
     })
-    const after = 350 + bites.length * 230
+    const after = 350 + bites.length * BITE_MS + FLY_MS
     later(() => {
       setMood('happy')
       // The thanks are heard to the end: they say how many it was, and what two parts make together.
@@ -362,7 +380,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
         marks={marks}
         current={index}
       />
-      <main className="feed-body">
+      <main className="feed-body" ref={body}>
         <section className="feed-munch">
           <button className="feed-creature" onClick={hand} aria-label="Feed Munch">
             <Munch mood={mood} />
@@ -383,7 +401,14 @@ export function FeedGame({ onFinish, onHome }: Props) {
               it ? (
                 <button
                   key={it.id}
-                  className={`feed-item on-plate ${it.locked ? 'locked' : ''}`}
+                  data-food={it.id}
+                  className={`feed-item on-plate ${it.locked ? 'locked' : ''} ${flying[it.id] ? 'flying' : ''}`}
+                  style={
+                    flying[it.id] && {
+                      ['--to-x' as string]: `${flying[it.id].x}px`,
+                      ['--to-y' as string]: `${flying[it.id].y}px`,
+                    }
+                  }
                   onClick={() => takeBack(it)}
                   aria-label={`Take back the ${it.ten ? 'box of ten' : it.food}`}
                   aria-disabled={it.locked}

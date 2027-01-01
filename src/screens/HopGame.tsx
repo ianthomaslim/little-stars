@@ -231,7 +231,7 @@ export function HopGame({ onFinish, onHome }: Props) {
     s.busy = true
     rest()
     setSplash({ row, col })
-    sfx.wrong()
+    sfx.splash()
     later(() => {
       setSplash(null)
       setSunk((list) => [...list, `${row}-${col}`])
@@ -308,6 +308,12 @@ export function HopGame({ onFinish, onHome }: Props) {
         </div>
         <div className={`hop-frog ${splash ? 'wet' : ''} ${at > HOPS ? 'home' : ''}`} ref={frog}>
           <img key={`${index}-${at}-${splash ? 's' : ''}`} src={emojiUrl('frog')} alt="" draggable={false} />
+          {splash && (
+            <>
+              <i className="hop-ripple" />
+              <i className="hop-ripple" />
+            </>
+          )}
           {/* The number the frog is on, since the frog sits on top of it. */}
           {!splash && at <= HOPS && <b>{current.path[at]}</b>}
         </div>

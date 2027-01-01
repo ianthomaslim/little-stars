@@ -179,6 +179,8 @@ export type Question = {
   answer: number
   /** Said after a right answer, e.g. "Yes! B is for ball." */
   correctSay: string
+  /** Something that jumps out of the right answer: the ball, for B. */
+  prize?: EmojiId
   /** What the question is about, such as "n:7", so that it comes up more often while it is shaky (see lib/adapt.ts). */
   itemKey: string
   /** What the round should not repeat, e.g. the target letter. */

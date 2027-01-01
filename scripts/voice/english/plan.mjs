@@ -6,7 +6,9 @@
  * Every piece is cut out of a sentence that is really said, so the plan is a list of sentences to read, and where to
  * cut them.
  *
- * With recordings there already, only what they cannot say is planned, to be added to them. "all" starts afresh.
+ * With recordings there already, only what they cannot say is planned, to be added to them, and what they can only
+ * say in pieces although it is heard often: words that were read for other sentences never join up quite smoothly.
+ * "all" starts afresh.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -43,8 +45,30 @@ const has = (id) => have.has(id)
 const heardIn = said(ROUNDS)
 // A few more rounds, the ones src/lib/recorded.test.ts listens to, so that nothing in them is left out.
 for (const [text, times] of said(2, 900)) heardIn.set(text, (heardIn.get(text) ?? 0) + times)
-const texts = new Map([...heardIn].filter(([text]) => !piecesFor(text, has)))
+
+const MARK = { o: '', c: ',', f: '.', q: '?' }
+const sentencesOf = (text) => (aloud(text).match(/[^.!?]+[.!?]*/g) ?? []).filter((one) => /[a-z0-9]/i.test(one))
+const clausesIn = (sentence) =>
+  clausesOf(sentence.trim()).map(({ words, end }) => ({ words, end, key: `${pieceName(words)}|${end}` }))
+/** In how many pieces a clause is said now, and how often it is heard. */
+const now = new Map()
+for (const [text, times] of heardIn)
+  for (const sentence of sentencesOf(text))
+    for (const { words, end, key } of clausesIn(sentence)) {
+      const known = now.get(key)
+      if (known) known.times += times
+      else now.set(key, { times, pieces: piecesFor(`${words.join(' ')}${MARK[end]}`, has)?.length ?? 0 })
+    }
+/** Joined, and heard in every round or so; or in many pieces, and heard now and then. */
+const choppy = new Set(
+  [...now]
+    .filter(([, { times, pieces }]) => pieces > 1 && times >= (pieces > 3 ? ROUNDS / 25 : ROUNDS))
+    .map(([key]) => key),
+)
+const isChoppy = (text) => sentencesOf(text).some((sentence) => clausesIn(sentence).some(({ key }) => choppy.has(key)))
+const texts = new Map([...heardIn].filter(([text]) => !piecesFor(text, has) || isChoppy(text)))
 await server.close()
+console.log(`${choppy.size} clauses are heard often, but in pieces`)
 if (texts.size === 0) throw Error('nothing to add: everything the games say has been recorded')
 
 // The words that change from one sentence to the next: a cut goes on either side of them.
@@ -92,16 +116,14 @@ function atomsOf(clauseWords) {
   return cuts
 }
 
-const MARK = { o: '', c: ',', f: '.', q: '?' }
 const clauses = new Map()
 const sentences = new Map()
 for (const [text, times] of texts) {
-  for (const sentence of aloud(text).match(/[^.!?]+[.!?]*/g) ?? []) {
-    if (!/[a-z0-9]/i.test(sentence)) continue
-    const keys = clausesOf(sentence.trim()).map(({ words, end }) => {
-      const key = `${pieceName(words)}|${end}`
-      const known = piecesFor(`${words.join(' ')}${MARK[end]}`, has) !== null
-      const cuts = () => (known ? [[0, words.length]] : atomsOf(words))
+  for (const sentence of sentencesOf(text)) {
+    const keys = clausesIn(sentence).map(({ words, end, key }) => {
+      const whole = choppy.has(key)
+      const known = !whole && piecesFor(`${words.join(' ')}${MARK[end]}`, has) !== null
+      const cuts = () => (known || whole ? [[0, words.length]] : atomsOf(words))
       const clause = clauses.get(key) ?? { words, end, known, times: 0, atoms: cuts(), parts: cuts() }
       clause.times += times
       clauses.set(key, clause)

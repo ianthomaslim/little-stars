@@ -36,7 +36,14 @@ const plant = (over: Partial<Plant>): Plant => ({
   left: 3,
   ...over,
 })
-const garden = (plants: Plant[], night = false): Garden => ({ plants, vase: [], basket: [], night, next: 99 })
+const garden = (plants: Plant[], night = false): Garden => ({
+  plants,
+  vase: [],
+  basket: [],
+  night,
+  next: 99,
+  tongue: 'en',
+})
 
 describe('where things are on the screen', () => {
   it('has sky, soil and a sill on every screen, and the highest plant at the back still fits', () => {

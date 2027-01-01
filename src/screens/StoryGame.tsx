@@ -461,8 +461,13 @@ export function StoryGame({ onFinish, onHome }: Props) {
             </ol>
           ) : open !== null ? (
             <OpenPage key={open} page={book.pages[open]} reading={reading} onHear={hearPage} />
+          ) : phase === 'ask' ? (
+            // The front has the answer on it as often as not, so the book lies on its face while she thinks.
+            <div key="back" className="book-cover book-back" aria-hidden="true">
+              <b>?</b>
+            </div>
           ) : (
-            <div className="book-cover">
+            <div key="front" className="book-cover">
               <img src={emojiUrl(book.hero)} alt="" draggable={false} />
               <strong>{book.title}</strong>
             </div>

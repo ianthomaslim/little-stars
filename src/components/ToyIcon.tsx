@@ -112,6 +112,34 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <image href={emojiUrl('bear')} x={57} y={37} width={20} height={20} />
         </svg>
       )
+    case 'author':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M50 16Q34 6 10 10v48q24 -4 40 6 16 -10 40 -6V10Q66 6 50 16z" fill="#fff" />
+          <path d="M50 16v48" stroke="#e3d4de" strokeWidth={2.5} />
+          <image href={emojiUrl('bear')} x={16} y={18} width={28} height={28} />
+          <g fill="none" strokeWidth={4} strokeLinecap="round">
+            <path d="M58 24h22" stroke="#e8394a" />
+            <path d="M58 34h16" stroke="#2f9e57" />
+            <path d="M58 44h10" stroke="#8b55c8" />
+          </g>
+          <image href={emojiUrl('pencil')} x={64} y={30} width={34} height={34} />
+        </svg>
+      )
+    case 'copycat':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M6 12q0-8 8-8h26q8 0 8 8v12q0 8-8 8H26l-9 9 1-9h-4q-8 0-8-8z" fill="#fff" />
+          <path
+            d="M15 18h4M23 13v10M30 10v16M37 15v6"
+            stroke="#c9562f"
+            strokeWidth={4}
+            strokeLinecap="round"
+            fill="none"
+          />
+          <image href={emojiUrl('parrot')} x={42} y={12} width={54} height={54} />
+        </svg>
+      )
     case 'dance':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -178,6 +206,39 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
               <circle r={10} fill={main} />
               <path d="M-8.5 -2Q-3 -8 0 0T8.5 2Q3 8 0 0T-8.5 -2z" fill={swirl} />
               <ellipse cx={-3.5} cy={-5} rx={3} ry={1.9} fill="#fff" opacity={0.9} transform="rotate(-30 -3.5 -5)" />
+            </g>
+          ))}
+        </svg>
+      )
+    case 'train':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M0 52Q30 40 56 46T100 42V70H0z" fill="#8ed46c" />
+          <circle cx={14} cy={34} r={10} fill="#5fbf5f" />
+          <path d="M12 42h4v10h-4z" fill="#8a5a35" />
+          <path d="M0 62H100" stroke="#a8713f" strokeWidth={9} strokeDasharray="4.5 5.5" />
+          <path d="M0 59.500H100M0 64.500H100" stroke="#e6ebf5" strokeWidth={2} />
+          <g fill="#fff">
+            <circle cx={66} cy={12} r={5} />
+            <circle cx={55} cy={8} r={6.5} />
+            <circle cx={41} cy={9} r={5} opacity={0.85} />
+          </g>
+          <path d="M20 38h22l-2 14H22z" fill="#2f6cd6" />
+          <rect x={18} y={36} width={26} height={5} rx={2.5} fill="#5b9bff" />
+          <image href={emojiUrl('rabbit')} x={22} y={18} width={19} height={19} />
+          <path d="M42 50h8" stroke="#3b3f52" strokeWidth={3} />
+          <rect x={72} y={17} width={7} height={13} rx={1.5} fill="#3b3f52" />
+          <rect x={70} y={15} width={11} height={5} rx={2} fill="#ffcf3f" />
+          <rect x={60} y={28} width={29} height={24} rx={9} fill="#ef4b56" />
+          <rect x={47} y={22} width={22} height={30} rx={3.5} fill="#c9323f" />
+          <image href={emojiUrl('bear')} x={50} y={24} width={16} height={16} />
+          <rect x={45} y={18} width={26} height={5.5} rx={2.5} fill="#ffcf3f" />
+          <circle cx={81} cy={37} r={4.5} fill="#fff" />
+          <circle cx={82} cy={37} r={2.3} fill="#2b2a4c" />
+          {[27, 36, 55, 68, 80].map((x) => (
+            <g key={x}>
+              <circle cx={x} cy={54} r={5} fill="#3b3f52" />
+              <circle cx={x} cy={54} r={1.8} fill="#c9d2e0" />
             </g>
           ))}
         </svg>

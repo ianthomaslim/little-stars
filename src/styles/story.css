@@ -88,7 +88,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  padding: 1rem;
+  padding: 1rem 1rem 1rem 1.9rem;
   background: linear-gradient(120deg, color-mix(in srgb, var(--game) 70%, #fff), var(--game));
   color: #fff;
   text-align: center;
@@ -103,13 +103,28 @@
   background: rgba(0, 0, 0, 0.14);
 }
 
+/* The back of the book, with the spine on the other side. */
+.book-back {
+  padding: 1rem 1.9rem 1rem 1rem;
+}
+
+.book-back::before {
+  inset: 0 1.1rem 0 auto;
+}
+
+.book-back b {
+  font-size: calc(var(--w) * 0.4);
+  line-height: 1;
+  color: color-mix(in srgb, var(--game) 35%, #fff);
+}
+
 .book-cover img {
   width: 42%;
   filter: drop-shadow(0 0.3rem 0.2rem rgba(30, 20, 60, 0.3));
 }
 
 .book-cover strong {
-  font-size: clamp(1.5rem, 8cqw, 2.8rem);
+  font-size: clamp(1.25rem, calc(var(--w) * 0.085), 2.8rem);
   line-height: 1.15;
 }
 
@@ -322,9 +337,15 @@
   visibility: hidden;
 }
 
-.story-pages .shake,
 .story-choices .shake {
   animation: shake 0.45s;
+}
+
+/* Both are named: with the shake alone the page would be blown in all over again when it stops. */
+.story-pages .shake {
+  animation:
+    blown 0.8s calc(var(--i) * 0.09s) cubic-bezier(0.2, 0.8, 0.3, 1) both,
+    shake 0.45s;
 }
 
 .story-pages.asleep button,

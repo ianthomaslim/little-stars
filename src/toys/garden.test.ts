@@ -32,7 +32,7 @@ import {
 } from './garden'
 
 const rng = seededRng(7)
-const bare: Garden = { plants: [], vase: [], basket: [], night: false, next: 1 }
+const bare: Garden = { plants: [], vase: [], basket: [], night: false, next: 1, tongue: 'en' }
 
 const sow = (garden: Garden, seed: Seed, x = 0.5, y = 0.5) => sown(garden, seed, x, y, rng)!
 const last = (garden: Garden) => garden.plants[garden.plants.length - 1]
@@ -370,7 +370,14 @@ describe('what was kept', () => {
       night: 'yes',
       next: 1,
     })
-    expect(clean).toEqual({ plants: [good], vase: [{ seed: 'tulip', look: 0 }], basket: [], night: false, next: 5 })
+    expect(clean).toEqual({
+      plants: [good],
+      vase: [{ seed: 'tulip', look: 0 }],
+      basket: [],
+      night: false,
+      next: 5,
+      tongue: 'en',
+    })
   })
 
   it('mends what is odd about a plant rather than losing it', () => {

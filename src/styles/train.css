@@ -1,0 +1,1024 @@
+/*
+ * The Little Railway. `--c` is one cell of the land in pixels, and `--l` and `--t` are where the first cell begins: all
+ * three are set from the script, which has to know them for the train.
+ */
+.topbar > .rail-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rail-acts > .rail-dim > .icon {
+  opacity: 0.35;
+}
+
+.rail-acts > .rail-lands.on {
+  background: var(--gold);
+  box-shadow: 0 0.22rem 0 var(--gold-shade);
+}
+
+.rail-tongue {
+  min-width: 4.1rem;
+  height: max(2.9rem, 44px);
+  padding: 0 0.7rem;
+  border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  background: #fff;
+  color: #85520a;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+
+.rail-tongue.kai {
+  font-family: var(--kai);
+  font-size: 1.35rem;
+}
+
+.rail-tongue:active {
+  transform: translateY(0.15rem);
+}
+
+.rail-place {
+  --c: 50px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 0.2rem;
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------ the land */
+
+.rail-land {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #a3d977;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.rail-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rail-thing,
+.rail-gate,
+.rail-hill {
+  position: absolute;
+  pointer-events: none;
+}
+
+.rail-thing > span {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 92%;
+}
+
+.rail-thing svg,
+.rail-hill svg,
+.rail-sign svg,
+.rail-slice,
+.rail-driver svg,
+.rail-eye svg,
+.rail-cargo svg,
+.rail-balloon svg,
+.rail-thought svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* It has just been put down. */
+.rail-thing {
+  transform-origin: 50% 90%;
+  animation: rail-down 0.25s ease-out;
+}
+
+@keyframes rail-down {
+  from {
+    transform: scale(0.7);
+  }
+}
+
+/* A cow and a sheep eat, and lift their heads when the train comes by. */
+.rail-thing .rail-head {
+  transform: translate(-3px, 30px) rotate(-16deg);
+  transform-box: fill-box;
+  transform-origin: 70% 30%;
+  transition: transform 0.3s ease-out;
+}
+
+.rail-thing.looks .rail-head {
+  transform: none;
+}
+
+.rail-thing.turned > span > svg {
+  transform: scaleX(-1);
+}
+
+/* Where something would stand, or where a line begins. */
+.rail-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  width: var(--c);
+  height: var(--c);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rail-mark::before {
+  content: '';
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  background: #ecdcb4;
+  box-shadow:
+    0 0 0 3px #a8713f,
+    0 0 0 7px rgba(255, 255, 255, 0.8);
+}
+
+.rail-mark.set::before {
+  inset: 4%;
+  border-radius: 22%;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 3px #fff;
+}
+
+/* ------------------------------------------------------------ a road across the rails */
+
+.rail-gate > span {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.rail-gate.up > span:first-child {
+  left: 16%;
+  top: 17%;
+}
+
+.rail-gate.up > span:last-child {
+  left: 16%;
+  top: 95%;
+}
+
+.rail-gate.along > span:first-child {
+  left: 12%;
+  top: 30%;
+}
+
+.rail-gate.along > span:last-child {
+  left: 88%;
+  top: 30%;
+}
+
+.rail-post {
+  position: absolute;
+  left: calc(var(--c) * -0.04);
+  top: calc(var(--c) * -0.16);
+  width: calc(var(--c) * 0.08);
+  height: calc(var(--c) * 0.18);
+  border-radius: calc(var(--c) * 0.03);
+  background: #3b3f52;
+}
+
+.rail-bar {
+  position: absolute;
+  left: 0;
+  top: calc(var(--c) * -0.17);
+  width: calc(var(--c) * 0.68);
+  height: calc(var(--c) * 0.085);
+  border-radius: calc(var(--c) * 0.04);
+  background: repeating-linear-gradient(90deg, #fff 0 14%, #ef4b56 14% 28%);
+  box-shadow: 0 1px 1px rgba(40, 40, 60, 0.35);
+  transform: rotate(-76deg);
+  transform-origin: 3% 50%;
+  transition: transform 0.45s cubic-bezier(0.4, 0, 0.3, 1.15);
+}
+
+.rail-gate.along .rail-bar {
+  width: calc(var(--c) * 0.5);
+  transform: rotate(-84deg);
+}
+
+.rail-gate.up.shut .rail-bar {
+  transform: none;
+}
+
+.rail-gate.along.shut .rail-bar {
+  transform: rotate(90deg);
+}
+
+/* ------------------------------------------------------------ the points */
+
+/* A finger finds it also where the cells are small. */
+.rail-sign {
+  position: absolute;
+  z-index: 170;
+  width: 0;
+  height: 0;
+  padding: 0;
+  background: none;
+}
+
+.rail-sign::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: -22px;
+  width: 44px;
+  height: 44px;
+}
+
+.rail-sign > span {
+  --s: max(27px, calc(var(--c) * 0.46));
+  position: absolute;
+  left: calc(var(--s) / -2);
+  top: calc(var(--s) / -2);
+  width: var(--s);
+  height: var(--s);
+  animation: rail-turned 0.28s ease-out;
+}
+
+.rail-sign:focus-visible {
+  outline: none;
+}
+
+.rail-sign:focus-visible > span {
+  outline: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+@keyframes rail-turned {
+  from {
+    transform: scale(1.25) rotate(-40deg);
+  }
+}
+
+/* ------------------------------------------------------------ the train */
+
+/* Its place is set from the script, at the middle of it. */
+.rail-car,
+.rail-rider,
+.rail-beam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.rail-car,
+.rail-rider {
+  will-change: transform;
+}
+
+.rail-hop {
+  position: absolute;
+  width: 0;
+  height: 0;
+  isolation: isolate;
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.15s;
+}
+
+/* There is no room for it on the rails yet. */
+.rail-car.waits > .rail-hop {
+  transform: scale(0);
+  opacity: 0;
+}
+
+.rail-slice {
+  inset: auto;
+  left: calc(var(--c) * -0.6);
+  width: calc(var(--c) * 1.2);
+  height: calc(var(--c) * 1.2);
+}
+
+.rail-driver {
+  position: absolute;
+  left: calc(var(--c) * -0.2);
+  top: calc(var(--c) * -0.42);
+  width: calc(var(--c) * 0.4);
+  height: calc(var(--c) * 0.45);
+}
+
+.rail-driver .rail-paw {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 30% 100%;
+}
+
+.rail-eye {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--c) * -0.075);
+  top: calc(var(--c) * -0.075);
+  width: calc(var(--c) * 0.15);
+  height: calc(var(--c) * 0.15);
+}
+
+.rail-cargo {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--c) * -0.24);
+  top: calc(var(--c) * -0.58);
+  width: calc(var(--c) * 0.48);
+  height: calc(var(--c) * 0.48);
+}
+
+.rail-balloon {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--c) * -0.25);
+  top: calc(var(--c) * -0.94);
+  width: calc(var(--c) * 0.5);
+  height: calc(var(--c) * 0.8);
+  transform-origin: 50% 100%;
+  animation: rail-sway 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes rail-sway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+/* ------------------------------------------------------------ who rides on it */
+
+/* It stands at this place with its feet. */
+.rail-rider > div {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.rail-rider.hidden {
+  visibility: hidden;
+}
+
+.rail-body {
+  position: absolute;
+  left: calc(var(--c) * -0.28);
+  top: calc(var(--c) * -0.84);
+  width: calc(var(--c) * 0.56);
+  height: calc(var(--c) * 0.84);
+}
+
+.rail-body > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* In the wagon only the upper half of it is seen. */
+.rail-rider.sits .rail-body {
+  overflow: hidden;
+  top: calc(var(--c) * -0.62);
+  height: calc(var(--c) * 0.56);
+}
+
+.rail-rider.sits .rail-body > svg {
+  height: calc(var(--c) * 0.84);
+}
+
+.rail-rider.done .rail-body {
+  animation: rail-bye 0.4s 1.7s ease-in both;
+}
+
+@keyframes rail-bye {
+  to {
+    opacity: 0;
+    transform: translateY(-12%) scale(0.9);
+  }
+}
+
+.rail-rider.speaks .rail-body {
+  animation: rail-speak 0.34s ease-in-out 5 alternate;
+  transform-origin: 50% 100%;
+}
+
+@keyframes rail-speak {
+  to {
+    transform: scale(1.05, 1.07);
+  }
+}
+
+/* What it thinks of is where it wants to go. */
+.rail-thought {
+  position: absolute;
+  left: calc(var(--c) * -0.33);
+  top: calc(var(--c) * -1.46);
+  width: calc(var(--c) * 0.66);
+  height: calc(var(--c) * 0.6);
+  border-radius: 46%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(60, 90, 50, 0.28);
+  animation: rail-down 0.3s 0.15s ease-out backwards;
+}
+
+.rail-thought::after {
+  content: '';
+  position: absolute;
+  left: 44%;
+  top: 97%;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(60, 90, 50, 0.28);
+}
+
+.rail-thought > svg {
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+}
+
+/* ------------------------------------------------------------ smoke, leaves and drops */
+
+.rail-air {
+  position: absolute;
+  inset: 0;
+  z-index: 185;
+  pointer-events: none;
+}
+
+.rail-air > i {
+  position: absolute;
+  left: calc(var(--c) * -0.15);
+  top: calc(var(--c) * -0.15);
+  width: calc(var(--c) * 0.3);
+  height: calc(var(--c) * 0.3);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff 0 45%, #e9eef5 100%);
+}
+
+.rail-air > .grass,
+.rail-air > .petal,
+.rail-air > .drop {
+  left: calc(var(--c) * -0.06);
+  top: calc(var(--c) * -0.06);
+  width: calc(var(--c) * 0.12);
+  height: calc(var(--c) * 0.12);
+}
+
+.rail-air > .grass {
+  border-radius: 80% 0;
+  background: #4fa049;
+}
+
+.rail-air > .petal {
+  border-radius: 70% 20%;
+  background: #ff86c0;
+}
+
+.rail-air > .drop {
+  background: #d3f1fd;
+}
+
+/* ------------------------------------------------------------ night */
+
+.rail-night {
+  position: absolute;
+  inset: 0;
+  z-index: 190;
+  background: #17204f;
+  opacity: 0;
+  transition: opacity 0.7s;
+  pointer-events: none;
+}
+
+.night .rail-night {
+  opacity: 0.56;
+}
+
+.rail-lights {
+  position: absolute;
+  inset: 0;
+  z-index: 192;
+  pointer-events: none;
+}
+
+.rail-lights > i {
+  position: absolute;
+}
+
+.rail-lights > i::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--c) * -0.34);
+  top: calc(var(--c) * -0.34);
+  width: calc(var(--c) * 0.68);
+  height: calc(var(--c) * 0.68);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3b8 0 14%, rgba(255, 214, 110, 0.55) 26%, rgba(255, 200, 90, 0) 68%);
+}
+
+/* The lamp of the engine shines ahead. */
+.rail-beam {
+  z-index: 191;
+  transition: opacity 0.25s;
+}
+
+.rail-beam::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(var(--c) * -0.62);
+  width: calc(var(--c) * 1.7);
+  height: calc(var(--c) * 1.24);
+  clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%);
+  background: radial-gradient(
+    circle at 0 50%,
+    rgba(255, 244, 190, 0.95),
+    rgba(255, 228, 140, 0.35) 55%,
+    transparent 96%
+  );
+}
+
+.rail-beam::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--c) * -0.2);
+  top: calc(var(--c) * -0.2);
+  width: calc(var(--c) * 0.4);
+  height: calc(var(--c) * 0.4);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe0 0 30%, rgba(255, 230, 140, 0) 70%);
+}
+
+/* ------------------------------------------------------------ how to draw */
+
+.rail-hint {
+  position: absolute;
+  z-index: 200;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.rail-hint > i {
+  position: absolute;
+  left: calc(var(--c) * -0.2);
+  top: calc(var(--c) * -0.2);
+  width: calc(var(--c) * 2.4);
+  height: calc(var(--c) * 0.4);
+  border-radius: 99rem;
+  background: repeating-linear-gradient(90deg, #a8713f 0 8%, #ecdcb4 8% 16%);
+  transform-origin: 0 50%;
+  opacity: 0.85;
+  animation: rail-line 2s ease-in-out 2;
+}
+
+.rail-hint > .hand {
+  position: absolute;
+  left: calc(var(--c) * -0.42);
+  top: calc(var(--c) * -0.1);
+  width: max(44px, calc(var(--c) * 0.9));
+  height: max(44px, calc(var(--c) * 0.9));
+  transform: translateX(calc(var(--c) * 2));
+  animation: rail-show 2s ease-in-out 2;
+}
+
+@keyframes rail-line {
+  0%,
+  12% {
+    transform: scaleX(0.16);
+  }
+  72%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes rail-show {
+  0%,
+  12% {
+    transform: none;
+  }
+  72%,
+  100% {
+    transform: translateX(calc(var(--c) * 2));
+  }
+}
+
+/* ------------------------------------------------------------ the tools */
+
+.rail-tools {
+  position: relative;
+  flex: none;
+  z-index: 20;
+}
+
+.rail-tray {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.rail-tool,
+.rail-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(46px, 14vw, 6rem);
+  padding: 0;
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+
+.rail-tool > svg,
+.rail-tool > img,
+.rail-pick > svg {
+  width: 82%;
+  height: 82%;
+  min-height: 0;
+}
+
+.rail-tool.on,
+.rail-pick.on {
+  background: #ffe9a8;
+  outline: 0.22rem solid var(--gold);
+}
+
+.rail-tool.rubber > svg {
+  width: 62%;
+  height: 62%;
+}
+
+.rail-tool.open {
+  background: #fff6d8;
+}
+
+/* There is more inside. */
+.rail-tool[aria-expanded]::after {
+  content: '';
+  position: absolute;
+  right: 0.3rem;
+  top: 0.3rem;
+  width: 0.42rem;
+  height: 0.42rem;
+  border: solid #a98f5d;
+  border-width: 0.16rem 0.16rem 0 0;
+  border-radius: 0.1rem;
+}
+
+/* How fast: one bar for slowly and two for fast, and none for a train that stands. */
+.rail-tool.lever > img {
+  width: 66%;
+  height: 66%;
+  margin-bottom: 14%;
+}
+
+.rail-tool.lever > span {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 11%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8%;
+}
+
+.rail-tool.lever > span > i {
+  height: 0.32rem;
+  border-radius: 1rem;
+  background: #e2dccd;
+}
+
+.rail-tool.slow > span > i:first-child,
+.rail-tool.fast > span > i {
+  background: #34b36b;
+}
+
+.rail-tool.stop > span > i {
+  background: #ef6b6b;
+}
+
+.rail-drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  box-sizing: border-box;
+  padding: 0.6rem;
+  border-radius: calc(var(--radius) * 0.9);
+  background: rgba(255, 249, 236, 0.97);
+  box-shadow:
+    0 0 0 0.16rem var(--edge),
+    0 0.6rem 1.2rem rgba(50, 70, 40, 0.25);
+  animation: rail-open 0.18s ease-out;
+}
+
+@keyframes rail-open {
+  from {
+    transform: translateY(8%);
+    opacity: 0;
+  }
+}
+
+/* Her finger still holds the button where it began. */
+.rail-drawer.away {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rail-picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.rail-drawer.wagons .rail-picks {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.rail-pick {
+  touch-action: none;
+}
+
+/* It stands on the land already, and only moves. */
+.rail-pick.there {
+  background: #e9f4d9;
+}
+
+.rail-pick > i,
+.rail-train > button > i {
+  position: absolute;
+  right: -0.15rem;
+  top: -0.2rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #34b36b;
+  color: #fff;
+}
+
+.rail-pick > i > .icon,
+.rail-train > button > i > .icon {
+  width: 74%;
+  height: 74%;
+}
+
+.rail-pick:disabled {
+  opacity: 0.4;
+}
+
+/* The train as it is now. */
+.rail-train {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  margin-bottom: 0.7rem;
+}
+
+.rail-train > * {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0;
+  background: none;
+}
+
+.rail-train > * > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rail-train > svg {
+  height: 46px;
+}
+
+.rail-train > button > i {
+  right: 30%;
+  top: -0.35rem;
+  background: #c9485a;
+}
+
+.rail-tools > .rail-broom {
+  position: absolute;
+  left: 17%;
+  bottom: calc(100% + 0.9rem);
+}
+
+.rail-broom > img {
+  width: 64%;
+  height: 64%;
+}
+
+/* In her hand. */
+.rail-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.rail-ghost > svg {
+  position: absolute;
+  left: calc(var(--c) * -0.55);
+  top: calc(var(--c) * -0.66);
+  width: calc(var(--c) * 1.1);
+  height: calc(var(--c) * 1.32);
+  filter: drop-shadow(0 0.5rem 0.35rem rgba(40, 60, 40, 0.3));
+}
+
+.rail-ghost.off {
+  opacity: 0.5;
+}
+
+/* ------------------------------------------------------------ choosing a railway */
+
+.rail-shelf {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  padding: 0.8rem;
+  border-radius: calc(var(--radius) * 1.1);
+  background: rgba(255, 249, 236, 0.97);
+  box-shadow: 0 0 0 0.16rem var(--edge);
+}
+
+.rail-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.3rem;
+  border-radius: 1.1rem;
+  background: #a3d977;
+  box-shadow: 0 0.26rem 0 #7fb658;
+}
+
+.rail-tile:active {
+  transform: translateY(0.15rem);
+}
+
+.rail-tile.on {
+  outline: 0.26rem solid var(--gold);
+}
+
+.rail-tile > .rail-small {
+  position: absolute;
+  inset: 0.3rem;
+  width: calc(100% - 0.6rem);
+  height: calc(100% - 0.6rem);
+}
+
+.rail-tile > .icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem;
+  color: #fff;
+}
+
+@media (max-width: 340px) {
+  .topbar > .rail-acts {
+    gap: 0.25rem;
+  }
+
+  .rail-tongue {
+    min-width: 3.5rem;
+    padding: 0 0.4rem;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 600px) {
+  .rail-tool,
+  .rail-pick {
+    height: 5.4rem;
+  }
+
+  .rail-drawer {
+    left: 14%;
+    right: 14%;
+  }
+
+  .rail-train > * {
+    min-height: 5rem;
+  }
+
+  .rail-train > svg {
+    height: 5rem;
+  }
+}
+
+/* Lower and wider: the tools stand beside the land. */
+@media (orientation: landscape) {
+  .rail-place {
+    flex-direction: row;
+    gap: 0.8rem;
+  }
+
+  .rail-tray {
+    height: 100%;
+    grid-template: repeat(6, minmax(0, 1fr)) / clamp(56px, 13vmin, 104px);
+  }
+
+  .rail-tool {
+    height: auto;
+  }
+
+  .rail-drawer {
+    left: auto;
+    right: calc(100% + 0.6rem);
+    top: 50%;
+    bottom: auto;
+    width: min(62vw, 30rem);
+    transform: translateY(-50%);
+    animation-name: rail-aside;
+  }
+
+  .rail-pick {
+    height: clamp(56px, 17vmin, 6rem);
+  }
+
+  .rail-train > * {
+    min-height: clamp(46px, 14vmin, 5rem);
+  }
+
+  .rail-train > svg {
+    height: clamp(46px, 14vmin, 5rem);
+  }
+
+  .rail-tools > .rail-broom {
+    left: auto;
+    right: calc(100% + 1.1rem);
+    top: 18%;
+    bottom: auto;
+  }
+
+  .rail-shelf {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  }
+}
+
+@keyframes rail-aside {
+  from {
+    transform: translate(6%, -50%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-thing,
+  .rail-balloon,
+  .rail-thought,
+  .rail-sign > span,
+  .rail-drawer,
+  .rail-rider.speaks .rail-body,
+  .rail-hint > i,
+  .rail-hint > .hand {
+    animation: none;
+  }
+
+  .rail-thing .rail-head,
+  .rail-hop,
+  .rail-bar,
+  .rail-night {
+    transition: none;
+  }
+}

@@ -68,6 +68,12 @@ function clip(ctx: AudioContext, name: string): Promise<AudioBuffer | null> {
   return made
 }
 
+/** The sound of a recording or of a whole sentence, for whoever wants to do something else with it. */
+export async function bufferOf(name: string): Promise<AudioBuffer | null> {
+  const ctx = audio()
+  return ctx ? clip(ctx, name) : null
+}
+
 /** True when recordings can be heard: the talking voice is on and the browser can play them. */
 export function clipsOn(): boolean {
   return getState().settings.voice && audio() !== null

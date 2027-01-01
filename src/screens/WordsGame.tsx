@@ -1,7 +1,8 @@
 /**
  * Word Train: a picture, and a train with a wagon for each letter of its
  * word. She taps the letters in order to load the wagons; when the word is
- * spelled the train drives off and the next one rolls in.
+ * spelled the picture hops on, the train drives off with it and the next one
+ * rolls in.
  *
  * A word that is spelled as it sounds is loaded by its sounds: "c... a...
  * t... cat", and later "sh... i... p... ship", with a wagon for each sound.
@@ -63,6 +64,16 @@ function Engine() {
       <circle cx={28} cy={78} r={4.5} fill="#fff" />
       <circle cx={70} cy={76} r={13} fill="#2b2a4c" />
       <circle cx={70} cy={76} r={5.5} fill="#fff" />
+    </svg>
+  )
+}
+
+/** The country the train goes through. */
+function Land() {
+  return (
+    <svg className="words-land" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 30Q60 0 150 20T300 14T400 26V100H0z" fill="#cdebb0" />
+      <path d="M0 52Q110 26 210 46T400 40V100H0z" fill="#b7df93" />
     </svg>
   )
 }
@@ -290,6 +301,8 @@ export function WordsGame({ onFinish, onHome }: Props) {
   const { pieces, sentence } = current
   const needed = pieces[loaded.length]
   const spelled = loaded.length === pieces.length
+  // The picture of a word goes along on the train. Beside a sentence it is not the word itself, and stays.
+  const rides = spelled && !sentence
   // The tile the light or the hand rests on: the first one left with the letter that comes next.
   const pointed = current.tiles.findIndex((piece, i) => piece === needed && !loaded.includes(i))
 
@@ -306,6 +319,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
         current={index}
       />
       <main className="words-body">
+        <Land />
         <button
           className={`words-picture ${sentence ? 'with-sentence' : ''}`}
           onClick={replay}
@@ -313,7 +327,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
         >
           <img
             key={index}
-            className={spelled ? 'spelled' : ''}
+            className={`${spelled ? 'spelled' : ''} ${rides ? 'aboard' : ''}`}
             src={emojiUrl(current.picture)}
             alt=""
             draggable={false}
@@ -340,6 +354,9 @@ export function WordsGame({ onFinish, onHome }: Props) {
                 className={`wagon ${piece.length > 1 ? 'two' : ''} ${i < loaded.length ? 'full' : ''} ${i === loaded.length ? 'next' : ''}`}
               >
                 {i < loaded.length ? <b>{piece}</b> : current.guide ? <i>{piece}</i> : null}
+                {rides && i === (pieces.length - 1) >> 1 && (
+                  <img className="train-rider" src={emojiUrl(current.picture)} alt="" draggable={false} />
+                )}
               </span>
             ))}
             <Engine />

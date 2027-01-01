@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { GAMES } from './data/games'
+import { playLine } from './lib/clips'
 import { nextUp } from './lib/journey'
 import { goHome, resetToHome, useRoute } from './lib/router'
 import { startSession } from './lib/session'
@@ -39,7 +40,10 @@ export default function App() {
         today
           ? `${today.title}, ${name}! ${today.invite}`
           : `Hello ${name}! Let's play ${GAMES[nextUp(getState())].say}!`,
-      )
+      ).then((heard) => {
+        // And once more as people here say it, unless she has gone on already.
+        if (heard && today) void playLine([today.own.clip])
+      })
       startSession()
       resetToHome()
       setStarted(true)

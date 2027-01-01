@@ -16,6 +16,8 @@ export const BACKDROPS = [
   'lake',
   'village',
   'villagenight',
+  'kampung',
+  'kampungnight',
   'river',
   'shore',
   'street',

@@ -310,7 +310,7 @@ const EATS_CLUES: Clue[] = [
     ask: 'Who likes bananas best?',
     yes: ['monkey'],
     is: 'likes bananas best',
-    no: [[['lion', 'cat', 'shark', 'penguin', 'owl', 'snake', 'spider', 'dog', 'seal'], 'does not eat bananas']],
+    no: [[['lion', 'cat', 'shark', 'penguin', 'owl', 'snake', 'spider', 'seal'], 'does not eat bananas']],
     picture: 'banana',
   },
   {

@@ -1,0 +1,576 @@
+/*
+ * My Own Books: her shelf, and the table where a book is made. Each part of a sentence has a colour of its own, and the
+ * tab where it is chosen has the same one.
+ */
+.own-screen {
+  --own-who: #c6364a;
+  --own-where: #1f7fbf;
+  --own-what: #23834a;
+  --own-friend: #8146bd;
+  --own-says: #b85a10;
+  background: color-mix(in srgb, var(--cover) 20%, #fff7ea);
+}
+
+/* ------------------------------------------------------------ the shelf */
+
+/* Only a few books: they stand at the top, and large. */
+.own-shelf.own-shelf {
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 42vw), 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 0.9rem var(--gap);
+}
+
+.own-shelf .own-open {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+.own-by {
+  font-size: 0.82em;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.own-pencil {
+  position: absolute;
+  top: -0.1rem;
+  right: 0.1rem;
+  z-index: 2;
+  width: max(2.75rem, 44px);
+  height: max(2.75rem, 44px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgb(60 30 10 / 30%);
+}
+
+.own-pencil > img {
+  width: 62%;
+}
+
+.own-pencil:active {
+  transform: translateY(0.12rem);
+}
+
+.own-blank {
+  aspect-ratio: 0.98;
+  place-content: center;
+  align-items: center;
+  border: 0.2rem dashed #b0784a;
+  background: rgb(255 255 255 / 45%);
+  box-shadow: none;
+}
+
+.own-new i {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  background: #2f9e57;
+  color: #fff;
+  box-shadow: 0 0.25rem 0 #1f7440;
+}
+
+.own-new i > .icon {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+/* ------------------------------------------------------------ the table */
+
+.topbar > .own-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.own-acts img {
+  width: 60%;
+  height: 60%;
+}
+
+.own-acts > .own-read {
+  background: #2f9e57;
+  color: #fff;
+  box-shadow: 0 0.22rem 0 #1f7440;
+}
+
+.own-main {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.own-left,
+.own-right {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.own-spot {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* The pages, in a row. */
+.own-pages {
+  flex: none;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.25rem 0.25rem 0.35rem;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.own-pages::-webkit-scrollbar {
+  display: none;
+}
+
+.own-pages > button {
+  position: relative;
+  flex: none;
+  width: max(3.5rem, 46px);
+  height: max(2.75rem, 44px);
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.15rem 0 var(--edge);
+}
+
+.own-pages > button > img {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  width: 62%;
+  height: 76%;
+  object-fit: contain;
+  transform: translateX(-50%);
+}
+
+.own-pages > .own-front {
+  width: max(2.9rem, 46px);
+  border-radius: 0.2rem 0.5rem 0.5rem 0.2rem;
+}
+
+.own-pages > button.on {
+  box-shadow: 0 0 0 0.2rem #e79b1c;
+}
+
+.own-pages > .own-more {
+  display: grid;
+  place-items: center;
+  background: #2f9e57;
+  color: #fff;
+  box-shadow: 0 0.2rem 0 #1f7440;
+}
+
+.own-more.waves {
+  animation: own-waves 1.5s ease-in-out infinite;
+}
+
+@keyframes own-waves {
+  50% {
+    transform: scale(1.12) rotate(-4deg);
+  }
+}
+
+/* The picture, and the sentence under it. */
+.own-frame {
+  position: relative;
+  flex: none;
+  width: min(100%, 44vh);
+  margin: 0 auto;
+  border-radius: 1.2rem;
+  box-shadow: 0 0.25rem 0.9rem rgb(60 40 80 / 18%);
+}
+
+.own-hands {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.own-bin {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 3.2rem;
+  height: 3.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 85%);
+  pointer-events: none;
+}
+
+.own-bin > img {
+  width: 66%;
+}
+
+.own-bin.open {
+  background: #ffd9d9;
+  transform: scale(1.2);
+}
+
+.own-text {
+  flex: none;
+  min-height: 3.1em;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.15rem 0.4em;
+  font-size: clamp(1.1rem, 2.5vmin + 0.5rem, 1.6rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.own-text > span {
+  cursor: pointer;
+}
+
+.own-text > .where,
+.own-text > .friend,
+.own-text > .says {
+  flex-basis: 100%;
+}
+
+.own-text > .title {
+  color: var(--cover);
+  font-size: 1.25em;
+}
+
+.own-text > .who {
+  color: var(--own-who);
+}
+
+.own-text > .where {
+  color: var(--own-where);
+}
+
+.own-text > .what {
+  color: var(--own-what);
+}
+
+.own-text > .friend {
+  color: var(--own-friend);
+}
+
+.own-text > .says {
+  color: var(--own-says);
+}
+
+/* ------------------------------------------------------------ what can be changed */
+
+.own-tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.own-tabs.few {
+  grid-template-columns: repeat(3, minmax(0, 6rem));
+  justify-content: center;
+}
+
+.own-tabs > button {
+  --of: #8a5a12;
+  height: max(3.1rem, 46px);
+  display: grid;
+  place-items: center;
+  border: 0.2rem solid var(--of);
+  border-radius: 0.9rem 0.9rem 0.4rem 0.4rem;
+  background: color-mix(in srgb, var(--of) 14%, #fff);
+}
+
+.own-tabs > .who {
+  --of: var(--own-who);
+}
+
+.own-tabs > .where {
+  --of: var(--own-where);
+}
+
+.own-tabs > .what {
+  --of: var(--own-what);
+}
+
+.own-tabs > .friend {
+  --of: var(--own-friend);
+}
+
+.own-tabs > .says {
+  --of: var(--own-says);
+}
+
+.own-tabs > button.on {
+  background: var(--of);
+}
+
+.own-tabs > button > img,
+.own-tabs > button > svg {
+  width: 2.1rem;
+  height: 2.1rem;
+  object-fit: contain;
+}
+
+.own-tabs .own-spot {
+  width: 2.7rem;
+  height: 2rem;
+  border-radius: 0.4rem;
+}
+
+.own-plus {
+  color: var(--of);
+}
+
+.on > .own-plus {
+  color: #fff;
+}
+
+.own-dot {
+  display: block;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0.2rem solid #fff;
+  border-radius: 50%;
+}
+
+.own-tray {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  padding: 0.25rem 0.25rem 0.6rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.own-tray.faces,
+.own-tray.things {
+  grid-template-columns: repeat(auto-fill, minmax(3.7rem, 1fr));
+}
+
+.own-tray.lands {
+  grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr));
+}
+
+.own-tray.words {
+  grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr));
+}
+
+.own-tray > button {
+  min-height: 3.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.9rem;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0.18rem 0 var(--edge);
+}
+
+.own-tray > button:active {
+  transform: translateY(0.1rem);
+}
+
+.own-tray > button:disabled {
+  opacity: 0.45;
+}
+
+.own-tray > button.on {
+  box-shadow: 0 0 0 0.22rem #e79b1c;
+}
+
+.own-tray img {
+  width: 2.7rem;
+  height: 2.7rem;
+  object-fit: contain;
+}
+
+.own-tray.lands > button {
+  height: 4.5rem;
+}
+
+.own-tray.words > button {
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.45rem;
+  padding: 0.3rem 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.own-tray.words > button > .icon {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+.own-tray .icon {
+  width: 1.9rem;
+  height: 1.9rem;
+  color: #8a86a3;
+}
+
+@media (orientation: landscape) {
+  .own-main {
+    max-width: 84rem;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .own-frame {
+    width: min(100%, (100vh - 18rem) * 4 / 3);
+  }
+
+  .own-text {
+    flex: 1;
+  }
+}
+
+/* On a low screen the pages stand beside the picture, and the sentence above what there is to choose. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .own-main {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.4rem 0.7rem;
+  }
+
+  .own-left {
+    display: contents;
+  }
+
+  .own-pages {
+    grid-row: 1 / 3;
+    flex-direction: column;
+    overflow: hidden auto;
+    padding: 0.25rem;
+  }
+
+  .own-frame {
+    grid-row: 1 / 3;
+    align-self: center;
+    width: min(44vw, (100vh - 5.6rem) * 4 / 3);
+  }
+
+  .own-text {
+    grid-column: 3;
+    min-height: 1.3em;
+    font-size: 0.98rem;
+  }
+
+  .own-text > .where,
+  .own-text > .friend,
+  .own-text > .says {
+    flex-basis: auto;
+  }
+
+  .own-right {
+    grid-column: 3;
+  }
+
+  .own-tabs > button {
+    height: 2.9rem;
+  }
+}
+
+/* A small phone: what there is to choose needs its share. */
+@media (orientation: portrait) and (max-height: 40rem) {
+  .own-frame {
+    width: min(100%, 37vh);
+  }
+
+  .own-text {
+    font-size: 1.02rem;
+    line-height: 1.15;
+  }
+}
+
+/* ------------------------------------------------------------ away with it? */
+
+.own-ask {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(43 42 76 / 45%);
+}
+
+.own-ask > div {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: 1.3rem 1.6rem;
+  border-radius: 1.6rem;
+  background: #fff;
+  animation: own-asks 0.25s ease-out;
+}
+
+@keyframes own-asks {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.own-ask img {
+  width: 4rem;
+}
+
+.own-ask p {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.own-ask div > span {
+  display: flex;
+  gap: 1.2rem;
+}
+
+.own-ask button {
+  width: 4.2rem;
+  height: 4.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.own-ask .icon {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.own-no {
+  background: #6b7a90;
+}
+
+.own-yes {
+  background: #d2434f;
+}

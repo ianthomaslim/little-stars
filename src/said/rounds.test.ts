@@ -10,7 +10,7 @@ describe('what is said', () => {
   })
 
   it('has no holes in it', () => {
-    expect(texts.filter((text) => /undefined|null|NaN|\[object|\$\{| {2}|\.\.(?!\.)/.test(text))).toEqual([])
+    expect(texts.filter((text) => /undefined|null|NaN|\[object|\$\{| {2}|(?<!\.)\.\.(?!\.)/.test(text))).toEqual([])
   })
 
   it('has a or an in the right places', () => {

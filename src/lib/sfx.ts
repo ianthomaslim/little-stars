@@ -35,7 +35,15 @@ export function unlockAudio(): void {
  */
 export function playEvenOnSilent(): void {
   const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession
-  if (session && session.type !== 'playback') session.type = 'playback'
+  const type = listening ? 'play-and-record' : 'playback'
+  if (session && session.type !== type) session.type = type
+}
+
+let listening = false
+/** While the microphone is on (the Copycats), the same device has to be told that it is for both. */
+export function micInUse(on: boolean): void {
+  listening = on
+  playEvenOnSilent()
 }
 
 const away = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
@@ -332,6 +340,14 @@ export const sfx = {
       { freq: 1900, to: 700, dur: 0.035, wave: 'triangle', gain: 0.14 },
       { freq: 1300, to: 420, at: 0.075, dur: 0.05, wave: 'triangle', gain: 0.14 },
     ]),
+  /** A cuckoo clock calls the hour: so many times, one in every `ms`. Soft, for somebody is talking meanwhile. */
+  cuckoo: (times: number, ms: number) =>
+    play(
+      Array.from({ length: times }, (_, i) => (i * ms) / 1000).flatMap((at) => [
+        { freq: 784, at, dur: 0.11, wave: 'triangle' as const, gain: 0.075 },
+        { freq: 622, at: at + ms / 2400, dur: 0.15, wave: 'triangle' as const, gain: 0.075 },
+      ]),
+    ),
   /** Something falls in the water. */
   splash: () =>
     play([
@@ -622,6 +638,29 @@ export const sfx = {
       { freq: freq / 2, to: freq, dur: 0.2, wave: 'triangle', gain: 0.07 },
       { freq: freq * 2, at: 0.16, dur: 0.5, wave: 'sine', gain: 0.075 },
       { freq: freq * 4, at: 0.16, dur: 0.16, wave: 'sine', gain: 0.012 },
+    ])
+  },
+  /** Wheels over the joint of two rails: two small taps on wood, deeper on a bridge. Heard all the time, so very quiet. */
+  clack: (bridge: boolean) =>
+    play(
+      [0, 0.095].flatMap((at, i) => [
+        {
+          freq: (bridge ? 240 : 400) - i * 45,
+          to: bridge ? 150 : 250,
+          at,
+          dur: 0.05,
+          wave: 'triangle' as const,
+          gain: 0.034,
+        },
+        { freq: bridge ? 620 : 980, to: 500, at, dur: 0.018, wave: 'sine' as const, gain: 0.012 },
+      ]),
+    ),
+  /** A piece of rail is laid: one short note on a bar of wood, by its step on the scale. A whole line of them is a tune. */
+  plank: (step: number) => {
+    const freq = stepFreq(step)
+    play([
+      { freq, dur: 0.24, gain: 0.085 },
+      { freq: freq * 4, dur: 0.05, gain: 0.018 },
     ])
   },
   /** Into a tunnel (down) or out of it (up). */

@@ -17,6 +17,7 @@ import type { Festive } from '../data/festive'
 import { GAMES, MAX_LEVEL } from '../data/games'
 import { PLACE_IDS, PLACES, prizeSaid, stickersToOpen } from '../data/places'
 import { STICKERS } from '../data/stickers'
+import { stopClips } from '../lib/clips'
 import { isNew, nextUp } from '../lib/journey'
 import { go } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
@@ -40,6 +41,8 @@ export function Home() {
   const open = (path: `/${string}`, say: string) => {
     unlockAudio()
     sfx.tap()
+    // The greeting of a special day may still be going on.
+    stopClips()
     void speak(say)
     go(path)
   }

@@ -21,7 +21,7 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
       // A word, a sum or a time gets smaller the longer it is.
       const fontSize = size * (length > 3 ? 1.62 / length : length > 2 ? 0.46 : length > 1 ? 0.6 : 0.74)
       // Small letters share one baseline so tall letters and tails keep their meaning (b, p, d, q).
-      const baseline = y + size * (small ? 0.68 : 0.5) + (small ? 0 : fontSize * 0.36)
+      const baseline = y + size * (small ? 0.72 : 0.5) + (small ? 0 : fontSize * 0.36)
       return (
         <text key={key} className="visual-glyph" x={x + size / 2} y={baseline} fontSize={fontSize} textAnchor="middle">
           {visual.text}

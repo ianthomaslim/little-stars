@@ -1,0 +1,511 @@
+/*
+ * Copycats: somebody in a place of their own, the microphone in front, and beside it the others and the cards.
+ * The script sets `--mouth` (0 to 1) on the one who talks and `--level` (0 to 1) on the microphone.
+ */
+.copy-tongue {
+  grid-area: marks;
+  justify-self: end;
+  min-width: 4.6rem;
+  height: max(2.9rem, 44px);
+  padding: 0 1rem;
+  border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  background: #fff;
+  color: #b0441f;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+
+.copy-tongue:active {
+  transform: translateY(0.15rem);
+}
+
+.copy-tongue > [lang='zh'],
+.copy-words[lang='zh'] {
+  font-family: var(--kai);
+}
+
+.copy-place {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  padding-bottom: 0.3rem;
+}
+
+/* ------------------------------------------------------------ the place where they live */
+
+.copy-stage {
+  --above: #8fdcf5;
+  --below: #e5f9e4;
+  --far: #7fcf86;
+  --near: #4fae62;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(var(--above), var(--below) 75%);
+  isolation: isolate;
+  transition: background 0.4s;
+}
+
+.copy-stage.mouse {
+  --above: #ffe1a8;
+  --below: #fff5dc;
+  --far: #f0c486;
+  --near: #d99a58;
+}
+
+.copy-stage.bear {
+  --above: #b9e6ff;
+  --below: #fdf6d8;
+  --far: #a7d36b;
+  --near: #74b34a;
+}
+
+.copy-stage.robot {
+  --above: #3c4a8f;
+  --below: #a98fd6;
+  --far: #7163b0;
+  --near: #4d4488;
+}
+
+.copy-stage.owl {
+  --above: #1f2f5c;
+  --below: #5a7fa8;
+  --far: #2e5a55;
+  --near: #1f4540;
+}
+
+.copy-stage.bat {
+  --above: #ff9d6b;
+  --below: #ffe3a6;
+  --far: #b2628a;
+  --near: #7d4273;
+}
+
+.copy-hill {
+  position: absolute;
+  inset: auto -14% 0 -14%;
+  height: 27%;
+  border-radius: 50% 50% 0 0 / 70% 70% 0 0;
+  background: var(--near);
+  z-index: -1;
+}
+
+.copy-hill.far {
+  inset: auto 20% 0 -34%;
+  height: 38%;
+  background: var(--far);
+}
+
+/* ------------------------------------------------------------ whoever is there */
+
+.copy-friend {
+  grid-row: 2;
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: end center;
+  background: none;
+  animation: copy-comes 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.copy-friend > .copy-art {
+  display: block;
+  width: min(84%, 24rem);
+  height: 97%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.copy-art {
+  pointer-events: none;
+}
+
+/* The bat hangs from above. */
+.copy-stage.bat > .copy-friend > .copy-art {
+  transform-origin: 50% 0;
+}
+
+@keyframes copy-comes {
+  from {
+    opacity: 0;
+    transform: translateY(12%) scale(0.86);
+  }
+}
+
+.copy-lid {
+  opacity: 0;
+}
+
+.copy-friend .copy-lid {
+  animation: copy-blink 4.3s linear infinite;
+}
+
+.copy-friend.asleep .copy-lid {
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes copy-blink {
+  0%,
+  95.5%,
+  100% {
+    opacity: 0;
+  }
+
+  96.5%,
+  98.5% {
+    opacity: 1;
+  }
+}
+
+.copy-mouth {
+  transform: scaleY(var(--mouth, 0));
+}
+
+.copy-jaw {
+  transform: translateY(calc(var(--mouth, 0) * 13px));
+}
+
+.copy-jaw.half {
+  transform: translateY(calc(var(--mouth, 0) * 8px));
+}
+
+/* The lights in the mouth of the robot, each as tall as it is loud. */
+.copy-bars > rect {
+  transform: scaleY(calc(0.16 + var(--mouth, 0) * 0.84 * var(--bar, 1)));
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.copy-ears,
+.copy-arm,
+.copy-look {
+  transform-box: fill-box;
+  transition: transform 0.25s ease-out;
+}
+
+.copy-ears {
+  transform-origin: 50% 100%;
+}
+
+.copy-arm {
+  transform-origin: 80% 8%;
+}
+
+.copy-arm.right {
+  transform-origin: 20% 8%;
+}
+
+/* All ears: they stand up, and the eyes look up at her. */
+.copy-friend.hears .copy-ears,
+.copy-friend.open .copy-ears {
+  transform: scale(1.06, 1.1);
+}
+
+.copy-friend.hears .copy-look,
+.copy-friend.open .copy-look {
+  transform: scale(1.14);
+}
+
+.copy-friend.open > .copy-art {
+  animation: copy-waits 2.4s ease-in-out infinite;
+}
+
+.copy-friend.hears > .copy-art {
+  transform: rotate(-4deg);
+  transition: transform 0.3s ease-out;
+}
+
+.copy-friend.saying > .copy-art {
+  animation: copy-talks 0.52s ease-in-out infinite alternate;
+}
+
+.copy-friend.saying .copy-arm.left {
+  animation: copy-flaps 0.52s ease-in-out infinite alternate;
+}
+
+.copy-friend.saying .copy-arm.right {
+  animation: copy-flaps-back 0.52s ease-in-out infinite alternate;
+}
+
+@keyframes copy-waits {
+  50% {
+    transform: rotate(-2.5deg) scale(1.015);
+  }
+}
+
+@keyframes copy-talks {
+  from {
+    transform: rotate(-2deg);
+  }
+
+  to {
+    transform: rotate(2deg) scale(1.02, 1.035);
+  }
+}
+
+@keyframes copy-flaps {
+  to {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes copy-flaps-back {
+  to {
+    transform: rotate(-22deg);
+  }
+}
+
+/* ------------------------------------------------------------ the microphone */
+
+.copy-mic {
+  --level: 0;
+  grid-row: 3;
+  position: relative;
+  width: clamp(4.4rem, 15vmin, 6.4rem);
+  aspect-ratio: 1;
+  margin: 0.2rem 0 0.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #b0441f;
+  box-shadow: 0 0.3rem 0 rgb(40 30 60 / 28%);
+}
+
+.copy-mic:active {
+  transform: translateY(0.2rem);
+  box-shadow: 0 0.1rem 0 rgb(40 30 60 / 28%);
+}
+
+.copy-mic > svg {
+  position: relative;
+  width: 58%;
+  height: 58%;
+}
+
+/* It grows with how loud she is. */
+.copy-mic > i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #ffd34d;
+  opacity: 0;
+  z-index: -1;
+}
+
+.copy-mic.on {
+  background: #e23d4b;
+  color: #fff;
+}
+
+.copy-mic.open > i,
+.copy-mic.hears > i {
+  opacity: 0.85;
+  transform: scale(calc(1.12 + var(--level) * 0.55));
+  transition: transform 0.09s linear;
+}
+
+/* While they talk nobody listens. */
+.copy-mic.saying,
+.copy-mic.reading {
+  background: #f3a5ac;
+}
+
+.copy-mic.off {
+  animation: copy-calls 2.6s ease-in-out infinite;
+}
+
+@keyframes copy-calls {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+
+  80% {
+    transform: scale(1.09) rotate(-5deg);
+  }
+
+  90% {
+    transform: scale(1.09) rotate(5deg);
+  }
+}
+
+/* ------------------------------------------------------------ what there is to say */
+
+.copy-words,
+.copy-note {
+  grid-row: 1;
+  max-width: 94%;
+  margin: 0.7rem 0 0;
+  padding: 0.45rem 1.1rem 0.55rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 0.2rem 0.7rem rgb(40 30 60 / 20%);
+  z-index: 2;
+}
+
+.copy-words {
+  font-size: clamp(1.15rem, 2.8vmin + 0.45rem, 2rem);
+  font-weight: 800;
+  line-height: 1.2;
+  animation: copy-comes 0.3s ease-out;
+}
+
+.copy-words > small {
+  display: block;
+  color: #6a6688;
+  font-size: 0.62em;
+  font-weight: 700;
+}
+
+.copy-note {
+  max-width: min(94%, 34rem);
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+/* ------------------------------------------------------------ the others, and the cards */
+
+.copy-side {
+  min-width: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.copy-friends,
+.copy-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.copy-cards {
+  grid-template-columns: repeat(auto-fit, minmax(2.6rem, 1fr));
+}
+
+.copy-friends > button,
+.copy-cards > button {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+
+.copy-friends > button {
+  aspect-ratio: 1;
+  max-height: 6.4rem;
+  width: 100%;
+  background: #dff2e3;
+}
+
+.copy-friends > button > .copy-art {
+  width: 90%;
+  height: 90%;
+  overflow: visible;
+}
+
+.copy-friends > button.on {
+  background: #ffe08a;
+  box-shadow:
+    0 0 0 0.22rem #e79b1c,
+    0 0.2rem 0 var(--edge);
+}
+
+.copy-cards > button {
+  height: clamp(2.9rem, 9vmin, 4.6rem);
+}
+
+.copy-cards > button.on {
+  box-shadow: 0 0 0 0.22rem #e2622f;
+}
+
+.copy-cards img {
+  height: 74%;
+  max-width: 86%;
+  object-fit: contain;
+}
+
+.copy-friends > button:active,
+.copy-cards > button:active {
+  transform: translateY(0.12rem);
+}
+
+/* On the smallest phone they stand in two rows, and none is too narrow for a finger. */
+@media (orientation: portrait) and (max-width: 23rem) {
+  .copy-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (orientation: landscape) {
+  .copy-place {
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 34%, 24rem);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .copy-side {
+    align-content: center;
+    gap: clamp(0.5rem, 3vh, 1.6rem);
+  }
+
+  .copy-friends {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .copy-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* On a low screen the microphone stands beside them. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .copy-stage {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .copy-mic {
+    position: absolute;
+    right: 5%;
+    bottom: 5%;
+    margin: 0;
+  }
+
+  .copy-friends > button {
+    aspect-ratio: auto;
+    height: clamp(2.9rem, 21vh, 5rem);
+  }
+
+  .copy-words {
+    margin-top: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-friend .copy-lid,
+  .copy-friend > .copy-art,
+  .copy-friend .copy-arm,
+  .copy-mic.off {
+    animation: none !important;
+  }
+}

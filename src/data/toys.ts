@@ -7,11 +7,14 @@
 /** In the order they stand in the box. */
 export const TOY_IDS = [
   'books',
+  'author',
   'house',
   'garden',
   'doctor',
   'dance',
+  'copycat',
   'marbles',
+  'train',
   'fireworks',
   'mirror',
   'band',
@@ -42,6 +45,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     about:
       'Picture books read aloud, with every word lighting up as it is said. She can also read by herself, and tap a word she does not know, or tell the story to the pictures.',
   },
+  author: {
+    id: 'author',
+    title: 'My Own Books',
+    say: 'My own books',
+    color: '#b8456b',
+    shade: '#8a2e4c',
+    about:
+      'She makes picture books of her own: who it is about, where they are, what happens, and what they say. Every choice changes the sentence and the picture together, and then the book is read aloud to her. First steps in writing a story: who, where, what, and then?',
+  },
   house: {
     id: 'house',
     title: 'Little House',
@@ -69,6 +81,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     about:
       'A wall to build on: ramps, bells, a windmill, a seesaw and tunnels. She lets marbles fall from the cloud and sees what happens: cause and effect, slopes and turns to play with.',
   },
+  train: {
+    id: 'train',
+    title: 'Little Railway',
+    say: 'Little railway',
+    color: '#b5720f',
+    shade: '#85520a',
+    about:
+      'She draws rails with her finger, and a train drives on them, over bridges and through tunnels. Animals ride from station to station and name the places in English, Bahasa Indonesia or Mandarin. Planning a way, loops and points to play with.',
+  },
   doctor: {
     id: 'doctor',
     title: 'Teddy Doctor',
@@ -86,6 +107,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#6232a3',
     about:
       'She makes a dance out of four moves, three animals dance it, and she dances along. Every move is called in English, Bahasa Indonesia or Mandarin: jump, turn around, to the left. A minute of moving about, and then they bow.',
+  },
+  copycat: {
+    id: 'copycat',
+    title: 'Copycats',
+    say: 'Copycats',
+    color: '#c9562f',
+    shade: '#983c1c',
+    about:
+      'Six animals who say back whatever she says: high, low, with an echo, or backwards. With things that are fun to say in English, Bahasa Indonesia and Mandarin, it gets her to speak up. It needs the microphone; what she says stays on the device, and is never stored or sent.',
   },
   fireworks: {
     id: 'fireworks',

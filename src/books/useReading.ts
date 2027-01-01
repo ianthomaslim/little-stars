@@ -1,7 +1,7 @@
 /** Reading a book aloud: line by line, with the word that is being said, or just one word. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { soundIn } from '../data/sounds'
-import { clipsOn, playLine, stopClips, type Line as Clips } from '../lib/clips'
+import { bufferOf, clipsOn, playLine, stopClips, type Line as Clips } from '../lib/clips'
 import { useAlive } from '../lib/hooks'
 import { prepareLines, readLine, readWord as hearWord, stopReading } from '../lib/readaloud'
 import { speak, stopSpeaking, voiceOn } from '../lib/speech'
@@ -24,6 +24,31 @@ export const SPOKEN_IN: Record<Lang, 'id-ID' | 'zh-CN' | undefined> = { en: unde
  * `part` is the sound it has got to while a word is sounded out.
  */
 export type Lit = { line: number; word: number | null; part?: number }
+
+/**
+ * A line of a book of her own was recorded as a sentence, and nobody wrote down when each word comes. It is as good as
+ * right when every word gets its share by its letters, and a comma or a dot a little of its own.
+ */
+async function follow(
+  line: number,
+  words: readonly string[],
+  current: () => boolean,
+  light: (lit: Lit) => void,
+): Promise<() => void> {
+  const sound = clipsOn() ? await bufferOf(words.join(' ')) : null
+  if (!current()) return () => {}
+  if (!sound) {
+    light({ line, word: null })
+    return () => {}
+  }
+  const long = words.map((word) => bare(word).length + 2 + (/[.,!?]$/.test(word) ? 3 : 0))
+  const all = long.reduce((sum, one) => sum + one, 0)
+  const timers = words.map((_, word) => {
+    const before = long.slice(0, word).reduce((sum, one) => sum + one, 0)
+    return setTimeout(() => current() && light({ line, word }), (before / all) * sound.duration * 1000)
+  })
+  return () => timers.forEach(clearTimeout)
+}
 
 export function useReading(book: Book) {
   const [lit, setLit] = useState<Lit | null>(null)
@@ -56,8 +81,9 @@ export function useReading(book: Book) {
           wasRead(text) && (await readLine(book.id, line, current, (word) => current() && setLit({ line, word })))
         if (!current()) return false
         if (!read) {
-          setLit({ line, word: null })
+          const stop = await follow(line, lines[line].words.map(named), current, setLit)
           await speak(named(text), { lang: SPOKEN_IN[book.lang] })
+          stop()
         }
         if (!current()) return false
         setLit(null)

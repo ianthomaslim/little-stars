@@ -63,6 +63,7 @@ export const NOT_SPOKEN = new Set([
   'friends',
   'who',
   'picture',
+  'prize',
   'guests',
   'by',
   'scene',

@@ -44,6 +44,16 @@ describe('School Bag', () => {
     }
   })
 
+  it('never lays a book and a notebook on one table: they look alike', () => {
+    for (const level of levels) {
+      for (let seed = 1; seed <= 60; seed++) {
+        for (const { table } of makeBagRound(level, seededRng(seed))) {
+          expect(table.includes('book') && table.includes('notebook')).toBe(false)
+        }
+      }
+    }
+  })
+
   it('says every thing on the list, and with it how many', () => {
     for (const level of [1, 2, 5, 6, 9]) {
       for (const bag of makeBagRound(level, seededRng(level))) {

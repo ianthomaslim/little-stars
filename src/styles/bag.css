@@ -18,10 +18,12 @@
   gap: var(--gap);
 }
 .bag-stand {
-  flex: 0 1 20rem;
+  flex: 0 1 min(27rem, 78vw);
   min-height: 0;
   width: 100%;
   display: grid;
+  /* As high as the room there is, and not as high as the picture would like. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   animation: bag-in 0.45s cubic-bezier(0.3, 1.2, 0.5, 1) both;
 }
@@ -32,6 +34,8 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* It hops a little higher than its own picture. */
+  overflow: visible;
 }
 .bag-hop,
 .bag-thing,
@@ -64,6 +68,37 @@
   animation: bag-hop 0.45s 0.5s ease-in-out 3;
 }
 
+/* Whose bag it is: glad about everything that goes in, and the head shakes at what does not. */
+.bag-kid.glad {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bag-kid 0.5s ease-out;
+}
+.school-bag.shut .bag-kid {
+  animation: bag-kid 0.45s 0.5s ease-in-out 3;
+}
+.bag-no {
+  animation: bag-no 0.6s ease-in-out;
+}
+@keyframes bag-kid {
+  20% {
+    transform: scale(1.06, 0.92);
+  }
+  55% {
+    transform: translateY(-16px);
+  }
+}
+@keyframes bag-no {
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
 @keyframes bag-in {
   from {
     opacity: 0;
@@ -85,6 +120,85 @@
 @keyframes bag-hop {
   50% {
     transform: translateY(-12px) rotate(3deg);
+  }
+}
+
+/* After the last bag: the street in front of the school. */
+.bag-street {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: 1.6rem;
+  background: linear-gradient(#aee0f7, #eef9ec 60%);
+  animation: bag-street 0.4s ease-out both;
+}
+.bag-hills {
+  position: absolute;
+  left: 0;
+  bottom: 20%;
+  width: 100%;
+  height: 40%;
+}
+.bag-school {
+  position: absolute;
+  right: 5cqw;
+  bottom: 23%;
+  width: min(62cqw, 66cqh);
+}
+.bag-road {
+  position: absolute;
+  inset: auto 0 0;
+  height: 24%;
+  background: linear-gradient(#e9dcc4 16%, #8f93a6 16%);
+}
+.bag-bus {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  width: min(88cqw, 96cqh);
+  transform: translateX(-50%);
+  animation: bag-bus-in 1.6s 0.15s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+}
+.bag-bus > svg:first-child {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.bag-bus .bag-driver {
+  position: absolute;
+  left: 76.5%;
+  top: 23%;
+  width: 10.5%;
+}
+.bag-bus-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bag-bus-wheel 1.6s 0.15s cubic-bezier(0.25, 0.6, 0.35, 1) both;
+}
+/* They are there: one after another they jump for joy. */
+.bag-rider {
+  animation: bag-rider 0.5s calc(1.8s + var(--nth) * 0.12s) ease-in-out 3;
+}
+@keyframes bag-street {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bag-bus-in {
+  from {
+    transform: translateX(calc(-50% - 100vw));
+  }
+}
+@keyframes bag-bus-wheel {
+  from {
+    transform: rotate(-1080deg);
+  }
+}
+@keyframes bag-rider {
+  50% {
+    transform: translateY(-8px);
   }
 }
 
@@ -270,17 +384,20 @@
   .bag-side {
     height: 100%;
   }
-  .desk,
-  .desk.of-5,
-  .desk.of-6 {
+  .desk {
     --size: min(18vmin, 9.4vw, 8rem);
     margin-right: 0.4rem;
   }
   .timetable b {
     font-size: min(3.1vmin, 1.6vw);
   }
+  .desk.of-5,
+  .desk.of-6 {
+    --size: min(20vmin, 11.5vw, 9rem);
+  }
   .desk.of-4 {
     --across: 2;
+    --size: min(24vmin, 14vw, 10rem);
   }
 }
 

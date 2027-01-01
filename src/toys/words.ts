@@ -13,6 +13,8 @@ import type { WallId } from './marblewall'
 import type { Brush } from './mirror'
 import type { SkyShape } from './sky'
 import type { Thing } from './tank'
+import type { Decor } from './train'
+import type { Wagon } from './trainlands'
 
 export const TOYS_ASK = 'What shall we play with?'
 
@@ -171,6 +173,40 @@ export const MARBLE_SAYS = {
   cat: 'The cat is awake!',
   basket: 'In the basket!',
   out: 'In here, and out over there!',
+}
+
+export const TRAIN_SAYS = {
+  how: 'Draw the rails with your finger!',
+  arrow: 'Tap the arrow, and the train goes the other way!',
+  stop: 'Tap the train, and it stops.',
+  waiting: 'Somebody is waiting for the train!',
+  beside: 'Put it next to the rails.',
+  end: 'The end of the line. Back we go!',
+  bridge: 'Over the bridge!',
+  tunnel: 'Into the tunnel!',
+  lands: 'Which railway shall we play with?',
+  empty: 'An empty meadow. Draw some rails!',
+  clear: MARBLE_SAYS.clear,
+  long: 'What a long train!',
+  night: 'Good night!',
+  morning: 'Good morning!',
+}
+
+/** What can be put on the meadow, apart from the stations, and hung on the train. */
+export const PICK_NAMES: Record<Decor | 'water' | 'hill' | Wagon, string> = {
+  tree: 'A tree',
+  flowers: 'Flowers',
+  house: 'A house',
+  cow: 'A cow',
+  sheep: 'A sheep',
+  gate: 'A road',
+  water: 'A river',
+  hill: 'A hill',
+  coach: 'A wagon for the animals',
+  apples: 'Apples',
+  logs: 'Logs',
+  balloon: 'A balloon',
+  piano: 'A piano',
 }
 
 export const GARDEN_SAYS = {

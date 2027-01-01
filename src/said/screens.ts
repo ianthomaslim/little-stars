@@ -35,9 +35,13 @@ import { makeWordRound, spelledSay } from '../games/words'
 import { isSentence, type Line } from '../lib/clips'
 import { pick, seededRng, shuffle, type Rng } from '../lib/random'
 import { PLAYER_NAME } from '../lib/store'
+import { DRAW_SAY, LESSONS } from '../paint/lessons'
 import { PAGES } from '../paint/pages'
+import { AUTHOR_ENGLISH } from '../toys/author'
+import { COPYCAT_ENGLISH } from '../toys/copycatwords'
 import { DANCE_ENGLISH } from '../toys/dancewords'
 import { DOCTOR_ENGLISH } from '../toys/doctorwords'
+import { TRAIN_ENGLISH } from '../toys/trainwords'
 import {
   makeTask,
   PAINT_LEVELS,
@@ -77,6 +81,7 @@ import {
   PAINT_NAMES,
   PART_NAMES,
   PATTERN_NAMES,
+  PICK_NAMES,
   PIECE_NAMES,
   READY_SAYS,
   SEED_NAMES,
@@ -86,6 +91,7 @@ import {
   TANK_SAYS,
   THING_NAMES,
   TOYS_ASK,
+  TRAIN_SAYS,
   WISH_SAYS,
 } from '../toys/words'
 import { GLYPHS } from '../tracing/glyphs'
@@ -210,8 +216,12 @@ const ALWAYS = [
   ),
   ...[HOUSE_SAYS, WISH_SAYS, PIECE_NAMES, MARBLE_SAYS, PART_NAMES].flatMap((words) => Object.values(words)),
   ...[GARDEN_SAYS, SEED_NAMES, READY_SAYS, GIFT_SAYS, ANIMAL_NAMES].flatMap((words) => Object.values(words)),
+  ...AUTHOR_ENGLISH.map((text) => text.replaceAll(NAME, PLAYER_NAME)),
+  ...COPYCAT_ENGLISH,
   ...DANCE_ENGLISH,
   ...DOCTOR_ENGLISH,
+  ...TRAIN_ENGLISH,
+  ...[TRAIN_SAYS, PICK_NAMES].flatMap((words) => Object.values(words)),
   ...FRIENDS.flatMap((who) => [
     friendName(who),
     movesIn(who),
@@ -292,6 +302,8 @@ export function screens(seeds: number, from = 1): string[] {
     add(`You can play with your stickers ${where} now!`, `Put your stickers ${where}!`, `What is happening ${where}?`)
     add(`This is the ${name}! Put your stickers in!`, `Welcome back to the ${name}!`)
   }
+  add(DRAW_SAY.pick, DRAW_SAY.free, DRAW_SAY.colour, DRAW_SAY.arrow)
+  for (const lesson of LESSONS) add(DRAW_SAY.go(lesson), DRAW_SAY.done(lesson), ...lesson.steps.map(({ say }) => say))
   for (const page of PAGES)
     add(
       `Let's colour the ${page.name}.`,

@@ -98,6 +98,19 @@
   color: #ffd95a;
 }
 
+.start-own {
+  font-size: clamp(1.2rem, 5vmin, 2.2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: #fff;
+}
+
+.start-own.zh {
+  font-family: var(--kai);
+  font-size: clamp(1.5rem, 6.4vmin, 2.9rem);
+}
+
 .start-words {
   display: grid;
   justify-items: center;

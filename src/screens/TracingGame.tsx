@@ -2,7 +2,8 @@
  * Trace & Write: follow the line with a finger. The path fills in behind the
  * finger, and each stroke must be drawn from its start, in the right direction.
  * Whenever her finger is off the board for a moment, a hand shows the way by
- * sliding along the line from the green dot.
+ * sliding along the line from the green dot. Along a finished line walks a
+ * ladybird, the way her finger went, and a finished rainbow gets its colours.
  */
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Mascot } from '../components/Mascot'
@@ -12,7 +13,7 @@ import { emojiUrl } from '../data/emoji'
 import { said, saidTwice } from '../games/chinese'
 import { yes } from '../games/phrases'
 import { playLine, stopClips } from '../lib/clips'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { calm, useAlive, useLater, useMount } from '../lib/hooks'
 import { shakyFirst } from '../lib/adapt'
 import { sample } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
@@ -27,7 +28,7 @@ import {
   type RoundResult,
   type TracingSequence,
 } from '../lib/store'
-import { advance, dist, headingAt, pathData, type Pt } from '../tracing/geometry'
+import { advance, arc, dist, headingAt, pathData, type Pt } from '../tracing/geometry'
 import {
   CAPITAL_LINES,
   GLYPHS,
@@ -252,6 +253,78 @@ function displayName(glyph: Glyph): string {
   return glyph.name
 }
 
+const lengthOf = (points: Pt[]): number =>
+  points.reduce((sum, point, i) => (i === 0 ? 0 : sum + dist(points[i - 1], point)), 0)
+
+/** How long the ladybird is on its way along all the strokes, in seconds. */
+const walkTime = (strokes: Pt[][]): number =>
+  Math.min(2.2, Math.max(1, strokes.reduce((sum, points) => sum + lengthOf(points), 0) / 90))
+
+/** Starts a movement as soon as it is there, and not when the page was opened. */
+const startNow = (motion: SVGAnimationElement | null) => {
+  try {
+    motion?.beginElement()
+  } catch {
+    // Animation is not supported here: what should move simply rests.
+  }
+}
+
+/** Seen from above, so that it can walk any way the line goes. It is drawn walking to the right. */
+function Ladybird({ strokes }: { strokes: Pt[][] }) {
+  const last = strokes[strokes.length - 1]
+  const end = last[last.length - 1]
+  const still = calm()
+  return (
+    <g className="trace-bug" transform={still ? `translate(${end.x} ${end.y})` : undefined}>
+      {!still && (
+        <animateMotion
+          ref={startNow}
+          begin="indefinite"
+          dur={`${walkTime(strokes)}s`}
+          fill="freeze"
+          rotate="auto"
+          calcMode="linear"
+          path={strokes.map((points) => pathData(points)).join('')}
+        />
+      )}
+      <path
+        className="trace-bug-legs"
+        d="M-4 -5.5 L-5.5 -8M0 -6 V-8.6M4 -5.5 L5.5 -8M-4 5.5 L-5.5 8M0 6 V8.6M4 5.5 L5.5 8"
+      />
+      <path className="trace-bug-legs" d="M8.5 -1.6 L11.6 -3.6M8.5 1.6 L11.6 3.6" />
+      <circle cx={6.2} r={3.9} className="trace-bug-dark" />
+      <ellipse rx={7.4} ry={6.4} className="trace-bug-back" />
+      <path className="trace-bug-legs" d="M-7.4 0 H7.4" />
+      <circle cx={-3} cy={-3.1} r={1.4} className="trace-bug-dark" />
+      <circle cx={2.4} cy={-3.1} r={1.4} className="trace-bug-dark" />
+      <circle cx={-3} cy={3.1} r={1.4} className="trace-bug-dark" />
+      <circle cx={2.4} cy={3.1} r={1.4} className="trace-bug-dark" />
+      <circle cx={8} cy={-1.7} r={0.95} fill="#fff" />
+      <circle cx={8} cy={1.7} r={0.95} fill="#fff" />
+    </g>
+  )
+}
+
+const RAINBOW = ['#ef4f4f', '#ff9a3c', '#ffd84a', '#55b95a', '#4a9be8', '#8a63d2']
+
+/** The rainbow in its colours, over the line she has drawn, with a cloud at each foot. */
+function Rainbow() {
+  return (
+    <g className="trace-rainbow">
+      {RAINBOW.map((colour, i) => (
+        <path key={colour} d={pathData(arc(50, 78, 41 - i * 2, 57 - i * 2, 180, 360))} stroke={colour} />
+      ))}
+      {[14, 86].map((x) => (
+        <g key={x} transform={`translate(${x} 80)`}>
+          <circle cx={-6} cy={1} r={5} />
+          <circle cx={6} cy={1} r={5} />
+          <circle cy={-2} r={6.6} />
+        </g>
+      ))}
+    </g>
+  )
+}
+
 type BoardProps = {
   glyph: Glyph
   /** The first one of a sitting gets the full spoken instructions. */
@@ -342,7 +415,8 @@ function TraceBoard({ glyph, first, opening, praise, shows, onDone }: BoardProps
     sfx.correct()
     buzz()
     const spoken = sayDone(glyph, praise)
-    const paused = new Promise<void>((resolve) => later(resolve, 1100))
+    const walked = calm() ? 1100 : walkTime(glyph.strokes) * 1000 + 300
+    const paused = new Promise<void>((resolve) => later(resolve, walked))
     void Promise.all([spoken, paused]).then(() => {
       if (alive()) onDone()
     })
@@ -371,8 +445,7 @@ function TraceBoard({ glyph, first, opening, praise, shows, onDone }: BoardProps
   const heading = headingAt(current, Math.max(0, reached))
   // What is left of this stroke: the hand slides along it, slowly enough to follow.
   const ahead = current.slice(Math.max(0, reached))
-  const length = ahead.reduce((sum, point, i) => (i === 0 ? 0 : sum + dist(ahead[i - 1], point)), 0)
-  const slide = Math.min(4.2, Math.max(1.6, length / 34))
+  const slide = Math.min(4.2, Math.max(1.6, lengthOf(ahead) / 34))
 
   return (
     <div className="trace-cell">
@@ -403,6 +476,8 @@ function TraceBoard({ glyph, first, opening, praise, shows, onDone }: BoardProps
           const shown = complete || i < stroke ? points.length : i === stroke ? reached + 1 : 0
           return shown > 0 ? <path key={`ink-${i}`} className="trace-ink" d={pathData(points, shown)} /> : null
         })}
+        {complete && glyph.id === 'arch' && <Rainbow />}
+        {complete && <Ladybird strokes={glyph.strokes} />}
         {!complete && (
           <>
             <path className="trace-dashes" d={pathData(current.slice(Math.max(0, reached)))} />
@@ -429,17 +504,11 @@ function TraceBoard({ glyph, first, opening, praise, shows, onDone }: BoardProps
               )}
             </g>
             {showing && ahead.length > 1 && (
-              <g className="trace-hand" key={`${stroke}-${reached}`}>
+              <g className="trace-hand" key={`${stroke}-${reached}-${shows}`}>
                 {/* Slide to the end of the stroke, wait there a moment, then start again. */}
                 <animateMotion
-                  ref={(motion) => {
-                    // Start from the dot each time the hand appears, not part-way along.
-                    try {
-                      ;(motion as SVGAnimationElement | null)?.beginElement()
-                    } catch {
-                      // Animation is not supported here: the hand simply rests on the dot.
-                    }
-                  }}
+                  // From the dot each time the hand appears, not part-way along.
+                  ref={startNow}
                   begin="indefinite"
                   dur={`${slide}s`}
                   repeatCount="indefinite"

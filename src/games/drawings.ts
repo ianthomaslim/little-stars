@@ -93,7 +93,7 @@ export function blockRow(n: number, colour: ColorId = 'red'): Drawing {
     h: 40,
     fill: colour,
   }))
-  return drawing(`${n} blocks`, 400, 44, parts)
+  return drawing(n === 1 ? '1 block' : `${n} blocks`, 400, 44, parts)
 }
 
 /** A two-digit number with its tens and ones under it. */

@@ -8,6 +8,9 @@
  * go by: 7 o'clock comes twice a day. On the last there are two clocks, and
  * the question is how long it is from the one to the other.
  *
+ * When it is right a cuckoo comes out from behind it, and calls as often as
+ * the hour says: five times at 5 o'clock, and once at any time in between.
+ *
  * A clock that is not right is read out ("That says 9 o'clock") and can be
  * put right. After two tries, or with "show me", they do it together.
  */
@@ -94,20 +97,21 @@ type FaceProps = {
   minutes?: 'room' | 'shown'
   /** Pale hands: where it began. */
   from?: number
-  /** Behind the hands. */
+  /** Behind the hands, and in front of them. */
   children?: ReactNode
+  front?: ReactNode
   onPointerDown?: (event: PointerEvent<SVGSVGElement>) => void
   onPointerMove?: (event: PointerEvent<SVGSVGElement>) => void
   onPointerUp?: () => void
 }
 
-function Face({ time, label, className, minutes, from, children, ...pointer }: FaceProps) {
+function Face({ time, label, className, minutes, from, children, front, ...pointer }: FaceProps) {
   const hand = (kind: 'hour' | 'minute', at: number, ghost = false) => (
     <g
       className={`clock-hand ${kind} ${ghost ? 'ghost' : ''}`}
       style={{ transform: `rotate(${at * (kind === 'hour' ? 0.5 : 6)}deg)` }}
     >
-      {kind === 'hour' ? <line x1={100} y1={108} x2={100} y2={56} /> : <line x1={100} y1={110} x2={100} y2={24} />}
+      {kind === 'hour' ? <line x1={100} y1={108} x2={100} y2={56} /> : <line x1={100} y1={110} x2={100} y2={15} />}
     </g>
   )
   return (
@@ -126,14 +130,6 @@ function Face({ time, label, className, minutes, from, children, ...pointer }: F
         return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={i % 5 === 0 ? 'tick big' : 'tick'} />
       })}
       {children}
-      {NUMBERS.map((n) => {
-        const at = spot(n * 30, 67)
-        return (
-          <text key={n} x={at.x} y={at.y} className="clock-number" textAnchor="middle" dominantBaseline="central">
-            {n}
-          </text>
-        )
-      })}
       {minutes === 'shown' &&
         NUMBERS.map((n) => {
           const at = spot(n * 30, 108)
@@ -147,6 +143,16 @@ function Face({ time, label, className, minutes, from, children, ...pointer }: F
       {from !== undefined && hand('minute', from, true)}
       {hand('hour', time)}
       {hand('minute', time)}
+      {/* In front of the hands: the long hand points at a number, and must not hide it. */}
+      {NUMBERS.map((n) => {
+        const at = spot(n * 30, 67)
+        return (
+          <text key={n} x={at.x} y={at.y} className="clock-number" textAnchor="middle" dominantBaseline="central">
+            {n}
+          </text>
+        )
+      })}
+      {front}
       <circle cx={100} cy={100} r={6.5} className="clock-pin" />
     </svg>
   )
@@ -171,6 +177,13 @@ function Sky({ time }: { time: number }) {
   )
 }
 
+/** How often the cuckoo calls at this time: the hour, or once when the hour is not full. */
+const callsAt = (time: number): number => (onFace(time) % 60 === 0 ? onFace(time) / 60 || 12 : 1)
+/** From one call to the next: twelve of them are quicker, or she would wait too long. */
+const callMs = (calls: number): number => Math.max(215, Math.min(380, 2600 / calls))
+/** The cuckoo comes out first. */
+const OUT_MS = 350
+
 /** Setting the hands. */
 function SetClock({ task, ...round }: ClockProps) {
   /** Minutes on the clock. It is not kept to one turn of the face, so the hands never spin back the long way. */
@@ -179,13 +192,15 @@ function SetClock({ task, ...round }: ClockProps) {
   /** After a wrong try there is more to see: the minutes round the clock, or where the hands began. */
   const [helped, setHelped] = useState(false)
   const at = useRef({ time: task.start, pulling: false })
+  const calls = callsAt(task.target)
+  const longRight = task.target % 60 > 0 && task.target % 60 < 30
 
   const keep = (next: number) => {
     at.current.time = next
     setTime(next)
   }
 
-  const { now, mood, coaching, say, wait, rest, enjoy, slip, bar } = useJob(
+  const { now, mood, coaching, say, wait, rest, later, enjoy, slip, bar } = useJob(
     { ...task, guide: guideOf(task) },
     round,
     (say) => {
@@ -262,7 +277,8 @@ function SetClock({ task, ...round }: ClockProps) {
     unlockAudio()
     if (s.coaching && wayTo(task, at.current.time) !== null) return
     if (wayTo(task, at.current.time) === null) {
-      enjoy(`${yes(Math.random)} ${task.done}`, 2200)
+      later(() => sfx.cuckoo(calls, callMs(calls)), OUT_MS)
+      enjoy(`${yes(Math.random)} ${task.done}`, Math.max(2200, OUT_MS + calls * callMs(calls) + 500))
       return
     }
     setHelped(true)
@@ -279,6 +295,20 @@ function SetClock({ task, ...round }: ClockProps) {
       <main className="clock-body">
         <div className={`clock-stage ${day ? 'day' : ''}`}>
           {day && <Sky time={time} />}
+          {mood === 'happy' && (
+            <span className={`clock-cuckoo ${longRight ? 'left' : ''}`} aria-hidden="true">
+              <img
+                src={emojiUrl('bird')}
+                alt=""
+                style={{
+                  animationDuration: `${callMs(calls)}ms`,
+                  animationDelay: `${OUT_MS}ms`,
+                  animationIterationCount: calls,
+                }}
+                draggable={false}
+              />
+            </span>
+          )}
           <Face
             className={`${mood} ${pulling ? 'pulling' : ''}`}
             time={time}
@@ -288,13 +318,14 @@ function SetClock({ task, ...round }: ClockProps) {
             onPointerDown={grab}
             onPointerMove={(event) => at.current.pulling && pull(event)}
             onPointerUp={letGo}
-          >
-            {day && (
-              <text x={100} y={136} className="clock-half" textAnchor="middle" dominantBaseline="central">
-                {halfOfDay(time)}
-              </text>
-            )}
-          </Face>
+            front={
+              day && (
+                <text x={100} y={136} className="clock-half" textAnchor="middle" dominantBaseline="central">
+                  {halfOfDay(time)}
+                </text>
+              )
+            }
+          />
         </div>
         <div className="clock-side">
           <button className="clock-scene" onClick={bar.onReplay} aria-label={task.text}>

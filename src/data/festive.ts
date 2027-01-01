@@ -3,30 +3,87 @@
  * greeting that goes with it, and there is a toy to celebrate with. The day after it is gone again: nothing
  * is missed by not being there.
  */
+import { zhClip } from './chinese'
+import { plain } from './kalimat'
 import type { ToyId } from './toys'
 
 export type FestiveId = 'newyear' | 'imlek' | 'lebaran' | 'kartini' | 'children' | 'merdeka' | 'christmas' | 'birthday'
+
+export type Own = { tongue: 'id' | 'zh'; text: string; clip: string }
+const inBahasa = (text: string): Own => ({ tongue: 'id', text, clip: `d-${plain(text)}` })
 
 export type Festive = {
   id: FestiveId
   /** The greeting without a name: on the start screen, before anybody has said who is there. */
   title: string
+  /** And as people here say it to each other, with its recording. */
+  own: Own
   /** What there is to do today, on the button and spoken. */
   invite: string
   toy: ToyId
 }
 
 const DAYS: Record<FestiveId, Festive> = {
-  newyear: { id: 'newyear', title: 'Happy New Year', invite: "Let's make fireworks!", toy: 'fireworks' },
-  imlek: { id: 'imlek', title: 'Happy Chinese New Year', invite: "Let's make fireworks!", toy: 'fireworks' },
-  lebaran: { id: 'lebaran', title: 'Happy Eid', invite: "Let's make fireworks!", toy: 'fireworks' },
-  kartini: { id: 'kartini', title: 'Happy Kartini Day', invite: "Let's make fireworks!", toy: 'fireworks' },
-  children: { id: 'children', title: "Happy Children's Day", invite: "Let's make fireworks!", toy: 'fireworks' },
-  merdeka: { id: 'merdeka', title: 'Happy Independence Day', invite: "Let's make fireworks!", toy: 'fireworks' },
-  christmas: { id: 'christmas', title: 'Merry Christmas', invite: "Let's make fireworks!", toy: 'fireworks' },
-  birthday: { id: 'birthday', title: 'Happy birthday', invite: "Let's bake a cake!", toy: 'kitchen' },
+  newyear: {
+    id: 'newyear',
+    title: 'Happy New Year',
+    own: inBahasa('Selamat tahun baru!'),
+    invite: "Let's make fireworks!",
+    toy: 'fireworks',
+  },
+  imlek: {
+    id: 'imlek',
+    title: 'Happy Chinese New Year',
+    own: { tongue: 'zh', text: '新年快乐！', clip: zhClip('xin1nian2kuai4le4') },
+    invite: "Let's make fireworks!",
+    toy: 'fireworks',
+  },
+  lebaran: {
+    id: 'lebaran',
+    title: 'Happy Eid',
+    own: inBahasa('Selamat Idul Fitri!'),
+    invite: "Let's make fireworks!",
+    toy: 'fireworks',
+  },
+  kartini: {
+    id: 'kartini',
+    title: 'Happy Kartini Day',
+    own: inBahasa('Selamat Hari Kartini!'),
+    invite: "Let's make fireworks!",
+    toy: 'fireworks',
+  },
+  children: {
+    id: 'children',
+    title: "Happy Children's Day",
+    own: inBahasa('Selamat Hari Anak!'),
+    invite: "Let's make fireworks!",
+    toy: 'fireworks',
+  },
+  merdeka: {
+    id: 'merdeka',
+    title: 'Happy Independence Day',
+    own: inBahasa('Selamat Hari Kemerdekaan!'),
+    invite: "Let's make fireworks!",
+    toy: 'fireworks',
+  },
+  christmas: {
+    id: 'christmas',
+    title: 'Merry Christmas',
+    own: inBahasa('Selamat Natal!'),
+    invite: "Let's make fireworks!",
+    toy: 'fireworks',
+  },
+  birthday: {
+    id: 'birthday',
+    title: 'Happy birthday',
+    own: inBahasa('Selamat ulang tahun!'),
+    invite: "Let's bake a cake!",
+    toy: 'kitchen',
+  },
 }
 export const FESTIVE = Object.values(DAYS)
+/** The recordings that are not English, with what they say. */
+export const FESTIVE_CLIPS = FESTIVE.map(({ own }) => own)
 
 /** The same day every year: month, day, and the last day it is still celebrated. */
 const FIXED: [FestiveId, month: number, first: number, last: number][] = [

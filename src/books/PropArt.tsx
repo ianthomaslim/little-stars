@@ -27,6 +27,80 @@ const turnip = (
 const NET = Array.from({ length: 9 }, (_, i) => `M${10 + i * 15} 6Q${-6 + i * 19.5} 66 ${4 + i * 16.5} 126`).join('')
 const NET_ROWS = [26, 48, 70, 92, 112].map((y, i) => `M${8 - i * 2.4} ${y}Q70 ${y - 14} ${132 + i * 2.4} ${y}`).join('')
 
+/** A clay jug, cut open so that the water in it can be seen, with so many stones and the water up to there. */
+const STONES = [
+  [32, 121, 9],
+  [54, 122, 8],
+  [43, 110, 8.5],
+  [61, 109, 7.5],
+  [29, 106, 7.5],
+  [46, 96, 8],
+  [61, 94, 7],
+  [32, 91, 7.5],
+  [47, 82, 7.5],
+  [60, 79, 7],
+  [34, 77, 7],
+] as const
+const jug = (top: number, stones: number) => (
+  <>
+    <path d="M64 42Q92 42 86 76T68 104" stroke="#c0703c" strokeWidth={9} strokeLinecap="round" fill="none" />
+    <path d="M28 8H62Q60 30 64 42 82 70 76 108 72 134 60 136H30Q18 134 14 108 8 70 26 42 30 30 28 8z" fill="#d98a50" />
+    <path
+      d="M33 14H57Q56 32 59 45 75 72 69 106 66 128 57 130H33Q24 128 21 106 15 72 31 45 34 32 33 14z"
+      fill="#7a4a2c"
+    />
+    <clipPath id={`jug-${top}`}>
+      <path d="M33 14H57Q56 32 59 45 75 72 69 106 66 128 57 130H33Q24 128 21 106 15 72 31 45 34 32 33 14z" />
+    </clipPath>
+    <g clipPath={`url(#jug-${top})`}>
+      <rect x={0} y={top} width={90} height={140} fill="#5bb8ff" />
+      <rect x={0} y={top} width={90} height={5} fill="#b9e3ff" />
+      {STONES.slice(0, stones).map(([x, y, r], i) => (
+        <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 0.78} fill={['#8f97a8', '#a9b0bf', '#7b8394'][i % 3]} />
+      ))}
+    </g>
+    <path d="M24 8H66" stroke="#c0703c" strokeWidth={9} strokeLinecap="round" />
+    <path d="M18 66Q16 90 21 108" stroke="#f0b283" strokeWidth={4} strokeLinecap="round" fill="none" />
+  </>
+)
+
+const crowHead = (
+  <>
+    <circle cx={0} cy={0} r={20} fill="#3c4560" />
+    <path d="M-16 -2L-46 6 -15 12z" fill="#ffb02e" />
+    <path d="M-42 5.400L-15 5" stroke="#d98a10" strokeWidth={2} />
+    <circle cx={-6} cy={-5} r={6} fill="#fff" />
+    <circle cx={-7.5} cy={-4.5} r={3} fill="#1d2233" />
+    <path d="M4 -19q4 -9 12 -9M9 -16q7 -6 13 -4" stroke="#3c4560" strokeWidth={4.5} strokeLinecap="round" fill="none" />
+  </>
+)
+const crowBody = (
+  <>
+    <path d="M58 92v14M74 92v14M52 107h12M68 107h12" stroke="#d98a10" strokeWidth={4} strokeLinecap="round" />
+    <path d="M92 66L128 82 118 88 126 96 88 90z" fill="#2c344b" />
+    <ellipse cx={70} cy={68} rx={36} ry={28} fill="#3c4560" />
+    <path d="M62 56Q96 50 112 82 84 92 66 78 56 68 62 56z" fill="#2c344b" />
+    <path d="M74 66Q90 66 98 78M72 74Q82 76 88 82" stroke="#4f5a7a" strokeWidth={3} strokeLinecap="round" fill="none" />
+  </>
+)
+
+const leafShape = 'M8 60C30 12 96 4 152 34 126 84 62 104 8 60z'
+const chrysalis = (
+  <>
+    <path d="M30 0v14" stroke="#8a6a45" strokeWidth={3} strokeLinecap="round" />
+    <path d="M30 10C48 16 52 40 46 66 42 86 36 98 30 106 24 98 18 86 14 66 8 40 12 16 30 10z" fill="#8cc765" />
+    <path d="M30 10C48 16 52 40 46 66 42 86 36 98 30 106z" fill="#74b04f" />
+    <path
+      d="M14 42q16 9 32 0M15 58q15 9 31 0M19 74q11 7 23 0M24 88q6 4 12 0"
+      stroke="#5c9440"
+      strokeWidth={2.6}
+      fill="none"
+    />
+    <circle cx={23} cy={30} r={2.2} fill="#ffe07a" />
+    <circle cx={37} cy={30} r={2.2} fill="#ffe07a" />
+  </>
+)
+
 const wave = 'q5 -7 10 0t10 0 10 0 10 0 10 0 10 0'
 
 /** The troll under the bridge: shaggy and grumpy, and quite nice when he has had something to eat. */
@@ -1379,6 +1453,167 @@ const ART: Record<PropId, ReactNode> = {
       <circle cx={39.6} cy={46.4} r={1.5} fill="#fff" />
       <path d="M62 23h28" stroke="#b9436c" strokeWidth={6} strokeLinecap="round" />
       <path d="M92 40q16 6 20 20" stroke="#ffd0e0" strokeWidth={7} strokeLinecap="round" fill="none" />
+    </>
+  ),
+  crow: (
+    <>
+      {crowBody}
+      <g transform="translate(46 34)">{crowHead}</g>
+    </>
+  ),
+  /** Bent over, with the beak in something low. */
+  crowdrink: (
+    <>
+      <g transform="translate(0 10)">{crowBody}</g>
+      <g transform="translate(40 58) rotate(-52)">{crowHead}</g>
+    </>
+  ),
+  juglow: jug(112, 0),
+  jugmid: jug(74, 6),
+  jugfull: jug(22, 11),
+  stones: (
+    <>
+      <ellipse cx={26} cy={28} rx={17} ry={11} fill="#8f97a8" />
+      <ellipse cx={56} cy={31} rx={14} ry={8.5} fill="#a9b0bf" />
+      <ellipse cx={42} cy={17} rx={13} ry={9} fill="#7b8394" />
+      <ellipse cx={84} cy={29} rx={16} ry={10} fill="#8f97a8" />
+      <ellipse cx={107} cy={32} rx={11} ry={7} fill="#a9b0bf" />
+      <path d="M18 24q6 -5 13 -3M77 25q6 -4 12 -2" stroke="#c9cfdb" strokeWidth={3} strokeLinecap="round" fill="none" />
+    </>
+  ),
+  /** The golden cucumber of the tale, on its leaves. */
+  goldcucumber: (
+    <>
+      <path d="M16 84Q40 60 62 86 90 58 112 88 140 60 176 86 150 108 96 104 40 108 16 84z" fill="#4faf55" />
+      <path d="M22 62C18 34 46 22 92 22 142 22 172 36 168 62 164 88 136 96 94 96 48 96 26 88 22 62z" fill="#ffc531" />
+      <path d="M22 62C18 34 46 22 92 22 120 22 142 26 155 35 110 30 54 38 40 90 29 84 24 75 22 62z" fill="#ffd95a" />
+      <path
+        d="M52 40h1M78 34h1M108 36h1M136 46h1M70 60h1M100 58h1M128 66h1M60 78h1M92 80h1"
+        stroke="#e39b10"
+        strokeWidth={6}
+        strokeLinecap="round"
+      />
+      <path d="M166 56Q184 50 180 32" stroke="#3a9144" strokeWidth={7} strokeLinecap="round" fill="none" />
+      <path d="M44 46Q60 32 84 32" stroke="#fff3c0" strokeWidth={6} strokeLinecap="round" fill="none" />
+    </>
+  ),
+  /** The lower half of it, like a cradle. */
+  goldopen: (
+    <>
+      <path d="M12 96Q40 72 62 98 90 72 112 100 142 74 180 98 150 120 96 116 40 120 12 96z" fill="#4faf55" />
+      <ellipse cx={95} cy={62} rx={74} ry={15} fill="#f7f0c8" />
+      <path d="M20 62C22 96 50 108 95 108 140 108 168 96 170 62 150 78 40 78 20 62z" fill="#ffc531" />
+      <path d="M20 62C22 82 32 94 48 101 42 92 40 82 42 73 32 70 24 66 20 62z" fill="#ffd95a" />
+      <path d="M62 92h1M92 96h1M124 92h1M78 84h1M108 84h1" stroke="#e39b10" strokeWidth={6} strokeLinecap="round" />
+    </>
+  ),
+  bamboo: (
+    <>
+      {[
+        [18, 24],
+        [50, 4],
+        [82, 18],
+        [114, 0],
+        [146, 14],
+        [178, 6],
+        [204, 26],
+      ].map(([x, top], i) => (
+        <g key={x}>
+          <path d={`M${x} ${top}V200`} stroke={i % 2 ? '#6cbf57' : '#52a845'} strokeWidth={15} />
+          <path d={`M${x - 3.5} ${top}V200`} stroke="#9bdc83" strokeWidth={3} />
+          {[46, 92, 138, 184].map((y) => (
+            <path
+              key={y}
+              d={`M${x - 8.5} ${y + (i % 3) * 8}h17`}
+              stroke="#3a8a35"
+              strokeWidth={4}
+              strokeLinecap="round"
+            />
+          ))}
+          <path
+            d={`M${x} ${top + 30}q18 -16 32 -8 -12 14 -32 8zM${x} ${top + 66}q-18 -16 -30 -8 12 14 30 8z`}
+            fill={i % 2 ? '#3f9a3c' : '#63b94e'}
+          />
+        </g>
+      ))}
+    </>
+  ),
+  pouch: (
+    <>
+      <path d="M20 20Q2 40 8 56 16 66 30 65 46 66 53 55 58 40 40 20z" fill="#c0553f" />
+      <path d="M17 7Q30 14 43 7L40 21H20z" fill="#d97355" />
+      <path d="M17 21h26" stroke="#ffcf3f" strokeWidth={5} strokeLinecap="round" />
+      <path d="M30 34l3 6 7 1 -5 5 1 7 -6 -3.500 -6 3.500 1 -7 -5 -5 7 -1z" fill="#ffcf3f" />
+    </>
+  ),
+  /** Thick mud, to lie in front of somebody who is stuck in it. */
+  gluemud: (
+    <>
+      <path d="M6 44Q20 14 56 24 84 4 122 20 158 2 190 22 230 14 234 46 226 70 120 68 12 70 6 44z" fill="#7a5233" />
+      <path
+        d="M26 42q20 -10 44 -4M102 34q26 -8 48 0M170 44q20 -8 40 -2"
+        stroke="#9a6d48"
+        strokeWidth={5}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx={84} cy={50} r={7} fill="#9a6d48" />
+      <circle cx={156} cy={54} r={5} fill="#9a6d48" />
+    </>
+  ),
+  eggleaf: (
+    <>
+      <path d={leafShape} fill="#5fb85a" />
+      <path
+        d="M8 60Q70 52 152 34M52 56q10 -18 30 -28M84 50q12 -14 30 -20M60 56q14 16 34 18M92 49q14 12 30 12"
+        stroke="#3f9440"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        fill="none"
+      />
+      <ellipse cx={74} cy={38} rx={8} ry={10} fill="#fffbe6" />
+      <ellipse cx={71.5} cy={34} rx={2.5} ry={3.5} fill="#fff" />
+    </>
+  ),
+  /** The same leaf, with bites out of its edge. */
+  eatenleaf: (
+    <>
+      <path
+        d="M8 60C18 39 36 25 56 18A14 14 0 0 0 82 14A12 12 0 0 0 104 15C120 18 137 25 152 34 148 41 143 48 137 54A15 15 0 0 0 116 72A13 13 0 0 0 96 80C66 86 34 80 8 60z"
+        fill="#5fb85a"
+      />
+      <path
+        d="M8 60Q70 52 152 34M52 56q8 -14 18 -20M60 56q14 14 26 16"
+        stroke="#3f9440"
+        strokeWidth={3.5}
+        strokeLinecap="round"
+        fill="none"
+      />
+    </>
+  ),
+  twig: (
+    <>
+      <path d="M0 24Q70 10 130 20 176 28 220 18" stroke="#8a6a45" strokeWidth={10} strokeLinecap="round" fill="none" />
+      <path d="M44 16q6 -14 22 -14 -2 14 -22 14zM168 24q8 16 26 16 -4 -16 -26 -16z" fill="#5fb85a" />
+    </>
+  ),
+  chrysalis,
+  chrysalisopen: (
+    <>
+      {chrysalis}
+      <path d="M30 40C38 50 38 76 30 92 22 76 22 50 30 40z" fill="#3f5a2c" />
+    </>
+  ),
+  /** Something low to hide under. */
+  cupboard: (
+    <>
+      <rect x={12} y={88} width={14} height={22} rx={3} fill="#7b4f2e" />
+      <rect x={164} y={88} width={14} height={22} rx={3} fill="#7b4f2e" />
+      <rect x={4} y={6} width={182} height={84} rx={8} fill="#a86f42" />
+      <rect x={14} y={16} width={76} height={64} rx={6} fill="#c08a58" />
+      <rect x={100} y={16} width={76} height={64} rx={6} fill="#c08a58" />
+      <circle cx={82} cy={48} r={4.5} fill="#ffcf3f" />
+      <circle cx={108} cy={48} r={4.5} fill="#ffcf3f" />
     </>
   ),
 }

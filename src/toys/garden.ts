@@ -4,6 +4,7 @@
  * times, and the sun opens the bud. Nothing ever wilts, and nothing happens in it while she is away.
  */
 import { pick, type Rng } from '../lib/random'
+import { isTongue, type Tongue } from './tongues'
 
 /** In the order in which the packets lie in the tray. */
 export const SEEDS = [
@@ -76,6 +77,8 @@ export type Garden = {
   night: boolean
   /** The number of the next plant. */
   next: number
+  /** In which language things are called by their names. */
+  tongue: Tongue
 }
 
 /** So many can be planted. */
@@ -93,6 +96,7 @@ export const newGarden = (): Garden => ({
   basket: [],
   night: false,
   next: 3,
+  tongue: 'en',
 })
 
 // ------------------------------------------------------------------ room in the bed
@@ -308,7 +312,7 @@ function cleanPlant(raw: unknown): Plant | null {
 /** The garden as it was left, as far as it makes sense. */
 export function cleanGarden(raw: unknown): Garden {
   if (!raw || typeof raw !== 'object') return newGarden()
-  const { plants, vase, basket, night, next } = raw as Record<string, unknown>
+  const { plants, vase, basket, night, next, tongue } = raw as Record<string, unknown>
   if (!Array.isArray(plants)) return newGarden()
   const growing: Plant[] = []
   for (const one of plants.slice(0, MOST_KEPT)) {
@@ -324,5 +328,6 @@ export function cleanGarden(raw: unknown): Garden {
     basket: picks(basket),
     night: night === true,
     next: isWhole(next, highest + 1, Number.MAX_SAFE_INTEGER) ? next : highest + 1,
+    tongue: isTongue(tongue) ? tongue : 'en',
   }
 }

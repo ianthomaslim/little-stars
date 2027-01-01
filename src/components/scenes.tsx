@@ -58,6 +58,14 @@ export type Scene = {
   places?: boolean
 }
 
+/** Where the door of the bus is in a line of animals, in the measures of that picture. */
+export const BUS_DOOR = 66
+/** When the animal in this place sets off for the bus, in milliseconds after the right answer. */
+export const boardsAt = (place: number): number => 650 + place * 230
+/** When the bus leaves with this many on board, and when it is gone. */
+export const busLeavesAt = (animals: number): number => boardsAt(animals) + 250
+export const busGoneAt = (animals: number): number => busLeavesAt(animals) + 850
+
 const RED = COLORS.red
 const BLUE = COLORS.blue
 
@@ -264,7 +272,7 @@ function queue(items: EmojiId[]): Scene {
     back: (
       <>
         <line className="board-ground" x1={6} x2={width - 6} y1={122} y2={122} />
-        <image href={emojiUrl('bus')} x={4} y={2} width={124} height={124} />
+        <image className="board-bus" href={emojiUrl('bus')} x={4} y={2} width={124} height={124} />
       </>
     ),
   }

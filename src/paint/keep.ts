@@ -18,6 +18,7 @@ const KEY = 'little-stars/painting'
 /** Past this size a painting is no longer stored: it would crowd out everything else the app remembers. */
 const MAX_CHARS = 1_500_000
 
+const plain = new Set<string>(COLOR_IDS)
 const colours = new Set<string>([...COLOR_IDS, 'rainbow'])
 const stickers = new Set<string>(EMOJI_IDS)
 
@@ -48,6 +49,8 @@ export function cleanOps(raw: unknown): Op[] {
       num(item.s)
     ) {
       ops.push({ t: 'm', id: item.id as EmojiId, x: item.x, y: item.y, s: item.s })
+    } else if (item.t === 'f' && typeof item.c === 'string' && plain.has(item.c) && num(item.x) && num(item.y)) {
+      ops.push({ t: 'f', c: item.c as ColorId, x: item.x, y: item.y })
     }
   }
   return ops
@@ -85,8 +88,11 @@ export function clearPainting(): void {
   }
 }
 
-/** A picture to colour that is not finished: what was painted over it, and the colour of each part. */
-export type Picture = { page: string; ops: Op[]; fills: (ColorId | null)[] }
+/**
+ * A picture to colour that is not finished: what was painted over it, and the colour of each part. One that she is
+ * still drawing with Twinkle also has the step it has come to.
+ */
+export type Picture = { page: string; ops: Op[]; fills: (ColorId | null)[]; step?: number }
 
 const PICTURES_KEY = 'little-stars/pictures'
 /** The ones she worked on last. */
@@ -94,17 +100,17 @@ const PICTURES_KEPT = 4
 /** All of them together; the oldest go first. */
 const PICTURES_MAX_CHARS = 800_000
 
-const plain = new Set<string>(COLOR_IDS)
 const begun = ({ ops, fills }: Picture) => ops.length > 0 || fills.some((c) => c !== null)
 
 export function cleanPictures(raw: unknown): Picture[] {
   if (!Array.isArray(raw)) return []
   return (raw as Partial<Picture>[])
     .filter((item) => item && typeof item.page === 'string' && Array.isArray(item.fills))
-    .map(({ page, ops, fills }) => ({
+    .map(({ page, ops, fills, step }) => ({
       page: page!,
       ops: cleanOps(ops),
       fills: fills!.map((c) => (typeof c === 'string' && plain.has(c) ? c : null)),
+      ...(num(step) && step >= 0 ? { step: Math.floor(step) } : {}),
     }))
     .filter(begun)
 }

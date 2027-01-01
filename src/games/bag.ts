@@ -9,7 +9,7 @@
  */
 import { emojiName, emojiPlural, isOrAre, type EmojiId } from '../data/emoji'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
-import { sample, shuffle, type Rng } from '../lib/random'
+import { pick, sample, shuffle, type Rng } from '../lib/random'
 
 export type BagKind = 'hear' | 'count' | 'not' | 'order' | 'read' | 'today' | 'tomorrow' | 'before'
 
@@ -56,6 +56,8 @@ export const SCHOOL: EmojiId[] = [
   'cap',
   'umbrella',
 ]
+/** These look much the same in a picture: never both on one table. */
+const ALIKE: readonly EmojiId[] = ['book', 'notebook']
 /** And things that are more fun, but stay at home. */
 export const HOME: EmojiId[] = ['ball', 'teddy', 'kite', 'robot', 'balloon', 'drum', 'crown', 'yoyo']
 /** Things that come by the number, and are easy to tell apart. */
@@ -122,6 +124,8 @@ function makeBag(level: number, about: string, rng: Rng, used: Set<EmojiId>, day
     got.forEach((id) => used.add(id))
     return got
   }
+  const away = pick(rng, ALIKE)
+  const school = SCHOOL.filter((id) => id !== away)
   const plain = { kind, key: `bag:${about}`, ordered: false, note: null, days: null, day: null }
   /** The things asked for among others that are not. */
   const among = (list: EmojiId[], from: readonly EmojiId[]) =>
@@ -136,12 +140,12 @@ function makeBag(level: number, about: string, rng: Rng, used: Set<EmojiId>, day
 
   switch (kind) {
     case 'hear': {
-      const list = fresh(SCHOOL, count)
+      const list = fresh(school, count)
       const words = listed(list.map(the))
       return {
         ...plain,
         list,
-        table: among(list, [...SCHOOL, ...HOME]),
+        table: among(list, [...school, ...HOME]),
         text: `Listen, and pack ${count} things`,
         say: `Pack ${words}.`,
         hint: `We need ${words}.`,
@@ -164,7 +168,7 @@ function makeBag(level: number, about: string, rng: Rng, used: Set<EmojiId>, day
       }
     }
     case 'not': {
-      const list = fresh(SCHOOL, count)
+      const list = fresh(school, count)
       const [no] = fresh(HOME, 1)
       return {
         ...plain,
@@ -176,20 +180,20 @@ function makeBag(level: number, about: string, rng: Rng, used: Set<EmojiId>, day
       }
     }
     case 'order': {
-      const list = fresh(SCHOOL, count)
+      const list = fresh(school, count)
       const words = `First ${the(list[0])}, then ${the(list[1])}, and last ${the(list[2])}`
       return {
         ...plain,
         list,
         ordered: true,
-        table: among(list, SCHOOL),
+        table: among(list, school),
         text: 'Listen: what goes in first?',
         say: `${words}.`,
         hint: `${words}.`,
       }
     }
     case 'before': {
-      const list = fresh(SCHOOL, count)
+      const list = fresh(school, count)
       const words =
         about === 'before'
           ? `Before you pack ${the(list[1])}, pack ${the(list[0])}.`
@@ -198,7 +202,7 @@ function makeBag(level: number, about: string, rng: Rng, used: Set<EmojiId>, day
         ...plain,
         list,
         ordered: true,
-        table: among(list, SCHOOL),
+        table: among(list, school),
         text: `Listen: before or after?`,
         say: words,
         hint: `${words} So ${the(list[0])} ${isOrAre(list[0]) === 'are' ? 'go' : 'goes'} in first.`,

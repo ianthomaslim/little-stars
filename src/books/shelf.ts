@@ -6,6 +6,8 @@ import { MANDARIN_READERS } from './first/mandarin'
 import { PAIR_READERS } from './first/pairs'
 import { FIRST_READERS } from './first/readers'
 import { BEARS } from './stories/bears'
+import { BUTTERFLY } from './stories/butterfly'
+import { CROW } from './stories/crow'
 import { FRIEND } from './stories/friend'
 import { GOATS } from './stories/goats'
 import { HARE } from './stories/hare'
@@ -17,9 +19,13 @@ import { LUOBO } from './stories/luobo'
 import { MOON } from './stories/moon'
 import { NIAN } from './stories/nian'
 import { NIGHT } from './stories/night'
+import { PEARS } from './stories/pears'
 import { PIGS } from './stories/pigs'
 import { SCHOOL } from './stories/school'
+import { TIMUN } from './stories/timunmas'
+import { TOWN } from './stories/townmouse'
 import { TURNIP } from './stories/turnip'
+import { WOLF } from './stories/wolfboy'
 
 export const BOOKS: readonly Book[] = [
   FRIEND,
@@ -31,12 +37,18 @@ export const BOOKS: readonly Book[] = [
   BEARS,
   PIGS,
   GOATS,
+  CROW,
+  BUTTERFLY,
+  TOWN,
+  WOLF,
   NIAN,
   MOON,
   NIGHT,
   KANCIL,
+  TIMUN,
   LEBARAN,
   LUOBO,
+  PEARS,
   ...FIRST_READERS,
   ...LONGER_READERS,
   ...PAIR_READERS,

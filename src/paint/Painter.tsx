@@ -6,7 +6,7 @@
  *
  * The first time, a hand shows the two steps: pick a colour, then touch the page.
  */
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { Hand } from '../components/Hand'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
@@ -15,7 +15,7 @@ import { COLORS, type ColorId } from '../data/shapes'
 import { useAlive, useLater, useMount } from '../lib/hooks'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { getState, markGuided, needsGuide, setSetting, useStore, type Colouring, type RoundResult } from '../lib/store'
+import { markGuided, needsGuide, setSetting, useStore, type Colouring, type RoundResult } from '../lib/store'
 import {
   drawDot,
   drawEnd,
@@ -28,13 +28,16 @@ import {
   regionAt,
   type InkColour,
   type Op,
+  type Pour,
   type Rub,
   type Stamp,
   type Stroke,
 } from './ink'
 import { clearPainting, loadPainting, loadPictures, savePainting, savePicture } from './keep'
 import { PageFills, PageLines } from './PageArt'
+import { DRAW_SAY } from './lessons'
 import type { Page } from './pages'
+import { useSheet, type Box } from './useSheet'
 
 /** Brush widths, in page units (the short side of the page is 100). */
 const WIDTHS = [1.8, 4, 8.5]
@@ -51,35 +54,41 @@ const NUDGE_MS = 12000
 const SAVE_MS = 700
 
 type Tool = 'brush' | 'eraser' | 'stamp'
-type Box = { w: number; h: number }
 type Fills = (ColorId | null)[]
 type Undo = { k: 'op' } | { k: 'fill'; region: number; was: ColorId | null } | { k: 'clear'; ops: Op[]; fills: Fills }
 type Live = { pointer: number; op: Stroke | Rub; length: number; begun: boolean; x: number; y: number }
 
+/** Something she has drawn with Twinkle, and what it is. */
+export type Drawing = { id: string; name: string; ops: Op[] }
+
 type Props = {
   /** The picture to colour, or null for a blank page. */
   page: Page | null
+  /** Or her own drawing, to colour. */
+  drawing?: Drawing
   onFinish: (result: RoundResult, picture?: string) => void
   onHome: () => void
 }
 
-const round1 = (n: number) => Math.round(n * 10) / 10
-
 /** What to do, said aloud: it depends on the page and, on a picture, on the tool in hand. */
-function howTo(page: Page | null, pot: boolean): string {
+function howTo(picture: boolean, pot: boolean): string {
   if (pot) return 'Pick a colour. Then tap a part of the picture to paint it.'
-  return page
+  return picture
     ? 'Pick a colour. Then colour the picture with your finger.'
     : 'Pick a colour. Then paint with your finger.'
 }
 
-export function Painter({ page, onFinish, onHome }: Props) {
+export function Painter({ page, drawing, onFinish, onHome }: Props) {
   const earned = useStore((s) => s.stickers)
   const colouring = useStore((s) => s.settings.colouring)
-  /** With the paint pot on a picture, a tap colours the whole part under the finger. */
-  const pot = page !== null && colouring === 'fill'
+  /** On a page of her own the brush comes first, and on a drawing of hers the paint pot. */
+  const [ownPot, setOwnPot] = useState(drawing !== undefined)
+  /** With the paint pot, a tap colours the whole part under the finger, up to the lines. */
+  const pot = page ? colouring === 'fill' : ownPot
+  /** What it is kept as until it is finished. */
+  const kept = page?.id ?? drawing?.id
   const stickers = [...[...earned].reverse(), ...STARTER_STICKERS.filter((id) => !earned.includes(id))]
-  const [box, setBox] = useState<Box | null>(page ? { w: 100, h: 100 } : null)
+  const [box, setBox] = useState<Box | null>(kept ? { w: 100, h: 100 } : null)
   const [colour, setColour] = useState<InkColour>('blue')
   const [tool, setTool] = useState<Tool>('brush')
   const [size, setSize] = useState(1)
@@ -93,22 +102,21 @@ export function Painter({ page, onFinish, onHome }: Props) {
   const [finished, setFinished] = useState(false)
 
   const stage = useRef<HTMLDivElement>(null)
-  const sheet = useRef<HTMLDivElement>(null)
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const ops = useRef<Op[]>([])
+  const ops = useRef<Op[]>(drawing?.ops ?? [])
+  const { sheet, canvas, ink, scale, at } = useSheet(box, ops)
   /** The same as `fills`, for what runs later. */
   const filled = useRef<Fills>(fills)
   const undos = useRef<Undo[]>([])
   const live = useRef<Live | null>(null)
   // What the timers and the clean-up need to know when they run later.
-  const now = useRef({ box, touched: false, guiding: false, finished: false, turn: 0 })
+  const now = useRef({ box, touched: false, guiding: false, finished: false, turn: 0, pot })
   const saving = useRef<ReturnType<typeof setTimeout> | null>(null)
   const voice = useRef(0)
   const later = useLater()
   const alive = useAlive()
 
-  const how = howTo(page, pot)
-  const kind = page ? 'paint-colour' : 'paint-free'
+  const how = howTo(kept !== undefined, pot)
+  const kind = kept ? 'paint-colour' : 'paint-free'
 
   const say = (text: string) => {
     const mine = ++voice.current
@@ -117,9 +125,6 @@ export function Painter({ page, onFinish, onHome }: Props) {
       if (alive() && voice.current === mine) setTalking(false)
     })
   }
-
-  const ink = () => canvas.current?.getContext('2d') ?? null
-  const scale = () => (canvas.current && box ? canvas.current.width / box.w : 1)
 
   /** Draws the whole painting again: after undo, a new page, or a change of screen size. */
   const paintAll = (fetchMissing = true) => {
@@ -136,7 +141,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
   const store = () => {
     const { box: size, finished: over } = now.current
     if (over) return
-    if (page) savePicture({ page: page.id, ops: ops.current, fills: filled.current })
+    if (kept) savePicture({ page: kept, ops: ops.current, fills: filled.current })
     else if (size) savePainting({ ...size, ops: ops.current })
   }
 
@@ -163,7 +168,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
       putFills(page.regions.map((_, i) => left.fills[i] ?? null))
     }
     // A blank page takes the shape of the space it has.
-    if (!page) {
+    if (!kept) {
       const saved = loadPainting()
       if (saved) {
         ops.current = saved.ops
@@ -178,12 +183,12 @@ export function Painter({ page, onFinish, onHome }: Props) {
     if (ops.current.length > 0 || left) keep()
     const first = needsGuide(kind)
     now.current.guiding = first
-    void say(page ? `Let's colour the ${page.name}. ${how}` : how)
+    void say(page ? `Let's colour the ${page.name}. ${how}` : drawing ? `${DRAW_SAY.colour} ${how}` : how)
     if (first) setHint('colour')
     later(() => {
       if (now.current.touched || now.current.finished) return
       // The tool may have changed since the page opened.
-      void say(howTo(page, page !== null && getState().settings.colouring === 'fill'))
+      void say(howTo(kept !== undefined, now.current.pot))
       setHint((shown) => shown ?? 'colour')
     }, NUDGE_MS)
     void loadSticker(sticker)
@@ -192,32 +197,6 @@ export function Painter({ page, onFinish, onHome }: Props) {
       store()
     }
   })
-
-  // Keep the canvas as sharp as the screen, whatever size the page ends up.
-  useEffect(() => {
-    const el = sheet.current
-    const cv = canvas.current
-    if (!el || !cv || !box) return
-    const fit = () => {
-      const area = el.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const w = Math.max(1, Math.round(area.width * dpr))
-      const h = Math.max(1, Math.round(area.height * dpr))
-      if (cv.width === w && cv.height === h) return
-      cv.width = w
-      cv.height = h
-      const ctx = cv.getContext('2d')
-      if (!ctx) return
-      const missing = redraw(ctx, ops.current, w / box.w)
-      if (missing.length > 0) {
-        void Promise.all(missing.map(loadSticker)).then(() => redraw(ctx, ops.current, cv.width / box.w))
-      }
-    }
-    fit()
-    const watcher = new ResizeObserver(fit)
-    watcher.observe(el)
-    return () => watcher.disconnect()
-  }, [box])
 
   /** Something has been painted: it can be undone, and the first-time help has done its job. */
   const painted = () => {
@@ -242,12 +221,6 @@ export function Painter({ page, onFinish, onHome }: Props) {
     putFills(fills.map((c, i) => (i === region ? value : c)))
     sfx.pop()
     painted()
-  }
-
-  const at = (clientX: number, clientY: number): [number, number] => {
-    const area = sheet.current?.getBoundingClientRect()
-    if (!area || !box) return [0, 0]
-    return [round1(((clientX - area.left) / area.width) * box.w), round1(((clientY - area.top) / area.height) * box.h)]
   }
 
   const begin = (stroke: Live) => {
@@ -281,7 +254,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
     live.current = stroke
     // The brush leaves a dot at the first touch. With the paint pot or the eraser on a picture it may be a tap
     // on a part instead: wait and see.
-    if (!page || (tool === 'brush' && !pot)) begin(stroke)
+    if ((!page && !(tool === 'brush' && pot)) || (tool === 'brush' && !pot)) begin(stroke)
   }
 
   const move = (event: PointerEvent<HTMLDivElement>) => {
@@ -305,9 +278,19 @@ export function Painter({ page, onFinish, onHome }: Props) {
     }
   }
 
+  /** A tap with the paint pot on a picture of her own. The rainbow pours the next colour along every time. */
+  const pourAt = ({ p: [x, y] }: Stroke | Rub) => {
+    const c = colour === 'rainbow' ? PALETTE[now.current.turn++ % 7] : colour
+    const op: Pour = { t: 'f', c, x, y }
+    const ctx = ink()
+    if (!ctx || !drawOp(ctx, op, scale())) return sfx.tap()
+    sfx.pop()
+    commit(op)
+  }
+
   /** A tap on a picture: colour the part under the finger, or leave a dot where there is none. */
   const tap = (stroke: Live) => {
-    if (!page) return
+    if (!page) return pourAt(stroke.op)
     const region = regionAt(page, stroke.op.p[0], stroke.op.p[1])
     if (stroke.op.t === 'e') {
       if (region >= 0 && fills[region]) return fill(region, null)
@@ -345,7 +328,9 @@ export function Painter({ page, onFinish, onHome }: Props) {
   const pickColouring = (next: Colouring) => {
     unlockAudio()
     sfx.tap()
-    setSetting('colouring', next)
+    if (page) setSetting('colouring', next)
+    else setOwnPot(next === 'fill')
+    now.current.pot = next === 'fill'
     setTool('brush')
     void say(next === 'fill' ? 'Paint pot. Tap a part to fill it.' : 'Brush. Colour with your finger.')
   }
@@ -429,7 +414,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
     setFinished(true)
     if (saving.current) clearTimeout(saving.current)
     // A finished painting is done with: the next one starts on a clean page.
-    if (page) savePicture({ page: page.id, ops: [], fills: [] }, true)
+    if (kept) savePicture({ page: kept, ops: [], fills: [] }, true)
     else clearPainting()
     sfx.correct()
     const full = marks >= 12 || allFilled
@@ -524,7 +509,7 @@ export function Painter({ page, onFinish, onHome }: Props) {
             ))}
           </div>
         ) : (
-          <div className={`paint-tools ${page ? 'picture' : ''}`}>
+          <div className="paint-tools picture">
             {PALETTE.map((c) => (
               <button
                 key={c}
@@ -543,26 +528,22 @@ export function Painter({ page, onFinish, onHome }: Props) {
               aria-label="Rainbow"
               aria-pressed={tool === 'brush' && colour === 'rainbow'}
             />
-            {page && (
-              <>
-                <button
-                  className={`paint-chip tool way ${tool === 'brush' && !pot ? 'on' : ''}`}
-                  onClick={() => pickColouring('brush')}
-                  aria-label="Brush: colour with your finger"
-                  aria-pressed={tool === 'brush' && !pot}
-                >
-                  <Icon name="brush" />
-                </button>
-                <button
-                  className={`paint-chip tool way ${tool === 'brush' && pot ? 'on' : ''}`}
-                  onClick={() => pickColouring('fill')}
-                  aria-label="Paint pot: tap a part to fill it"
-                  aria-pressed={tool === 'brush' && pot}
-                >
-                  <Icon name="pot" />
-                </button>
-              </>
-            )}
+            <button
+              className={`paint-chip tool way ${tool === 'brush' && !pot ? 'on' : ''}`}
+              onClick={() => pickColouring('brush')}
+              aria-label="Brush: colour with your finger"
+              aria-pressed={tool === 'brush' && !pot}
+            >
+              <Icon name="brush" />
+            </button>
+            <button
+              className={`paint-chip tool way ${tool === 'brush' && pot ? 'on' : ''}`}
+              onClick={() => pickColouring('fill')}
+              aria-label="Paint pot: tap a part to fill it"
+              aria-pressed={tool === 'brush' && pot}
+            >
+              <Icon name="pot" />
+            </button>
             <button
               className={`paint-chip tool ${tool === 'eraser' ? 'on' : ''}`}
               onClick={pickEraser}

@@ -337,7 +337,13 @@ export function RobotGame({ onFinish, onHome }: Props) {
                 })}
               </div>
             ) : (
-              <div className="robot-letters" style={{ ['--parts' as string]: letters.length }}>
+              <div
+                className="robot-letters"
+                style={{
+                  ['--parts' as string]: letters.length,
+                  ['--letters' as string]: letters.map(({ letters: written }) => written).join('').length,
+                }}
+              >
                 {letters.map(({ letters: written, part }, i) => (
                   <button
                     key={`${index}-${i}`}

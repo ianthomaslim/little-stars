@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ALWAYS_THERE, GAMES, GAME_IDS, MAX_LEVEL, PATH, STAGES, SUBJECT, type GameId } from '../data/games'
+import { ALWAYS_THERE, CORE, GAMES, GAME_IDS, MAX_LEVEL, PATH, STAGES, SUBJECT, type GameId } from '../data/games'
 import { between, LEAVE_AFTER, nextUp } from './journey'
 import { seededRng, type Rng } from './random'
 import { defaultSave, finishRound, getState, normalise, resetProgress, setState } from './store'
@@ -87,6 +87,18 @@ describe('the way through the games', () => {
     resetProgress()
     play(PATH.length * 16, good)
     for (const id of PATH) expect(getState().games[id].level, id).toBe(MAX_LEVEL[id])
+  })
+
+  it('comes back to reading, writing and numbers about twice as often as to the others', () => {
+    resetProgress()
+    play(200, usual)
+    const played = play(250, usual, 2)
+    const often = (ids: readonly GameId[]) => played.filter((id) => ids.includes(id)).length / ids.length
+    const core = PATH.filter((id) => CORE.has(id))
+    const others = PATH.filter((id) => !CORE.has(id))
+    expect(often(core) / often(others)).toBeGreaterThan(1.4)
+    expect(Math.min(...others.map((id) => often([id])))).toBeGreaterThan(0)
+    expect(often(['tracing'])).toBeGreaterThanOrEqual(5)
   })
 
   it('plays a round that was not won again, then something else, then that game once more', () => {

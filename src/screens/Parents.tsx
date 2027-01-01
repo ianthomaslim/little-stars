@@ -1,5 +1,5 @@
 /** The grown-ups' area: settings, progress, and what could do with more practice. */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import { KeepCopy } from '../components/KeepCopy'
 import { ParentGate } from '../components/ParentGate'
@@ -8,7 +8,7 @@ import { KATA_SETS, SUKU_SETS, written } from '../data/bahasa'
 import { CHARACTER_SETS, CHARACTERS, WORD_SETS } from '../data/chinese'
 import { emojiName } from '../data/emoji'
 import { birthdayKey, MONTHS } from '../data/festive'
-import { ALWAYS_THERE, GAMES, MAX_LEVEL, STAGES, STAGE_NAMES } from '../data/games'
+import { ALWAYS_THERE, GAMES, MAX_LEVEL, STAGES, STAGE_NAMES, type GameId } from '../data/games'
 import { TIPS } from '../data/tips'
 import { SOUND_SETS, soundClip, wordClip } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
@@ -16,6 +16,7 @@ import { sukuTwice } from '../games/angklung'
 import { said as wordLine, saidTwice } from '../games/chinese'
 import { spelledOut } from '../games/sate'
 import { setAside } from '../lib/backup'
+import { areas, going, lately } from '../lib/glance'
 import { deviceKind, inSafari, install, isInstalled, useCanInstall } from '../lib/install'
 import { nextUp } from '../lib/journey'
 import { needsPractice } from '../lib/practice'
@@ -91,6 +92,71 @@ function Birthday() {
   )
 }
 
+const named = (ids: readonly GameId[]) => ids.map((id) => GAMES[id].title).join(', ')
+
+/** Where she is, in one look. */
+function Glance() {
+  const games = useStore((s) => s.games)
+  const [now] = useState(Date.now)
+  const week = lately(games, now)
+  const { well, slow } = going(games)
+  const [helpWith] = slow.length > 0 ? slow : week.filter((id) => !ALWAYS_THERE.includes(id))
+  return (
+    <section className="panel">
+      <h2>At a glance</h2>
+      <ul className="glance">
+        {areas(games).map(({ name, games: there, met, done }) => (
+          <li key={name}>
+            <span>{name}</span>
+            <i className="glance-bar" aria-hidden="true">
+              <i style={{ width: `${(done * 100).toFixed(1)}%` }} />
+            </i>
+            <small>
+              {met} of {there} {there === 1 ? 'game' : 'games'}
+            </small>
+          </li>
+        ))}
+      </ul>
+      <p className="hint">The bar shows how many of all the levels have been reached, up to the end of Primary 1.</p>
+      {week.length > 0 && (
+        <p>
+          <b>In the last 7 days:</b> {named(week.slice(0, 8))}
+          {week.length > 8 && ` and ${week.length - 8} more`}.
+        </p>
+      )}
+      {well.length > 0 && (
+        <p>
+          <b>Goes well:</b> {named(well)}.
+        </p>
+      )}
+      {slow.length > 0 && (
+        <p>
+          <b>Needs more time:</b> {named(slow)}.
+        </p>
+      )}
+      {helpWith && (
+        <p>
+          <b>You can help with {GAMES[helpWith].title}:</b>{' '}
+          {TIPS[helpWith][Math.min(games[helpWith].level, MAX_LEVEL[helpWith]) - 1]}
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** A part of the page that is long, and only now and then of use: it opens with a tap. */
+function Fold({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="panel fold">
+      <summary>
+        <h2>{title}</h2>
+        <Icon name="next" />
+      </summary>
+      {children}
+    </details>
+  )
+}
+
 export function Parents() {
   const [unlocked, setUnlocked] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -144,6 +210,7 @@ export function Parents() {
           </section>
         )}
         {copyFirst && <KeepCopy key={cleared} />}
+        <Glance />
         <section className="panel">
           <h2>Your child</h2>
           <label className="field">
@@ -315,8 +382,9 @@ export function Parents() {
             Your child does not choose a game: the app does. The home screen shows the one that comes next, with Paint
             &amp; Draw and the sticker book always beside it, and after every round there are two buttons, home and keep
             going. New games come one at a time, the kindergarten ones first. In between, games they know come back:
-            soon after the first time, then less often, and sooner when one went badly. A round that did not go well is
-            played again a little easier, and if it is still too hard something else comes first.
+            soon after the first time, then less often, and sooner when one went badly. Letter sounds, reading,
+            handwriting, number bonds and sums come back most often. A round that did not go well is played again a
+            little easier, and if it is still too hard something else comes first.
           </p>
           <p className="hint">
             Want to play a particular game together? Tap the play button beside it in the list below. After it, the app
@@ -344,8 +412,14 @@ export function Parents() {
             warm-up. If a game is too easy or too hard, set its level here with + and −.
           </p>
           {STAGES.map((ids, stage) => (
-            <div key={stage} className="progress-page">
-              <h3>{STAGE_NAMES[stage]}</h3>
+            <details key={stage} className="progress-page">
+              <summary>
+                <h3>{STAGE_NAMES[stage]}</h3>
+                <small>
+                  {ids.filter((id) => games[id].rounds > 0).length} of {ids.length} games played
+                </small>
+                <Icon name="next" />
+              </summary>
               <ul className="progress">
                 {ids.map((id) => {
                   const info = GAMES[id]
@@ -401,12 +475,11 @@ export function Parents() {
                   )
                 })}
               </ul>
-            </div>
+            </details>
           ))}
         </section>
 
-        <section className="panel">
-          <h2>Letter sounds</h2>
+        <Fold title="Letter sounds">
           <p className="hint">
             Reading starts with the sound a letter makes, not its name: "mmm" rather than "em". Tap one to hear it, and
             the word that goes with it. Sound Fishing brings them in this order, a few at a time.
@@ -435,10 +508,9 @@ export function Parents() {
               your h… a… t."
             </li>
           </ul>
-        </section>
+        </Fold>
 
-        <section className="panel">
-          <h2>Chinese words</h2>
+        <Fold title="Chinese words">
           <p className="hint">
             The words of the Panda Bus, and the {CHARACTERS.length} characters of Lantern Night and Dragon Dance. Tap
             one to hear it, and say it together. The voice is a computer's: if you speak Mandarin, yours is the better
@@ -464,10 +536,9 @@ export function Parents() {
               </details>
             ),
           )}
-        </section>
+        </Fold>
 
-        <section className="panel">
-          <h2>Membaca: reading Bahasa Indonesia</h2>
+        <Fold title="Membaca: reading Bahasa Indonesia">
           <p className="hint">
             The syllables of Angklung and the words of Fruit Satay and Treasure Map, in the order they come. Tap one to
             hear it. Schools here teach reading this way: first <em>ba, bi, bu</em>, then <em>ba-ju</em>, then the whole
@@ -508,7 +579,7 @@ export function Parents() {
               <em>ke-lu-ar</em>, <em>ko-pi</em>.
             </li>
           </ul>
-        </section>
+        </Fold>
 
         <section className="panel">
           <h2>Worth practising together</h2>
@@ -537,8 +608,7 @@ export function Parents() {
           )}
         </section>
 
-        <section className="panel">
-          <h2>How the games help</h2>
+        <Fold title="How the games help">
           <ul className="tips">
             <li>
               <strong>Shown first.</strong> The first time a new kind of question comes up, the game does one together
@@ -567,10 +637,9 @@ export function Parents() {
               <strong>Words for you.</strong> Hints also appear in the bubble at the top, so you can read along or help.
             </li>
           </ul>
-        </section>
+        </Fold>
 
-        <section className="panel">
-          <h2>Maths the Singapore way</h2>
+        <Fold title="Maths the Singapore way">
           <p className="hint">
             Primary schools in Singapore teach each idea in three steps: with real things, then with pictures, then with
             numbers and signs. The maths games follow the same path, using what your child will meet in Primary 1.
@@ -595,10 +664,9 @@ export function Parents() {
               with ten bottle caps. The games work best alongside this.
             </li>
           </ul>
-        </section>
+        </Fold>
 
-        <section className="panel">
-          <h2>Tips</h2>
+        <Fold title="Tips">
           <ul className="tips">
             <li>
               <strong>Keep them in the app.</strong> On Android, switch on "App pinning" in Settings › Security, then
@@ -609,7 +677,7 @@ export function Parents() {
               hour alone.
             </li>
           </ul>
-        </section>
+        </Fold>
 
         <section className="panel">
           <h2>Start again</h2>
@@ -644,7 +712,8 @@ export function Parents() {
         <footer className="about">
           <p>
             Little Stars {__APP_VERSION__}. No adverts, no accounts, no tracking: everything stays on this device,
-            unless you save a copy.
+            unless you save a copy. Only the Copycats use the microphone, while its red button is on, and what they hear
+            is never stored.
           </p>
           <p>
             Pictures: Fluent Emoji by Microsoft (

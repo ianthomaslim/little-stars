@@ -1,5 +1,5 @@
 /**
- * Paint on the page: brush strokes, rubbing out and sticker stamps, kept as a
+ * Paint on the page: brush strokes, rubbing out, the paint pot and sticker stamps, kept as a
  * list so the picture can be redrawn at any size and undone a step at a time.
  *
  * Positions are in page units: the short side of the page is 100.
@@ -7,13 +7,16 @@
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { COLORS, type ColorId } from '../data/shapes'
 import type { Page, Region } from './pages'
+import { pour, type Poured, type Spans } from './pour'
 
 export type InkColour = ColorId | 'rainbow'
 
 export type Stroke = { t: 's'; c: InkColour; w: number; p: number[] }
 export type Rub = { t: 'e'; w: number; p: number[] }
 export type Stamp = { t: 'm'; id: EmojiId; x: number; y: number; s: number }
-export type Op = Stroke | Rub | Stamp
+/** The paint pot on a picture of her own: where she tapped. */
+export type Pour = { t: 'f'; c: ColorId; x: number; y: number }
+export type Op = Stroke | Rub | Stamp | Pour
 
 /** The paint box, in rainbow order. */
 export const PALETTE: ColorId[] = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'brown', 'black']
@@ -21,6 +24,8 @@ export const PALETTE: ColorId[] = ['red', 'orange', 'yellow', 'green', 'blue', '
 export const PAPER = '#ffffff'
 export const LINE = '#2b2a4c'
 export const LINE_WIDTH = 1.3
+/** Half as wide as the gaps in her lines that the paint pot does not run through. */
+const GAP = 1.5
 
 /** The rainbow brush changes colour as it goes; where it starts depends on where the stroke began. */
 function rainbow(op: Stroke, length: number): string {
@@ -125,12 +130,41 @@ function drawStamp(ctx: CanvasRenderingContext2D, op: Stamp, scale: number): boo
   return true
 }
 
+// ---------------------------------------------------------------- the paint pot
+
+/** Where the paint ran, for a canvas of that size: to find that out again at every undo would take too long. */
+const ran = new WeakMap<Pour, { w: number; h: number; poured: Poured | null }>()
+
+const fillRows = (ctx: CanvasRenderingContext2D, spans: Spans) => {
+  for (let i = 0; i < spans.length; i += 3) ctx.fillRect(spans[i + 1], spans[i], spans[i + 2] - spans[i + 1], 1)
+}
+
+/** `sure` is false while something before it is still missing from the page. Returns whether there was room for paint. */
+function drawPour(ctx: CanvasRenderingContext2D, op: Pour, scale: number, sure: boolean): boolean {
+  const { width: w, height: h } = ctx.canvas
+  let known = ran.get(op)
+  if (!known || known.w !== w || known.h !== h) {
+    const { data } = ctx.getImageData(0, 0, w, h)
+    known = { w, h, poured: pour(data, w, h, op.x * scale, op.y * scale, GAP * scale) }
+    if (sure) ran.set(op, known)
+  }
+  if (!known.poured) return false
+  ctx.fillStyle = COLORS[op.c]
+  ctx.globalCompositeOperation = 'source-over'
+  fillRows(ctx, known.poured.fill)
+  ctx.globalCompositeOperation = 'destination-over'
+  fillRows(ctx, known.poured.rim)
+  ctx.globalCompositeOperation = 'source-over'
+  return true
+}
+
 /**
  * Draws one whole step. A sticker whose picture has not arrived yet is
  * skipped and reported, so the caller can draw again once it has.
  */
-export function drawOp(ctx: CanvasRenderingContext2D, op: Op, scale: number): boolean {
+export function drawOp(ctx: CanvasRenderingContext2D, op: Op, scale: number, sure = true): boolean {
   if (op.t === 'm') return drawStamp(ctx, op, scale)
+  if (op.t === 'f') return drawPour(ctx, op, scale, sure)
   const n = op.p.length / 2
   if (n < 1) return true
   drawDot(ctx, op, scale)
@@ -146,7 +180,7 @@ export function redraw(ctx: CanvasRenderingContext2D, ops: Op[], scale: number):
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
   const missing: EmojiId[] = []
   for (const op of ops) {
-    if (!drawOp(ctx, op, scale) && op.t === 'm') missing.push(op.id)
+    if (!drawOp(ctx, op, scale, missing.length === 0) && op.t === 'm') missing.push(op.id)
   }
   return missing
 }

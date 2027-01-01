@@ -49,7 +49,14 @@ export function Start({ onStart }: { onStart: () => void }) {
       <Mascot mood="cheer" className="start-mascot" />
       <div className="start-words">
         <h1 className="start-title">Little Stars</h1>
-        {today && <p className="start-greeting">{today.title}!</p>}
+        {today && (
+          <>
+            <p className="start-greeting">{today.title}!</p>
+            <p className={`start-own ${today.own.tongue}`} lang={today.own.tongue}>
+              {today.own.text}
+            </p>
+          </>
+        )}
       </div>
       <button className="start-play" onClick={onStart} aria-label="Play">
         <Icon name="play" filled />

@@ -50,6 +50,8 @@ function groups(ctx: GenContext, counts: number[], word: 'more' | 'fewer' | 'the
   const others = counts.filter((n) => n !== right)
   const ordered = shuffle(ctx.rng, counts)
   const two = counts.length === 2
+  // The same grid for every group, so the bigger group really looks bigger: one row of five when that holds them all.
+  const rows = Math.max(...counts) > 5 ? 2 : 1
   const than = two ? `${right} is ${wantsLarge ? 'more' : 'fewer'} than ${others[0]}.` : `${right} is ${word}.`
   return {
     kind: two ? 'groups' : 'groups-3',
@@ -64,8 +66,7 @@ function groups(ctx: GenContext, counts: number[], word: 'more' | 'fewer' | 'the
     stimulus: { kind: 'none' },
     choices: ordered.map((n) => ({
       key: `group-${n}`,
-      // The same 5 × 2 grid for every group, so the bigger group really looks bigger.
-      visual: { kind: 'group', item: emoji(item), count: n, cols: 5, rows: 2 },
+      visual: { kind: 'group', item: emoji(item), count: n, cols: 5, rows },
       wrongSay: `That group has ${n}.`,
     })),
     answer: ordered.indexOf(right),

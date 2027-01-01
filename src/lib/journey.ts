@@ -6,14 +6,14 @@
  * Two things take turns. New games come in the order of the path, a few at
  * first and then further apart. In between come games she knows, so that
  * what was learned is met again just before it fades: soon after the first
- * time, then less and less often, and sooner for one that went badly. That
- * is also how the levels climb.
+ * time, then less and less often, and sooner for one that went badly or is
+ * one of those that school builds on. That is also how the levels climb.
  *
  * A round that was not won is played again, a little easier. After a second
  * one she plays something she can do and then comes back to it; after a
  * fourth it is left for later, so that one hard game never blocks the way.
  */
-import { MAX_LEVEL, PATH, SUBJECT, type GameId } from '../data/games'
+import { CORE, MAX_LEVEL, PATH, SUBJECT, type GameId } from '../data/games'
 import type { GameProgress } from './store'
 
 export type Journey = {
@@ -42,6 +42,8 @@ export function between(met: number): number {
 
 /** After how many rounds a game should come back, by how often it has been won. */
 const COMES_BACK = [3, 3, 6, 9, 14] as const
+/** With sixty games there are always some that are due. Reading, writing and numbers go before the others, twice as often. */
+const CORE_WAITS = 0.45
 
 export const isNew = (save: Travelled, game: GameId): boolean => save.games[game].rounds === 0
 
@@ -57,7 +59,9 @@ function due(save: Travelled, game: GameId): number {
   if (stuck >= LEAVE_AFTER) return roundsAgo(save, game) / LEFT_FOR
   let wait: number = COMES_BACK[Math.min(wins, COMES_BACK.length - 1)]
   if (went < 0.8) wait /= 2
-  if (level >= MAX_LEVEL[game]) wait *= 1.6
+  // At its top level it only has to be kept alive. Handwriting has no levels, and no top.
+  if (level >= MAX_LEVEL[game] && MAX_LEVEL[game] > 1) wait *= 1.6
+  else if (CORE.has(game) && wins > 1) wait *= CORE_WAITS
   const is = roundsAgo(save, game) / wait
   // The first time back matters most, so then it goes before all the others.
   if (is >= 1 && wins <= 1) return is + 2 * REMEMBERED

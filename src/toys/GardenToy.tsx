@@ -10,7 +10,7 @@ import { emojiUrl } from '../data/emoji'
 import { calm, useLater, useMount } from '../lib/hooks'
 import { pick as oneOf } from '../lib/random'
 import { sfx, unlockAudio } from '../lib/sfx'
-import { useIdle, useSay } from '../lib/talk'
+import { useClips, useIdle, useSay } from '../lib/talk'
 import { BloomArt, GardenLight } from './BloomArt'
 import {
   BUD,
@@ -52,7 +52,9 @@ import { Fireflies, GuestView, Land, NeedView, PlantView, Sill, WormView, type F
 import { GardenShow } from './gardenshow'
 import type { Tool } from './gardentools'
 import { Ghost, Tray } from './GardenTray'
+import { GARDEN_WORDS } from './gardenwords'
 import { RainCloud } from './RainCloud'
+import { GREETINGS, lineOf, nextTongue, pinyinFor, TONGUE_NAMES, type Said } from './tongues'
 import type { ToyProps } from './types'
 import { useGarden } from './useGarden'
 import { useGuests } from './useGuests'
@@ -134,7 +136,9 @@ export function GardenToy({ onBack }: ToyProps) {
   const [bright, setBright] = usePassing<boolean>(2600)
   const [sure, setSure] = usePassing<boolean>(6000)
   const [show] = useState(() => new GardenShow())
-  const { say, talking, caption } = useSay()
+  const english = useSay()
+  const clips = useClips()
+  const [word, setWord] = usePassing<Said>(2600)
   const { watch, rest } = useIdle()
   const later = useLater()
 
@@ -165,6 +169,21 @@ export function GardenToy({ onBack }: ToyProps) {
   }, [])
 
   // ---------------------------------------------------------------- what is said
+
+  const sayEnglish = english.say
+  const { tell } = clips
+  /** What has a name in the language she has chosen is said in it, and written into the sky; the rest is English. */
+  const say = useCallback(
+    (words: string, shown?: boolean) => {
+      const { tongue } = latest.current
+      const other = tongue === 'en' ? undefined : GARDEN_WORDS.get(words)
+      setWord(other ?? null)
+      return other && tongue !== 'en' ? tell(lineOf(other, tongue), null) : sayEnglish(words, shown)
+    },
+    [latest, setWord, tell, sayEnglish],
+  )
+  const talking = english.talking || clips.talking
+  const { caption } = english
 
   /** Said once in a visit, or once for each `reason`. */
   const once = useCallback(
@@ -700,7 +719,7 @@ export function GardenToy({ onBack }: ToyProps) {
 
   // ---------------------------------------------------------------- the picture
 
-  const { plants, night } = garden
+  const { plants, night, tongue } = garden
   const swaying = useMemo(() => {
     const leafy = plants.filter(({ stage }) => stage >= 2).sort((a, b) => b.y - a.y)
     return new Set(leafy.slice(0, MOST_SWAY).map(({ id }) => id))
@@ -724,6 +743,19 @@ export function GardenToy({ onBack }: ToyProps) {
         }}
       >
         <div className="gar-acts">
+          <button
+            className="round-btn gar-tongue"
+            onClick={() => {
+              unlockAudio()
+              sfx.flip()
+              told.current.clear()
+              change({ ...latest.current, tongue: nextTongue(tongue) })
+              setWord(null)
+            }}
+            aria-label={`Things are called by their names in ${TONGUE_NAMES[tongue]}. Another language`}
+          >
+            <span lang={tongue}>{GREETINGS[tongue]}</span>
+          </button>
           <button className="round-btn" onClick={undo} aria-label="Undo" disabled={!canTakeBack}>
             <Icon name="undo" />
           </button>
@@ -752,6 +784,12 @@ export function GardenToy({ onBack }: ToyProps) {
           {ground && (
             <>
               <i className="gar-stars" />
+              {word && tongue !== 'en' && (
+                <p key={word.en} className="gar-word" lang={tongue}>
+                  {word[tongue]}
+                  {tongue === 'zh' && <small>{pinyinFor(word)}</small>}
+                </p>
+              )}
               {rainbow !== null && (
                 <span key={rainbow} className="gar-rainbow" style={{ height: `${ground.back}px` }}>
                   <RainbowArt />

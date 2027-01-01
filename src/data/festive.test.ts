@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { birthdayKey, dayKey, FESTIVE, festiveOn, readBirthday, yearOf } from './festive'
+import { birthdayKey, dayKey, FESTIVE, FESTIVE_CLIPS, festiveOn, readBirthday, yearOf } from './festive'
 import { isToy } from './toys'
 
 const on = (text: string, birthday?: string) => festiveOn(new Date(text), birthday)?.id ?? null
@@ -11,6 +11,14 @@ describe('special days', () => {
     expect(on('2027-01-01T00:00')).toBe('newyear')
     expect(on('2027-01-02T23:59')).toBe('newyear')
     expect(on('2027-01-03T00:00')).toBeNull()
+  })
+
+  it('greets as people here do, each with a recording of its own', () => {
+    expect(new Set(FESTIVE_CLIPS.map(({ clip }) => clip)).size).toBe(FESTIVE.length)
+    for (const { tongue, text, clip } of FESTIVE_CLIPS) {
+      expect(text).toMatch(tongue === 'zh' ? /^[\u4e00-\u9fff]+！$/ : /^Selamat [A-Za-z ]+!$/)
+      expect(clip.startsWith(tongue === 'zh' ? 'z-' : 'd-')).toBe(true)
+    }
   })
 
   it('writes the year that begins', () => {
