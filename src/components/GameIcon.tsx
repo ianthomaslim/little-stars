@@ -388,6 +388,42 @@ export function GameIcon({ game }: { game: GameId }) {
           </svg>
         </svg>
       )
+    case 'parade':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M4 66H96" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.5} />
+          {(
+            [
+              [20, 24, '#7ed07a', '#3f9346'],
+              [50, 14, '#ffc24d', '#cf8a1e'],
+              [80, 24, '#f79ac1', '#c8558a'],
+            ] as const
+          ).map(([x, top, body, dark]) => (
+            <g key={x}>
+              <path d={`M${x - 7} 58V65M${x + 7} 58V65`} stroke={dark} strokeWidth={5} strokeLinecap="round" />
+              <path
+                d={`M${x - 15} ${top + 16}Q${x - 14} ${top} ${x} ${top}Q${x + 14} ${top} ${x + 15} ${top + 16}V54Q${x + 14} 60 ${x} 60Q${x - 14} 60 ${x - 15} 54Z`}
+                fill={body}
+                stroke="#fff"
+                strokeWidth={2}
+              />
+              {[-6, 6].map((dx) => (
+                <g key={dx}>
+                  <circle cx={x + dx} cy={top + 15} r={5.5} fill="#fff" />
+                  <circle cx={x + dx + 0.8} cy={top + 15.8} r={2.8} fill="#2b2a4c" />
+                </g>
+              ))}
+              <path
+                d={`M${x - 6} ${top + 26}Q${x} ${top + 32} ${x + 6} ${top + 26}`}
+                stroke={dark}
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </g>
+          ))}
+        </svg>
+      )
     case 'snacks':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

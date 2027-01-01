@@ -73,6 +73,7 @@ export const GAME_IDS = [
   'puppets',
   'shop',
   'share',
+  'parade',
   'clock',
 ] as const
 
@@ -1654,6 +1655,30 @@ export const GAMES: Record<GameId, GameInfo> = {
       'A mix, written with ×, up to 40',
     ],
   },
+  parade: {
+    id: 'parade',
+    title: 'Monster Parade',
+    say: 'Monster parade',
+    stage: 2,
+    color: '#7B4BC4',
+    shade: '#573193',
+    skill:
+      'The times tables of 2, 10, 5, 3 and 4. Monsters with 2 eyes, 5 spots or 10 toes each march in to the drum, and she counts in twos, fives and tens as they come. Then the same with the curtain closed: 4 × 2 by heart, and the monsters come out to prove it.',
+    primary: 'Multiplication tables of 2, 3, 4, 5 and 10; 3 × 5 is as much as 5 × 3; how many twos are in 12.',
+    start: 1,
+    levels: [
+      'Counting in twos: how many eyes do 4 monsters have?',
+      'The table of 2, up to 10 × 2, with the monsters there',
+      'Counting in tens: monsters with 10 toes',
+      'The tables of 2 and 10 with the curtain closed',
+      'The table of 5',
+      'The tray is turned: 3 × 5 is as much as 5 × 3',
+      'The table of 3',
+      'The table of 4',
+      '12 eyes, 2 for each monster: how many monsters are there?',
+      'All five tables by heart, with the curtain closed',
+    ],
+  },
   clock: {
     id: 'clock',
     title: 'Tick Tock',
@@ -1774,6 +1799,7 @@ export const SUBJECT: Record<GameId, Subject> = {
   puppets: 'english',
   shop: 'maths',
   share: 'maths',
+  parade: 'maths',
   clock: 'maths',
 }
 

@@ -118,7 +118,7 @@ describe('the way through the games', () => {
   it('is never blocked by games that are too hard', () => {
     resetProgress()
     const hard = never('lanterns', 'dragon', 'bonds')
-    const played = play(400, hard)
+    const played = play(PATH.length * 7, hard)
     expect(new Set(played).size).toBe(PATH.length)
     // They are tried again, but not all the time.
     for (const id of ['lanterns', 'dragon', 'bonds'] as const) {

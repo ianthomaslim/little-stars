@@ -1,0 +1,499 @@
+/* ------------------------------------------------------------- monster parade
+ *
+ * A street with flags, and monsters in a row or two. How many stand side by side depends on how many there are and on
+ * how the screen is held; each is as large as that leaves room for.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.parade .topbar {
+  position: relative;
+  z-index: 8;
+}
+.parade-room {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(0.5rem, 1.8vh, 1rem);
+  padding: 0.35rem 0 0.4rem;
+}
+.parade-room.has-tray {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.parade-room * {
+  box-sizing: border-box;
+}
+.parade-room button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.parade-stage {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  border: 0.3rem solid #fff;
+  border-radius: 1.4rem;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  background: linear-gradient(#bfe3fb, #fdf3dc 70%);
+  user-select: none;
+}
+.parade-town {
+  position: absolute;
+  inset: auto 0 18cqh;
+  display: flex;
+  justify-content: center;
+  opacity: 0.6;
+}
+.parade-town > svg {
+  flex: none;
+  height: max(40cqh, 21cqw);
+  width: auto;
+  margin: 0 -1px;
+}
+.parade-road {
+  position: absolute;
+  inset: auto 0 0;
+  height: 19cqh;
+  background:
+    linear-gradient(#e6c48f, #e6c48f) 0 0 / 100% 1.2cqh no-repeat,
+    repeating-linear-gradient(90deg, #d8b078 0 12cqmin, #cfa468 12cqmin calc(12cqmin + 2px)),
+    #d8b078;
+}
+.parade-flags {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: max(2rem, 10cqh);
+}
+
+/* ---------------------------------------------- the monsters */
+
+.parade-crowd {
+  --c: var(--up-c);
+  --r: var(--up-r);
+  /* A picture is four wide and five high, and the sum stands above it. */
+  --tag: clamp(1.6rem, 7.6cqmin, 2.7rem);
+  --wide: min(calc(94cqw / var(--c)), calc((91cqh / var(--r) - var(--tag)) * 0.8));
+  position: absolute;
+  inset: 5cqh 0 2cqh;
+  display: flex;
+  /* The first ones stand in front, the next ones on the bench behind them. */
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  align-content: flex-start;
+  width: calc(var(--wide) * var(--c) + 2px);
+  margin: 0 auto;
+}
+@container (min-aspect-ratio: 5/4) {
+  .parade-crowd {
+    --c: var(--side-c);
+    --r: var(--side-r);
+  }
+}
+.parade-monster {
+  position: relative;
+  flex: none;
+  width: var(--wide);
+  padding: var(--tag) calc(var(--wide) * 0.03) calc(var(--wide) * 0.045);
+  visibility: hidden;
+}
+.parade-monster.is-there {
+  visibility: visible;
+}
+.parade-monster::after {
+  content: '';
+  position: absolute;
+  inset: auto -1px 0;
+  height: calc(var(--wide) * 0.07);
+  background: linear-gradient(#d99a55 45%, #a9713a 45%);
+  visibility: visible;
+}
+.parade-monster > .monster {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: parade-waits 2.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--n) * -0.7s);
+  transform-origin: 50% 100%;
+}
+.is-march .parade-monster.is-there > .monster {
+  animation:
+    parade-comes 0.65s ease-out backwards,
+    parade-waits 2.6s 0.65s ease-in-out infinite alternate;
+}
+.parade-monster > b {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  min-width: 2.1rem;
+  padding: 0 0.45rem;
+  border-radius: 1rem;
+  translate: -50% 0;
+  background: #fff;
+  box-shadow: 0 0.14rem 0 rgb(80 60 110 / 0.35);
+  color: #4b2f86;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.1rem, 5.4cqmin, 1.9rem);
+  line-height: 1.35;
+  text-align: center;
+  animation: parade-pops 0.3s ease-out;
+}
+.is-counting .monster-part {
+  animation: parade-glows 1.3s ease-in-out 2;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.is-dancing .parade-monster > .monster {
+  animation: parade-hops 0.55s ease-in-out infinite;
+  animation-delay: calc(var(--n) * -0.14s);
+}
+
+/* ---------------------------------------------- the curtain */
+
+.parade-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.parade-curtain > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 51%;
+  background:
+    linear-gradient(#ffd449, #ffd449) 0 100% / 100% 3.5cqh no-repeat,
+    linear-gradient(rgb(0 0 0 / 0.16), transparent 30%),
+    repeating-linear-gradient(90deg, #c93a4a 0 3.2cqmax, #a92a3c 4.6cqmax, #d9485a 6.2cqmax);
+  transition: transform 1s ease-in-out;
+}
+.parade-curtain > i:nth-child(2) {
+  left: auto;
+  right: 0;
+}
+.parade-curtain.is-open > i:first-child {
+  transform: translateX(-94%);
+}
+.parade-curtain.is-open > i:nth-child(2) {
+  transform: translateX(94%);
+}
+.parade-sign {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0.1em 0.5em;
+  border: 0.25rem solid #ffd449;
+  border-radius: 1.2rem;
+  translate: -50% -50%;
+  background: #fff;
+  color: #4b2f86;
+  font-family: 'Andika', sans-serif;
+  font-size: min(17cqw, 24cqh);
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    top 0.9s ease-in-out,
+    translate 0.9s ease-in-out,
+    scale 0.9s ease-in-out;
+}
+.parade-curtain.is-open > .parade-sign {
+  top: 0.3rem;
+  translate: -50% 0;
+  scale: 0.42;
+  transform-origin: 50% 0;
+}
+.parade-sign.is-clue {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: min(15cqw, 20cqh);
+}
+.parade-sign.is-clue > .monster {
+  width: min(28cqw, 36cqh);
+  height: auto;
+}
+.parade-sign.is-clue > b {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+.parade-sign small {
+  font-size: 0.5em;
+  line-height: 1.2;
+}
+.is-curtain .parade-crowd,
+.is-hidden .parade-crowd {
+  inset-block-start: 15cqh;
+}
+.is-curtain .parade-crowd {
+  --wide: min(calc(88cqw / var(--c)), calc((77cqh / var(--r) - var(--tag)) * 0.8));
+}
+.is-hidden .parade-crowd {
+  --wide: min(calc(88cqw / var(--c)), calc((71cqh / var(--r) - var(--tag)) * 0.8));
+  inset-block-start: 19cqh;
+}
+
+/* ---------------------------------------------- the tray of cookies */
+
+.parade-sums {
+  position: absolute;
+  inset: 3cqh 0 auto;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 3cqw;
+}
+.parade-sums > b {
+  padding: 0 0.5em;
+  border-radius: 0.6em;
+  background: #fff;
+  color: #4b2f86;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.25rem, 6.4cqmin, 2.4rem);
+  line-height: 1.5;
+  opacity: 0.35;
+  transition: opacity 0.3s;
+}
+.parade-sums > b.is-on {
+  opacity: 1;
+  box-shadow: 0 0.2rem 0 #ffc531;
+}
+.parade-board {
+  --side: min(86cqw, 78cqh);
+  --cell: calc(var(--side) / max(var(--rows), var(--each)) * 0.96);
+  position: absolute;
+  left: 50%;
+  top: calc(54cqh + 1rem);
+  width: calc(var(--cell) * var(--each) + 2cqmin);
+  height: calc(var(--cell) * var(--rows) + 2cqmin);
+  border: 1cqmin solid #b9814a;
+  border-radius: 3cqmin;
+  background: #f4dcb4;
+  box-shadow: 0 0.35rem 0.6rem rgb(80 50 20 / 0.3);
+  translate: -50% -50%;
+  transition: transform 1.3s cubic-bezier(0.5, 0, 0.3, 1.1);
+}
+.parade-board.is-turned {
+  transform: rotate(90deg);
+}
+.parade-board > img {
+  position: absolute;
+  left: calc(var(--col) * var(--cell));
+  top: calc(var(--row) * var(--cell));
+  width: var(--cell);
+  height: var(--cell);
+  padding: calc(var(--cell) * 0.07);
+}
+/* as a help the rows are told apart */
+.parade-board.is-helped::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 2cqmin;
+  background: repeating-linear-gradient(90deg, #ffe08a 0 var(--cell), #ffc9d6 var(--cell) calc(2 * var(--cell)));
+}
+
+/* ---------------------------------------------- the dance */
+
+.parade-party {
+  position: absolute;
+  inset: auto 2cqw 4cqh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.parade-party > span {
+  width: min(30cqw, 42cqh);
+  margin: 0 -2.6cqw;
+  animation: parade-hops 0.8s ease-in-out infinite;
+}
+.parade-party > span:nth-child(even) {
+  animation-delay: -0.4s;
+}
+.parade-party > .is-star {
+  z-index: 2;
+}
+.parade-party .monster,
+.parade-party .mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---------------------------------------------- what she answers with */
+
+.parade-tray {
+  display: grid;
+  place-items: center;
+  min-height: clamp(5.4rem, 21vmin, 8rem);
+}
+.parade-room .parade-drum {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(8rem, 38vmin, 13rem);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.parade-drum > span {
+  display: block;
+  width: 100%;
+}
+.parade-drum svg:not(.hand) {
+  display: block;
+  width: 100%;
+}
+.parade-drum > .is-beaten {
+  animation: parade-beats 0.28s ease-out;
+}
+.parade-choices {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.6rem, 3vw, 1.6rem);
+}
+.parade-room .parade-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(5rem, 25vmin, 8.6rem);
+  height: clamp(4.4rem, 18vmin, 6.8rem);
+  padding: 0;
+  background: var(--card);
+  border: 0.25rem solid #fff;
+  border-radius: 1.3rem;
+  box-shadow: 0 0.35rem 0 var(--edge);
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(2rem, 9vmin, 3.4rem);
+  transition: opacity 0.25s;
+}
+.parade-choices.is-asleep .parade-choice {
+  opacity: 0.55;
+  cursor: default;
+}
+.parade-choice.is-right {
+  border-color: var(--go);
+  opacity: 1 !important;
+}
+.parade-choice.is-left {
+  opacity: 0.35;
+}
+.parade-choice.is-wrong {
+  animation: parade-no 0.4s;
+}
+.parade .parade-hand {
+  position: absolute;
+  z-index: 5;
+  top: 46%;
+  left: 46%;
+  width: clamp(2.6rem, 12vmin, 4.6rem);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgb(20 20 50 / 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* ---------------------------------------------- held sideways: the answers stand beside the street */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .parade-room.has-tray {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .parade-tray {
+    min-width: 9rem;
+  }
+  .parade-room .parade-drum {
+    width: 9rem;
+  }
+  .parade-choices {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .parade-room .parade-choice {
+    width: 7rem;
+    height: clamp(3.2rem, 20vh, 5rem);
+    font-size: 2.1rem;
+  }
+}
+
+/* ---------------------------------------------- how it moves */
+
+@keyframes parade-waits {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg) scaleY(0.985);
+  }
+}
+@keyframes parade-comes {
+  from {
+    transform: translateX(90cqw);
+  }
+  25% {
+    transform: translate(60cqw, -9%);
+  }
+  50% {
+    transform: translateX(34cqw);
+  }
+  75% {
+    transform: translate(12cqw, -9%);
+  }
+}
+@keyframes parade-hops {
+  45% {
+    transform: translateY(-9%) rotate(-3deg);
+  }
+  75% {
+    transform: scale(1.04, 0.95);
+  }
+}
+@keyframes parade-glows {
+  50% {
+    transform: scale(1.14);
+  }
+}
+@keyframes parade-pops {
+  from {
+    scale: 0.3;
+  }
+  70% {
+    scale: 1.15;
+  }
+}
+@keyframes parade-beats {
+  30% {
+    transform: scale(1.08, 0.88);
+  }
+}
+@keyframes parade-no {
+  25% {
+    transform: translateX(-0.5rem);
+  }
+  75% {
+    transform: translateX(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parade *,
+  .parade *::before,
+  .parade *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

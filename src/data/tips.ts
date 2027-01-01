@@ -738,6 +738,18 @@ export const TIPS: Record<GameId, string[]> = {
     'The first number is how many groups. The second is how many in each.',
     'Is it sharing, or is it so many for each? Listen again.',
   ],
+  parade: [
+    'Say two for the first one, four for the next, then six.',
+    'Count the monsters, and say a number in twos for each.',
+    'Say ten, twenty, thirty. That is one for each monster.',
+    'Use your fingers. One finger is one monster.',
+    'Count in fives: five, ten, fifteen, twenty.',
+    'Nobody has eaten a cookie. The tray has only been turned.',
+    'Count in threes: three, six, nine, twelve.',
+    'Count in twos two times: four times two is two times four.',
+    'Count in twos on your fingers, and stop at the number. How many fingers are up?',
+    'Do you know one that is near it? Then add one more monster.',
+  ],
   clock: [
     'The short hand shows the hour. The long hand points up to 12.',
     'At half past, the long hand points down to 6.',

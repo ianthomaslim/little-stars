@@ -38,6 +38,7 @@ import { MolesGame } from './MolesGame'
 import { PostGame } from './PostGame'
 import { JuiceGame } from './JuiceGame'
 import { SnackGame } from './SnackGame'
+import { ParadeGame } from './ParadeGame'
 import { RaceGame } from './RaceGame'
 import { PaintGame } from './PaintGame'
 import { PartyGame } from './PartyGame'
@@ -220,6 +221,8 @@ export function Play({ game, onBreak }: Props) {
         <JuiceGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'snacks' ? (
         <SnackGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'parade' ? (
+        <ParadeGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'tones' ? (
         <TonesGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'tv' ? (
