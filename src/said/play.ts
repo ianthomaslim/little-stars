@@ -30,6 +30,7 @@ import { bedtimeSay, makeSleepyRound, wrongSay } from '../games/sleepy'
 import { answersOf, makeSaysRound } from '../games/says'
 import { makeTopsyRound, saidOf as topsySaid } from '../games/topsy'
 import { everythingSaid as everyDifference, makeTwinsRound, saidOf as twinsSaid } from '../games/twins'
+import { everythingSaid as everyPost, makePostRound, saidOf as postSaid, TELLS as POST } from '../games/post'
 import { makeWarungRound, saidOf as warungSaid } from '../games/warung'
 import { makeVanRound, rowSay } from '../games/van'
 import { WEEK } from '../data/calendar'
@@ -125,6 +126,14 @@ export function bridgeSays(level: number, rng: Rng): string[] {
     return [bridge.say, `${bridge.say} ${bridge.hint}`, bridgeSay(bridge, way), ...steps, ...wrong]
   })
 }
+
+/** The words that are always the same, and then every sentence of a round. */
+export const postSays = (level: number, rng: Rng): string[] => [
+  ...Object.values(POST).flatMap((one) => (typeof one === 'string' ? [one] : Object.values(one))),
+  'Which word needs a capital letter?',
+  ...everyPost(),
+  ...makePostRound(level, rng, evenly).flatMap(postSaid),
+]
 
 export const warungSays = (level: number, rng: Rng): string[] => makeWarungRound(level, rng, evenly).flatMap(warungSaid)
 

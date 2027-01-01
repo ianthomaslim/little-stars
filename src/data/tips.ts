@@ -458,6 +458,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Think of your passport. On which page was it?',
     'Read it slowly. Which island is in the letter?',
   ],
+  post: [
+    'Look at the first letter. Which door has it too?',
+    'Count along the street. Say the numbers that have fallen off, too.',
+    'Say the sound of the first letter. Who begins like that?',
+    'Find the houses with the first thing. Then look for the next thing in them.',
+    'Look at two signs next to each other. How many more is it each time?',
+    'Put your finger on the first house, and go on one by one.',
+    'Begin with a big stamp. Then count on, until it is enough.',
+    'Read one line, and think. Who could it be? Then read the next line.',
+    'Look at the first word. And is there a name, or the word I?',
+    'The word with the capital letter comes first, and the full stop comes last.',
+  ],
   warung: [
     'Look at the big number first. The small noughts say thousand.',
     'Which number is on the tag? Look for the same one on a note.',

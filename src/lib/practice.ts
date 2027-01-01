@@ -7,6 +7,7 @@ import { clueLabel } from '../data/nature'
 import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { PLACES, type Place } from '../games/says'
 import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
+import { postLabel } from '../games/post'
 import { twinsLabel } from '../games/twins'
 import {
   ARAH,
@@ -384,6 +385,8 @@ export function itemLabel(key: string): string {
     }
     case 'twins':
       return twinsLabel(value)
+    case 'post':
+      return postLabel(value)
     case 'pulau': {
       const [kind, what] = value.split('-')
       const about = (one: string) =>

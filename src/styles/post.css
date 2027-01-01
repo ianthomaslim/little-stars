@@ -1,0 +1,1560 @@
+/* ------------------------------------------------------------ post office
+ *
+ * The street lies at the top and the parcel in front of it. In the street everything is measured in --w, the width of
+ * a house: as wide as there is room for, in one row, or in two rows on a tall screen when the order does not matter.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.post .topbar {
+  position: relative;
+  z-index: 8;
+}
+
+.post-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  background: #bfe6f7;
+}
+
+.post-room * {
+  box-sizing: border-box;
+}
+.post-room button {
+  font-family: inherit;
+  color: inherit;
+}
+
+.post .post-hand {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 30;
+  width: clamp(2.6rem, 9vmin, 4rem);
+  height: auto;
+  pointer-events: none;
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+.post .shakes {
+  animation: shake 0.45s ease-in-out;
+}
+
+.post-first {
+  color: #e5383f;
+  fill: #e5383f;
+}
+
+/* ---------------------------------------------- the street */
+
+.post-street {
+  container: post / size;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(#a7dcf5, #e6f6ef 70%, #9fd08a 70%);
+}
+
+.post-sun {
+  position: absolute;
+  right: 7%;
+  top: 5%;
+  width: 15cqmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffd85e;
+  box-shadow: 0 0 0 2.4cqmin #ffe58d66;
+}
+
+.post-cloud {
+  position: absolute;
+  left: 12%;
+  top: 9%;
+  width: 22cqmin;
+  height: 6cqmin;
+  border-radius: 9cqmin;
+  background: #ffffffd9;
+  animation: post-drift 46s linear infinite alternate;
+}
+.post-cloud::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  bottom: 30%;
+  width: 10cqmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: inherit;
+}
+.post-cloud.two {
+  left: 52%;
+  top: 19%;
+  scale: 0.7;
+  animation-duration: 64s;
+}
+
+.post-hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 52%;
+}
+
+.post-row {
+  --cols: 5;
+  --rows: 1;
+  --w: min(95cqw / var(--cols), 92cqh / (var(--rows) * 2.42), 15rem);
+  position: absolute;
+  inset: auto 0 var(--front, 0);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  width: calc(var(--cols) * var(--w) + 1px);
+  margin: 0 auto;
+  isolation: isolate;
+}
+.of-3 .post-row {
+  --cols: 3;
+}
+.of-4 .post-row {
+  --cols: 4;
+}
+
+/* The pavement and the road run on to both sides. */
+.post-plot {
+  position: relative;
+  width: var(--w);
+  padding-bottom: calc(0.4 * var(--w));
+}
+.post-plot::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -100cqw;
+  right: -100cqw;
+  bottom: 0;
+  height: calc(0.46 * var(--w));
+  background:
+    linear-gradient(#fff, #fff) 50% 68% / 200% 0 no-repeat,
+    linear-gradient(#e8dfd0 0 21%, #cbbfae 21% 26%, #8d8ba3 26%);
+}
+.post-plot::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 12%;
+  bottom: calc(0.15 * var(--w));
+  width: 46%;
+  height: calc(0.035 * var(--w));
+  border-radius: 1rem;
+  background: #ffffffb0;
+}
+
+.post-house {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 100 / 196;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.35s;
+}
+.post-stands,
+.post-house-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.post-stands {
+  position: relative;
+  transform-origin: 50% 100%;
+}
+.post-house:active .post-stands {
+  transform: scale(0.97);
+}
+.post .post-house .post-hand {
+  top: 78%;
+}
+
+.post-sign {
+  font-family: var(--learn);
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.post-door {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transition: transform 0.35s;
+}
+.post-door.open {
+  transform: scaleX(0.22);
+}
+
+/* Being looked at: a light behind it. The others step back. */
+.post-plot > .post-house::before {
+  content: '';
+  position: absolute;
+  inset: 8% -6% -3%;
+  border-radius: 1.2rem;
+  background: #fff3a6;
+  box-shadow: 0 0 1.1rem 0.5rem #fff3a6;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.post-plot.lit > .post-house::before {
+  opacity: 0.95;
+}
+.post-plot.out > .post-house {
+  opacity: 0.38;
+}
+
+.post-rides {
+  position: absolute;
+  z-index: 5;
+  left: -9%;
+  bottom: calc(0.03 * var(--w, 6rem));
+  display: block;
+  width: 62%;
+  pointer-events: none;
+}
+
+.post-bike {
+  position: relative;
+  display: block;
+  aspect-ratio: 130 / 118;
+}
+.post-bike > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.post-bike.to-left {
+  transform: scaleX(-1);
+}
+.post-rider {
+  position: absolute;
+  left: 8%;
+  bottom: 38%;
+  width: 62%;
+  display: block;
+}
+.post-rider > svg,
+.post-clerk > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.post-rider > svg + svg,
+.post-clerk > svg + svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.post-bike.rides .post-wheel {
+  animation: post-turn 0.38s linear 3;
+}
+.post-bike.rides .post-rider {
+  animation: post-bump 0.19s ease-in-out 4 alternate;
+}
+
+/* ------------------------------------- who lives there */
+
+.post-who {
+  position: relative;
+  display: block;
+  aspect-ratio: 100 / 130;
+}
+.post-who > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.post-gift {
+  position: absolute;
+  left: 27%;
+  top: 56%;
+  width: 46%;
+  transform-origin: 50% 90%;
+}
+.post-arms.wave {
+  transform-origin: 30% 68%;
+}
+.glad .post-arms.wave {
+  animation: post-wave 0.5s ease-in-out 4 alternate;
+}
+
+.post-who.at-door {
+  position: absolute;
+  z-index: 4;
+  left: 24%;
+  bottom: calc(0.3 * var(--w));
+  width: 52%;
+  transform-origin: 50% 100%;
+  animation: post-comes 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  pointer-events: none;
+}
+.post-who.at-door.no {
+  animation:
+    post-comes 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) both,
+    post-no 0.9s 0.35s ease-in-out;
+}
+
+/* A butterfly and a snail on the pavement: only for fun. */
+.post-little {
+  position: absolute;
+  z-index: 2;
+  width: max(44px, 11cqmin);
+  aspect-ratio: 1;
+  padding: 0.4rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.post-little img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.post-little.is-butterfly {
+  left: 4%;
+  bottom: 50%;
+  display: none;
+}
+/* Only where there is sky enough. */
+.post-little.is-balloon {
+  display: none;
+  left: 34%;
+  top: 6%;
+  width: min(25cqw, 20cqh);
+  aspect-ratio: 80 / 110;
+  padding: 0;
+}
+.post-little.is-balloon svg {
+  display: block;
+  width: 100%;
+  animation: post-floats 5s ease-in-out infinite alternate;
+}
+.post-little.is-balloon .goes {
+  animation: post-rises 2.4s ease-in-out;
+}
+.post-little.is-butterfly .goes {
+  animation: post-flies 1.1s ease-in-out;
+}
+.post-little.is-snail {
+  right: 0;
+  bottom: 0;
+  width: max(44px, 9cqmin);
+}
+.post-little.is-snail .goes {
+  animation: post-hides 1s ease-in-out;
+}
+
+/* ---------------------------------------------- the front: Twinkle and the parcel */
+
+.post-desk {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem calc(var(--pad) + 0.3rem + env(safe-area-inset-right)) calc(0.8rem + env(safe-area-inset-bottom))
+    calc(var(--pad) + env(safe-area-inset-left));
+  background: linear-gradient(#a9d68f, #8cc574);
+  border-top: 0.3rem solid #7ab563;
+}
+
+.post-start {
+  position: relative;
+  display: block;
+  justify-self: center;
+  width: min(100%, 20vmin);
+  aspect-ratio: 130 / 118;
+}
+.post-start .post-rides {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+.post-away {
+  visibility: hidden;
+}
+
+.post-parcel {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 19rem);
+  height: clamp(6rem, 17vh, 10.5rem);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.post-parcel[data-carried] {
+  z-index: 20;
+  cursor: grabbing;
+}
+.post-parcel.gone {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.post-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.8rem;
+  background: linear-gradient(#dba66b, #c98b4e);
+  box-shadow:
+    inset 0 -0.5rem 0 #00000018,
+    0 0.35rem 0 #00000022;
+}
+.post-string {
+  position: absolute;
+  background: #e5484d;
+}
+.post-string.down {
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 0.18rem);
+  width: 0.36rem;
+}
+.post-string.across {
+  left: 0;
+  right: 0;
+  top: calc(50% - 0.18rem);
+  height: 0.36rem;
+}
+.post-knot {
+  position: absolute;
+  left: 50%;
+  top: -0.75rem;
+  width: 3.4rem;
+  translate: -50% 0;
+}
+.post-label {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-width: 62%;
+  max-width: 92%;
+  min-height: 66%;
+  padding: 0.3rem 1rem;
+  border-radius: 0.5rem;
+  background: #fffdf4;
+  box-shadow: 0 0.1rem 0.2rem #00000030;
+}
+.post-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 7vmin, 2.9rem);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.lines-2 .post-line {
+  font-size: clamp(1.25rem, 5.2vmin, 2.1rem);
+}
+.lines-3 .post-line {
+  font-size: clamp(1.05rem, 4.2vmin, 1.7rem);
+}
+.post-arrow {
+  width: 1.9em;
+}
+.post-arrow.to-right {
+  scale: -1 1;
+}
+
+/* A letter whose lines she can tap. */
+.post-letter {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  width: min(100%, 24rem);
+  padding: 0.35rem 0.5rem 0.4rem;
+  border-radius: 0.5rem;
+  background: #fffdf4;
+  box-shadow: 0 0.25rem 0 #00000020;
+}
+.post-letter-line {
+  min-height: max(2.75rem, 44px);
+  padding: 0 0.7rem;
+  border: 0;
+  border-bottom: 2px solid #cfe2f5;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: none;
+  font-weight: 700;
+  font-size: clamp(1.05rem, 4.6vmin, 1.65rem);
+  text-align: left;
+  cursor: pointer;
+}
+.post-letter .post-letter-line {
+  font-family: var(--learn);
+}
+.post-letter-line.lit {
+  background: #fff0a8;
+}
+.post-nobody {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  aspect-ratio: 1;
+  border: 2px dashed #b9b2c9;
+  border-radius: 50%;
+  color: #8d86a3;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------- seen from close by */
+
+.post-close {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #2b2a4c40;
+  animation: post-in 0.25s both;
+}
+.post-ring {
+  display: block;
+  width: min(62vmin, 22rem);
+  aspect-ratio: 1;
+  padding: 0.7rem;
+  border: 0.3rem solid;
+  border-radius: 50%;
+  animation: post-pops 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.post-hall {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fff8dd, #ffdf9e);
+}
+.post-hall .post-who {
+  position: absolute;
+  left: 19%;
+  top: 9%;
+  width: 62%;
+  animation: post-hop 0.5s 0.5s ease-in-out 3;
+}
+.post-hall .post-gift {
+  animation: post-gift 0.6s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.post-flap {
+  position: absolute;
+  bottom: 0;
+  width: 24%;
+  height: 20%;
+  background: #c98b4e;
+}
+.post-flap.left {
+  left: 8%;
+  rotate: -14deg;
+}
+.post-flap.right {
+  right: 8%;
+  rotate: 14deg;
+}
+.post-tag {
+  margin-top: -1.1rem;
+  padding: 0.15rem 1.3rem 0.25rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  font-family: var(--learn);
+  font-size: 1.9rem;
+  box-shadow: 0 0.2rem 0 #00000022;
+  animation: post-pops 0.45s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* ---------------------------------------------- stamps */
+
+.is-stamps,
+.is-mend {
+  background: linear-gradient(#f6dfc0, #f9ecd6);
+}
+
+.post-counter {
+  container: desk / size;
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.post-big {
+  position: relative;
+  width: min(88cqw, 118cqh, 32rem);
+  height: min(80cqh, 74cqw, 24rem);
+}
+.post-big .post-box {
+  border-radius: 1.1rem;
+}
+.post-shake {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.post-big .post-knot {
+  top: -1.1rem;
+  width: 5rem;
+}
+.post-cost {
+  position: absolute;
+  left: -0.6rem;
+  top: -0.9rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.7em;
+  aspect-ratio: 1;
+  border: 0.25rem solid #fff;
+  border-radius: 50%;
+  background: #e5484d;
+  color: #fff;
+  font-size: clamp(2rem, 11cqmin, 3.4rem);
+  line-height: 1;
+  z-index: 3;
+  rotate: -8deg;
+  box-shadow: 0 0.2rem 0 #00000022;
+  pointer-events: none;
+}
+.post-places {
+  --size: min(19cqw, 27cqh, 6.4rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, var(--size));
+  grid-auto-rows: calc(var(--size) * 1.17);
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border-radius: 0.7rem;
+  background: #fff6e2;
+  pointer-events: none;
+}
+.post-place {
+  border: 2px dashed #d8c49a;
+  border-radius: 0.3rem;
+}
+.post-places.few {
+  grid-template-columns: repeat(2, var(--size));
+}
+.post-stuck {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 0.1rem 0.1rem #00000038);
+}
+.post-stuck:nth-child(odd) {
+  rotate: -2deg;
+}
+.post-stuck:nth-child(3n) {
+  rotate: 3deg;
+}
+.post-stamp-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.post-worth {
+  font-family: var(--ui);
+  font-weight: 700;
+  fill: var(--ink);
+}
+/* The postmark, across everything. */
+.post-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(52cqmin, 13rem);
+  aspect-ratio: 1;
+  border: 0.45rem double #2b2a4cb8;
+  border-radius: 50%;
+  translate: -50% -50%;
+  rotate: -14deg;
+  background: repeating-linear-gradient(transparent 0 0.5rem, #2b2a4c70 0.5rem 0.68rem);
+  animation: post-in 0.12s both;
+  pointer-events: none;
+}
+.post-big.sent {
+  animation: post-off 0.8s 0.55s cubic-bezier(0.5, -0.3, 0.7, 0.6) both;
+}
+
+.post-tray {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem calc(var(--pad) + env(safe-area-inset-right)) calc(0.8rem + env(safe-area-inset-bottom))
+    calc(var(--pad) + env(safe-area-inset-left));
+  border-top: 0.35rem solid #a8683a;
+  background: #c98b4e;
+}
+.post-clerk {
+  position: relative;
+  display: block;
+  width: clamp(3.2rem, 15vmin, 7rem);
+}
+.post-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.post-pad {
+  position: relative;
+  display: block;
+  width: clamp(46px, 13vmin, 6rem);
+  aspect-ratio: 60 / 70;
+}
+.post-under {
+  position: absolute;
+  inset: 0;
+  translate: 0.14rem 0.18rem;
+  filter: brightness(0.93);
+}
+.post-take {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.post-take:active {
+  transform: scale(0.95);
+}
+.post-take[data-carried] {
+  z-index: 25;
+  cursor: grabbing;
+}
+.post-thump {
+  position: relative;
+  width: clamp(3.8rem, 17vmin, 7.5rem);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.post-thump span,
+.post-thump span svg {
+  display: block;
+  width: 100%;
+}
+.post-thump .post-hand {
+  top: 50%;
+}
+.post-thump .down {
+  animation: post-thump 0.4s ease-in;
+}
+
+/* ---------------------------------------------- a letter to mend */
+
+.post-sheet-of-paper {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(90cqw, 42rem);
+  align-content: space-between;
+  min-height: min(84cqh, 24rem);
+  padding: 1rem;
+  border-radius: 0.8rem;
+  background:
+    repeating-linear-gradient(transparent 0 2.9rem, #d9e8f6 2.9rem 3.05rem) 0 1.1rem,
+    #fffdf4;
+  box-shadow: 0 0.35rem 0 #00000018;
+}
+.post-drawn {
+  height: min(26cqh, 7rem);
+  aspect-ratio: 1;
+  object-fit: contain;
+  rotate: -4deg;
+}
+.solved .post-drawn {
+  animation: post-hop 0.5s ease-in-out 4;
+}
+.post-signed {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #c2353b;
+  font-size: clamp(1.1rem, 5cqw, 1.6rem);
+}
+.post-signed img {
+  width: 2em;
+}
+.post-writing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem 0.4rem;
+  margin: 0;
+}
+.post-word {
+  position: relative;
+  min-width: max(2.9rem, 45px);
+  min-height: max(3.1rem, 45px);
+  padding: 0.1rem 0.6rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: #eaf3fd;
+  box-shadow: 0 0.18rem 0 #c7daee;
+  font-weight: 700;
+  font-size: clamp(1.7rem, min(9cqw, 13cqh), 3.2rem);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.post-writing .post-word {
+  font-family: var(--learn);
+}
+.post-word > span {
+  display: block;
+}
+.post-word.big {
+  background: #dff5e4;
+  box-shadow: 0 0.18rem 0 #b3dfbe;
+}
+.post-word b {
+  display: inline-block;
+  color: #e5383f;
+  animation: post-pops 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+.post-end {
+  display: inline-grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 3.1rem;
+  border: 3px dashed transparent;
+  border-radius: 0.7rem;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 9vmin, 3.2rem);
+  line-height: 1;
+}
+.post-end.asks {
+  border-color: #e59aa0;
+  background: #fff1f1;
+}
+.post-end.there {
+  color: #e5383f;
+}
+.post-sheet-of-paper.sent {
+  animation: post-fold 1.1s ease-in both;
+}
+.post-marks {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  opacity: 0.35;
+  transition: opacity 0.3s;
+}
+.post-marks.ready {
+  opacity: 1;
+}
+.post-mark-key {
+  position: relative;
+  width: clamp(3.6rem, 17vmin, 6.5rem);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 #8f5c2b;
+  font-size: clamp(2.4rem, 12vmin, 4.6rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.post-marks .post-mark-key {
+  font-family: var(--learn);
+}
+.post-mark-key > span {
+  display: block;
+}
+.post-mark-key.right {
+  background: #dff5e4;
+}
+.post-mark-key.rest {
+  opacity: 0.4;
+}
+.post-pillar,
+.post-pillar-art {
+  display: block;
+  width: clamp(3rem, 13vmin, 5.6rem);
+}
+
+/* ---------------------------------------------- a postcard of her own */
+
+.is-write {
+  grid-template-rows: auto minmax(0, 1fr);
+  background: linear-gradient(#cdeaf8, #eaf7ee);
+}
+.post-asks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.5rem calc(var(--pad) + env(safe-area-inset-right)) 0.2rem calc(var(--pad) + env(safe-area-inset-left));
+}
+.post-friend {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.post-asks .post-friend {
+  flex: none;
+  width: clamp(4rem, 19vmin, 8.5rem);
+}
+.post-bubble {
+  position: relative;
+  padding: 0.6rem 1.1rem;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 #00000014;
+  font-size: clamp(1.15rem, 5vmin, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  animation: post-pops 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.post-bubble::before {
+  content: '';
+  position: absolute;
+  left: -0.6rem;
+  top: 50%;
+  border: 0.4rem solid transparent;
+  border-right: 0.7rem solid #fff;
+  border-left: 0;
+  translate: 0 -50%;
+}
+
+.post-pictures {
+  container: picks / size;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  place-content: center;
+  gap: 0.8rem;
+  padding: 0.5rem 0 1rem;
+}
+.post-pick {
+  --side: min(44cqw, 41cqh, 18rem);
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  width: var(--side);
+  height: var(--side);
+  padding: 0.6rem 0.4rem 0.4rem;
+  border: 0;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 #b9d7e6;
+  cursor: pointer;
+}
+.post-pick img {
+  min-height: 0;
+  height: 100%;
+}
+.post-pick b {
+  font-size: clamp(1.15rem, 5vmin, 1.8rem);
+  line-height: 1.25;
+}
+.post-pictures .post-pick b {
+  font-family: var(--learn);
+}
+.post-pick:active {
+  transform: translateY(0.2rem);
+}
+
+.post-writes {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
+}
+.post-card-holder {
+  container: card / size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.post-postcard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: 0.3rem;
+  width: min(92cqw, 130cqh, 34rem);
+  max-height: 96cqh;
+  padding: 0.6rem 0.7rem 0.5rem;
+  border: 0.45rem solid;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      #e5484d 0 0.7rem,
+      #fff 0.7rem 1.4rem,
+      #3e7bfa 1.4rem 2.1rem,
+      #fff 2.1rem 2.8rem
+    )
+    9;
+  background: #fffdf4;
+  box-shadow: 0 0.35rem 0.8rem #2b2a4c26;
+}
+.post-picture {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  height: min(42cqh, 12rem);
+}
+.post-picture img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.post-written {
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 6vmin, 2.3rem);
+  line-height: 1.3;
+  text-align: center;
+}
+.post-love {
+  justify-self: end;
+  min-height: 1.5em;
+  font-size: 1.15rem;
+  color: #c2353b;
+}
+.post-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+}
+.post-slot {
+  min-width: max(2.9rem, 45px);
+  height: max(2.9rem, 45px);
+  border: 0;
+  border-bottom: 3px solid #b9cfe4;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: #eef5fc;
+  font-weight: 700;
+  font-size: 1em;
+  line-height: 1;
+}
+.post-slots .post-slot {
+  font-family: var(--learn);
+}
+.post-slot.next {
+  border-bottom-color: #e5484d;
+  background: #fff1f1;
+}
+.post-slot.has {
+  padding: 0 0.5rem;
+  background: none;
+  cursor: pointer;
+}
+.solved .post-slot {
+  border-bottom-color: transparent;
+}
+.post-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem var(--pad) 0;
+}
+.post-tile {
+  position: relative;
+  min-width: 3.3rem;
+  min-height: 3.3rem;
+  padding: 0.1rem 0.9rem;
+  border: 0;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 0.28rem 0 #b9d7e6;
+  font-weight: 700;
+  font-size: clamp(1.45rem, 6.4vmin, 2.4rem);
+  line-height: 1.1;
+  cursor: pointer;
+}
+.post-tiles .post-tile {
+  font-family: var(--learn);
+}
+.post-tile.used {
+  opacity: 0;
+  pointer-events: none;
+}
+.post-tile:active {
+  transform: translateY(0.2rem);
+}
+.post-card-holder.sent .post-postcard {
+  animation: post-tips 0.8s ease-in-out both;
+}
+.solved .post-tiles {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------- at the end there is post for her */
+
+.is-thanks {
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, #fff8dd, #ffdfae);
+}
+.is-thanks .post-clerk {
+  position: absolute;
+  left: calc(0.8rem + env(safe-area-inset-left));
+  bottom: calc(0.7rem + env(safe-area-inset-bottom));
+}
+.post-envelope {
+  position: relative;
+  width: min(74vmin, 26rem);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  animation: bob 1.5s ease-in-out infinite;
+}
+.post-envelope svg:first-child {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 0.5rem 0.5rem #0000002a);
+}
+.post-thanks {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.4rem;
+  width: min(92%, 44rem);
+  height: min(80%, 34rem);
+  margin-bottom: 4.6rem;
+  padding: 1rem 0.8rem 0.9rem;
+  border-radius: 1rem;
+  background: #fffdf4;
+  box-shadow: 0 0.5rem 1.3rem #7a4b1a33;
+  animation: post-pops 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.post-dear {
+  display: grid;
+  margin: 0;
+  font-family: var(--learn);
+  font-size: clamp(1.2rem, 5.4vmin, 2rem);
+  line-height: 1.3;
+  text-align: center;
+}
+.post-dear b {
+  color: #c2353b;
+}
+.post-friends {
+  container: friends / size;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: end;
+  justify-content: center;
+  gap: 0.4rem 0.6rem;
+  min-height: 0;
+}
+.post-friends .post-friend {
+  width: min(29cqw, 34cqh, 9rem);
+}
+.post-friends .post-friend b {
+  display: block;
+  font-family: var(--learn);
+  font-size: clamp(0.95rem, 3.6vmin, 1.4rem);
+  line-height: 1.2;
+}
+.post-friends .post-friend > span {
+  display: block;
+}
+.post-hops {
+  animation: post-hop 0.45s ease-in-out 2;
+}
+
+.post-go {
+  position: absolute;
+  right: calc(0.9rem + env(safe-area-inset-right));
+  bottom: calc(0.9rem + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: clamp(4rem, 16vmin, 5.5rem);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: var(--go);
+  box-shadow: 0 0.3rem 0 var(--go-shade);
+  cursor: pointer;
+  animation: post-pops 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.post-room .post-go {
+  color: #fff;
+}
+.post-go .icon {
+  width: 55%;
+}
+
+.post-line-of-cards {
+  container: line / size;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 1.1rem 0.9rem;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 4.5rem;
+}
+.post-hung {
+  --wide: min(45cqw, 33.5cqh, 21rem);
+  position: relative;
+  width: var(--wide);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-origin: 50% 0;
+}
+.post-hung:nth-child(odd) {
+  rotate: -2deg;
+}
+.post-hung:nth-child(even) {
+  rotate: 1.6deg;
+}
+.post-hung.read {
+  animation: post-tips 0.7s ease-in-out both;
+}
+.post-hung .post-postcard {
+  width: 100%;
+  max-height: none;
+  padding: 0.35rem 0.3rem 0.2rem;
+  border-width: 0.3rem;
+}
+.post-hung .post-picture {
+  height: calc(0.36 * var(--wide));
+}
+.post-hung .post-written {
+  font-size: calc(0.098 * var(--wide));
+}
+.post-hung .post-love {
+  font-size: calc(0.075 * var(--wide));
+}
+.post-peg {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -0.7rem;
+  width: 0.6rem;
+  height: 1.6rem;
+  border-radius: 0.2rem;
+  background: #d9a45c;
+  box-shadow: inset -0.15rem 0 0 #00000020;
+  translate: -50% 0;
+}
+
+/* ---------------------------------------------- movement */
+
+@keyframes post-drift {
+  to {
+    transform: translateX(36cqw);
+  }
+}
+@keyframes post-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes post-bump {
+  to {
+    transform: translateY(-6%);
+  }
+}
+@keyframes post-wave {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes post-comes {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes post-no {
+  20%,
+  60% {
+    transform: translateX(-9%) rotate(-5deg);
+  }
+  40%,
+  80% {
+    transform: translateX(9%) rotate(5deg);
+  }
+}
+@keyframes post-flies {
+  35% {
+    transform: translate(60%, -45%) rotate(-14deg);
+  }
+  70% {
+    transform: translate(110%, 15%) rotate(8deg);
+  }
+}
+@keyframes post-floats {
+  to {
+    transform: translate(7%, 5%);
+  }
+}
+@keyframes post-rises {
+  45% {
+    transform: translate(12%, -26%) rotate(5deg);
+  }
+}
+@keyframes post-hides {
+  30%,
+  60% {
+    transform: scale(0.72, 0.9) translateY(8%);
+  }
+}
+@keyframes post-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes post-pops {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes post-hop {
+  50% {
+    transform: translateY(-7%);
+  }
+}
+@keyframes post-gift {
+  from {
+    transform: translateY(70%) scale(0.1) rotate(-40deg);
+  }
+}
+@keyframes post-off {
+  to {
+    transform: translate(70vw, -60vh) rotate(24deg) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes post-thump {
+  45% {
+    transform: translateY(-34%);
+  }
+  75% {
+    transform: translateY(10%) scaleY(0.9);
+  }
+}
+@keyframes post-fold {
+  40% {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: translate(36vw, 46vh) scale(0.1, 0.06) rotate(10deg);
+    opacity: 0;
+  }
+}
+@keyframes post-tips {
+  35% {
+    transform: rotate(-4deg) scale(1.05);
+  }
+  70% {
+    transform: rotate(3deg) scale(1.03);
+  }
+}
+
+/* ---------------------------------------------- shapes of screens */
+
+/* A tall street: two rows of houses, one above the other, when it does not matter who lives next to whom. */
+@container post (max-aspect-ratio: 78 / 100) {
+  .of-4:not(.in-order) .post-row {
+    --cols: 2;
+    --rows: 2;
+  }
+  .of-5:not(.in-order) .post-row {
+    --cols: 3;
+    --rows: 2;
+  }
+}
+/* Side by side: the picture, and what is written next to it. */
+@container card (min-aspect-ratio: 13 / 10) {
+  .post-postcard {
+    grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    width: min(92cqw, 190cqh, 48rem);
+    height: min(96cqh, 20rem);
+  }
+  .post-picture {
+    grid-row: 1 / 3;
+    height: min(70cqh, 13rem);
+    width: 100%;
+    padding-right: 0.5rem;
+    border-right: 2px solid #e6dcc2;
+  }
+}
+/* Her cards on the line: three, and two below them. */
+@container line (min-aspect-ratio: 11 / 10) {
+  .post-hung {
+    --wide: min(28cqw, 60cqh, 22rem);
+  }
+  .post-hung:nth-child(3) {
+    margin-right: 2cqw;
+  }
+}
+/* In one row on a tall screen: the street runs through a meadow, and there is sky for a balloon. */
+@container post (max-aspect-ratio: 100 / 100) {
+  .in-order .post-row,
+  .of-3 .post-row {
+    --front: 9cqh;
+  }
+  .in-order .post-hills,
+  .of-3 .post-hills {
+    bottom: 9cqh;
+  }
+  .in-order .post-little.is-butterfly,
+  .in-order .post-little.is-balloon,
+  .of-3 .post-little.is-balloon {
+    display: block;
+  }
+}
+
+/* Wide and low: the parcel lies next to the street. */
+@media (max-height: 30rem) and (min-aspect-ratio: 5 / 4) {
+  .is-street {
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 30%);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .is-street .post-desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: space-evenly;
+    gap: 0.3rem;
+    padding-left: 0.6rem;
+    border-top: 0;
+    border-left: 0.3rem solid #7ab563;
+  }
+  .is-street .post-start {
+    width: 6.2rem;
+  }
+  .is-stamps,
+  .is-mend {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 36%);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .post-tray {
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-top: 0;
+    border-left: 0.35rem solid #a8683a;
+  }
+  .post-tray .post-clerk,
+  .post-tray .post-pillar {
+    display: none;
+  }
+  .post-tray .post-marks {
+    grid-column: 1 / -1;
+  }
+  .is-write.writes {
+    grid-template-columns: minmax(10rem, 26%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .writes .post-asks {
+    flex-direction: column;
+  }
+  .writes .post-bubble::before {
+    display: none;
+  }
+  .post-pictures {
+    grid-template-columns: repeat(4, auto);
+  }
+  .post-pick {
+    --side: min(23cqw, 88cqh, 15rem);
+  }
+  .post-thanks {
+    width: min(74%, 44rem);
+    height: 92%;
+    margin-bottom: 0;
+    padding: 0.5rem 0.8rem;
+  }
+  .post-dear {
+    display: block;
+  }
+  .post-friends .post-friend {
+    width: min(18cqw, 62cqh, 9rem);
+  }
+  .post-line-of-cards {
+    padding: 0 5rem;
+    flex-wrap: nowrap;
+  }
+  .post-hung {
+    --wide: min(18cqw, 90cqh, 17rem);
+  }
+}
+
+@media (min-width: 46rem) and (min-height: 30rem) and (min-aspect-ratio: 1 / 1) {
+  .post-pictures {
+    grid-template-columns: repeat(4, auto);
+  }
+  .post-pick {
+    --side: min(23cqw, 80cqh, 15rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post *,
+  .post *::before {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

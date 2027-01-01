@@ -35,6 +35,7 @@ import { MemoryGame } from './MemoryGame'
 import { DrumsGame } from './DrumsGame'
 import { FogGame } from './FogGame'
 import { MolesGame } from './MolesGame'
+import { PostGame } from './PostGame'
 import { PaintGame } from './PaintGame'
 import { PartyGame } from './PartyGame'
 import { PizzaGame } from './PizzaGame'
@@ -206,6 +207,8 @@ export function Play({ game, onBreak }: Props) {
         <SateGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'pulau' ? (
         <PulauGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'post' ? (
+        <PostGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'warung' ? (
         <WarungGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'treasure' ? (

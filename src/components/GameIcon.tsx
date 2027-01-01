@@ -367,6 +367,27 @@ export function GameIcon({ game }: { game: GameId }) {
           </g>
         </svg>
       )
+    case 'post':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M8 14H44V66H8Z" fill="#c2353b" />
+          <path d="M4 15C4 4 15 1 26 1S48 4 48 15Z" fill="#ff8a8d" />
+          <rect x={2} y={13} width={48} height={6} rx={2.5} fill="#8f2229" />
+          <rect x={14} y={25} width={24} height={5} rx={2.5} fill="#3a1418" />
+          <rect x={5} y={61} width={42} height={7} rx={2} fill="#3a3854" />
+          <rect x={17} y={38} width={18} height={14} rx={2} fill="#fff" />
+          <path d="M18 40L26 46.500L34 40" fill="none" stroke="#de3b41" strokeWidth={2} strokeLinejoin="round" />
+          <g transform="rotate(9 72 42)">
+            <rect x={50} y={27} width={45} height={31} rx={3.5} fill="#fffdf4" stroke="#e2d3ad" strokeWidth={1.6} />
+            <path d="M51 29L72.5 46L94 29" fill="#fff3d0" stroke="#e2d3ad" strokeWidth={1.6} strokeLinejoin="round" />
+            <path
+              d="M72.5 51.500C64 46 65 38 69.5 38C71.5 38 72.5 40 72.5 41C72.5 40 73.5 38 75.5 38C80 38 81 46 72.5 51.500Z"
+              fill="#de3b41"
+            />
+          </g>
+          <path d="M56 12q5-5 10 0M70 7q5-5 10 0" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" />
+        </svg>
+      )
     case 'warung':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
