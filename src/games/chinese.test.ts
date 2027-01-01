@@ -45,6 +45,7 @@ import { DRESSUP_CLIPS } from '../toys/dresswords'
 import { GARDEN_CLIPS } from '../toys/gardenwords'
 import { DOCTOR_CLIPS } from '../toys/doctorwords'
 import { TRAIN_CLIPS } from '../toys/trainwords'
+import { TV_CLIPS } from '../data/tv'
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const levelsOf = (game: 'bus' | 'lanterns' | 'dragon') => GAMES[game].levels.map((_, i) => i + 1)
@@ -179,6 +180,7 @@ describe('recordings', () => {
       ...FESTIVE_CLIPS,
       ...COPYCAT_CLIPS,
       ...TRAIN_CLIPS,
+      ...TV_CLIPS,
     ]
       .filter(({ tongue }) => tongue === 'zh')
       .map(({ clip }) => clip),

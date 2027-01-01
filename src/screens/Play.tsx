@@ -42,6 +42,7 @@ import { PizzaGame } from './PizzaGame'
 import { SleepyGame } from './SleepyGame'
 import { SaysGame } from './SaysGame'
 import { TopsyGame } from './TopsyGame'
+import { TvGame } from './TvGame'
 import { TwinsGame } from './TwinsGame'
 import { WarungGame } from './WarungGame'
 import { VanGame } from './VanGame'
@@ -209,6 +210,8 @@ export function Play({ game, onBreak }: Props) {
         <PulauGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'post' ? (
         <PostGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'tv' ? (
+        <TvGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'warung' ? (
         <WarungGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'treasure' ? (

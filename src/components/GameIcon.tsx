@@ -367,6 +367,24 @@ export function GameIcon({ game }: { game: GameId }) {
           </g>
         </svg>
       )
+    case 'tv':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M48 14L36 2M52 14L66 1" stroke="#3a2a5c" strokeWidth={2.6} strokeLinecap="round" />
+          <circle cx={36} cy={2.5} r={2.5} fill="#ffc94a" />
+          <circle cx={66} cy={2.5} r={2.5} fill="#ffc94a" />
+          <rect x={10} y={12} width={80} height={54} rx={10} fill="#b5794a" />
+          <rect x={10} y={12} width={80} height={54} rx={10} fill="none" stroke="#7c4d2a" strokeWidth={2.4} />
+          <rect x={16} y={18} width={56} height={42} rx={7} fill="#cfe9ff" stroke="#7c4d2a" strokeWidth={2} />
+          <path d="M17 50H71V53A7 7 0 0 1 64 60H24A7 7 0 0 1 17 53Z" fill="#ffc94a" />
+          <image href={emojiUrl('panda')} x={23} y={24} width={32} height={32} />
+          <path d="M57 54L60 42" stroke="#3a3854" strokeWidth={3.4} strokeLinecap="round" />
+          <circle cx={61} cy={38.5} r={4.6} fill="#8b89a6" stroke="#3a3854" strokeWidth={1.4} />
+          <circle cx={81} cy={25} r={4} fill="#e5484d" />
+          <circle cx={81} cy={37} r={3.4} fill="#fff1d6" />
+          <path d="M76 47H86M76 52H86M76 57H86" stroke="#7c4d2a" strokeWidth={2} strokeLinecap="round" />
+        </svg>
+      )
     case 'post':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

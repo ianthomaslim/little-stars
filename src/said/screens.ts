@@ -21,6 +21,7 @@ import { namesOf } from '../games/names'
 import { DRUM_SAYS } from '../games/drums'
 import { FOG_SAYS } from '../games/fog'
 import { MARKET_TELLS } from '../games/market'
+import { TV_ALOUD, TV_TELLS } from '../games/tv'
 import { PIZZA_SAYS } from '../games/pizza'
 import { SLEEPY_SAYS } from '../games/sleepy'
 import { saysEnglish } from '../games/says'
@@ -211,6 +212,8 @@ const ALWAYS = [
   ...saysEnglish(PLAYER_NAME),
   ...FOG_SAYS,
   ...Object.values(MARKET_TELLS),
+  ...Object.values(TV_TELLS),
+  TV_ALOUD,
   ...Object.values(TANK_SAYS),
   ...NAMES.flatMap((name) => [`${name}!`, `${TANK_SAYS.welcome}, ${name}!`, `${TANK_SAYS.bye}, ${name}!`]),
   ...Array.from({ length: MOST_FISH }, (_, i) => inTheTank(i + 1)),

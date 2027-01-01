@@ -1,5 +1,5 @@
 import { KATA_BY_ID, SUKU, wordWith, written } from '../data/bahasa'
-import { BY_HANZI, COMPOUNDS, PAIRS, WORDS, gloss } from '../data/chinese'
+import { BY_HANZI, COMPOUNDS, PAIRS, SIBLINGS, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, emojiName, withArticle, type CategoryId } from '../data/emoji'
 import { topicLabel } from '../data/lab'
 import { numberWord } from '../data/letters'
@@ -8,6 +8,7 @@ import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { PLACES, type Place } from '../games/says'
 import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
 import { postLabel } from '../games/post'
+import { tvLabel } from '../games/tv'
 import { twinsLabel } from '../games/twins'
 import {
   ARAH,
@@ -535,9 +536,11 @@ export function itemLabel(key: string): string {
     case 'sen':
       return SENTENCES[value] ?? `Sentences: the word "${value}"`
     case 'zh': {
-      const word = WORDS.find((w) => w.hanzi === value)
+      const word = [...WORDS, ...SIBLINGS].find((w) => w.hanzi === value)
       return `Chinese word: ${word ? gloss(word) : value}`
     }
+    case 'zhtv':
+      return tvLabel(value) ?? key
     case 'zi':
       if (value in BY_HANZI) return `Chinese character: ${gloss(BY_HANZI[value])}`
       return `Reading in Chinese: ${COMPOUNDS.some((w) => w.hanzi === value) ? gloss(COMPOUNDS.find((w) => w.hanzi === value)!) : value}`

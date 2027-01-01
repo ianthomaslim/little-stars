@@ -470,6 +470,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Look at the first word. And is there a name, or the word I?',
     'The word with the capital letter comes first, and the full stop comes last.',
   ],
+  tv: [
+    'Listen for the last word. That is who it is.',
+    'Listen for the last word. That is what the guest likes.',
+    'Listen for the number. Then count along with the candles.',
+    'Listen for the last word. Could the guest do it on the stage?',
+    'Two of them are bigger than the girl, and two are smaller.',
+    'Listen for the number first, and then for the thing.',
+    'The first thing is the one the guest likes.',
+    'Listen for the last word. Does it ask who, or what, or how old?',
+    'Think of an animal. Do both clues fit?',
+    'It begins with the word for I. What comes after that?',
+  ],
   warung: [
     'Look at the big number first. The small noughts say thousand.',
     'Which number is on the tag? Look for the same one on a note.',

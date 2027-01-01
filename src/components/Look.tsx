@@ -191,6 +191,20 @@ function Boxed({ emoji, box }: { emoji: EmojiId; box: NonNullable<LookOf['box']>
   )
 }
 
+/** A brother or a sister in colour, next to the shadow of the child who is talking: bigger or smaller. */
+function Beside({ emoji, than }: { emoji: EmojiId; than: NonNullable<LookOf['than']> }) {
+  const [whole, half] = [66, 42]
+  const size = than === 'bigger' ? whole : half
+  const me = than === 'bigger' ? half : whole
+  return (
+    <>
+      <path d="M2 92h96" stroke="#C9CCDD" strokeWidth={3} strokeLinecap="round" />
+      <image href={emojiUrl('girl')} x={98 - me} y={90 - me} width={me} height={me} opacity={0.2} />
+      <image href={emojiUrl(emoji)} x={2} y={90 - size} width={size} height={size} />
+    </>
+  )
+}
+
 /** Two plates of apples, a full one and one with next to nothing on it. The one that is meant is in colour. */
 function Plates({ much }: { much: NonNullable<LookOf['much']> }) {
   const plate = (y: number, apples: [x: number, y: number][], meant: boolean) => (
@@ -304,13 +318,15 @@ function Houses({ row }: { row: NonNullable<LookOf['row']> }) {
 }
 
 export function Look({ look, className }: { look: LookOf; className?: string }) {
-  const { emoji, count, size, arrow, tint, thing, below, with: beside, box, row, much, view } = look
-  if (emoji && !count && !size && !below && !beside && !box)
+  const { emoji, count, size, arrow, tint, thing, below, with: beside, box, row, much, view, than } = look
+  if (emoji && !count && !size && !below && !beside && !box && !than)
     return <img className={className} src={emojiUrl(emoji)} alt="" draggable={false} />
   return (
     <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
       {emoji && box ? (
         <Boxed emoji={emoji} box={box} />
+      ) : emoji && than ? (
+        <Beside emoji={emoji} than={than} />
       ) : emoji && beside ? (
         <>
           <image href={emojiUrl(emoji)} x={0} y={4} width={62} height={62} />

@@ -34,6 +34,8 @@ export type Look = {
   much?: 'many' | 'few'
   /** A piece of the world outside: the sky over the land, a field, the grass. */
   view?: 'sky' | 'land' | 'field' | 'grass'
+  /** A brother or a sister, bigger or smaller than the child who tells about them. */
+  than?: 'bigger' | 'smaller'
 }
 
 export type Chinese = {
@@ -228,6 +230,13 @@ export const WORD_SETS: { title: string; words: Chinese[] }[] = [
 ]
 
 export const WORDS: Chinese[] = WORD_SETS.flatMap((set) => set.words)
+/** Brothers and sisters, older and younger: Chinese has four words where English has two. They come in Panda TV. */
+export const SIBLINGS: Chinese[] = words([
+  ['哥哥', 'ge1ge5', 'older brother', { emoji: 'boy', than: 'bigger' }],
+  ['姐姐', 'jie3jie5', 'older sister', { emoji: 'girl', than: 'bigger' }],
+  ['弟弟', 'di4di5', 'younger brother', { emoji: 'boy', than: 'smaller' }],
+  ['妹妹', 'mei4mei5', 'younger sister', { emoji: 'girl', than: 'smaller' }],
+])
 /** The first six sets, which are all put together before the others come. */
 export const FIRST_WORDS: Chinese[] = WORD_SETS.slice(0, 6).flatMap((set) => set.words)
 
