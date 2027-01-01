@@ -261,13 +261,13 @@ export function BagGame({ onFinish, onHome }: Props) {
             return (
               <button
                 key={`${index}-${i}`}
-                className={`thing ${used ? 'gone' : ''} ${wrong === i ? 'shake' : ''} ${lit ? 'lit' : ''}`}
+                className={`bag-item ${used ? 'gone' : ''} ${wrong === i ? 'shake' : ''} ${lit ? 'lit' : ''}`}
                 onClick={() => tap(i)}
                 disabled={used || shut}
                 aria-label={emojiName(id)}
               >
                 <img src={emojiUrl(id)} alt="" draggable={false} />
-                {guiding && lit && i === next[0] && <Hand className="thing-hand" />}
+                {guiding && lit && i === next[0] && <Hand className="bag-item-hand" />}
               </button>
             )
           })}

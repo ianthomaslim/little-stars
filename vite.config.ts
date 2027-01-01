@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
@@ -20,6 +21,8 @@ export default defineConfig(({ mode }) => {
     define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     // The recordings. The tests look at how long they are.
     assetsInclude: ['**/*.bin'],
+    // And at the styles, which vitest would otherwise leave empty.
+    test: { css: true },
     // Keep each picture as its own small file rather than swelling the script.
     build: single ? { outDir: 'dist-single' } : { assetsInlineLimit: 0 },
     plugins: [
