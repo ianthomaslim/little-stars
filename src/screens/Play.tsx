@@ -41,6 +41,8 @@ import { PizzaGame } from './PizzaGame'
 import { SleepyGame } from './SleepyGame'
 import { SaysGame } from './SaysGame'
 import { TopsyGame } from './TopsyGame'
+import { TwinsGame } from './TwinsGame'
+import { WarungGame } from './WarungGame'
 import { VanGame } from './VanGame'
 import { PeekabooGame } from './PeekabooGame'
 import { PopGame } from './PopGame'
@@ -187,6 +189,8 @@ export function Play({ game, onBreak }: Props) {
         <FriendsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'lanterns' ? (
         <LanternGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'twins' ? (
+        <TwinsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'detective' ? (
         <DetectiveGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'market' ? (
@@ -199,6 +203,8 @@ export function Play({ game, onBreak }: Props) {
         <AngklungGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'satay' ? (
         <SateGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'warung' ? (
+        <WarungGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'treasure' ? (
         <HartaGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'party' ? (

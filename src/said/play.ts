@@ -29,6 +29,8 @@ import { cardSay, makePizzaRound } from '../games/pizza'
 import { bedtimeSay, makeSleepyRound, wrongSay } from '../games/sleepy'
 import { answersOf, makeSaysRound } from '../games/says'
 import { makeTopsyRound, saidOf as topsySaid } from '../games/topsy'
+import { everythingSaid as everyDifference, makeTwinsRound, saidOf as twinsSaid } from '../games/twins'
+import { makeWarungRound, saidOf as warungSaid } from '../games/warung'
 import { makeVanRound, rowSay } from '../games/van'
 import { WEEK } from '../data/calendar'
 import { AT_NIGHT, FUNNY, WORLDS } from '../data/mazePlaces'
@@ -123,6 +125,8 @@ export function bridgeSays(level: number, rng: Rng): string[] {
     return [bridge.say, `${bridge.say} ${bridge.hint}`, bridgeSay(bridge, way), ...steps, ...wrong]
   })
 }
+
+export const warungSays = (level: number, rng: Rng): string[] => makeWarungRound(level, rng, evenly).flatMap(warungSaid)
 
 export const topsySays = (level: number, rng: Rng): string[] => makeTopsyRound(level, rng, evenly).flatMap(topsySaid)
 
@@ -301,6 +305,12 @@ export const labSays = fromRounds(PLENTY, (level, rng) => [
 
 /** Clues and answers are made of a few words each, so that all of them can be listed. */
 export const detectiveSays = (level: number): string[] => everythingSaid(level)
+
+/** Every difference of every place is on the list, and the twins, letters and words come with the rounds. */
+export const twinsSays = (level: number, rng: Rng): string[] => [
+  ...everyDifference(level),
+  ...makeTwinsRound(level, rng, evenly).flatMap(twinsSaid),
+]
 
 /** Every scene of a level is on the list, and so is whatever can follow in it. */
 export const friendsSays = (level: number): string[] => saidOn(level)

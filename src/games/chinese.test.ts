@@ -41,6 +41,7 @@ import { readyToGoUp } from './ready'
 import { FESTIVE_CLIPS } from '../data/festive'
 import { COPYCAT_CLIPS } from '../toys/copycatwords'
 import { DANCE_CLIPS } from '../toys/dancewords'
+import { DRESSUP_CLIPS } from '../toys/dresswords'
 import { GARDEN_CLIPS } from '../toys/gardenwords'
 import { DOCTOR_CLIPS } from '../toys/doctorwords'
 import { TRAIN_CLIPS } from '../toys/trainwords'
@@ -170,7 +171,15 @@ describe('recordings', () => {
     ...everything.map((word) => zhClip(word.id)),
     ...TOGETHER_CLIPS,
     ...MARKET_CLIPS,
-    ...[...DOCTOR_CLIPS, ...DANCE_CLIPS, ...GARDEN_CLIPS, ...FESTIVE_CLIPS, ...COPYCAT_CLIPS, ...TRAIN_CLIPS]
+    ...[
+      ...DOCTOR_CLIPS,
+      ...DANCE_CLIPS,
+      ...DRESSUP_CLIPS,
+      ...GARDEN_CLIPS,
+      ...FESTIVE_CLIPS,
+      ...COPYCAT_CLIPS,
+      ...TRAIN_CLIPS,
+    ]
       .filter(({ tongue }) => tongue === 'zh')
       .map(({ clip }) => clip),
     ...Object.values(ZH_PHRASES).map(([id]) => zhClip(id)),

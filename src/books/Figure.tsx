@@ -396,9 +396,11 @@ type FigureProps = {
   wears?: Outfit
   /** Another face than the one of the picture, 66 wide with its top left corner at 0, 0. */
   face?: ReactNode
+  /** It is part of another drawing, and may reach beyond its own box there, too. */
+  inside?: boolean
 }
 
-export function Figure({ who, pose, wears, face }: FigureProps) {
+export function Figure({ who, pose, wears, face, inside }: FigureProps) {
   const look: Look = LOOKS[who]
   const outfit = wears ?? look.wears
   const box = `0 0 ${boxOf(pose).join(' ')}`
@@ -475,7 +477,7 @@ export function Figure({ who, pose, wears, face }: FigureProps) {
     </g>
   )
   return (
-    <svg viewBox={box} aria-hidden="true">
+    <svg viewBox={box} overflow={inside ? 'visible' : undefined} aria-hidden="true">
       {body}
     </svg>
   )

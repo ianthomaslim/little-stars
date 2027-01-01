@@ -7,6 +7,8 @@ import { clueLabel } from '../data/nature'
 import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { PLACES, type Place } from '../games/says'
 import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
+import { twinsLabel } from '../games/twins'
+import { aboutGood, written as rupiah, type GoodId } from '../data/warung'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
 
@@ -367,6 +369,36 @@ export function itemLabel(key: string): string {
               : kind === 'column'
                 ? 'Which day of the week a date is'
                 : `Days: ${what}`
+    }
+    case 'twins':
+      return twinsLabel(value)
+    case 'warung': {
+      const [kind, what, price] = value.split('-')
+      switch (kind) {
+        case 'find':
+          return `Rupiah: the note of ${rupiah(Number(what))}`
+        case 'one':
+          return `Rupiah: paying ${rupiah(Number(what))} with one note`
+        case 'compare':
+          return `Rupiah: which is ${{ cheaper: 'cheaper', dearer: 'dearer', cheapest: 'the cheapest', dearest: 'the dearest' }[what]}`
+        case 'two':
+          return `Rupiah: ${rupiah(Number(what))} with two notes`
+        case 'purse':
+          return `Rupiah: paying ${rupiah(Number(what))} out of a full purse`
+        case 'coins':
+          return `Rupiah: paying ${rupiah(Number(what))} with coins`
+        case 'both':
+          return `Rupiah: ${what
+            .split('+')
+            .map((n) => rupiah(Number(n) * 1000))
+            .join(' and ')} together`
+        case 'enough':
+          return `Rupiah: is the money enough, when it is ${{ over: 'more', same: 'just right', short: 'a little less', far: 'much less' }[what]}`
+        case 'change':
+          return `Rupiah: change from ${rupiah(Number(what) * 1000)} for ${rupiah(Number(price) * 1000)}`
+        default:
+          return `Shopping list, read: ${aboutGood(what as GoodId).kata}`
+      }
     }
     case 'topsy': {
       const [kind, what] = value.split('-')

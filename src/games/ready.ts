@@ -22,6 +22,7 @@ import { makePizzaRound } from './pizza'
 import { makeSleepyRound } from './sleepy'
 import { makeSaysRound } from './says'
 import { makeTopsyRound } from './topsy'
+import { makeTwinsRound } from './twins'
 import { makeVanRound } from './van'
 import { makeFogRound } from './fog'
 import { makeFishRound } from './fishing'
@@ -91,6 +92,7 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   if (game === 'words') return makeWordRound(level, rng).map((spelling) => spelling.key)
   if (game === 'market') return makeMarketRound(level, rng).map((task) => task.key)
   if (game === 'topsy') return makeTopsyRound(level, rng).map((task) => task.key)
+  if (game === 'twins') return makeTwinsRound(level, rng).map((task) => task.key)
   if (game === 'says') return makeSaysRound(level, rng).map((task) => task.key)
   if (game === 'van') return makeVanRound(level, rng).map((task) => task.key)
   if (game === 'sleepy') return makeSleepyRound(level, rng).map((task) => task.key)

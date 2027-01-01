@@ -2,6 +2,11 @@
 import type { ReactNode } from 'react'
 import { STAR } from '../components/starPath'
 import { emojiUrl } from '../data/emoji'
+import { KEDOU_ART } from './art/kedou'
+import { SEMUT_ART } from './art/semut'
+import { RAIN_ART } from './art/rain'
+import { DUCKLING_ART } from './art/duckling'
+import { GINGER_ART } from './art/ginger'
 import { PROPS, type PropId } from './props'
 
 const LEAF = 'M0 0C-16 -18 -14 -46 0 -62 14 -46 16 -18 0 0z'
@@ -1616,6 +1621,11 @@ const ART: Record<PropId, ReactNode> = {
       <circle cx={108} cy={48} r={4.5} fill="#ffcf3f" />
     </>
   ),
+  ...GINGER_ART,
+  ...DUCKLING_ART,
+  ...RAIN_ART,
+  ...SEMUT_ART,
+  ...KEDOU_ART,
 }
 
 export function PropArt({ id }: { id: PropId }) {

@@ -1,0 +1,588 @@
+/* Dressing Up: somebody in a place, and beside or under them the wardrobe. */
+.screen.dressup {
+  --plum: #8a3f9c;
+  --plum-shade: #65297a;
+}
+
+.dressup > .topbar {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'home prompt marks';
+}
+
+.dressup-tongue {
+  grid-area: marks;
+  justify-self: end;
+  min-width: 4.4rem;
+  height: max(2.9rem, 44px);
+  padding: 0 0.9rem;
+  border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  background: #fff;
+  color: var(--plum);
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+
+.dressup-tongue:active {
+  transform: translateY(0.15rem);
+}
+
+.dressup-hall {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 0.5rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ------------------------------------------------------------ the friend */
+
+.dressup-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #ffe3d4;
+  container-type: size;
+  isolation: isolate;
+  touch-action: none;
+}
+
+.dressup-place,
+.dressup-bits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dressup-figure {
+  position: absolute;
+  inset: 1% 0 2.5%;
+  transform-origin: 50% 96%;
+  /* Only what is painted can be touched: see below. */
+  pointer-events: none;
+}
+
+.dressup-figure > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.dressup-figure > svg > g {
+  pointer-events: auto;
+}
+
+.dressup-stage .dressup-eyes {
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform 0.28s ease-out;
+}
+
+.dressup-stage .dressup-eyes.shut {
+  transform: translate(var(--look-x, 0), var(--look-y, 0)) scaleY(0.12);
+  transition: none;
+}
+
+.dressup-side {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: grid;
+  gap: 0.5rem;
+  z-index: 2;
+}
+
+.dressup-side.right {
+  left: auto;
+  right: 0.5rem;
+}
+
+.dressup-round {
+  width: clamp(44px, 13cqmin, 4.2rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--plum);
+  box-shadow: 0 0.2rem 0 rgba(70, 30, 90, 0.25);
+  overflow: hidden;
+  transition: opacity 0.2s;
+}
+
+.dressup-round > svg {
+  width: 72%;
+  height: 72%;
+}
+
+.dressup-round.window > svg,
+.dressup-round.place > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dressup-round.place {
+  border: 0.2rem solid #fff;
+  box-sizing: border-box;
+}
+
+.dressup-round.dice {
+  color: #f0628f;
+}
+
+.dressup-round:active {
+  transform: translateY(0.12rem);
+}
+
+.dressup-round:disabled {
+  opacity: 0.45;
+}
+
+/* What the friend says, in big letters. */
+.dressup-word {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  z-index: 3;
+  box-sizing: border-box;
+  max-width: calc(100% - 7.5rem);
+  margin: 0;
+  padding: 0.3rem 1rem 0.4rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  color: var(--plum-shade);
+  box-shadow: 0 0.2rem 0.5rem rgba(40, 20, 70, 0.2);
+  font-size: clamp(1.1rem, 5.4cqmin, 2rem);
+  font-weight: 800;
+  line-height: 1.12;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: dressup-word 0.24s ease-out;
+}
+
+.dressup-word.low {
+  top: auto;
+  bottom: 0.5rem;
+  max-width: calc(100% - 1rem);
+  white-space: nowrap;
+}
+
+.dressup-word[lang='zh'] {
+  font-family: var(--kai);
+}
+
+.dressup-word > small {
+  display: block;
+  font-family: var(--learn);
+  font-size: 0.62em;
+  font-weight: 500;
+  color: #6c6a86;
+}
+
+@keyframes dressup-word {
+  from {
+    transform: translateX(-50%) scale(0.6);
+  }
+  70% {
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+/* ------------------------------------------------------------ the weather outside */
+
+.dressup-bits {
+  overflow: hidden;
+}
+
+.dressup-bits > i {
+  position: absolute;
+  top: calc(var(--y) * 100%);
+  left: calc(var(--x) * 104% - 2%);
+}
+
+.dressup-bits.rain > i {
+  top: -8%;
+  width: 0.22rem;
+  height: 1.5rem;
+  border-radius: 1rem;
+  background: rgba(220, 240, 255, 0.85);
+  animation: dressup-rain 1s calc(var(--y) * -1s) linear infinite;
+}
+
+.dressup-bits.snow > i {
+  top: -4%;
+  width: calc(0.4rem + var(--y) * 0.45rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  animation: dressup-snow calc(6s + var(--x) * 3s) calc(var(--y) * -9s) linear infinite;
+}
+
+.dressup-bits.wind > i {
+  left: -8%;
+  width: 1.1rem;
+  height: 0.75rem;
+  border-radius: 90% 10%;
+  background: #f59b3c;
+  animation: dressup-wind calc(2.6s + var(--x) * 1.6s) calc(var(--x) * -4s) linear infinite;
+}
+
+.dressup-bits.wind > i:nth-child(3n) {
+  background: #8fbf4c;
+}
+
+.dressup-bits.wind > i:nth-child(3n + 1) {
+  background: #e2703a;
+}
+
+@keyframes dressup-rain {
+  to {
+    transform: translate(-1.2rem, 112cqh);
+  }
+}
+
+@keyframes dressup-snow {
+  50% {
+    transform: translate(1rem, 54cqh);
+  }
+  to {
+    transform: translate(-0.4rem, 108cqh);
+  }
+}
+
+@keyframes dressup-wind {
+  50% {
+    transform: translate(56cqw, 7cqh) rotate(300deg);
+  }
+  to {
+    transform: translate(114cqw, -3cqh) rotate(560deg);
+  }
+}
+
+/* ------------------------------------------------------------ the photo */
+
+.dressup-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.dressup-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff8e2;
+  opacity: 0;
+  animation: dressup-flash 0.5s ease-out;
+}
+
+.dressup-photo > span {
+  box-sizing: border-box;
+  height: min(86cqh, 108cqw);
+  aspect-ratio: 480 / 650;
+  padding: 0.5rem 0.5rem 0;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.4rem rgba(40, 20, 70, 0.4);
+  transform: rotate(-3deg);
+  animation: dressup-photo 2.1s ease-in-out both;
+}
+
+.dressup-photo-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.25rem;
+}
+
+@keyframes dressup-flash {
+  from {
+    opacity: 0.55;
+  }
+}
+
+@keyframes dressup-photo {
+  0% {
+    transform: scale(0.75) rotate(2deg);
+    opacity: 0;
+  }
+  14%,
+  74% {
+    transform: rotate(-3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-70cqh) scale(0.2) rotate(8deg);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ the wardrobe */
+
+.dressup-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.dressup-tabs .dressup-tab {
+  height: clamp(44px, 6.4vh, 3.8rem);
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background: #ecd6f3;
+  box-shadow: 0 0.2rem 0 rgba(101, 41, 122, 0.2);
+}
+
+.dressup-tabs .dressup-tab[aria-pressed='true'] {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 0.2rem var(--plum),
+    0 0.2rem 0 rgba(101, 41, 122, 0.2);
+}
+
+.dressup-tab > svg {
+  width: 84%;
+  height: 78%;
+  min-height: 0;
+}
+
+.dressup-rail {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(4.6rem, 13vh, 8rem);
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+  padding: 0.55rem 0.5rem 0.45rem;
+  border-radius: 1.3rem;
+  background: #f6e6fa;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+.dressup-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.dressup-rail .dressup-peg {
+  flex: none;
+  height: 100%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgba(101, 41, 122, 0.16);
+  transition: transform 0.2s;
+}
+
+.dressup-thing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+/* What is right for the weather looks out a little. */
+.dressup-rail .dressup-peg.fits {
+  transform: translateY(-0.3rem);
+  background: #fff6cf;
+  box-shadow:
+    inset 0 0 0 0.15rem #ffd257,
+    0 0.35rem 0 rgba(101, 41, 122, 0.18);
+}
+
+.dressup-rail .dressup-peg[aria-pressed='true'] {
+  background: #e5d0f7;
+  box-shadow: inset 0 0 0 0.2rem var(--plum);
+}
+
+.dressup-peg[aria-pressed='true']:not(.face) > svg {
+  opacity: 0.55;
+}
+
+.dressup-rail button:active {
+  transform: scale(0.94);
+}
+
+.dressup-own {
+  flex: none;
+  display: flex;
+  gap: 0.35rem;
+  padding: 0 0.35rem;
+  margin: -0.2rem 0;
+  align-items: center;
+  border-radius: 1.1rem;
+  background: #e3c6ee;
+}
+
+.dressup-rail .dressup-peg.own {
+  height: calc(100% - 0.5rem);
+  border-radius: 50%;
+}
+
+.dressup-rail.paint {
+  flex-flow: column;
+  justify-content: center;
+  gap: 0.3rem;
+  padding-block: 0.35rem;
+}
+
+.dressup-pots {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.dressup-pots .dressup-pot {
+  flex: none;
+  height: 100%;
+  aspect-ratio: 1;
+  min-width: 44px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 0.15rem;
+  border-radius: 0.9rem;
+}
+
+.dressup-pot > svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.dressup-pots .dressup-pot[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: inset 0 0 0 0.2rem var(--plum);
+}
+
+/* A low screen has room for one row of paint only. */
+@media (orientation: portrait) and (max-height: 760px) {
+  .dressup-rail.paint {
+    flex-flow: row;
+    justify-content: flex-start;
+    gap: 0.9rem;
+  }
+  .dressup-pots {
+    flex: none;
+  }
+}
+
+.dressup-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 3.4rem;
+  pointer-events: none;
+  filter: drop-shadow(0 0.4rem 0.4rem rgba(40, 20, 70, 0.3));
+  will-change: transform;
+}
+
+.dressup-ghost > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ------------------------------------------------------------ held sideways, and on a wide screen */
+
+@media (orientation: landscape) {
+  .dressup-hall {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.5rem 0.8rem;
+  }
+  .dressup-stage {
+    grid-row: 1 / -1;
+  }
+  .dressup-side {
+    gap: 0.35rem;
+  }
+  .dressup-rail {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(3.9rem, 15vh, 6.4rem), 1fr));
+    align-content: start;
+    gap: 0.6rem 0.5rem;
+    padding: 0.7rem 0.6rem;
+    overflow: hidden auto;
+    touch-action: pan-y;
+  }
+  .dressup-rail .dressup-peg {
+    width: 100%;
+    height: auto;
+  }
+  .dressup-own {
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0.35rem;
+  }
+  .dressup-rail .dressup-peg.own {
+    width: clamp(3rem, 12vh, 5rem);
+    height: auto;
+  }
+  .dressup-rail.paint {
+    display: block;
+  }
+  .dressup-pots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(3rem, 12vh, 5rem), 1fr));
+  }
+  .dressup-pots .dressup-pot {
+    width: 100%;
+    height: auto;
+  }
+  .dressup-pots + .dressup-pots {
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 0.15rem dashed #dcbde8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dressup-stage .dressup-eyes,
+  .dressup-rail .dressup-peg {
+    transition: none;
+  }
+  .dressup-word,
+  .dressup-flash,
+  .dressup-bits > i,
+  .dressup-photo > span {
+    animation: none;
+  }
+  .dressup-stage .dressup-bits > i {
+    top: calc(var(--y) * 100%);
+    left: calc(var(--x) * 100%);
+  }
+}

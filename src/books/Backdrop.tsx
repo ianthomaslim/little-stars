@@ -2,6 +2,9 @@
 import { useId, type ReactNode } from 'react'
 import { PlaceArt } from '../friends/PlaceArt'
 import type { PlaceId } from '../friends/things'
+import { FARMYARD, lakeIn } from './art/duckling'
+import { HIGHSKY, HILLSTREAM, SEA_AND_HILLS } from './art/rain'
+import { POND } from './art/kedou'
 import type { BackdropId } from './places'
 
 /** The school is that of Good Friends. */
@@ -38,6 +41,14 @@ const SKY: Record<Here, [string, string]> = {
   darksea: ['#1d3a78', '#0e1b47'],
   space: ['#171a52', '#3b3591'],
   moonland: ['#141643', '#3a3580'],
+  lakespring: ['#8fd6fb', '#eaf8ff'],
+  lakeautumn: ['#ffc89a', '#fff0d2'],
+  lakewinter: ['#b9cdec', '#eef3fc'],
+  farmyard: ['#8fd6fb', '#e4f6ff'],
+  highsky: ['#3f8fdd', '#bfe6fb'],
+  seaandhills: ['#8fd6fb', '#e8f7ff'],
+  hillstream: ['#a9d4ef', '#eaf6fb'],
+  pond: ['#a9e2fb', '#eefaf0'],
 }
 
 const Cloud = ({ x, y, s = 1, o = 0.95 }: { x: number; y: number; s?: number; o?: number }) => (
@@ -730,6 +741,42 @@ const LAND: Record<Here, ReactNode> = {
       <path d="M14 264h36M86 264h36M158 264h36M230 264h36M302 264h36M374 264h36" stroke="#fff" strokeWidth={5} />
     </>
   ),
+  lakespring: (
+    <>
+      <Sun x={346} y={46} r={22} />
+      <Cloud x={60} y={28} s={0.9} />
+      <Cloud x={212} y={42} s={0.7} />
+      {lakeIn('spring')}
+    </>
+  ),
+  lakeautumn: (
+    <>
+      <Cloud x={34} y={60} s={0.8} o={0.7} />
+      <Cloud x={300} y={74} s={0.7} o={0.7} />
+      {lakeIn('autumn')}
+    </>
+  ),
+  lakewinter: (
+    <>
+      {lakeIn('winter')}
+      <g fill="#fff">
+        {STARS.map(([x, y, r]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y * 1.7} r={r * 2} />
+        ))}
+      </g>
+    </>
+  ),
+  farmyard: (
+    <>
+      <Sun x={62} y={50} />
+      <Cloud x={140} y={30} />
+      {FARMYARD}
+    </>
+  ),
+  highsky: HIGHSKY,
+  seaandhills: SEA_AND_HILLS,
+  hillstream: HILLSTREAM,
+  pond: POND,
 }
 
 export function Backdrop({ place }: { place: BackdropId }) {

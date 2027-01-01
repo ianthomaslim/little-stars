@@ -1,0 +1,107 @@
+import type { RawBook } from '../book'
+
+/** After Aesop, as it is told in Indonesia: whoever is small can help, too. */
+export const SEMUT: RawBook = {
+  id: 'semut',
+  lang: 'id',
+  title: 'Semut dan Merpati',
+  colour: '#c4574a',
+  cast: {
+    semut: { called: 'Semut', art: 'semut', voice: 'small' },
+    merpati: { called: 'Merpati', art: 'merpati', voice: 'kind' },
+    pemburu: { called: 'Pemburu', art: 'man', voice: 'deep', wears: 'shirt-brown' },
+  },
+  called: {
+    sun: 'Matahari',
+    branch: 'Dahan',
+    daunperahu: 'Daun',
+    jaring: 'Jaring',
+    jaringjatuh: 'Jaring',
+    splatswater: 'Air',
+    bang: 'Cekit',
+    zzz: 'Tidur',
+    bigcloud: 'Awan',
+    heart: 'Sayang',
+  },
+  cover: ['meadow', '<merpati 66 92 52, semut 24 94 32'],
+  pages: [
+    [
+      'field',
+      'sun 82.5 31.5 26 bob, semut 42 92 40 walk',
+      'Hari itu panas sekali. Semut kecil kehausan.',
+      'semut: Aku mau minum di sungai.',
+    ],
+    [
+      'river',
+      'splatswater 52 72 24 bob, semut:hanyut 52 84 32 bob',
+      'Di tepi sungai, Semut terpeleset. Byur!',
+      'Ia jatuh ke dalam air.',
+      'semut: Tolong! Aku tidak bisa berenang!',
+    ],
+    [
+      'river',
+      'branch 71 46 16, <merpati 66 38 32 bob, semut:hanyut 26 84 22 bob',
+      'Di atas pohon ada seekor merpati.',
+      'Ia mendengar teriakan Semut.',
+      'merpati: Bertahanlah, Semut! Aku akan menolongmu!',
+    ],
+    [
+      'river',
+      'merpati:terbang 30 46 36 float, daunperahu 56 66 10 fall, semut:hanyut 76 84 22 bob',
+      'Merpati memetik sehelai daun, lalu menjatuhkannya ke air.',
+      'merpati: Cepat, naik ke daun itu!',
+    ],
+    [
+      'river',
+      'branch 71 40 16, <merpati 72 32 29 bob, semut:duduk 40 81 27, daunperahu 40 85 12',
+      'Semut naik ke atas daun. Pelan-pelan, daun itu hanyut ke tepi.',
+      'semut: Wah, aku punya perahu!',
+    ],
+    [
+      'meadow',
+      'semut 26 94 28 bob, <merpati 68 92 48 bob',
+      'semut: Terima kasih, Merpati! Suatu hari nanti, aku akan menolongmu juga.',
+      'Merpati tersenyum. Bisakah semut sekecil itu menolongnya?',
+    ],
+    [
+      'wood',
+      'branch 78 44 15, <merpati 80 37 28 bob, <jaring 40 48 46, pemburu:raise 22 94 60',
+      'Beberapa hari kemudian, seorang pemburu datang ke hutan.',
+      'Ia membawa jaring.',
+      'pemburu: Ssst! Ada merpati di pohon itu.',
+    ],
+    [
+      'wood',
+      'branch 78 44 15, zzz 94 22 9 float, merpati:tidur 78 37 26, <jaring 36 46 40, pemburu:raise 20 88 52, <semut:kaget 58 95 26 hop',
+      'Merpati sedang tidur. Ia tidak tahu ada bahaya.',
+      'Tetapi Semut melihat pemburu itu!',
+      'semut: Gawat! Aku harus menolong Merpati!',
+    ],
+    [
+      'wood',
+      'pemburu:aduh 62 92 70 hop, bang 52 96 15 twinkle, semut:lari 38 96 20 shake',
+      'Semut berlari secepat-cepatnya. Cekit!',
+      'Ia menggigit kaki pemburu itu.',
+      'pemburu: Aduh! Aduh! Kakiku!',
+    ],
+    [
+      'wood',
+      'jaringjatuh 20 96 14, pemburu:lompat 46 92 58 hop, merpati:terbang 74 40 36 float',
+      'Pemburu melompat-lompat, dan jaringnya jatuh.',
+      'Merpati terbangun, lalu terbang tinggi-tinggi.',
+      'merpati: Hampir saja aku tertangkap!',
+    ],
+    [
+      'meadow',
+      'semut 26 94 30 hop, <merpati 68 92 48 bob, heart 46 44 12 float',
+      'merpati: Terima kasih, Semut! Kamu kecil, tetapi kamu hebat!',
+      'semut: Waktu itu kamu menolongku. Sekarang giliranku!',
+    ],
+    [
+      'highsky',
+      'bigcloud 84 40 18 float, merpati:terbang 50 80 56, semut:duduk 55 57 27, bigcloud 20 92 20 float',
+      'Sejak hari itu, mereka bersahabat.',
+      'semut: Lebih tinggi, Merpati! Lebih tinggi lagi!',
+    ],
+  ],
+}

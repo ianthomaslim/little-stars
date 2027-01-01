@@ -158,6 +158,36 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           </g>
         </svg>
       )
+    case 'dressup':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M6 12H94" stroke="#ffe3a6" strokeWidth={4.5} strokeLinecap="round" />
+          <g fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M50 21v-5q0 -6 5 -6M22 23v-7q0 -6 5 -6M78 23v-7q0 -6 5 -6" />
+          </g>
+          <path d="M12 30 22 22 32 30 29 37 27.500 35V52H16.500V35L15 37z" fill="#54c6a0" />
+          <path
+            d="M22 36l1.900 3.900 4.200 .6 -3 3 .7 4.200 -3.800 -2 -3.800 2 .7 -4.200 -3 -3 4.200 -.6z"
+            fill="#fff"
+          />
+          <path
+            d="M39 26Q44 20 46 20Q50 26 54 20Q56 20 61 26L58 33 56 32V39L66 62Q62 66 58 63Q54 67 50 63.500Q46 67 42 63Q38 66 34 62L44 39V32L42 33z"
+            fill="#ff8ac4"
+          />
+          <path d="M43.500 38.500Q50 41 56.500 38.500V43Q50 45 43.500 43z" fill="#fff6d8" />
+          <g fill="#fff">
+            <circle cx={47} cy={51} r={2} />
+            <circle cx={55} cy={54} r={2} />
+            <circle cx={42} cy={58} r={2} />
+            <circle cx={50} cy={59.5} r={2} />
+          </g>
+          <path
+            d="M68 30 75 22Q78 26 81 22L88 30 85 37 83 35V41H73V35L71 37zM72 41H84L85.500 60H79.500L78 48 76.500 60H70.500z"
+            fill="#7cc4ff"
+          />
+          <path d="M73 41H83" stroke="#2f73d6" strokeWidth={3} />
+        </svg>
+      )
     case 'doctor':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

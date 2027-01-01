@@ -1,0 +1,1122 @@
+/* ------------------------------------------------------------ spot the difference
+ *
+ * Two pictures in frames: one above the other on a tall screen, side by side on a wide one, and always as big as there
+ * is room for. A picture is 300 by 200, and everything that lies over it is put down in those measures, so the part of
+ * the frame with just that shape is the stage. The frame may be a little taller: then more of the sky is to be seen.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.twins .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+.twins-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  padding: 0.5rem calc(0.6rem + env(safe-area-inset-right)) calc(0.7rem + env(safe-area-inset-bottom))
+    calc(0.6rem + env(safe-area-inset-left));
+  /* The wall of a little gallery, with a skirting board. */
+  background:
+    radial-gradient(circle at 50% 50%, #ffffff66 0.22rem, transparent 0.26rem) 0 0 / 2.4rem 2.4rem,
+    linear-gradient(#ffdbe6, #ffe9d6);
+}
+
+/* ---------------------------------------------- the two pictures */
+
+.twins-two {
+  --pips: 0rem;
+  container: twins / size;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.twins-two.with-pips {
+  --pips: 2rem;
+}
+
+.twins-frame {
+  --tall: calc((100cqh - 0.5rem - var(--pips)) / 2);
+  --wide: min(100cqw, var(--tall) * 1.5);
+  position: relative;
+  box-sizing: border-box;
+  width: var(--wide);
+  height: min(var(--tall), var(--wide) / 1.2);
+  overflow: hidden;
+  border: clamp(0.25rem, 1.2cqmin, 0.55rem) solid #fff;
+  border-radius: clamp(0.9rem, 3cqmin, 1.5rem);
+  background: #d9f1fb;
+  box-shadow:
+    0 0.25rem 0 rgba(120, 60, 90, 0.22),
+    0 0.5rem 1rem rgba(120, 60, 90, 0.16);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  container-type: size;
+}
+
+/* One picture, and Twinkle under it, or beside it. */
+.twins-two.one > * {
+  --star: clamp(4.4rem, 19cqh, 8rem);
+  --tall: calc(100cqh - var(--star) - 0.5rem);
+}
+
+@container twins (min-aspect-ratio: 11 / 10) {
+  .twins-two.one > * {
+    --star: min(14cqw, 30cqh, 8rem);
+    --tall: 100cqh;
+    --wide: min(100cqw - var(--star) - 0.7rem, 150cqh);
+  }
+}
+
+@container twins (min-aspect-ratio: 3 / 2) {
+  .twins-two:not(.one) .twins-frame {
+    --tall: calc(100cqh - var(--pips));
+    --wide: min((100cqw - 0.7rem) / 2, var(--tall) * 1.5);
+  }
+}
+
+.twins-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100cqw, 150cqh);
+  aspect-ratio: 3 / 2;
+  transform: translate(-50%, -50%);
+}
+
+.twins-stage .twins-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Only for a keyboard and for who cannot see: a finger goes through them to the picture. */
+.twins-stage .twins-thing {
+  position: absolute;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.8rem;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------- Twinkle */
+
+.twins .twins-twinkle {
+  position: relative;
+  width: var(--star);
+  height: var(--star);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.twins-star {
+  position: absolute;
+  inset: 12% 6% 0;
+  display: block;
+}
+
+.twins-star.hops {
+  animation: twins-jump 0.45s ease-in-out 2;
+}
+
+.twins-star .mascot,
+.twins-star .twins-prop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.twins-star .twins-wand {
+  position: absolute;
+  right: -20%;
+  top: 14%;
+  width: 46%;
+  height: 46%;
+  overflow: visible;
+  transform-origin: 15% 90%;
+  transition: transform 0.3s ease-out;
+}
+
+.twins-star .twins-wand.casts {
+  transform: rotate(-38deg);
+  animation: twins-sway 0.8s ease-in-out 2;
+}
+
+@container twins (min-aspect-ratio: 11 / 10) {
+  .twins-two.one .twins-twinkle {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+}
+
+/* ---------------------------------------------- what lies over them */
+
+.twins-ring,
+.twins-over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.twins-ring path {
+  fill: none;
+  stroke: #f0326e;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100 200;
+  animation: twins-draw 0.6s ease-out;
+}
+
+.twins-ring .under {
+  stroke: #fff;
+  stroke-width: 8;
+}
+
+.twins-ring.quiet {
+  opacity: 0.35;
+}
+
+.twins-over {
+  opacity: 0;
+}
+
+.twins-over.on {
+  opacity: 1;
+}
+
+.twins-puff {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.twins-puff i {
+  position: absolute;
+  left: -0.5rem;
+  top: -0.5rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 0.08rem rgba(90, 90, 140, 0.25);
+  opacity: 0;
+  animation: twins-puff 0.55s ease-out;
+}
+
+/* Everything around it goes darker, and the eye goes there. */
+.twins-light {
+  position: absolute;
+  border-radius: 1.4rem;
+  box-shadow:
+    0 0 0 0.2rem #fff,
+    0 0 0 200cqmax rgba(38, 30, 80, 0.42);
+  pointer-events: none;
+  animation: twins-appear 0.4s ease-out;
+}
+
+/* ---------------------------------------------- the lens */
+
+.twins-lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transition: transform 0.95s ease-in-out;
+  animation: twins-appear 0.3s ease-out;
+}
+
+.twins-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #d9f1fb;
+}
+
+.twins-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: clamp(0.3rem, 2.4cqmin, 0.7rem) solid #7a4fd0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.16rem #fff;
+}
+
+.twins-view {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: transform 0.95s ease-in-out;
+}
+
+.twins-view .twins-scene {
+  overflow: visible;
+}
+
+.twins-handle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15%;
+  height: 92%;
+  margin-left: -7.5%;
+  transform: rotate(-45deg);
+  transform-origin: 50% 0;
+}
+
+.twins-handle::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  bottom: 0;
+  border-radius: 1rem;
+  background: #ffc531;
+  box-shadow: inset 0 0 0 0.14rem #b98206;
+}
+
+.twins-handle.left {
+  transform: rotate(45deg);
+}
+
+.twins-handle.up {
+  transform: rotate(-135deg);
+}
+
+.twins-handle.left.up {
+  transform: rotate(135deg);
+}
+
+.twins-pointer {
+  position: absolute;
+  z-index: 2;
+  width: clamp(2.6rem, 22cqmin, 4.6rem);
+  aspect-ratio: 1;
+  margin-left: calc(clamp(2.6rem, 22cqmin, 4.6rem) * -0.47);
+  pointer-events: none;
+  animation: twins-appear 0.3s ease-out;
+}
+
+.twins-pointer.above {
+  transform: translateY(-100%) rotate(180deg);
+}
+
+.twins .twins-pointer .hand {
+  width: 100%;
+  height: 100%;
+  animation: twins-tap 1.1s ease-in-out infinite;
+}
+
+/* ---------------------------------------------- here, and there */
+
+/* The frame lights up while it is talked about: first the one, and then the other. */
+.twins-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 0.34rem #ffc531;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.twins-frame.told.here::after {
+  animation: twins-lit 1.9s ease-in-out;
+}
+
+.twins-frame.told.there::after {
+  animation: twins-lit 1.9s 1.9s ease-in-out;
+}
+
+.twins-two .twins-frame .twins-stage {
+  transition: opacity 0.3s;
+}
+
+.twins-two.resting .twins-stage {
+  opacity: 0.45;
+}
+
+/* A photo is taken for the album: a flash, and then it is gone. */
+.twins-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.twins-frame.snapped::before {
+  animation: twins-flash 0.4s ease-out;
+}
+
+.twins-room .twins-frame.snapped {
+  animation: twins-away 0.5s 0.27s ease-in both;
+}
+
+/* ---------------------------------------------- how many are found */
+
+.twins-pips {
+  display: flex;
+  gap: 0.5rem;
+  height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.twins-pips i {
+  position: relative;
+  width: 1.35rem;
+  height: 1.35rem;
+  box-sizing: border-box;
+  border: 0.17rem dashed #c2708d;
+  border-radius: 50%;
+  background: #ffffffa0;
+}
+
+.twins-pips i.on {
+  border: 0.2rem solid #f0326e;
+  background: #fff;
+  animation: twins-pop 0.45s ease-out;
+}
+
+/* A tick in those that are found. */
+.twins-pips i.on::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  top: 8%;
+  width: 26%;
+  height: 54%;
+  border: solid #f0326e;
+  border-width: 0 0.18rem 0.18rem 0;
+  transform: rotate(42deg);
+}
+
+@container twins (max-aspect-ratio: 3 / 2) {
+  /* Between the two pictures, where the eye goes to and fro. */
+  .twins-two .twins-pips {
+    grid-row: 2;
+  }
+}
+
+@container twins (min-aspect-ratio: 3 / 2) {
+  .twins-two .twins-frame.here {
+    grid-area: 1 / 1;
+  }
+  .twins-two .twins-frame.there {
+    grid-area: 1 / 2;
+  }
+  .twins-two .twins-pips {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+}
+
+/* ---------------------------------------------- the curtain */
+
+.twins-frame.theatre {
+  border-color: #c8324f;
+  grid-area: 1 / 1;
+}
+
+.twins-curtain {
+  --wide: min(100cqw, var(--tall) * 1.5);
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--wide);
+  height: min(var(--tall), var(--wide) / 1.2);
+  overflow: hidden;
+  border-radius: clamp(0.9rem, 3cqmin, 1.5rem);
+  pointer-events: none;
+  container-type: size;
+}
+
+.twins-curtain i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 51%;
+  background: repeating-linear-gradient(
+    90deg,
+    #b92746 0 4cqw,
+    #d8415f 4cqw 7cqw,
+    #e95a76 7cqw 9cqw,
+    #d8415f 9cqw 11cqw
+  );
+  box-shadow: inset 0 -1rem 0 -0.5rem #ffc531;
+  transform: translateX(-102%);
+  transition: transform 0.75s ease-in-out;
+}
+
+.twins-curtain i + i {
+  left: auto;
+  right: 0;
+  transform: translateX(102%);
+}
+
+.twins-curtain.shut i {
+  transform: none;
+}
+
+.twins-curtain b {
+  position: relative;
+  width: 1.5em;
+  line-height: 1.5;
+  border-radius: 50%;
+  background: #ffc531;
+  color: #7a2038;
+  font-family: var(--ui);
+  font-size: clamp(2.4rem, 24cqmin, 6rem);
+  text-align: center;
+  transform: scale(0);
+  transition: transform 0.3s ease-out;
+}
+
+.twins-curtain.shut b {
+  transform: none;
+  transition-delay: 0.6s;
+}
+
+/* ---------------------------------------------- the twins */
+
+.twins-cards {
+  container: twins / size;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.8vmin, 1rem);
+  width: min(100%, 62rem);
+  margin: 0 auto;
+}
+
+@media (orientation: portrait) {
+  .twins-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    width: min(100%, 78vh);
+  }
+}
+
+.twins-cards .twins-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5rem;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 0.28rem 0 rgba(120, 60, 90, 0.2);
+  transition:
+    opacity 0.3s,
+    transform 0.2s,
+    box-shadow 0.15s;
+}
+
+.twins-card .twins-who,
+.twins-card .twins-shakes {
+  position: absolute;
+  inset: 0.45rem;
+  display: block;
+}
+
+.twins-card svg:not(.hand) {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* On a phone held sideways the tall kites have more room in one row. */
+@media (min-aspect-ratio: 2 / 1) {
+  .twins-cards.of-kites {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* While she hears why these two are not twins, she sees just these two. */
+.twins-cards.comparing .twins-card {
+  opacity: 0.55;
+}
+
+.twins-cards .twins-card.held {
+  background: #fff3c4;
+  box-shadow: 0 0 0 0.3rem #ffc531;
+  transform: translateY(-0.2rem);
+}
+
+.twins-cards .twins-card.compared {
+  box-shadow: 0 0 0 0.24rem #b9a8d8;
+  opacity: 1;
+}
+
+.twins-cards .twins-card.other,
+.twins-row .twins-sign.other {
+  opacity: 0.35;
+}
+
+.twins-cards .twins-card.twin {
+  background: #fff3c4;
+  box-shadow: 0 0 0 0.3rem #f0326e;
+}
+
+.twins-card.twin .twins-who,
+.twins-card.twin .twins-shakes {
+  animation: twins-jump 0.55s ease-in-out 3;
+}
+
+.twins .twins-hand {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: -0.3rem;
+  width: clamp(2.6rem, 11vmin, 4.4rem);
+  height: auto;
+  pointer-events: none;
+  animation: twins-tap 1.1s ease-in-out infinite;
+}
+
+/* ---------------------------------------------- letters and words */
+
+.twins-rows {
+  container: twins / size;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(0.8rem, 2.4vh, 1.6rem);
+}
+
+.twins-rows > * {
+  --star: clamp(4.4rem, 24cqh, 9rem);
+  --each: min((100cqw - 2.8rem) / 4, 24cqh, 9rem);
+}
+
+.twins-rows.of-words > * {
+  --each: min((100cqw - 2.3rem) / 3, 34cqh, 13rem);
+}
+
+@container twins (min-aspect-ratio: 11 / 10) {
+  .twins-rows > * {
+    --star: min(18cqw, 46cqh, 11rem);
+    --each: min((100cqw - var(--star) - 3.6rem) / 4, 35cqh, 11rem);
+  }
+  .twins-rows.of-words > * {
+    --each: min((100cqw - var(--star) - 3rem) / 3, 54cqh, 16rem);
+  }
+  .twins-rows .twins-twinkle {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: center;
+  }
+  .twins-rows .twins-row {
+    grid-column: 2;
+  }
+}
+
+.twins-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.55rem;
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 rgba(120, 60, 90, 0.2);
+}
+
+.twins-row .twins-sign {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--each);
+  height: calc(var(--each) * 1.08);
+  min-width: 0;
+  padding: 0;
+  border-radius: 1rem;
+  background: #fff1f5;
+  color: var(--ink);
+  font-family: var(--learn);
+  transition:
+    opacity 0.3s,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.twins-rows.of-words .twins-sign {
+  height: calc(var(--each) * 0.68);
+}
+
+.twins-row.there .twins-sign {
+  background: #eaf4ff;
+}
+
+.twins-sign b {
+  display: block;
+  font-weight: 400;
+  font-size: calc(var(--each) * 0.74);
+  line-height: 1.1;
+}
+
+.twins-rows.of-words .twins-sign b {
+  font-size: calc(var(--each) * 0.43);
+}
+
+/* The finger points from below: the letter has to be seen. */
+.twins .twins-sign .twins-hand {
+  left: 58%;
+  top: 84%;
+  bottom: auto;
+}
+
+.twins-row .twins-sign.lit {
+  background: #fff3c4;
+  box-shadow: 0 0 0 0.24rem #ffc531;
+}
+
+.twins-row .twins-sign.twin {
+  background: #fff;
+  box-shadow: 0 0 0 0.28rem #f0326e;
+}
+
+.twins-row.here.told .twin b {
+  animation: twins-hop 0.7s ease-in-out;
+}
+
+.twins-row.there.told .twin b {
+  animation: twins-hop 0.7s 1.7s ease-in-out;
+}
+
+/* ---------------------------------------------- the photo album */
+
+.twins-page {
+  container: twins / size;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The big picture, and the photos in a row or two below it. On a wide screen they are beside it. */
+.twins-spread {
+  --rows: 1;
+  --photo: min(31cqw, 26cqh);
+  --high: calc(var(--photo) * 0.72);
+  height: 100%;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  gap: 0.9rem;
+}
+
+.twins-spread.of-5 {
+  --rows: 2;
+  --photo: min(30cqw, 21cqh);
+}
+
+/* Monsters, kites and letters are taller than wide. */
+.twins-spread.of-cards {
+  --photo: min(17.5cqw, 16cqh);
+  --high: calc(var(--photo) * 1.3);
+}
+
+.twins-spread .twins-frame {
+  --tall: calc(100cqh - var(--rows) * (var(--high) + 0.6rem) - 0.6rem);
+}
+
+.twins-photos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.6rem;
+}
+
+@container twins (min-aspect-ratio: 11 / 10) {
+  .twins-spread {
+    --columns: 1;
+    --photo: min(20cqw, 42cqh);
+    grid-template-columns: auto auto;
+  }
+  .twins-spread.of-5 {
+    --columns: 2;
+    --photo: min(15cqw, 42cqh);
+  }
+  .twins-spread.of-cards {
+    --columns: 2;
+    --photo: min(10cqw, 23cqh);
+  }
+  .twins-spread .twins-frame {
+    --tall: 100cqh;
+    --wide: min(100cqw - var(--columns) * (var(--photo) + 0.6rem) - 0.9rem, 150cqh);
+  }
+  .twins-spread .twins-photos {
+    width: calc(var(--columns) * (var(--photo) + 0.6rem));
+  }
+}
+
+.twins-photos .twins-photo {
+  position: relative;
+  width: var(--photo);
+  height: var(--high);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 0.22rem solid #fff;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0.3rem rgba(120, 60, 90, 0.3);
+  animation: twins-stick 0.45s ease-out backwards;
+}
+
+.twins-photos .twins-photo:nth-child(odd) {
+  rotate: -3deg;
+}
+
+.twins-photos .twins-photo:nth-child(even) {
+  rotate: 2.5deg;
+}
+
+.twins-photo:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.twins-photo:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.twins-photo:nth-child(4) {
+  animation-delay: 0.45s;
+}
+.twins-photo:nth-child(5) {
+  animation-delay: 0.6s;
+}
+
+.twins-photos .twins-photo.now {
+  border-color: #ffc531;
+}
+
+.twins-photo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.twins-two-signs {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-family: var(--learn);
+  font-weight: 400;
+  font-size: calc(var(--photo) * 0.34);
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* A little star on everything that can be changed. */
+.twins-sparkle {
+  position: absolute;
+  pointer-events: none;
+}
+
+.twins-sparkle i {
+  position: absolute;
+  right: -0.4rem;
+  top: -0.5rem;
+  width: clamp(1.3rem, 9cqmin, 2.4rem);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 0.12rem rgba(60, 30, 90, 0.55));
+  animation: twins-twinkle 1.8s ease-in-out infinite;
+}
+
+.twins-sparkle i::before,
+.twins-sparkle i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+}
+
+.twins-sparkle i::after {
+  inset: 20%;
+  background: #ffb400;
+}
+
+@media (min-width: 1181px) {
+  .twins-room {
+    border-radius: 1.6rem 1.6rem 0 0;
+  }
+}
+
+/* ---------------------------------------------- what the things do */
+
+.twins-scene [class^='twins-'] {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+}
+
+.twins-scene .twins-no {
+  transform-origin: 50% 90%;
+  animation: twins-no 0.5s ease-in-out;
+}
+
+.twins-scene .twins-hop {
+  animation: twins-hop 0.6s ease-in-out 2;
+}
+
+.twins-scene .twins-spin {
+  transform-origin: 50% 50%;
+  animation: twins-spin 1s ease-in-out;
+}
+
+.twins-scene .twins-sway {
+  transform-origin: 50% 95%;
+  animation: twins-sway 1.3s ease-in-out;
+}
+
+.twins-scene .twins-swim {
+  animation: twins-swim 1.8s ease-in-out;
+}
+
+.twins-scene .twins-drive {
+  animation: twins-drive 1.5s ease-in-out;
+}
+
+.twins-scene .twins-fly {
+  animation: twins-fly 1.5s ease-in-out;
+}
+
+.twins-scene .twins-grow {
+  animation: twins-grow 0.9s ease-in-out;
+}
+
+.twins-scene .twins-rattle {
+  animation: twins-no 0.22s linear 5;
+}
+
+.twins-card .twins-shakes,
+.twins-sign .twins-shakes {
+  animation: twins-no 0.5s ease-in-out;
+}
+
+@keyframes twins-no {
+  20% {
+    transform: rotate(-7deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes twins-hop {
+  40% {
+    transform: translateY(-22%) scale(0.97, 1.05);
+  }
+  80% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+}
+
+@keyframes twins-jump {
+  45% {
+    transform: translateY(-7%) rotate(-3deg);
+  }
+}
+
+@keyframes twins-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes twins-sway {
+  20% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+  78% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes twins-swim {
+  25% {
+    transform: translate(-14%, -10%) rotate(5deg);
+  }
+  50% {
+    transform: translate(-4%, 9%) rotate(-5deg);
+  }
+  75% {
+    transform: translate(12%, -7%) rotate(4deg);
+  }
+}
+
+@keyframes twins-drive {
+  30% {
+    transform: translateX(-16%);
+  }
+  70% {
+    transform: translateX(10%);
+  }
+}
+
+@keyframes twins-fly {
+  30% {
+    transform: translate(-10%, -18%) rotate(6deg);
+  }
+  65% {
+    transform: translate(9%, -9%) rotate(-5deg);
+  }
+}
+
+@keyframes twins-grow {
+  45% {
+    transform: scale(1.17);
+  }
+}
+
+/* ---------------------------------------------- what else moves */
+
+@keyframes twins-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes twins-puff {
+  from {
+    opacity: 0.95;
+    transform: rotate(var(--turn)) translateY(0) scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-1.7rem) scale(1.1);
+  }
+}
+
+@keyframes twins-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes twins-pop {
+  from {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+}
+
+@keyframes twins-tap {
+  50% {
+    transform: translateY(-14%);
+  }
+}
+
+@keyframes twins-lit {
+  15%,
+  85% {
+    opacity: 1;
+  }
+}
+
+@keyframes twins-flash {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes twins-away {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-40%) scale(0.12) rotate(14deg);
+  }
+}
+
+@keyframes twins-stick {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(10deg);
+  }
+}
+
+@keyframes twins-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twins-scene [class^='twins-'],
+  .twins-room .twins-frame.snapped,
+  .twins-card.twin .twins-who,
+  .twins-card.twin .twins-shakes,
+  .twins-card .twins-shakes,
+  .twins-sign .twins-shakes,
+  .twins-row.told .twin b,
+  .twins-ring path,
+  .twins-pips i.on,
+  .twins-photos .twins-photo,
+  .twins-sparkle i,
+  .twins-star.hops,
+  .twins-star .twins-wand.casts,
+  .twins .twins-hand,
+  .twins .twins-pointer .hand {
+    animation: none;
+  }
+  .twins-lens,
+  .twins-view,
+  .twins-curtain i {
+    transition: none;
+  }
+}

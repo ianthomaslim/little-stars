@@ -367,6 +367,30 @@ export function GameIcon({ game }: { game: GameId }) {
           </g>
         </svg>
       )
+    case 'warung':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M14 20h72v48H14Z" fill="#7fcac3" />
+          <path d="M14 46h72v22H14Z" fill="#a8683a" />
+          <path d="M10 42h80v8H10Z" fill="#e0a466" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path
+              key={i}
+              d={`M${7.5 + i * 17} 4h17v17q0 8.500-8.500 8.500t-8.500-8.500Z`}
+              fill={i % 2 ? '#fff8ea' : '#ffc531'}
+            />
+          ))}
+          <rect x={24} y={51} width={34} height={17} rx={3} fill="#bb9fe6" stroke="#fff" strokeWidth={2} />
+          <circle cx={49} cy={59.5} r={5} fill="#ebe0fb" />
+          <path d="M29 59.500h11" stroke="#42246f" strokeWidth={5} strokeLinecap="round" />
+          <circle cx={71} cy={60} r={8.5} fill="#f2c14b" stroke="#fff" strokeWidth={2} />
+          <path d="M28 42v-7q0-3 3-3h8q3 0 3 3v7Z" fill="#fff" />
+          <circle cx={33} cy={39} r={2.5} fill="#e5483b" />
+          <circle cx={38} cy={38} r={2.5} fill="#34b36b" />
+          <path d="M58 42v-9h16v9Z" fill="#5db4e8" />
+          <path d="M56 30h20v5H56Z" fill="#e5483b" />
+        </svg>
+      )
     case 'treasure':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -465,6 +489,27 @@ export function GameIcon({ game }: { game: GameId }) {
           <circle cx={47} cy={32} r={27} fill="none" stroke="#fff" strokeWidth={5.5} />
         </svg>
       )
+    case 'twins': {
+      const house = (x: number, roof: string) => (
+        <g transform={`translate(${x} 0)`}>
+          <rect x={1} y={9} width={44} height={52} rx={6} fill="#fff" />
+          <rect x={5} y={13} width={36} height={44} rx={3} fill="#BFE8FF" />
+          <path d="M5 44H41V54Q41 57 38 57H8Q5 57 5 54Z" fill="#8BD17C" />
+          <path d="M12 33H34V50H12Z" fill="#FFE9B8" />
+          <path d="M9 34L23 20L37 34Z" fill={roof} />
+          <rect x={19} y={39} width={8} height={11} rx={1.5} fill="#8A5A34" />
+        </g>
+      )
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          {house(2, '#F2554F')}
+          {house(53, '#3F8CF0')}
+          <circle cx={36} cy={20} r={4} fill="#FFD166" />
+          <path d="M91 56L97 63" stroke="#FFD166" strokeWidth={7} strokeLinecap="round" />
+          <circle cx={76} cy={38} r={20} fill="none" stroke="#FFD166" strokeWidth={5} />
+        </svg>
+      )
+    }
     case 'oddone':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

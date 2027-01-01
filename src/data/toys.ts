@@ -12,6 +12,7 @@ export const TOY_IDS = [
   'garden',
   'doctor',
   'dance',
+  'dressup',
   'copycat',
   'marbles',
   'train',
@@ -107,6 +108,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#6232a3',
     about:
       'She makes a dance out of four moves, three animals dance it, and she dances along. Every move is called in English, Bahasa Indonesia or Mandarin: jump, turn around, to the left. A minute of moving about, and then they bow.',
+  },
+  dressup: {
+    id: 'dressup',
+    title: 'Dressing Up',
+    say: 'Dressing up',
+    color: '#ad7110',
+    shade: '#80520a',
+    about:
+      'A girl, a boy and eight animals with a wardrobe of 47 things: hats, clothes, shoes and more, to pull over or tap, and to paint in any colour and pattern. They say the names of clothes, colours and the weather in English, Bahasa Indonesia or Mandarin. A photo hangs on her wall with the paintings.',
   },
   copycat: {
     id: 'copycat',

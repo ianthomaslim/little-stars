@@ -8,7 +8,9 @@ import { FIRST_READERS } from './first/readers'
 import { BEARS } from './stories/bears'
 import { BUTTERFLY } from './stories/butterfly'
 import { CROW } from './stories/crow'
+import { DUCKLING } from './stories/duckling'
 import { FRIEND } from './stories/friend'
+import { GINGER } from './stories/ginger'
 import { GOATS } from './stories/goats'
 import { HARE } from './stories/hare'
 import { HEN } from './stories/hen'
@@ -26,6 +28,9 @@ import { TIMUN } from './stories/timunmas'
 import { TOWN } from './stories/townmouse'
 import { TURNIP } from './stories/turnip'
 import { WOLF } from './stories/wolfboy'
+import { RAIN } from './stories/rain'
+import { SEMUT } from './stories/semut'
+import { KEDOU } from './stories/kedou'
 
 export const BOOKS: readonly Book[] = [
   FRIEND,
@@ -37,18 +42,23 @@ export const BOOKS: readonly Book[] = [
   BEARS,
   PIGS,
   GOATS,
+  GINGER,
+  DUCKLING,
   CROW,
   BUTTERFLY,
+  RAIN,
   TOWN,
   WOLF,
   NIAN,
   MOON,
   NIGHT,
   KANCIL,
+  SEMUT,
   TIMUN,
   LEBARAN,
   LUOBO,
   PEARS,
+  KEDOU,
   ...FIRST_READERS,
   ...LONGER_READERS,
   ...PAIR_READERS,

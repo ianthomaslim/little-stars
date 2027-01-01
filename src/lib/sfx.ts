@@ -783,6 +783,11 @@ export const sfx = {
     hiss([{ freq: 2100, to: 520, dur: 0.24, gain: 0.07, tight: 0.8 }])
     play([{ freq: 620, to: 930, at: 0.05, dur: 0.12, wave: 'sine', gain: 0.045 }])
   },
+  /** A zip is done up: a soft little buzz on its way up. */
+  zip: () => {
+    hiss([{ freq: 1500, to: 4200, dur: 0.2, gain: 0.05, tight: 3 }])
+    play([{ freq: 1900, to: 2700, at: 0.2, dur: 0.04, wave: 'sine', gain: 0.04 }])
+  },
   /** A drop of ink, or of water. */
   drop: () => play([{ freq: 460, to: 1050, dur: 0.07, wave: 'sine', gain: 0.07 }]),
   /** Ink turns into something alive: little bells on their way up, and a soft puff. */

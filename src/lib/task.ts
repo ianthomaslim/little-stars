@@ -187,7 +187,7 @@ export function useJob(
   }
 
   /** It is wrong: she hears why, and after the second time they do it together. */
-  const slip = (why: string, sound = sfx.wrong) => {
+  const slip = (why: string, sound: () => unknown = sfx.wrong) => {
     const s = now.current
     if (!s.firstTime) s.clean = false
     s.tries++
@@ -211,6 +211,11 @@ export function useJob(
   /** She has asked for a hint, and goes on by herself. */
   const helped = () => {
     if (!now.current.firstTime) now.current.clean = false
+  }
+
+  /** That help was free: in a big picture with many things to find, one look at where to look is no less hers. */
+  const forgive = () => {
+    now.current.clean = true
   }
 
   /** The second half of the same job: another question, with its own two tries. `alone`: what was done together is over. */
@@ -241,5 +246,5 @@ export function useJob(
       together()
     },
   }
-  return { now, mood, coaching, say, wait, rest, later, alive, settle, enjoy, slip, helped, goOn, bar }
+  return { now, mood, coaching, say, wait, rest, later, alive, settle, enjoy, slip, helped, forgive, goOn, bar }
 }

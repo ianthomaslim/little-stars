@@ -10,6 +10,7 @@ import { BooksToy } from '../toys/BooksToy'
 import { CopycatToy } from '../toys/CopycatToy'
 import { DanceToy } from '../toys/DanceToy'
 import { DoctorToy } from '../toys/DoctorToy'
+import { DressToy } from '../toys/DressToy'
 import { FireworksToy } from '../toys/FireworksToy'
 import { GardenToy } from '../toys/GardenToy'
 import { HouseToy } from '../toys/HouseToy'
@@ -32,6 +33,7 @@ const PARTS = {
   garden: GardenToy,
   doctor: DoctorToy,
   dance: DanceToy,
+  dressup: DressToy,
   copycat: CopycatToy,
   marbles: MarblesToy,
   train: TrainToy,

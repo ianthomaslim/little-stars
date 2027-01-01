@@ -25,6 +25,7 @@ import { PIZZA_SAYS } from '../games/pizza'
 import { SLEEPY_SAYS } from '../games/sleepy'
 import { saysEnglish } from '../games/says'
 import { TOPSY_SAYS } from '../games/topsy'
+import { WARUNG_SAYS } from '../games/warung'
 import { VAN_SAYS } from '../games/van'
 import { FOODS, foodName, WISHES } from '../games/party'
 import { cheer, tryAgain, yes } from '../games/phrases'
@@ -41,6 +42,7 @@ import { AUTHOR_ENGLISH } from '../toys/author'
 import { COPYCAT_ENGLISH } from '../toys/copycatwords'
 import { DANCE_ENGLISH } from '../toys/dancewords'
 import { DOCTOR_ENGLISH } from '../toys/doctorwords'
+import { DRESSUP_ENGLISH } from '../toys/dresswords'
 import { TRAIN_ENGLISH } from '../toys/trainwords'
 import {
   makeTask,
@@ -205,6 +207,7 @@ const ALWAYS = [
   ...SLEEPY_SAYS,
   ...VAN_SAYS,
   ...TOPSY_SAYS,
+  ...WARUNG_SAYS,
   ...saysEnglish(PLAYER_NAME),
   ...FOG_SAYS,
   ...Object.values(MARKET_TELLS),
@@ -220,6 +223,7 @@ const ALWAYS = [
   ...COPYCAT_ENGLISH,
   ...DANCE_ENGLISH,
   ...DOCTOR_ENGLISH,
+  ...DRESSUP_ENGLISH,
   ...TRAIN_ENGLISH,
   ...[TRAIN_SAYS, PICK_NAMES].flatMap((words) => Object.values(words)),
   ...FRIENDS.flatMap((who) => [

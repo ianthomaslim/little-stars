@@ -30,6 +30,8 @@ import { makePizzaRound } from './pizza'
 import { makeSleepyRound } from './sleepy'
 import { makeSaysRound } from './says'
 import { makeTopsyRound } from './topsy'
+import { makeTwinsRound } from './twins'
+import { makeWarungRound } from './warung'
 import { makeVanRound } from './van'
 import { makeFogRound } from './fog'
 import { makeMazeRound } from './maze'
@@ -73,12 +75,14 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   friends: (level, rng, weigh) => makeFriendsRound(level, rng, weigh).map((t) => t.key),
   lab: (level, rng, weigh) => makeLabRound(level, rng, weigh).map((t) => t.key),
   lanterns: (level, rng, weigh) => makeLanternRound(level, rng, weigh).map((t) => t.key),
+  twins: (level, rng, weigh) => makeTwinsRound(level, rng, weigh).map((t) => t.key),
   detective: (level, rng, weigh) => makeDetectiveRound(level, rng, weigh).map((t) => t.key),
   market: (level, rng, weigh) => makeMarketRound(level, rng, weigh).map((t) => t.key),
   dragon: (level, rng, weigh) => makeDragonRound(level, rng, weigh).map((t) => t.key),
   brush: (level, rng, weigh) => makeBrushRound(level, rng, weigh).map((t) => t.key),
   angklung: (level, rng, weigh) => makeAngklungRound(level, rng, weigh).map((t) => t.key),
   satay: (level, rng, weigh) => makeSateRound(level, rng, weigh).map((t) => t.key),
+  warung: (level, rng, weigh) => makeWarungRound(level, rng, weigh).map((t) => t.key),
   treasure: (level, rng, weigh) => makeTreasureMap(level, rng, weigh).clues.map((c) => c.key),
   party: (level, rng, weigh) => makeParty(level, rng, weigh).questions.map((q) => q.key),
   peekaboo: (level, rng, weigh) => makeStories(level, rng, weigh).map((story) => story.key),

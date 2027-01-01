@@ -54,7 +54,9 @@ import { SENTENCES, STICKS, makeSateRound, pieceClip, sateLevel, spelledOut, wan
 import { FESTIVE_CLIPS } from '../data/festive'
 import { COPYCAT_CLIPS } from '../toys/copycatwords'
 import { DANCE_CLIPS } from '../toys/dancewords'
+import { DRESSUP_CLIPS } from '../toys/dresswords'
 import { GARDEN_CLIPS } from '../toys/gardenwords'
+import { WARUNG_CLIPS } from '../data/warung'
 import { DOCTOR_CLIPS } from '../toys/doctorwords'
 import { TRAIN_CLIPS } from '../toys/trainwords'
 
@@ -111,7 +113,16 @@ describe('the recordings', () => {
   it('are all there, and none left over', () => {
     const mine = clipNames().filter((name) => /^[kid]-/.test(name))
     // What the toys say has lists of its own.
-    const toys = [...DOCTOR_CLIPS, ...DANCE_CLIPS, ...GARDEN_CLIPS, ...FESTIVE_CLIPS, ...COPYCAT_CLIPS, ...TRAIN_CLIPS]
+    const toys = [
+      ...DOCTOR_CLIPS,
+      ...DANCE_CLIPS,
+      ...DRESSUP_CLIPS,
+      ...GARDEN_CLIPS,
+      ...FESTIVE_CLIPS,
+      ...COPYCAT_CLIPS,
+      ...TRAIN_CLIPS,
+      ...WARUNG_CLIPS,
+    ]
       .filter(({ tongue }) => tongue === 'id')
       .map(({ clip }) => clip)
     const wanted = [...ID_CLIPS, ...KALIMAT_CLIPS, ...toys]

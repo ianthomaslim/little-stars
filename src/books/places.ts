@@ -30,5 +30,16 @@ export const BACKDROPS = [
   'schoolyard',
   'classroom',
   'canteen',
+  // The lake of The Ugly Duckling through the year, and the farm.
+  'lakespring',
+  'lakeautumn',
+  'lakewinter',
+  'farmyard',
+  // High up, the way from the hills to the sea, and streams.
+  'highsky',
+  'seaandhills',
+  'hillstream',
+  // The tadpoles: a pond, cut through the middle
+  'pond',
 ] as const
 export type BackdropId = (typeof BACKDROPS)[number]
