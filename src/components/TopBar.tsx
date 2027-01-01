@@ -6,8 +6,8 @@ import { Mascot } from './Mascot'
 import { Ride } from './Ride'
 import type { RideId } from '../data/rides'
 
-/** Words with Chinese in them are set in the Chinese font, which also has every tone mark. */
-const CHINESE = /[\u4e00-\u9fff]/
+/** Words with Chinese in them are set in the Chinese font, and so is how it is said: no other font here has every tone mark. */
+const CHINESE = /[\u4e00-\u9fffāáǎàēěèīíǐìōóǒòūúǔùǖǘǚǜ]/
 
 /** A sentence that starts with the name of something, "whale starts with W", is written with a capital. A letter alone stays as it is. */
 const asWritten = (text: string) =>

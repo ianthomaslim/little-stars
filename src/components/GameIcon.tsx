@@ -3,6 +3,7 @@ import { emojiUrl } from '../data/emoji'
 import type { GameId } from '../data/games'
 import { Munch } from './Munch'
 import { STAR } from './starPath'
+import { BirdArt } from './tones/Bird'
 
 export function GameIcon({ game }: { game: GameId }) {
   switch (game) {
@@ -365,6 +366,25 @@ export function GameIcon({ game }: { game: GameId }) {
             <rect x={41} y={22} width={23} height={23} rx={7} fill="#A8DB7F" transform="rotate(-27 52.5 33.5)" />
             <rect x={64} y={10} width={23} height={23} rx={7} fill="#E8435A" transform="rotate(-27 75.5 21.5)" />
           </g>
+        </svg>
+      )
+    case 'tones':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path
+            d="M6 52Q20 62 34 40T62 20T94 10"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={4}
+            strokeLinecap="round"
+            strokeDasharray="1 8"
+          />
+          <svg x={2} y={22} width={44} height={44} viewBox="0 0 100 100" overflow="visible">
+            <BirdArt tone={1} flies open />
+          </svg>
+          <svg x={52} y={4} width={46} height={46} viewBox="0 0 100 100" overflow="visible">
+            <BirdArt tone={4} flies open />
+          </svg>
         </svg>
       )
     case 'tv':

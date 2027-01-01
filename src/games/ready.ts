@@ -33,6 +33,7 @@ import { makeMarketRound } from './market'
 import { makeMolesRound } from './moles'
 import { makePopRound } from './pop'
 import { makeSateRound } from './sate'
+import { makeToneRound } from './tones'
 import { makeTvRound } from './tv'
 import { makeWordRound } from './words'
 
@@ -91,6 +92,7 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   if (game === 'satay') return makeSateRound(level, rng).map((task) => task.key)
   if (game === 'treasure') return makeTreasureMap(level, rng).clues.map((clue) => clue.key)
   if (game === 'words') return makeWordRound(level, rng).map((spelling) => spelling.key)
+  if (game === 'tones') return makeToneRound(level, rng).map((task) => task.key)
   if (game === 'tv') return makeTvRound(level, rng).map((task) => task.key)
   if (game === 'market') return makeMarketRound(level, rng).map((task) => task.key)
   if (game === 'topsy') return makeTopsyRound(level, rng).map((task) => task.key)

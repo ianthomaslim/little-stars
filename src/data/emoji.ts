@@ -302,6 +302,7 @@ const ENTRIES = {
   speaker: { name: 'speaker' },
   zzz: { name: 'sleep', as: 'some' },
   brain: { name: 'brain' },
+  painting: { name: 'picture' },
   palette: { name: 'paints', plural: 'paints', as: 'many' },
   crayon: { name: 'crayon' },
   balance: { name: 'scales', plural: 'scales', as: 'many' },

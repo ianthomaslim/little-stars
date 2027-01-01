@@ -21,6 +21,7 @@ import { namesOf } from '../games/names'
 import { DRUM_SAYS } from '../games/drums'
 import { FOG_SAYS } from '../games/fog'
 import { MARKET_TELLS } from '../games/market'
+import { TONE_AGAIN, TONE_BACK, TONE_HATCHED, TONE_MEETS, TONE_TELLS, TONE_WHO } from '../games/tones'
 import { TV_ALOUD, TV_TELLS } from '../games/tv'
 import { PIZZA_SAYS } from '../games/pizza'
 import { SLEEPY_SAYS } from '../games/sleepy'
@@ -225,6 +226,12 @@ const ALWAYS = [
   ...saysEnglish(PLAYER_NAME),
   ...FOG_SAYS,
   ...Object.values(MARKET_TELLS),
+  ...Object.values(TONE_TELLS),
+  ...Object.values(TONE_MEETS),
+  TONE_WHO,
+  TONE_BACK,
+  TONE_AGAIN,
+  TONE_HATCHED,
   ...Object.values(TV_TELLS),
   TV_ALOUD,
   ...Object.values(TANK_SAYS),

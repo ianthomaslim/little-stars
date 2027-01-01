@@ -8,6 +8,7 @@ import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { PLACES, type Place } from '../games/says'
 import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
 import { postLabel } from '../games/post'
+import { toneLabel } from '../games/tones'
 import { tvLabel } from '../games/tv'
 import { twinsLabel } from '../games/twins'
 import {
@@ -539,6 +540,8 @@ export function itemLabel(key: string): string {
       const word = [...WORDS, ...SIBLINGS].find((w) => w.hanzi === value)
       return `Chinese word: ${word ? gloss(word) : value}`
     }
+    case 'zhtone':
+      return toneLabel(value) ?? key
     case 'zhtv':
       return tvLabel(value) ?? key
     case 'zi':

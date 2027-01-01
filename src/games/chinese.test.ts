@@ -46,6 +46,7 @@ import { GARDEN_CLIPS } from '../toys/gardenwords'
 import { DOCTOR_CLIPS } from '../toys/doctorwords'
 import { SONG_CLIPS } from '../toys/songs'
 import { TRAIN_CLIPS } from '../toys/trainwords'
+import { TONE_CLIPS } from '../data/tones'
 import { TV_CLIPS } from '../data/tv'
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
@@ -181,6 +182,7 @@ describe('recordings', () => {
       ...FESTIVE_CLIPS,
       ...COPYCAT_CLIPS,
       ...TRAIN_CLIPS,
+      ...TONE_CLIPS,
       ...TV_CLIPS,
       ...SONG_CLIPS,
     ]

@@ -215,6 +215,52 @@ export function hold(notes: Note[]): () => void {
   return () => playing.forEach((osc) => osc.stop())
 }
 
+/** How high a bird whistles, from 0 (low) to 1 (high): a bit more than an octave. */
+const whistled = (height: number): number => 560 * 2 ** (Math.min(Math.max(height, -0.1), 1.1) * 1.25)
+
+/** A bird whistles a tune: its heights, spread evenly over so many seconds. What it returns stops it. */
+export function whistle(heights: readonly number[], seconds: number, loud = 1): () => void {
+  if (!getState().settings.sfx || heights.length < 2) return () => {}
+  const c = audio()
+  if (!c || c.state !== 'running') return () => {}
+  const start = c.currentTime + 0.02
+  const osc = c.createOscillator()
+  const amp = c.createGain()
+  osc.frequency.setValueCurveAtTime(Float32Array.from(heights, whistled), start, seconds)
+  amp.gain.setValueAtTime(0.0001, start)
+  amp.gain.linearRampToValueAtTime(0.11 * loud, start + 0.05)
+  amp.gain.setValueAtTime(0.11 * loud, start + seconds - 0.09)
+  amp.gain.linearRampToValueAtTime(0.0001, start + seconds)
+  osc.connect(amp).connect(out(c))
+  osc.start(start)
+  osc.stop(start + seconds + 0.03)
+  return () => osc.stop()
+}
+
+/** A whistle that goes up and down with a finger, for as long as it is on the glass. */
+export function whistling(height: number): { to: (height: number) => void; end: () => void } {
+  const c = getState().settings.sfx ? audio() : null
+  if (!c || c.state !== 'running') return { to: () => {}, end: () => {} }
+  const osc = c.createOscillator()
+  const amp = c.createGain()
+  osc.frequency.value = whistled(height)
+  amp.gain.setValueAtTime(0.0001, c.currentTime)
+  amp.gain.linearRampToValueAtTime(0.09, c.currentTime + 0.06)
+  osc.connect(amp).connect(out(c))
+  osc.start()
+  let over = false
+  return {
+    to: (next) => over || osc.frequency.setTargetAtTime(whistled(next), c.currentTime, 0.02),
+    end: () => {
+      if (over) return
+      over = true
+      amp.gain.cancelScheduledValues(c.currentTime)
+      amp.gain.setTargetAtTime(0.0001, c.currentTime, 0.03)
+      osc.stop(c.currentTime + 0.2)
+    },
+  }
+}
+
 export type Hiss = {
   /** Seconds from now. */
   at?: number

@@ -470,6 +470,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Look at the first word. And is there a name, or the word I?',
     'The word with the capital letter comes first, and the full stop comes last.',
   ],
+  tones: [
+    'Move your hand with the tune. Does it stay up, or fall down?',
+    'Move your hand with the tune. Does it climb, or fall, or stay high?',
+    'Move your hand with the tune. Does it go down and up again?',
+    'Listen once more. Does the tune climb or fall? Draw just that.',
+    'Say the word slowly. Where does your voice go?',
+    'Listen to the tune, and not to the letters.',
+    'First find the bird of the first part. Then the next one.',
+    'The mark looks like the way the bird flies.',
+    'Listen to one part at a time. Then draw how it goes.',
+    'Hum the row to yourself before you begin.',
+  ],
   tv: [
     'Listen for the last word. That is who it is.',
     'Listen for the last word. That is what the guest likes.',
