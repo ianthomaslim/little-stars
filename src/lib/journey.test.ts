@@ -59,8 +59,8 @@ describe('the way through the games', () => {
     const firsts = PATH.map((id) => played.indexOf(id))
     expect(firsts.every((at) => at >= 0)).toBe(true)
     expect([...firsts].sort((a, b) => a - b)).toEqual(firsts)
-    // All of them met within about a hundred and thirty rounds: some weeks of play.
-    expect(Math.max(...firsts)).toBeLessThan(140)
+    // All of them met within about three rounds for each: some weeks of play.
+    expect(Math.max(...firsts)).toBeLessThan(PATH.length * 3.3)
     for (const id of PATH) {
       let last = played.indexOf(id)
       for (let i = last + 1; i < played.length; i++) {

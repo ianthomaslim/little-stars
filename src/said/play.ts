@@ -1,9 +1,33 @@
 /** What is said in the games where she builds and tries things: also what comes of trying the wrong one. */
 import { bridgeSay, makeBridgeRound, solve, total, tryPlank, wrongPlankSay, type Bridge } from '../games/bridge'
 import { makeBagRound, notThatSay, packedSay } from '../games/bag'
+import {
+  COUNT_ALONG,
+  FINDS,
+  HELLO,
+  ORDER,
+  PARTY,
+  STILL_WAITING,
+  TAP_GREEN,
+  TIDIED,
+  TWINKLE_LOOKS,
+  countSay,
+  findSay,
+  listFor,
+  makeHideRound,
+  putSay,
+  thisIs,
+  wrongPut,
+  wrongSeek,
+  wrongTell,
+  type HideTask,
+} from '../games/hide'
+import { SAID } from '../data/hideThings'
 import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
+import { DONE, makeLabRound, NEWS, saidOf, SEE_NOW } from '../games/lab'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
 import { ALBUM_SAY, makeSafari, ONE_MORE } from '../games/safari'
+import { GENERAL as SEESAW_WORDS, makeSeesawRound, wordsOf } from '../games/seesaw'
 import { lookAgainSay, makeStoryRound, NOT_YET, orderSay, titleSaid, WIND } from '../games/story'
 import {
   TOWN_DONE,
@@ -15,7 +39,7 @@ import {
   wrongSay as wrongShapeSay,
 } from '../games/town'
 import { evenly } from '../lib/adapt'
-import { pick, type Rng } from '../lib/random'
+import { pick, seededRng, type Rng } from '../lib/random'
 
 export function puppetsSay(level: number, rng: Rng): string[] {
   return makePuppetRound(level, rng, true, evenly).flatMap((show) => {
@@ -81,6 +105,85 @@ export function safariSays(level: number, rng: Rng): string[] {
     ...makeSafari(level, rng, evenly).flatMap((sight) => [sight.say, sight.hint, ...sight.facts]),
   ]
 }
+
+export function seesawSays(level: number, rng: Rng): string[] {
+  return [...SEESAW_WORDS, ...makeSeesawRound(level, rng, evenly).flatMap(wordsOf)]
+}
+
+/** All that can be said in one game of hide and seek, also what comes of looking in the wrong place. */
+export function hideTaskSays(task: HideTask): string[] {
+  const { stands, spots } = task
+  const always = [task.say, ...stands.flatMap((stand) => (stand ? [thisIs(stand)] : []))]
+  const others = (right: number) => spots.map((_, i) => i).filter((i) => i !== right)
+  if (task.kind === 'put')
+    return [
+      ...always,
+      ...task.toys.flatMap((toy, i) => [
+        toy.name,
+        putSay(task, i),
+        ...others(toy.to).map((spot) => wrongPut(task, i, spot)),
+      ]),
+      ...(task.toys.length > 1 ? [TIDIED, STILL_WAITING, TAP_GREEN] : [TWINKLE_LOOKS]),
+    ]
+  if (task.kind === 'tell')
+    return [
+      ...always,
+      task.done,
+      ...spots.map((spot) => SAID[spot.word]),
+      ...others(task.right).map((spot) => wrongTell(task, spot)),
+      TAP_GREEN,
+    ]
+  return [
+    ...always,
+    ...task.help,
+    task.done,
+    ...(task.sign ? [task.sign] : []),
+    ...others(task.right).map((spot) => wrongSeek(task, spot)),
+    ...(task.help[0] === COUNT_ALONG ? ORDER.map((_, i) => countSay(i)) : []),
+    ...(task.layout === 'sides' ? ['Left.', 'Right.'] : task.layout === 'shelves' ? ['Left.'] : []),
+  ]
+}
+
+/** There are only so many places to hide: this many rounds, and none is missing. */
+const PLENTY = 700
+const hidden = new Map<number, string[]>()
+
+/** Everything of a level at once, whatever the round. */
+export function hideSays(level: number): string[] {
+  let all = hidden.get(level)
+  if (!all) {
+    const texts = new Set(FINDS.map(findSay))
+    for (let seed = 1; seed <= PLENTY; seed++) {
+      const round = makeHideRound(level, seededRng(seed * 104729 + level))
+      texts.add(HELLO[listFor(round[0])]).add(PARTY[listFor(round[0])]).add('1.').add('2.').add('3.')
+      for (const task of round) for (const text of hideTaskSays(task)) texts.add(text)
+    }
+    all = [...texts]
+    hidden.set(level, all)
+  }
+  return all
+}
+
+/** What can be said at a level whatever the round, from this many rounds of it. Found out once, and then kept. */
+function fromRounds(rounds: number, make: (level: number, rng: Rng) => string[]): (level: number) => string[] {
+  const kept = new Map<number, string[]>()
+  return (level) => {
+    let all = kept.get(level)
+    if (!all) {
+      const texts = Array.from({ length: rounds }, (_, i) => make(level, seededRng((i + 1) * 104729 + level)))
+      all = [...new Set(texts.flat())]
+      kept.set(level, all)
+    }
+    return all
+  }
+}
+
+export const labSays = fromRounds(PLENTY, (level, rng) => [
+  NEWS,
+  SEE_NOW,
+  DONE,
+  ...makeLabRound(level, rng, evenly).flatMap(saidOf),
+])
 
 export function gardenSays(level: number, rng: Rng): string[] {
   return makeGardenRound(level, rng, evenly).flatMap((garden) => [

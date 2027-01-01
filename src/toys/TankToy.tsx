@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl } from '../data/emoji'
-import { useLater, useMount } from '../lib/hooks'
+import { calm, useLater, useMount } from '../lib/hooks'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { useSay } from '../lib/talk'
 import { MOST_FISH, nextName, surpriseFish, type Fish } from './fish'
@@ -212,7 +212,7 @@ function Water({ tank, hello, onKeep, onMake, onBack }: WaterProps) {
     let last = 0
     let idle = 2
     const flakes = new Map<number, HTMLElement>()
-    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    const slower = calm() ? 0.7 : 1
     const tick = (time: number) => {
       frame = requestAnimationFrame(tick)
       const all = shoal.current
@@ -220,7 +220,7 @@ function Water({ tank, hello, onKeep, onMake, onBack }: WaterProps) {
       if (!all || !box) return
       const seconds = last ? (time - last) / 1000 : 0
       last = time
-      const events = all.step(calm ? seconds * 0.7 : seconds)
+      const events = all.step(seconds * slower)
       const u = unit.current
       for (const one of all.swimmers) {
         const body = bodies.current.get(one.id)

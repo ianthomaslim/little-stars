@@ -8,6 +8,7 @@ import { Festoon } from '../components/Festoon'
 import { FireworkSky, type SkyHandle } from '../components/FireworkSky'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
+import { calm } from '../lib/hooks'
 import { festiveToday } from '../lib/store'
 import { calmCue } from '../toys/sky'
 
@@ -17,7 +18,7 @@ const EVERY_MS = 1500
 function Fireworks() {
   const sky = useRef<SkyHandle>(null)
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (calm()) return
     const send = () => {
       if (document.visibilityState === 'hidden') return
       const { x, y, shape, paint, size } = calmCue(Math.random)

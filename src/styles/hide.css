@@ -1,0 +1,1902 @@
+/* Hide and Seek */
+.hide-body {
+  container-type: size;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  border-radius: 1.6rem 1.6rem 0 0;
+  overflow: hidden;
+  background: #fff3dc;
+}
+
+/* The picture, and what goes with it: under it, or beside it on a screen that is wider than high. */
+.hide-room {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hide-board {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+@container (min-aspect-ratio: 4/3) {
+  .hide-room {
+    flex-direction: row;
+  }
+}
+
+/* ------------------------------------------------ the picture, in quarters */
+
+.hide-scene {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+}
+/*
+ * Two at the back and two in front. A quarter of the picture is a square of 100 by 100, and its ground is at 88.
+ * What a high screen has left over goes above, between and below the two rows.
+ */
+.hide-set {
+  position: absolute;
+  inset: 0;
+  --high: calc(100cqh - var(--top, 0rem));
+  --cell: min(50cqw, 0.49 * var(--high));
+  --spare: max(0px, var(--high) - 2.04 * var(--cell));
+  --near: calc(var(--cell) * 0.1 + 1.5cqh + var(--spare) * 0.09);
+  --far: calc(var(--near) + var(--cell) * 0.94 + var(--spare) * 0.38);
+  --horizon: calc(var(--far) + var(--cell) * 0.15);
+  --left: max(25cqw, 50cqw - var(--cell) * 0.72);
+  --right: min(75cqw, 50cqw + var(--cell) * 0.72);
+}
+.hide-cell {
+  position: absolute;
+  z-index: 1;
+  width: var(--cell);
+  height: var(--cell);
+  left: calc(var(--x) - var(--cell) / 2);
+  bottom: calc(var(--y) - var(--cell) * 0.12);
+  pointer-events: none;
+}
+.hide-set .at-0 {
+  --x: var(--left);
+  --y: var(--far);
+}
+.hide-set .at-1 {
+  --x: var(--right);
+  --y: var(--far);
+}
+.hide-set .at-2 {
+  z-index: 2;
+  --x: var(--left);
+  --y: var(--near);
+}
+.hide-set .at-3 {
+  z-index: 2;
+  --x: var(--right);
+  --y: var(--near);
+}
+/* Between two things: in the middle of a row. */
+.hide-set .mid-0 {
+  z-index: 2;
+  --x: 50cqw;
+  --y: var(--far);
+}
+.hide-set .mid-2 {
+  z-index: 3;
+  --x: 50cqw;
+  --y: var(--near);
+}
+.hide-set.as-pairs {
+  --left: max(25cqw, 50cqw - var(--cell) * 0.56);
+  --right: min(75cqw, 50cqw + var(--cell) * 0.56);
+}
+/* On a wide screen they are a little further apart, and not one straight behind the other. */
+@container (min-aspect-ratio: 5/4) {
+  .hide-set.as-four :is(.at-0, .at-1) {
+    translate: calc(var(--cell) * -0.14) 0;
+  }
+  .hide-set.as-four :is(.at-2, .at-3) {
+    translate: calc(var(--cell) * 0.14) 0;
+  }
+}
+/* Somebody up in the air needs room above. */
+.hide-set.airy {
+  --top: 15cqh;
+}
+/* A phone on its side: four in a row. */
+@container (min-aspect-ratio: 2/1) {
+  .hide-set {
+    --cell: min(25cqw, 0.92 * var(--high));
+    --near: calc(var(--cell) * 0.1 + 1.5cqh);
+    --far: calc(var(--near) + 3cqh);
+    --horizon: calc(var(--near) + var(--cell) * 0.22);
+  }
+  .hide-set .at-0 {
+    --x: 12.5cqw;
+  }
+  .hide-set .at-1 {
+    --x: 37.5cqw;
+  }
+  .hide-set .at-2 {
+    --x: 62.5cqw;
+  }
+  .hide-set .at-3 {
+    --x: 87.5cqw;
+  }
+  .hide-set.as-four .hide-cell {
+    translate: none;
+  }
+  .hide-set .mid-0 {
+    --x: 25cqw;
+  }
+  .hide-set .mid-2 {
+    --x: 75cqw;
+  }
+  /* Both on the left are in the left half, both on the right in the right half. */
+  .hide-set.as-sides .at-1 {
+    --x: 87.5cqw;
+  }
+  .hide-set.as-sides .at-2 {
+    --x: 37.5cqw;
+  }
+  .hide-set.as-sides .at-3 {
+    --x: 62.5cqw;
+  }
+}
+
+/* One thing, big, with room on both sides of it. */
+.hide-set.as-solo {
+  --cell: min(76cqw, 0.86 * var(--high));
+  --near: calc(var(--cell) * 0.08 + 2cqh + max(0px, 100cqh - var(--cell) * 1.16) * 0.2);
+  --horizon: calc(var(--near) + var(--cell) * 0.2);
+}
+.hide-set.as-solo .at-0 {
+  --x: calc(50cqw - var(--cell) * 0.07);
+  --y: var(--near);
+}
+
+/* Three shelves for four things each. */
+.hide-set.as-shelves {
+  --tall: min(0.292 * var(--high), 40cqw);
+  --cell: min(36cqw, var(--tall) * 1.6);
+  --pitch: min(23.4cqw, var(--cell) * 0.74);
+  --plank: calc(var(--tall) * 0.085);
+  --base: calc(3cqh + max(0px, var(--high) - 3.3 * var(--tall)) * 0.3);
+  --horizon: calc(var(--base) + 5cqh);
+}
+.hide-set.as-shelves .hide-cell {
+  --x: calc(50cqw + (var(--col) - 1.5) * var(--pitch));
+  --y: calc(var(--base) + var(--plank) + (2 - var(--row)) * var(--tall));
+  z-index: 2;
+}
+.hide-shelves {
+  position: absolute;
+  box-sizing: border-box;
+  left: calc(50cqw - var(--pitch) * 2 - 0.45rem);
+  width: calc(var(--pitch) * 4 + 0.9rem);
+  bottom: var(--base);
+  border: solid #b97a3c;
+  border-width: 0.4rem 0.45rem 0;
+  border-radius: 0.7rem 0.7rem 0 0;
+  background: #f7dfb4;
+}
+/* Its two feet. */
+.hide-shelves::before,
+.hide-shelves::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0.5rem;
+  width: 1.1rem;
+  height: clamp(0.3rem, 1.6cqh, 0.8rem);
+  border-radius: 0 0 0.3rem 0.3rem;
+  background: #8f5a28;
+}
+.hide-shelves::after {
+  left: auto;
+  right: 0.5rem;
+}
+.hide-shelf {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--tall);
+  padding-bottom: var(--plank);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  justify-items: center;
+}
+.hide-shelf::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#a56a2b2e, #0000 38%);
+}
+.hide-shelf::after {
+  content: '';
+  position: absolute;
+  inset: auto -0.25rem 0;
+  height: var(--plank);
+  border-radius: 0.2rem;
+  background: linear-gradient(#dba463 0 30%, #c28643 30%);
+}
+.hide-shelf.lit {
+  background: #fff6a8;
+}
+.hide-shelf.lit::after {
+  background: #ffc531;
+}
+.hide-shelf img {
+  display: block;
+  width: calc(var(--cell) * 0.4);
+  height: auto;
+  margin-bottom: calc(var(--cell) * -0.02);
+}
+.hide-shelf .hide-tap.whole {
+  inset: 0;
+}
+.hide-shelf .hide-tap .hide-hand {
+  left: calc((var(--at) + 0.55) * 25%);
+  top: 58%;
+}
+
+.hide-stand {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 88%;
+}
+.hide-stand > div {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 88%;
+}
+.hide-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hide-stand > .hide-wobble {
+  animation: hide-wobble 0.5s ease-out;
+}
+.hide-stand > .hide-lit {
+  filter: drop-shadow(0 0 0.3rem #ffc531) drop-shadow(0 0 0.5rem #ffc531);
+}
+.hide-at {
+  position: absolute;
+}
+.hide-tap,
+.hide-touch {
+  position: absolute;
+  z-index: 8;
+  padding: 0;
+  background: none;
+  border-radius: 1rem;
+  pointer-events: auto;
+}
+.hide-touch {
+  z-index: 7;
+}
+.hide-tap.pointed {
+  z-index: 9;
+  outline: 0.26rem solid #ffc531;
+  outline-offset: 0.1rem;
+  animation: glow 1.1s ease-in-out infinite;
+}
+.hide-body .hide-hand {
+  position: absolute;
+  left: 58%;
+  top: 62%;
+  z-index: 10;
+  width: clamp(2.6rem, 9vmin, 4rem);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0.15rem 0.15rem rgba(20, 20, 50, 0.3));
+  animation: tap-here 1s ease-in-out infinite;
+}
+
+/* ------------------------------------------- the cloths and who is under them */
+
+.hide-cloth {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hide-lump {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.hide-lump.stir {
+  animation: hide-stir 0.7s ease-in-out;
+}
+.hide-gone {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: 50% 100%;
+  animation: hide-off 0.6s ease-in both;
+}
+/* A friend's ears, when she needs help: above the cloth, or beside it where there is no room above. */
+.hide-ears {
+  position: absolute;
+  left: 11%;
+  bottom: 12%;
+  width: 78%;
+  aspect-ratio: 1;
+  transform: translateY(-34%);
+  animation: hide-ears 0.8s ease-out;
+}
+.hide-at.under .hide-ears,
+[data-at~='tree'].lean-right .hide-ears {
+  bottom: 0;
+  transform: translateX(46%) rotate(14deg);
+  animation-name: hide-ears-side;
+}
+[data-at~='tree'].lean-left .hide-ears {
+  bottom: 0;
+  transform: translateX(-46%) rotate(-14deg);
+  animation-name: hide-ears-left;
+}
+.hide-who {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  transform-origin: 50% 100%;
+  animation: hide-pop 0.6s ease-out both;
+}
+.hide-who > .hide-friend {
+  transform-origin: 50% 100%;
+}
+.hide-who.dance > .hide-friend {
+  animation: hide-dance 0.62s ease-in-out 0.6s 5;
+}
+/* In a box or a basket only the upper half is to be seen, and behind something as well. */
+.hide-at.in > .hide-who {
+  bottom: -36%;
+}
+/* Whoever was found behind something leans out, so that there is a face to be seen. */
+.hide-at.behind > .hide-who {
+  bottom: 4%;
+}
+.hide-at.lean-right > .hide-who {
+  left: 12%;
+}
+.hide-at.lean-left > .hide-who {
+  left: -12%;
+}
+.hide-at.above > .hide-cloth-front {
+  z-index: 3;
+}
+/* Sitting: under a table, or in the doorway of a tent. */
+.hide-at > .hide-who.sit {
+  left: 7%;
+  bottom: 0;
+  width: 86%;
+}
+.hide-at.lean-right > .hide-who.sit {
+  left: 28%;
+}
+.hide-at.lean-left > .hide-who.sit {
+  left: -14%;
+}
+/* The leaves of a small tree hang low: further out, or they hide the whole face. */
+[data-at~='tree'][data-at~='small'].lean-right > .hide-who.sit {
+  left: 42%;
+}
+[data-at~='tree'][data-at~='small'].lean-left > .hide-who.sit {
+  left: -28%;
+}
+/* On a cloud, which hides nothing but the feet. */
+.hide-at.above > .hide-who.sit {
+  left: 10%;
+  bottom: 62%;
+  width: 80%;
+}
+/* Looking out of a window: the sill hides the rest. */
+.hide-at > .hide-who.window {
+  left: 13%;
+  bottom: -12%;
+  width: 74%;
+}
+
+.hide-friend {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 34 / 50;
+}
+.hide-head {
+  position: absolute;
+  left: 3%;
+  top: 0;
+  width: 94%;
+  aspect-ratio: 1;
+}
+.hide-tummy {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 48%;
+}
+.hide-arm {
+  position: absolute;
+  top: 56%;
+  width: 14%;
+  height: 27%;
+  border-radius: 999px;
+  background: var(--fur);
+  transform-origin: 50% 12%;
+}
+.hide-arm.left {
+  left: 14%;
+  transform: rotate(128deg);
+}
+.hide-arm.right {
+  right: 14%;
+  transform: rotate(-128deg);
+}
+.dance .hide-arm.left {
+  animation: hide-wave-left 0.31s ease-in-out 0.5s 10 alternate;
+}
+.dance .hide-arm.right {
+  animation: hide-wave-right 0.31s ease-in-out 0.5s 10 alternate;
+}
+:is(.sit, .window) .hide-friend {
+  aspect-ratio: 34 / 38;
+}
+:is(.sit, .window) .hide-tummy {
+  height: 42%;
+}
+:is(.sit, .window) .hide-head {
+  left: 8%;
+  width: 84%;
+}
+:is(.sit, .window) .hide-arm {
+  top: 60%;
+  height: 30%;
+}
+.hide-friend.whole {
+  aspect-ratio: 1;
+}
+
+/* What comes out instead. */
+.hide-find {
+  position: absolute;
+  left: 8%;
+  bottom: 0;
+  width: 84%;
+  aspect-ratio: 1;
+  transform-origin: 50% 100%;
+  animation: hide-find-hop 1.7s ease-in-out both;
+}
+.hide-find.fly {
+  transform-origin: 50% 50%;
+  animation-name: hide-find-fly;
+}
+.hide-find.roll {
+  transform-origin: 50% 50%;
+  animation-name: hide-find-roll;
+}
+.hide-find.rise {
+  animation-name: hide-find-rise;
+  animation-duration: 2.1s;
+}
+.hide-find.toot {
+  animation-name: hide-find-toot;
+}
+.hide-find.ring {
+  transform-origin: 50% 0;
+  animation-name: hide-find-ring;
+}
+.hide-find.march {
+  animation-name: hide-find-march;
+}
+.hide-find.flutter {
+  animation-name: hide-find-flutter;
+  animation-duration: 2.2s;
+}
+.hide-find.burst {
+  animation-name: hide-find-burst;
+}
+.hide-find.zoom {
+  animation-name: hide-find-zoom;
+}
+
+/* Little stars that fly up from whoever was found. */
+.hide-sparks {
+  position: absolute;
+  left: 50%;
+  bottom: 60%;
+  z-index: 4;
+}
+.hide-sparks i {
+  position: absolute;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin: -0.35rem;
+  border-radius: 30%;
+  background: var(--paint);
+  animation: hide-spark 1s cubic-bezier(0.15, 0.7, 0.4, 1) 0.15s both;
+}
+
+/* ------------------------------------------------- what else is in the picture */
+
+/* What she reads: a wooden sign over the scene. */
+.hide-scene.signed {
+  --top: 4.6rem;
+}
+/* What hangs on the wall makes room for it. */
+.signed .hide-rail,
+.signed .hide-ledge,
+.signed .hide-bit.sun {
+  translate: 0 4.2rem;
+}
+.hide-sign {
+  position: absolute;
+  left: 50%;
+  top: 0.7rem;
+  z-index: 12;
+  translate: -50% 0;
+  max-width: calc(100% - 1.4rem);
+  min-height: 3.6rem;
+  padding: 0.35rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(#dca765, #c08544);
+  box-shadow: 0 0.25rem 0 #8f5a28;
+}
+.hide-sign span {
+  display: block;
+  padding: 0.45rem 1.1rem;
+  border-radius: 0.8rem;
+  background: #fffaf0;
+  color: var(--ink);
+  font-family: var(--learn);
+  font-size: clamp(1.45rem, 6cqw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Her own two hands, in the upper corners: the left one is on the left. */
+.hide-side {
+  position: absolute;
+  top: 0.6rem;
+  z-index: 6;
+  width: clamp(3.4rem, 17cqmin, 6.4rem);
+  padding: 0;
+  background: none;
+}
+.hide-side.left {
+  left: 0.7rem;
+}
+.hide-side.right {
+  right: 0.7rem;
+}
+.hide-side span,
+.hide-side svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hide-side span {
+  transform-origin: 50% 100%;
+}
+.hide-set:is(.as-sides, .as-shelves, .airy) .hide-bit.sun {
+  left: 50%;
+  translate: -50% 0;
+}
+.hide-set:is(.as-sides, .as-shelves) .hide-rail {
+  left: 50%;
+  translate: -50% 0;
+}
+.hide-set:is(.as-sides, .as-shelves) .hide-ledge {
+  display: none;
+}
+/* What hangs on the wall needs a wall: over the things on a high screen, beside them on a wide one. */
+@container (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/3) {
+  .hide-set .hide-ledge,
+  .hide-set .hide-rail {
+    display: none;
+  }
+}
+/* On a wide screen somebody up in the air is as high as what hangs there. */
+@container (min-aspect-ratio: 4/3) {
+  .hide-set.airy :is(.hide-ledge, .hide-rail) {
+    display: none;
+  }
+}
+/* The hand that shows the left side stands on top of the shelves, or beside them. */
+@container (max-aspect-ratio: 1/1) {
+  .hide-set.as-shelves {
+    --top: 4rem;
+  }
+}
+@container (min-aspect-ratio: 5/4) {
+  .hide-set.as-shelves .hide-rail {
+    display: none;
+  }
+  .hide-set.as-shelves .hide-bit.sun {
+    left: auto;
+    right: 1.5cqw;
+    translate: none;
+  }
+}
+
+/* The star who may not look, or who comes to look. */
+.hide-seeker {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.hide-seeker svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hide-seeker svg + svg {
+  position: absolute;
+  inset: 0;
+}
+.hide-star,
+.hide-waits {
+  padding: 0;
+  background: none;
+}
+.hide-star {
+  position: absolute;
+  left: 16%;
+  top: 21cqh;
+  z-index: 6;
+  width: clamp(3.6rem, 22cqmin, 9rem);
+  translate: -50% 0;
+}
+.hide-waits {
+  width: clamp(3.4rem, 17cqw, 5rem);
+}
+.hide-waits.off {
+  opacity: 0;
+  pointer-events: none;
+}
+.hide-cheers {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: clamp(4.4rem, 22cqmin, 7rem);
+  translate: -50% -58%;
+  animation: hide-pop 0.55s ease-out both;
+}
+/* She has gone where she was told, and is there: in, behind or under it. */
+.hide-peeker {
+  position: absolute;
+  left: 2%;
+  bottom: 6%;
+  width: 96%;
+  animation: hide-pop 0.55s ease-out both;
+}
+.hide-at.behind .hide-peeker {
+  bottom: 22%;
+}
+/* Right down in a box that is shut. */
+.hide-at.in.shut .hide-peeker {
+  left: -12%;
+  bottom: -80%;
+}
+.hide-guest {
+  position: absolute;
+  z-index: 9;
+  width: 30%;
+  transform: translate(-50%, -62%);
+  animation: hide-arrive 0.65s cubic-bezier(0.3, 0.1, 0.3, 1.1) both;
+}
+.as-solo .hide-guest {
+  width: 25%;
+}
+
+/* Where something can be put. */
+.hide-ring {
+  position: absolute;
+  inset: 4%;
+  border: 0.2rem dashed #fff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 0.12rem rgba(43, 42, 76, 0.28);
+}
+.hide-ring.ready {
+  border-color: #ffb300;
+  background: rgba(255, 249, 214, 0.75);
+}
+.hide-toy {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.hide-toy.there {
+  transform: translateY(5%);
+}
+/* A car is low: it has to look out of a basket. */
+.hide-at.in .hide-toy.there {
+  transform: translateY(-9%);
+}
+/* Further back is higher up, and there has to be something to be seen of it. */
+.hide-at.behind .hide-toy.there {
+  transform: translateY(-16%);
+}
+/* Round things hide less at their edge: there it stands lower, on the ground. */
+.hide-at.behind:is([data-at~='rock'], [data-at~='hay']) .hide-toy.there {
+  transform: translateY(18%);
+}
+/* Turned round, so that the head of a duck looks out, and not its tail. */
+.hide-at.lean-right .hide-toy.there {
+  scale: -1 1;
+}
+.hide-toy.askew {
+  rotate: 11deg;
+  transform-origin: 50% 100%;
+}
+.hide-toy.stir {
+  animation: hide-stir 0.6s ease-in-out;
+}
+.hide-toy.no {
+  animation: hide-no 0.55s ease-in-out;
+}
+.hide-toy.glad {
+  animation: hide-hop 0.8s ease-in-out;
+}
+.hide-toy.away {
+  opacity: 0.25;
+}
+.hide-float {
+  position: fixed;
+  z-index: 60;
+  width: clamp(3.6rem, 15vmin, 6rem);
+  opacity: 0;
+  translate: -50% -50%;
+  pointer-events: none;
+  filter: drop-shadow(0 0.4rem 0.3rem rgba(20, 20, 50, 0.3));
+}
+/* What is still to be put away. */
+.hide-tray {
+  position: relative;
+  z-index: 10;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.6rem 0.8rem;
+  background: linear-gradient(#e2b172, #cf9653);
+  border-top: 0.3rem solid #b97a3c;
+}
+.hide-slot {
+  position: relative;
+  width: clamp(3.6rem, 19cqw, 5.4rem);
+  aspect-ratio: 1;
+  padding: 0.45rem;
+  border-radius: 1.1rem;
+  background: #fff6e0;
+  box-shadow: inset 0 0.22rem 0 #a8693055;
+  touch-action: none;
+}
+.hide-slot.held {
+  outline: 0.26rem solid #ffc531;
+  transform: translateY(-0.3rem);
+  box-shadow: 0 0.3rem 0.4rem #7a4a1b66;
+}
+.hide-slot.pointed {
+  outline: 0.26rem solid #ffc531;
+  animation: glow 1.1s ease-in-out infinite;
+}
+.hide-board .hide-tap {
+  touch-action: none;
+}
+.hide-tray .feed-give {
+  width: clamp(3.4rem, 18cqw, 4.6rem);
+  height: clamp(3.4rem, 18cqw, 4.6rem);
+}
+.hide-tray .feed-give.early {
+  opacity: 0.55;
+}
+
+/* What Twinkle is told: a sentence with a gap, and the words for it. */
+.hide-words {
+  position: relative;
+  z-index: 10;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  padding: 0.8rem 0.7rem 1rem;
+  background: #fffaf0;
+  border-top: 0.3rem solid #f0dcb8;
+}
+.hide-sentence {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--learn);
+  font-size: clamp(1.35rem, 5.6cqw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+.hide-sentence span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.hide-gap {
+  min-width: 4.3em;
+  padding: 0 0.3em;
+  border-bottom: 0.2rem dashed #8f8aa8;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background: #fff1c9;
+  line-height: 1.3;
+}
+.hide-gap:not(.full)::before {
+  content: '\00a0';
+}
+.hide-gap.right {
+  border-bottom-style: solid;
+  border-color: var(--go);
+  background: #dff5dc;
+}
+.hide-cards {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+}
+.hide-card {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 3.9rem;
+  min-height: 3.4rem;
+  padding: 0.3rem 0.75rem 0.45rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    0 0.28rem 0 #d8d2ea,
+    0 0 0 0.12rem #e6e1f3;
+  font-family: var(--learn);
+  font-size: clamp(1.25rem, 4.8cqw, 1.7rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hide-card.chosen {
+  background: #fff1c9;
+  box-shadow:
+    0 0.28rem 0 #e0a92c,
+    0 0 0 0.2rem #ffc531;
+}
+.hide-card.tried {
+  opacity: 0.4;
+}
+.hide-card.pointed {
+  outline: 0.26rem solid #ffc531;
+  outline-offset: 0.12rem;
+}
+.hide-cards.asleep .hide-card,
+.hide-board.asleep .hide-ring {
+  opacity: 0.6;
+}
+.hide-words .feed-give:disabled {
+  opacity: 0.4;
+}
+.hide-words .hide-hand,
+.hide-tray .hide-hand {
+  left: 52%;
+  top: 56%;
+}
+@container (min-aspect-ratio: 4/3) {
+  .hide-tray {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-top: 0;
+    border-left: 0.3rem solid #b97a3c;
+  }
+  .hide-slot,
+  .hide-waits {
+    width: clamp(3.3rem, 19cqh, 6rem);
+  }
+  .hide-tray .feed-give {
+    width: clamp(3.2rem, 18cqh, 4.8rem);
+    height: clamp(3.2rem, 18cqh, 4.8rem);
+  }
+  .hide-words {
+    width: 42%;
+    border-top: 0;
+    border-left: 0.3rem solid #f0dcb8;
+  }
+  .hide-sentence {
+    font-size: clamp(1.3rem, 2.45cqw, 2.1rem);
+  }
+  .hide-card {
+    font-size: clamp(1.2rem, 2.3cqw, 1.7rem);
+  }
+}
+
+/* Everybody in a row: before they hide, and when they have been found. */
+.hide-friends {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.5cqh;
+  z-index: 11;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.5cqw;
+}
+.hide-friends button {
+  position: relative;
+  width: min(17cqw, 24cqh);
+  aspect-ratio: 34 / 50;
+  padding: 0;
+  background: none;
+}
+.hide-friends .hide-who > .whole {
+  transform: scale(1.1);
+}
+/* Off they run: two to the left, and the others to the right. */
+.hide-friends.off button {
+  --way: 1;
+  animation: hide-run 1s ease-in both;
+}
+.hide-friends.off button:nth-child(-n + 2) {
+  --way: -1;
+}
+.hide-friends.off button:nth-child(3n) {
+  animation-delay: 0.08s;
+}
+/* Something small comes through the party, in front of everybody. */
+.hide-parade {
+  position: absolute;
+  left: 100%;
+  bottom: 0.5cqh;
+  z-index: 12;
+  width: clamp(3rem, 15cqmin, 6rem);
+  aspect-ratio: 1;
+  animation: hide-parade 3.6s linear 1.1s both;
+}
+
+/* -------------------------------------------------------------- closing eyes */
+
+.hide-lids {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hide-lids i {
+  position: absolute;
+  left: -8%;
+  width: 116%;
+  transition: transform 0.4s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.hide-lids i:first-child {
+  top: 0;
+  height: 76%;
+  background: linear-gradient(#5d4a9c, #54418f);
+  transform: translateY(-104%);
+}
+.hide-lids i:last-of-type {
+  bottom: 0;
+  height: 38%;
+  border-radius: 50% 50% 0 0 / 12% 12% 0 0;
+  background: #4a3882;
+  transform: translateY(104%);
+}
+.hide-lids.shut i {
+  transform: none;
+}
+.hide-lids svg {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(64cqw, 90cqh);
+  height: auto;
+  translate: -50% -14%;
+}
+.hide-count {
+  position: absolute;
+  inset: 0 0 34%;
+  z-index: 41;
+  display: grid;
+  place-items: center;
+  color: #ffe27a;
+  font-size: min(38cqw, 42cqh);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+.hide-count span {
+  animation: pop 0.45s ease-out both;
+}
+
+/* ------------------------------------------------------------- the five places */
+
+.hide-backdrop,
+.hide-far,
+.hide-near {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.hide-far {
+  bottom: var(--horizon);
+}
+.hide-near {
+  top: auto;
+  height: var(--horizon);
+}
+.hide-bit {
+  position: absolute;
+  padding: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* However small it is, a finger finds it. */
+.hide-bit::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 46px) / 2);
+}
+.hide-bit span,
+.hide-bit svg,
+.hide-bit img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hide-ledge {
+  position: absolute;
+  right: 2cqw;
+  top: max(3.2rem, 15%);
+  display: flex;
+  gap: 1cqmin;
+  padding: 0 1.5cqmin;
+  border-bottom: 0.45rem solid #c98f4d;
+  border-radius: 0 0 0.3rem 0.3rem;
+}
+.hide-ledge .on-ledge {
+  position: relative;
+  width: clamp(2.3rem, 11cqmin, 5rem);
+}
+.hide-skirting {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(0.5rem, 2.2cqh, 1rem);
+  background: #fffaf0;
+  border-top: 0.12rem solid #ecd9b8;
+}
+.hide-bunting {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: auto;
+  height: clamp(2.2rem, 10cqmin, 4.4rem);
+}
+.playroom .hide-far {
+  background: linear-gradient(#ffe7bd, #ffdca6);
+}
+.hide-near.floorboards {
+  background:
+    repeating-linear-gradient(#0000 0 calc(18% - 0.12rem), #c98f4d55 calc(18% - 0.12rem) 18%),
+    linear-gradient(#e9bd85, #dca468);
+}
+.hide-bit.blocks {
+  left: 45%;
+  top: 42%;
+  width: clamp(2.8rem, 11cqmin, 5.4rem);
+}
+.hide-bit.crayons {
+  left: 3%;
+  top: 50%;
+  width: clamp(2.8rem, 11cqmin, 5rem);
+}
+.hide-far.tiles {
+  background:
+    linear-gradient(#fff9 0.1rem, #0000 0.1rem) 0 0 / 100% clamp(1.6rem, 8cqmin, 3.4rem),
+    linear-gradient(90deg, #fff9 0.1rem, #0000 0.1rem) 0 0 / clamp(1.6rem, 8cqmin, 3.4rem) 100%,
+    linear-gradient(#cdeee6, #b9e4da);
+}
+.hide-near.checks {
+  background:
+    conic-gradient(#fff6e5 25%, #f6cfa9 0 50%, #fff6e5 0 75%, #f6cfa9 0) 50% 0 / clamp(3rem, 17cqmin, 8rem)
+      clamp(1.8rem, 10cqmin, 4.6rem),
+    #fff6e5;
+}
+.hide-rail {
+  position: absolute;
+  left: 5cqw;
+  top: max(0.6rem, 4%);
+  display: flex;
+  gap: 2cqmin;
+  padding: 0 2cqmin;
+  border-top: 0.35rem solid #8c84a8;
+  border-radius: 0.2rem;
+}
+.hide-rail .hangs {
+  position: relative;
+  width: clamp(1.7rem, 7.5cqmin, 3.4rem);
+  transform-origin: 50% 0;
+}
+.hide-far.sky {
+  background: linear-gradient(#9fdcf8, #dff4f4);
+}
+.beach .sky {
+  background: linear-gradient(#93d8f8, #d9f3fb);
+}
+.hide-bit.sun {
+  left: 4cqw;
+  top: 5%;
+  width: clamp(3rem, 17cqmin, 7.4rem);
+}
+.hide-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 62%;
+}
+.hide-fence {
+  position: absolute;
+  left: 0;
+  bottom: -0.1rem;
+  width: 100%;
+  height: clamp(1.6rem, 9cqmin, 4.2rem);
+}
+.tall-flower {
+  bottom: 0;
+  width: clamp(1.7rem, 7cqmin, 3.4rem);
+}
+.tall-flower.one {
+  left: 46.5%;
+}
+.tall-flower.two {
+  right: 1%;
+  bottom: 1.2rem;
+}
+.hide-near.grass {
+  background:
+    radial-gradient(circle at 22% 62%, #fff 0 0.16rem, #0000 0.18rem),
+    radial-gradient(circle at 56% 38%, #fff 0 0.16rem, #0000 0.18rem),
+    radial-gradient(circle at 71% 84%, #fff 0 0.16rem, #0000 0.18rem),
+    radial-gradient(circle at 90% 30%, #fff 0 0.16rem, #0000 0.18rem), linear-gradient(#98d67c, #79c264);
+}
+.hide-near .flower {
+  width: clamp(1.4rem, 6cqmin, 2.8rem);
+}
+.hide-near .flower.one {
+  left: 47%;
+  top: 28%;
+}
+.hide-near .flower.two {
+  right: 1.5%;
+  top: 46%;
+}
+.hide-bit.ladybug {
+  left: 1.5%;
+  top: 47%;
+  width: clamp(1.6rem, 6cqmin, 2.8rem);
+}
+.hide-bit.mill {
+  right: 6cqw;
+  bottom: 14%;
+  width: clamp(3.4rem, 19cqmin, 8rem);
+}
+.hide-bit.sheep {
+  left: 44%;
+  bottom: 24%;
+  width: clamp(1.8rem, 9cqmin, 4rem);
+}
+.hide-near.yard {
+  background: radial-gradient(ellipse at 30% 70%, #e0b57688 0 18%, #0000 40%), linear-gradient(#e7c48a, #d2a565);
+}
+.hide-bit.puddle {
+  left: 39%;
+  top: 44%;
+  width: clamp(3.6rem, 20cqmin, 9rem);
+}
+.hide-bit.chick {
+  left: 2%;
+  top: 46%;
+  width: clamp(1.7rem, 7cqmin, 3.2rem);
+}
+.hide-bit.gull {
+  right: 12cqw;
+  top: 12%;
+  width: clamp(2.8rem, 14cqmin, 6rem);
+}
+.hide-sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+}
+.hide-sea > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hide-bit.whale {
+  left: 43%;
+  top: -14%;
+  width: clamp(2.4rem, 13cqmin, 5.6rem);
+}
+.hide-near.sand {
+  background:
+    radial-gradient(circle at 18% 58%, #d9b16b 0 0.14rem, #0000 0.16rem),
+    radial-gradient(circle at 63% 34%, #d9b16b 0 0.14rem, #0000 0.16rem),
+    radial-gradient(circle at 82% 78%, #d9b16b 0 0.14rem, #0000 0.16rem),
+    radial-gradient(circle at 38% 88%, #d9b16b 0 0.14rem, #0000 0.16rem), linear-gradient(#fbe6b4, #f2cf8c);
+}
+.hide-bit.crab {
+  left: 46%;
+  top: 40%;
+  width: clamp(1.9rem, 8cqmin, 3.8rem);
+}
+.hide-bit.shell {
+  left: 1.5%;
+  top: 46%;
+  width: clamp(1.5rem, 6cqmin, 2.8rem);
+}
+.hide-bit.star {
+  right: 1.5%;
+  top: 44%;
+  width: clamp(1.6rem, 7cqmin, 3rem);
+}
+
+/* One big thing in the middle: nothing is half hidden behind it. */
+.as-solo :is(.blocks, .flower.one, .tall-flower.one, .puddle, .crab, .sheep) {
+  display: none;
+}
+.as-solo .hide-bit.whale {
+  left: auto;
+  right: 2.5%;
+}
+
+/* The tricks of the small things. */
+.hide-turn {
+  animation: hide-turn 0.9s ease-in-out;
+}
+.hide-hop {
+  transform-origin: 50% 100%;
+  animation: hide-hop 0.7s ease-in-out;
+}
+.hide-sway {
+  transform-origin: 50% 100%;
+  animation: hide-sway 0.9s ease-in-out;
+}
+.hide-spin {
+  animation: hide-turn 0.7s ease-in-out;
+}
+.hide-swing {
+  transform-origin: 50% 0;
+  animation: hide-swing 1.1s ease-in-out;
+}
+.hide-scoot {
+  animation: hide-scoot 1.2s ease-in-out;
+}
+.hide-squash {
+  animation: hide-squash 0.6s ease-in-out;
+}
+.hide-swoop {
+  animation: hide-swoop 1.5s ease-in-out;
+}
+.hide-dive {
+  animation: hide-dive 1.3s ease-in-out;
+}
+.hide-wind .hide-sails {
+  transform-origin: 30px 32px;
+  animation: hide-turn 1.6s ease-in-out;
+}
+
+/* ------------------------------------------------------------------ keyframes */
+
+@keyframes hide-wobble {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-3deg) scale(1.03, 0.97);
+  }
+  60% {
+    transform: rotate(2.5deg) scale(0.98, 1.03);
+  }
+}
+@keyframes hide-stir {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-6deg) scale(1.05, 0.94);
+  }
+  42% {
+    transform: rotate(6deg) scale(0.96, 1.06);
+  }
+  62% {
+    transform: rotate(-4deg) scale(1.03, 0.97);
+  }
+  82% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes hide-off {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  30% {
+    transform: translateY(-46%) rotate(-10deg) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(70%, -170%) rotate(70deg) scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes hide-ears {
+  0% {
+    transform: none;
+  }
+  60% {
+    transform: translateY(-42%);
+  }
+  100% {
+    transform: translateY(-34%);
+  }
+}
+@keyframes hide-ears-side {
+  0% {
+    transform: none;
+  }
+  60% {
+    transform: translateX(54%) rotate(18deg);
+  }
+  100% {
+    transform: translateX(46%) rotate(14deg);
+  }
+}
+@keyframes hide-ears-left {
+  0% {
+    transform: none;
+  }
+  60% {
+    transform: translateX(-54%) rotate(-18deg);
+  }
+  100% {
+    transform: translateX(-46%) rotate(-14deg);
+  }
+}
+@keyframes hide-pop {
+  0% {
+    transform: translateY(20%) scale(0.5, 0.3);
+    opacity: 0;
+  }
+  40% {
+    transform: translateY(-24%) scale(0.94, 1.12);
+    opacity: 1;
+  }
+  64% {
+    transform: scale(1.1, 0.9);
+  }
+  82% {
+    transform: translateY(-5%) scale(0.98, 1.03);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes hide-dance {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-7%) rotate(-8deg);
+  }
+  75% {
+    transform: translateY(-7%) rotate(8deg);
+  }
+}
+@keyframes hide-run {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: translate(calc(var(--way) * 3cqw), 0) scale(1.08, 0.9);
+  }
+  32% {
+    transform: translate(calc(var(--way) * 18cqw), -16%) rotate(calc(var(--way) * 10deg));
+  }
+  50% {
+    transform: translate(calc(var(--way) * 36cqw), 0) rotate(calc(var(--way) * -4deg)) scale(1.05, 0.93);
+  }
+  70% {
+    transform: translate(calc(var(--way) * 62cqw), -16%) rotate(calc(var(--way) * 10deg));
+  }
+  100% {
+    transform: translate(calc(var(--way) * 105cqw), 0);
+  }
+}
+@keyframes hide-parade {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translateX(-16cqw) rotate(8deg);
+  }
+  24% {
+    transform: translateX(-32cqw) rotate(-8deg);
+  }
+  36% {
+    transform: translateX(-46cqw) rotate(8deg);
+  }
+  44%,
+  58% {
+    transform: translateX(-54cqw) scale(1.12);
+  }
+  51% {
+    transform: translateX(-54cqw) translateY(-22%) scale(1.12);
+  }
+  70% {
+    transform: translateX(-76cqw) rotate(-8deg);
+  }
+  84% {
+    transform: translateX(-98cqw) rotate(8deg);
+  }
+  100% {
+    transform: translateX(-130cqw) rotate(-8deg);
+  }
+}
+@keyframes hide-wave-left {
+  from {
+    transform: rotate(104deg);
+  }
+  to {
+    transform: rotate(152deg);
+  }
+}
+@keyframes hide-wave-right {
+  from {
+    transform: rotate(-104deg);
+  }
+  to {
+    transform: rotate(-152deg);
+  }
+}
+@keyframes hide-spark {
+  0% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(200deg) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-hop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(-40%) scale(1);
+    opacity: 1;
+  }
+  24% {
+    transform: scale(1.1, 0.88);
+  }
+  36% {
+    transform: translate(-14%, -34%);
+  }
+  48% {
+    transform: translate(-28%, 0) scale(1.08, 0.9);
+  }
+  62% {
+    transform: translate(-60%, -40%);
+  }
+  76% {
+    transform: translate(-92%, 0) scale(1.08, 0.9);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-150%, -30%);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-fly {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  35% {
+    transform: translate(-30%, -125%) rotate(-170deg) scale(1.1);
+    opacity: 1;
+  }
+  80% {
+    transform: translate(-95%, -20%) rotate(-400deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-110%, 20%) rotate(-430deg);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-roll {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  18% {
+    transform: translateY(-70%);
+    opacity: 1;
+  }
+  34% {
+    transform: none;
+  }
+  48% {
+    transform: translate(16%, -28%) rotate(70deg);
+  }
+  62% {
+    transform: translate(46%, 0) rotate(170deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(230%, 0) rotate(700deg);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-rise {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    transform: translateY(-20%);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(-16%, -90%) rotate(-10deg);
+  }
+  70% {
+    transform: translate(16%, -190%) rotate(10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, -330%);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-toot {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  12%,
+  24%,
+  46% {
+    transform: none;
+    opacity: 1;
+  }
+  18% {
+    transform: scale(1.24) rotate(-8deg);
+  }
+  35% {
+    transform: scale(1.34) rotate(8deg);
+  }
+  75% {
+    transform: translateY(-10%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(20%) scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-ring {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  12%,
+  78% {
+    transform: none;
+    opacity: 1;
+  }
+  22%,
+  50% {
+    transform: rotate(-24deg);
+  }
+  36%,
+  64% {
+    transform: rotate(24deg);
+  }
+  100% {
+    transform: translateY(-40%) scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-march {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(-20%);
+    opacity: 1;
+  }
+  24% {
+    transform: rotate(-9deg);
+  }
+  36% {
+    transform: translate(-14%, 0) rotate(9deg);
+  }
+  48% {
+    transform: translate(-32%, 0) rotate(-9deg);
+  }
+  60% {
+    transform: translate(-54%, 0) rotate(9deg);
+  }
+  74% {
+    transform: translate(-80%, 0) rotate(-9deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-130%, 0) rotate(9deg);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-flutter {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    transform: translate(10%, -40%) scale(0.8, 1) rotate(-8deg);
+    opacity: 1;
+  }
+  35% {
+    transform: translate(-30%, -95%) scale(1.05, 1) rotate(10deg);
+  }
+  55% {
+    transform: translate(20%, -150%) scale(0.75, 1) rotate(-10deg);
+  }
+  78% {
+    transform: translate(-20%, -220%) rotate(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(40%, -310%) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-burst {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    transform: translateY(-50%) scale(1.25);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(0.95);
+  }
+  45% {
+    transform: translateY(-34%) rotate(10deg) scale(1.1);
+  }
+  60% {
+    transform: none;
+  }
+  74% {
+    transform: translateY(-20%) rotate(-10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes hide-find-zoom {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  14% {
+    transform: translateY(-24%);
+    opacity: 1;
+  }
+  26%,
+  42% {
+    transform: translateX(12%);
+  }
+  34%,
+  50% {
+    transform: translateX(16%);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-330%);
+    opacity: 0;
+  }
+}
+@keyframes hide-arrive {
+  0% {
+    transform: translate(-190%, -230%) rotate(-40deg) scale(0.7);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -62%);
+  }
+}
+@keyframes hide-no {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translateX(-9%) rotate(-5deg);
+  }
+  40%,
+  80% {
+    transform: translateX(9%) rotate(5deg);
+  }
+}
+@keyframes hide-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hide-hop {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-28%) scale(0.96, 1.06);
+  }
+  36% {
+    transform: scale(1.08, 0.9);
+  }
+  64% {
+    transform: translateY(-14%);
+  }
+}
+@keyframes hide-sway {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  55% {
+    transform: rotate(11deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes hide-swing {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(20deg);
+  }
+  45% {
+    transform: rotate(-15deg);
+  }
+  70% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes hide-scoot {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-24%) rotate(-10deg);
+  }
+  60% {
+    transform: translateX(38%) rotate(10deg);
+  }
+}
+@keyframes hide-squash {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.14, 0.8);
+  }
+  60% {
+    transform: scale(0.95, 1.1);
+  }
+}
+@keyframes hide-swoop {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translate(-60%, 60%) rotate(-14deg);
+  }
+  65% {
+    transform: translate(-130%, -20%) rotate(12deg);
+  }
+}
+@keyframes hide-dive {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-46%) rotate(-16deg);
+  }
+  60% {
+    transform: translateY(70%) rotate(18deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hide-lids i {
+    transition: none;
+  }
+  /* Whatever was under the cloth just sits there, and so does the guest at the party. */
+  .hide-find.hide-find {
+    animation: none;
+  }
+  .hide-parade {
+    left: auto;
+    right: 2%;
+    animation: none;
+  }
+  .hide-sparks {
+    display: none;
+  }
+}

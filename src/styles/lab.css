@@ -1,0 +1,3428 @@
+/* Little Lab */
+
+/* The room. All sizes come from the room itself: --u is one unit of a set, which is 460 wide and 440 high. */
+.lab-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  border-radius: 1.6rem 1.6rem 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background-color: #e6f5f3;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.75) 0.14rem, transparent 0.14rem),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.75) 0.14rem, transparent 0.14rem);
+  background-size: 3.2rem 3.2rem;
+}
+.lab-room {
+  --shelf: min(19cqh, 27cqw);
+  --cell: min(30cqw, 23cqh, 11.5rem);
+  --tray: calc(var(--cell) + 1.5rem);
+  --set-w: 100cqw;
+  --set-h: calc(100cqh - var(--shelf) - var(--tray));
+  --w: min(var(--set-w), calc(var(--set-h) * 460 / 440));
+  --u: calc(var(--w) / 460);
+  /* How much higher the set is than what stands in it. */
+  --over: calc(var(--set-h) - 440 * var(--u));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template:
+    'shelf' var(--shelf)
+    'set' minmax(0, 1fr)
+    'tray' var(--tray) / 100%;
+}
+.lab-room.of-4 {
+  --cell: min(23cqw, 21cqh, 10rem);
+}
+.lab-room.no-tray {
+  --tray: 0px;
+  grid-template:
+    'shelf' var(--shelf)
+    'set' minmax(0, 1fr) / 100%;
+}
+/* The front of the bench. */
+.lab-room::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--tray);
+  background: linear-gradient(#b9814e, #a06a3c);
+}
+@container (min-aspect-ratio: 1/1) {
+  .lab-room {
+    --side: clamp(40cqw, calc(100cqw - 108cqh), 56cqw);
+    --set-w: calc(100cqw - var(--side));
+    --set-h: 100cqh;
+    --cell: min(calc((var(--side) - 3.4rem) / 3.1), 42cqh);
+    --shelf: min(calc((var(--side) - 3.2rem) / 3.25), calc(100cqh - var(--tray) - 0.6rem));
+    grid-template:
+      'set shelf' minmax(0, 1fr)
+      'set tray' var(--tray) / minmax(0, 1fr) var(--side);
+  }
+  .lab-room.of-4 {
+    --cell: min(calc((var(--side) - 3.4rem) / 4.15), 42cqh);
+  }
+  .lab-room.no-tray {
+    grid-template: 'set shelf' minmax(0, 1fr) / minmax(0, 1fr) var(--side);
+  }
+  .lab-room::before {
+    height: calc(var(--u) * 14);
+  }
+}
+/* When the lights are out, the whole room is dark. */
+.lab-room::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(#20224e, #34386f 75%);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.lab-room.lights-out::after {
+  opacity: 1;
+}
+
+/* The shelf */
+.lab-shelf {
+  grid-area: shelf;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.3rem 1.1rem 0.55rem;
+}
+.lab-shelf::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.5rem 0;
+  height: 0.55rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(#d8a469, #b9814e);
+  box-shadow: 0 0.3rem 0.5rem rgba(90, 60, 30, 0.2);
+}
+.lab-me {
+  display: flex;
+}
+.lab-me > span {
+  display: block;
+}
+.lab-twinkle {
+  position: relative;
+  display: block;
+  width: calc(var(--shelf) * 0.92);
+  aspect-ratio: 100 / 96;
+}
+.lab-twinkle > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lab-goggles {
+  transform: translateY(-3px);
+  transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.trying .lab-goggles {
+  transform: translateY(20px);
+}
+.lab-twinkle.glad {
+  animation: lab-hop 0.5s cubic-bezier(0.3, 0, 0.5, 1) 3 both;
+}
+.lab-tickled {
+  animation: lab-tickle 0.5s both;
+}
+.lab-news {
+  position: absolute;
+  right: -12%;
+  top: -4%;
+  width: 34%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50% 50% 50% 14%;
+  background: #fff;
+  box-shadow: 0 0.12rem 0.4rem rgba(50, 40, 90, 0.25);
+  color: #f0803c;
+  font-weight: 700;
+  font-size: calc(var(--shelf) * 0.24);
+  line-height: 1;
+  animation: pop 0.35s both;
+}
+.lab-rack {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--shelf) * 0.045);
+  height: calc(var(--shelf) * 0.66);
+  padding: 0 calc(var(--shelf) * 0.07) calc(var(--shelf) * 0.05);
+  border-bottom: calc(var(--shelf) * 0.09) solid #b9814e;
+  background: linear-gradient(transparent 30%, #d8a469 30%, #d8a469 44%, transparent 44%);
+  border-radius: 0.2rem;
+}
+.lab-tube {
+  position: relative;
+  width: calc(var(--shelf) * 0.165);
+  height: 100%;
+  border: calc(var(--shelf) * 0.022) solid #b5d0de;
+  border-top-width: calc(var(--shelf) * 0.05);
+  border-radius: 0.2rem 0.2rem 1rem 1rem;
+  background: rgba(255, 255, 255, 0.85);
+  overflow: hidden;
+}
+.lab-tube i {
+  position: absolute;
+  inset: 26% 0 0;
+  transform: translateY(102%);
+  transition: transform 0.9s 0.35s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+.lab-tube i::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.lab-tube.full i {
+  transform: none;
+}
+.lab-flask-button {
+  display: flex;
+}
+.lab-flask {
+  position: relative;
+  display: block;
+  height: calc(var(--shelf) * 0.88);
+  aspect-ratio: 64 / 84;
+}
+.lab-flask > svg {
+  width: 100%;
+  height: 100%;
+}
+.lab-bubble {
+  position: absolute;
+  left: 34%;
+  bottom: 34%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: lab-bubble 2.4s linear infinite both;
+}
+.lab-bubble:nth-of-type(2) {
+  left: 52%;
+  width: 7%;
+  animation-delay: 0.8s;
+}
+.lab-bubble:nth-of-type(3) {
+  left: 60%;
+  width: 6%;
+  animation-delay: 1.6s;
+}
+.lab-burp i {
+  position: absolute;
+  left: 40%;
+  top: 0;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff, #d9c2ff 45%, rgba(160, 110, 235, 0.65));
+  animation: lab-burp 1.1s ease-out both;
+}
+.lab-burp i:nth-child(1) {
+  --bx: -90%;
+  --by: -160%;
+}
+.lab-burp i:nth-child(2) {
+  --bx: 60%;
+  --by: -260%;
+  animation-delay: 0.08s;
+}
+.lab-burp i:nth-child(3) {
+  --bx: 150%;
+  --by: -120%;
+  animation-delay: 0.16s;
+}
+.lab-burp i:nth-child(4) {
+  --bx: -20%;
+  --by: -340%;
+  animation-delay: 0.22s;
+}
+
+/* The photos of what she has found out, on a line on the wall */
+.lab-wall {
+  position: relative;
+  grid-area: set;
+  align-self: start;
+  height: var(--over);
+  container: lab-wall / size;
+  pointer-events: none;
+}
+.lab-line {
+  display: none;
+  position: absolute;
+  inset: 0 4%;
+  grid-template-columns: repeat(6, 1fr);
+  --photo: min(13.4cqw, calc((100cqh - 1.5rem) / 1.14));
+}
+@container lab-wall (min-height: 4.6rem) {
+  .lab-line {
+    display: grid;
+  }
+}
+@container lab-wall (min-height: 11.5rem) {
+  .lab-line {
+    grid-template-columns: repeat(3, 1fr);
+    --photo: min(25cqw, calc((50cqh - 1.5rem) / 1.14));
+  }
+}
+.lab-hook {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 0.7rem;
+}
+/* The line itself goes from one to the next. */
+.lab-hook::before {
+  content: '';
+  position: absolute;
+  inset: 0.9rem 0 auto;
+  height: 0.14rem;
+  background: #b9a283;
+}
+.lab-hook > i {
+  position: absolute;
+  left: 50%;
+  top: 0.45rem;
+  width: 0.42rem;
+  height: 1.05rem;
+  margin-left: -0.21rem;
+  border-radius: 0.15rem;
+  box-shadow: inset -0.1rem 0 0 rgba(0, 0, 0, 0.14);
+}
+.lab-photo {
+  position: relative;
+  display: block;
+  width: var(--photo);
+  height: calc(var(--photo) * 1.14);
+  padding: calc(var(--photo) * 0.07);
+  border-radius: calc(var(--photo) * 0.06);
+  background: #fff;
+  box-shadow: 0 0.14rem 0.35rem rgba(50, 50, 90, 0.28);
+  box-sizing: border-box;
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 0;
+}
+.lab-photo.new {
+  animation: lab-photo 0.9s 0.5s both;
+}
+.lab-shot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(var(--photo) * 0.86);
+  border-radius: calc(var(--photo) * 0.04);
+  background: #dff1ee;
+  overflow: hidden;
+}
+.lab-shot > * {
+  width: 82%;
+  max-height: 88%;
+}
+.lab-shot.by-tank {
+  background: linear-gradient(#eefaff 24%, #7fcdf0 24%);
+}
+.lab-shot.by-sand {
+  place-items: end center;
+  background: linear-gradient(#7fcdf0 80%, #f2d594 80%);
+}
+.lab-shot.by-magnet {
+  background: #ffdfe2;
+}
+.lab-shot.by-ramp {
+  background: #ffedc4;
+}
+.lab-shot.by-sun {
+  background: linear-gradient(#8fd6f8, #e6f7fd);
+}
+.lab-shot.by-snow {
+  background: linear-gradient(#a9c6e4, #eef6fc);
+}
+.lab-shot.by-mouse {
+  background: #e0d8f8;
+}
+.lab-shot.by-dark {
+  background: radial-gradient(#fff6cf 46%, #3a3d7c 74%);
+}
+.lab-shot.by-plant {
+  background: linear-gradient(#a8e0fb, #fdf3c8);
+}
+/* A new one comes out white, and then it can be seen. */
+.lab-photo.new .lab-shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: lab-fades 1.1s 0.9s both;
+}
+/* These sets need the whole wall for themselves. */
+.in-magnet > .lab-wall,
+.in-sun > .lab-wall,
+.in-snow > .lab-wall,
+.in-shadow > .lab-wall,
+.in-need > .lab-wall,
+.in-pots > .lab-wall,
+.in-glasses > .lab-wall {
+  display: none;
+}
+@container (min-aspect-ratio: 1/1) {
+  .lab-room > .lab-wall {
+    display: block;
+    grid-area: shelf;
+    height: calc(100cqh - var(--tray) - var(--shelf) - 0.9rem);
+  }
+  .lab-room.no-tray > .lab-wall {
+    height: calc(100cqh - var(--shelf) - 30 * var(--u) - 0.9rem);
+  }
+}
+
+/* What is no answer hops when it is tapped */
+.lab-poke,
+.lab-poke > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lab-poke > span {
+  transform-origin: 50% 100%;
+}
+.lab-poke > .poke-0 {
+  animation: lab-poke-a 0.45s;
+}
+.lab-poke > .poke-1 {
+  animation: lab-poke-b 0.45s;
+}
+/* These hang, so they swing. */
+.lab-magnet .lab-poke > span,
+.lab-grab .lab-poke > span,
+.lab-hook .lab-poke > span {
+  transform-origin: 50% 0;
+}
+.lab-hook .lab-poke {
+  width: auto;
+  height: auto;
+}
+/* The photos hang on the wall, behind it all. Only what answers a tap is in the way of a finger there. */
+.lab-shelf,
+.lab-set {
+  pointer-events: none;
+}
+.lab-shelf button,
+.lab-wall button,
+.lab-set button,
+.lab-set .movable {
+  pointer-events: auto;
+}
+/* Anywhere else there is a ring where the finger was. */
+.lab-touch {
+  position: absolute;
+  z-index: 7;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem 0 0 -1.5rem;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 0.2rem #fff,
+    0 0 0 0.1rem rgba(60, 120, 150, 0.35);
+  pointer-events: none;
+  animation: lab-touch 0.5s ease-out both;
+}
+
+/* The set on the bench */
+.lab-set {
+  grid-area: set;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  /* What hangs from above ends at the shelf. To the right things may roll out of the picture, behind the tray. */
+  clip-path: inset(0 -100cqw -20rem -20rem);
+}
+.lab-bench {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--u) * 34);
+  background: linear-gradient(#e9bd85, #d9a76a);
+  box-shadow: inset 0 0.18rem 0 rgba(255, 255, 255, 0.45);
+}
+@container (min-aspect-ratio: 1/1) {
+  .lab-bench {
+    bottom: calc(var(--u) * 14);
+    right: calc(-1 * var(--side));
+    height: calc(var(--u) * 26);
+  }
+  /* Without a tray she stands on the bench herself. */
+  .no-tray .lab-shelf {
+    z-index: 1;
+    align-self: end;
+    padding-bottom: calc(var(--u) * 31);
+  }
+  .no-tray .lab-shelf::after {
+    display: none;
+  }
+}
+.lights-out .lab-bench {
+  filter: brightness(0.62) saturate(0.8);
+}
+.lab-bench {
+  transition: filter 0.9s;
+}
+.lab-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--w);
+  height: calc(var(--u) * 440);
+  margin-left: calc(var(--w) / -2);
+}
+.lab-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The tray */
+.lab-tray {
+  grid-area: tray;
+  z-index: 3;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-evenly;
+  margin: 0.4rem 0.8rem 0.75rem;
+  border: 0.2rem solid #4f8fc6;
+  border-radius: 1.3rem;
+  background: #f7fcff;
+  box-shadow:
+    inset 0 0.25rem 0.6rem rgba(60, 110, 150, 0.2),
+    0 0.25rem 0 rgba(80, 45, 20, 0.35);
+}
+.lab-thing {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.lab-pic {
+  display: block;
+  width: calc(var(--cell) * 0.72 * var(--size, 1));
+  aspect-ratio: 1;
+  transition:
+    transform 0.16s,
+    opacity 0.25s;
+}
+.lab-pic > svg,
+.lab-pic > img,
+.lab-held > svg,
+.lab-held > img,
+.lab-flight svg,
+.lab-flight img,
+.lab-dip-art > svg,
+.lab-dip-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lab-thing:active .lab-pic {
+  transform: scale(0.94);
+}
+.lab-tray.asleep .lab-pic {
+  opacity: 0.6;
+}
+.lab-thing.away .lab-pic {
+  opacity: 0;
+  transition: none;
+}
+.lab-thing.tried:not(.away) .lab-pic {
+  opacity: 0.35;
+}
+.lab-thing.no-0 .lab-pic {
+  animation: lab-no-a 0.36s;
+}
+.lab-thing.no-1 .lab-pic {
+  animation: lab-no-b 0.36s;
+}
+.lab-thing.lit::before {
+  content: '';
+  position: absolute;
+  inset: 6% 5%;
+  border-radius: 1.1rem;
+  background: rgba(255, 246, 190, 0.9);
+  box-shadow: 0 0 0 0.22rem #ffc531;
+}
+.lab-thing.lit .lab-pic {
+  position: relative;
+}
+.lab-hand {
+  position: absolute;
+  right: 0;
+  bottom: -6%;
+  width: calc(var(--cell) * 0.4);
+  pointer-events: none;
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+.lab-held,
+.lab-flight {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.4rem 0.4rem rgba(40, 40, 80, 0.25));
+}
+.lab-flight {
+  filter: none;
+  animation: lab-fly 0.46s both;
+}
+.lab-flight > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: lab-lies-down 0.46s both;
+}
+
+/* The tank */
+.lab-drop {
+  position: absolute;
+  left: calc((var(--x) - var(--size) / 2) * var(--u));
+  top: calc((var(--y, 44) - var(--size) / 2) * var(--u));
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.lab-dip {
+  --start: calc((44 - var(--size) / 2) * var(--u));
+  --touch: calc((150 - var(--size)) * var(--u));
+  position: absolute;
+  left: calc((var(--x) - var(--size) / 2) * var(--u));
+  top: 0;
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.lab-dip-fall,
+.lab-dip-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lab-dip.floats {
+  --rest: calc((150 - var(--ride) * var(--size)) * var(--u));
+}
+.lab-dip.sinks {
+  --rest: calc((392 - var(--size) * (1 - var(--gap))) * var(--u));
+}
+.lab-dip.floats .lab-dip-fall {
+  animation: lab-float 2s both;
+}
+.lab-dip.floats .lab-dip-art {
+  animation: lab-bob 3s 2s ease-in-out infinite;
+}
+.lab-dip.sinks .lab-dip-fall {
+  animation: lab-sink 1.7s both;
+}
+.lab-trail {
+  position: absolute;
+  left: calc(50% + (var(--n) * 37 - 90) / 6 * var(--u));
+  top: calc((190 + var(--n) * 26) * var(--u));
+  width: calc((12 - var(--n)) * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff, rgba(255, 255, 255, 0.5) 60%);
+  animation: lab-trail 0.9s calc(0.42s + var(--n) * 0.13s) ease-in both;
+}
+.lab-water-front {
+  position: absolute;
+  left: calc(30 * var(--u));
+  right: calc(30 * var(--u));
+  top: calc(146 * var(--u));
+  bottom: calc(34 * var(--u));
+  border-radius: 0 0 calc(18 * var(--u)) calc(18 * var(--u));
+  overflow: hidden;
+  pointer-events: none;
+}
+.lab-water-front::before {
+  content: '';
+  position: absolute;
+  inset: calc(9 * var(--u)) 0 0;
+  background: linear-gradient(rgba(120, 210, 245, 0.24), rgba(70, 165, 220, 0.12) 70%, transparent 88%);
+}
+.lab-water-front > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200%;
+  height: calc(10 * var(--u));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q10 0 20 5T40 5T60 5T80 5V10H0Z' fill='%2360bee8' fill-opacity='.5'/%3E%3Cpath d='M0 5Q10 0 20 5T40 5T60 5T80 5' fill='none' stroke='%23fff' stroke-width='1.6' stroke-opacity='.85'/%3E%3C/svg%3E")
+    0 0 / 10% 100%;
+  animation: lab-wave 9s linear infinite;
+}
+.lab-splash {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(150 * var(--u));
+  pointer-events: none;
+}
+.lab-ring {
+  position: absolute;
+  left: calc(-60 * var(--u));
+  top: calc(-9 * var(--u));
+  width: calc(120 * var(--u));
+  height: calc(18 * var(--u));
+  border: calc(2.6 * var(--u)) solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  animation: lab-ring 1.1s 0.22s ease-out both;
+}
+.lab-ring:nth-child(2) {
+  animation-delay: 0.48s;
+}
+.lab-spray {
+  position: absolute;
+  width: calc((9 + var(--n)) * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50% 50% 50% 12%;
+  background: #8fdcf7;
+  box-shadow: inset 0 0 0 calc(1.4 * var(--u)) rgba(255, 255, 255, 0.7);
+  animation: lab-spray 0.75s 0.2s both;
+}
+.lab-fish {
+  position: absolute;
+  /* In front of the water, so that its colours are bright. */
+  z-index: 1;
+  left: calc(302 * var(--u));
+  top: calc(266 * var(--u));
+  width: max(calc(80 * var(--u)), 2.9rem);
+  aspect-ratio: 1;
+  transition: transform 0.8s cubic-bezier(0.3, 0, 0.3, 1);
+}
+.lab-fish > span {
+  display: block;
+  transition: transform 0.18s 0.1s;
+}
+.lab-fish svg {
+  display: block;
+  width: 100%;
+  animation: lab-swim 2.8s ease-in-out infinite;
+}
+.lab-fish.dart-1 {
+  transform: translate(calc(-232 * var(--u)), calc(-34 * var(--u)));
+}
+.lab-fish.dart-1 > span {
+  transform: scaleX(-1);
+}
+.lab-fish.glad > span {
+  animation: lab-leap 1.3s 0.3s both;
+}
+.lab-glass-front {
+  z-index: 1;
+}
+
+/* Put down on its place: turned so that it lies, and let down by what is empty below it in its square. */
+.lab-rests {
+  transform: translateY(calc(var(--gap, 0) * 100%)) rotate(var(--lay, 0deg));
+}
+
+/* The magnet */
+.lab-magnet {
+  position: absolute;
+  left: calc(135 * var(--u));
+  /* Where there is room it hangs higher, and has farther to go. */
+  --up: calc(var(--over) * 0.5);
+  top: calc(6 * var(--u) - var(--up));
+  width: calc(190 * var(--u));
+}
+.lab-horseshoe {
+  position: relative;
+  display: block;
+  width: 100%;
+  transform-origin: 50% 7%;
+}
+.lab-chain {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: calc(9 * var(--u));
+  height: calc(600 * var(--u) + var(--over));
+  margin: 0 0 calc(-4 * var(--u)) calc(-4.5 * var(--u));
+  background: repeating-linear-gradient(#6a738d 0 calc(13 * var(--u)), #9aa3b8 calc(13 * var(--u)) calc(18 * var(--u)));
+  border-radius: 0.2rem;
+}
+.lab-magnet.pulls {
+  animation: lab-pulls 2.2s both;
+}
+.lab-magnet.tries {
+  animation: lab-tries 2.3s both;
+}
+.lab-magnet.glad .lab-horseshoe {
+  animation: lab-swing 1.6s 0.3s ease-in-out both;
+}
+.lab-pull {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  opacity: 0;
+}
+.lab-magnet.pulls .lab-pull {
+  animation: lab-pull 2.2s both;
+}
+.lab-hanging {
+  position: absolute;
+  left: calc((95 + var(--x) - var(--size) / 2) * var(--u));
+  top: calc(150 * var(--u));
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+}
+.lab-hanging > span,
+.lab-lying > span,
+.lab-hanging > span > *,
+.lab-lying > span > *,
+.lab-bit > *,
+.lab-out > svg,
+.lab-same,
+.lab-same > *,
+.lab-roller-turn,
+.lab-roller-turn > img,
+.lab-roller-turn > svg,
+.lab-fallen > *,
+.lab-visitor > *,
+.lab-skater > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lab-hanging > span {
+  transform-origin: 50% 0;
+}
+.lab-hanging > span > * {
+  transform: translateY(calc(var(--head) * -100%)) rotate(var(--hang));
+}
+.lab-hanging.now {
+  animation: lab-leaps-on 2.2s both;
+}
+.lab-hanging.now > span {
+  animation: lab-dangle 2.2s both;
+}
+.lab-hanging.now > span > * {
+  animation: lab-turns-up 2.2s both;
+}
+.lab-lying {
+  position: absolute;
+  left: calc((var(--x) - var(--size) / 2) * var(--u));
+  bottom: calc(32 * var(--u));
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+  transform: scale(var(--s));
+  transform-origin: 50% 100%;
+  transition:
+    left 0.5s,
+    transform 0.5s;
+}
+.lab-lying.now > span > * {
+  animation: lab-nudge 2.3s both;
+}
+.lab-bit {
+  position: absolute;
+  left: calc((95 + var(--x) - 19) * var(--u));
+  top: calc((150 + var(--y)) * var(--u));
+  width: calc(38 * var(--u));
+  aspect-ratio: 1;
+  animation: lab-bit 0.5s calc(0.35s + var(--n) * 0.13s) cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+
+/* The ramp */
+.lab-pins {
+  position: absolute;
+  left: calc(2 * var(--u));
+  bottom: calc(32 * var(--u));
+  width: max(calc(84 * var(--u)), 3rem);
+  height: max(calc(80 * var(--u)), 3rem);
+}
+.lab-skittle {
+  position: absolute;
+  left: calc((var(--x) - 17) * var(--u));
+  bottom: 0;
+  width: calc(30 * var(--u));
+  transform-origin: 50% 88%;
+}
+.lab-skittle > svg {
+  display: block;
+  width: 100%;
+}
+.lab-skittle.hit {
+  animation: lab-skittle 0.75s calc(2.02s + var(--n) * 0.06s) both;
+}
+.lab-roller {
+  position: absolute;
+  left: calc((var(--x) - var(--size) / 2) * var(--u));
+  top: calc((var(--y) - var(--size) / 2) * var(--u));
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+}
+.lab-roller.rolls {
+  animation: lab-rolls 2.5s both;
+}
+.lab-roller.rolls .round,
+.lab-roller.rolls .lab-can-end {
+  animation: lab-turns 2.5s both;
+}
+.lab-roller-turn > .lab-can-end {
+  position: absolute;
+  inset: 0;
+  transform-origin: 34.4% 65.6%;
+}
+.lab-shine {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6), transparent 34%);
+}
+.lab-roller.stays {
+  animation: lab-stays 1.1s both;
+}
+.lab-roller.stays .lab-roller-turn {
+  transform: rotate(var(--lay));
+}
+.lab-roller.follows {
+  animation:
+    lab-rolls 2.5s var(--late) both,
+    lab-ice 0.16s var(--late) both;
+}
+.lab-roller.follows > i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 9%, transparent 24%),
+    radial-gradient(circle at 60% 68%, rgba(0, 0, 0, 0.16), transparent 60%), var(--paint);
+}
+.lab-visitor {
+  position: absolute;
+  left: 46%;
+  bottom: 74%;
+  width: 62%;
+  aspect-ratio: 1;
+  animation: lab-visit 1.3s 0.35s both;
+}
+.lab-visitor > img {
+  animation: lab-flutter 0.5s ease-in-out infinite;
+}
+
+/* A hot day, a cold day */
+.lab-window {
+  position: absolute;
+  inset: calc(8 * var(--u) - var(--over)) calc(14 * var(--u)) calc(38 * var(--u));
+  border: calc(11 * var(--u)) solid #fff;
+  border-bottom: 0;
+  border-radius: calc(20 * var(--u)) calc(20 * var(--u)) 0 0;
+  box-shadow: 0 0 0 calc(2.4 * var(--u)) #cfdfe8;
+}
+.lab-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
+}
+.lab-sky.sun {
+  background: linear-gradient(#5fc3f5, #b9e8fb 70%, #fbeeb4);
+}
+.lab-sky.snow {
+  background: linear-gradient(#93b7dc, #cfe3f4 65%, #eef6fc);
+}
+.lab-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+.lab-cloud {
+  position: absolute;
+  left: 3%;
+  top: calc(34 * var(--u) + var(--over) * 0.55);
+  width: calc(104 * var(--u));
+  height: calc(30 * var(--u));
+  border-radius: 10rem;
+  background: rgba(255, 255, 255, 0.88);
+  animation: lab-drift 9s ease-in-out infinite alternate;
+}
+.lab-cloud::before {
+  content: '';
+  position: absolute;
+  left: 24%;
+  bottom: 30%;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: inherit;
+}
+.lab-cloud:nth-of-type(2) {
+  left: auto;
+  right: 2%;
+  top: calc(112 * var(--u) + var(--over) * 0.35);
+  width: calc(82 * var(--u));
+  height: calc(24 * var(--u));
+  animation-duration: 12s;
+  animation-direction: alternate-reverse;
+}
+.lab-sun {
+  position: absolute;
+  left: 50%;
+  top: calc(6 * var(--u) + var(--over) * 0.3);
+  width: calc(170 * var(--u));
+  aspect-ratio: 1;
+  margin-left: calc(-85 * var(--u));
+  animation: lab-throb 3.4s ease-in-out infinite;
+}
+.lab-sun svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lab-sun img {
+  position: absolute;
+  left: 25%;
+  top: 22%;
+  width: 50%;
+  animation: lab-shades 0.7s 0.5s cubic-bezier(0.4, 0, 0.6, 1.3) both;
+}
+/* From the sun down to the thing. */
+.lab-beam {
+  position: absolute;
+  left: calc(-25 * var(--u));
+  top: calc(91 * var(--u) + var(--over) * 0.3);
+  width: calc(460 * var(--u));
+  bottom: 0;
+  background: linear-gradient(rgba(255, 222, 80, 0.95), rgba(255, 238, 150, 0.4));
+  clip-path: polygon(
+    calc(206 * var(--u)) 0,
+    calc(254 * var(--u)) 0,
+    calc((var(--x) + 74) * var(--u)) 100%,
+    calc((var(--x) - 74) * var(--u)) 100%
+  );
+  animation: lab-beam 2.4s both;
+}
+.lab-out {
+  position: absolute;
+  left: calc((var(--x) - var(--size) / 2) * var(--u));
+  top: calc((var(--y) - var(--size) / 2) * var(--u));
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+}
+.lab-out > svg {
+  position: absolute;
+  inset: 0;
+}
+.lab-out > .lab-puddle {
+  inset: auto -14% -7%;
+  width: 128%;
+  height: auto;
+  animation: lab-puddle 2.2s 0.5s both;
+}
+/* It stays on its plate. */
+.lab-out > .lab-puddle.butter {
+  z-index: 1;
+  inset: auto 6% 6%;
+  width: 88%;
+}
+.lab-goes {
+  transform-origin: 50% 100%;
+  animation: lab-goes 2.2s 0.4s cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+.lab-stays {
+  animation: lab-left-over 2.2s 0.4s both;
+}
+.lab-stays.snowman {
+  --fall: 48%;
+}
+.lab-stays.icecream {
+  --lie: 74deg;
+  --fall: 8%;
+}
+.lab-stays.icelolly {
+  --lie: -82deg;
+  --fall: 14%;
+}
+.lab-drip {
+  position: absolute;
+  left: calc(26% + var(--n) * 22%);
+  top: 58%;
+  width: 7%;
+  aspect-ratio: 0.8;
+  border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%;
+  animation: lab-drip 0.7s calc(0.6s + var(--n) * 0.3s) 2 both;
+}
+.lab-warm {
+  height: 56%;
+  animation: lab-warm 2s 0.3s both;
+}
+.lab-out > .lab-warm {
+  inset: auto 0 72%;
+}
+.lab-out > .lab-snow-on {
+  inset: -8% 4% auto;
+  width: 92%;
+  height: auto;
+  animation: lab-snow-on 1.3s 0.3s both;
+}
+.lab-out > .lab-ice {
+  animation: lab-ice 1.5s 0.5s both;
+}
+.lab-out > .lab-glint {
+  inset: calc(4% + var(--n) * 21%) auto auto calc(78% - var(--n) * var(--n) * 7%);
+  width: 26%;
+  height: 26%;
+  animation: lab-glint 0.7s calc(1.1s + var(--n) * 0.22s) both;
+}
+.lab-out.changes.cold {
+  animation: lab-crack 0.3s 0.9s 3;
+}
+.lab-flake {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(-14 * var(--u));
+  width: calc((8 + var(--n)) * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  animation: lab-flake calc(9s - var(--n) * 0.45s) calc(var(--n) * -2.3s) linear infinite;
+}
+.lab-skater {
+  position: absolute;
+  left: 0;
+  bottom: calc(38 * var(--u));
+  width: calc(86 * var(--u));
+  aspect-ratio: 1;
+  animation: lab-skate 2.6s 0.3s ease-in-out both;
+}
+
+/* The mouse */
+.lab-mouse {
+  position: absolute;
+  left: calc(16 * var(--u));
+  top: calc(220 * var(--u));
+  width: calc(206 * var(--u));
+}
+.lab-mouse svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lab-mouse:not(.awake) svg {
+  transform-origin: 50% 90%;
+  animation: lab-breathe 3s ease-in-out infinite;
+}
+.lab-mouse.bang {
+  animation: lab-startle 0.7s 0.34s both;
+}
+.lab-blanket,
+.lab-snore,
+.lab-alarm {
+  pointer-events: none;
+}
+.lab-blanket {
+  position: absolute;
+  left: calc(74 * var(--u));
+  top: calc(316 * var(--u));
+  width: calc(164 * var(--u));
+}
+.lab-snore {
+  position: absolute;
+  left: calc(128 * var(--u));
+  top: calc(158 * var(--u));
+}
+.lab-snore b {
+  position: absolute;
+  color: #7c68cf;
+  font-size: calc(54 * var(--u));
+  line-height: 1;
+  animation: lab-snore 3s ease-out infinite both;
+}
+.lab-snore b:nth-child(2) {
+  font-size: calc(44 * var(--u));
+  animation-delay: 1s;
+}
+.lab-snore b:nth-child(3) {
+  font-size: calc(36 * var(--u));
+  animation-delay: 2s;
+}
+.lab-alarm {
+  position: absolute;
+  left: calc(116 * var(--u));
+  top: calc(128 * var(--u));
+  width: calc(74 * var(--u));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50% 50% 50% 14%;
+  background: #fff;
+  box-shadow: 0 0.12rem 0.4rem rgba(50, 40, 90, 0.25);
+  color: #f0803c;
+  font-weight: 700;
+  font-size: calc(46 * var(--u));
+  line-height: 1;
+  animation: pop 0.35s both;
+}
+.lab-alarm > img {
+  width: 72%;
+}
+.lab-plate {
+  position: absolute;
+  left: calc(246 * var(--u));
+  top: calc(376 * var(--u));
+  width: calc(200 * var(--u));
+}
+.lab-plate > svg {
+  display: block;
+  width: 100%;
+}
+.lab-plate.bang {
+  transform-origin: 50% 100%;
+  animation: lab-plate 0.6s 0.33s both;
+}
+.lab-bang {
+  position: absolute;
+  left: calc(224 * var(--u));
+  top: calc(258 * var(--u));
+  width: calc(246 * var(--u));
+  animation: lab-bang 0.75s 0.32s both;
+}
+.lab-fallen {
+  position: absolute;
+  left: calc((var(--x) - var(--size) / 2) * var(--u));
+  top: calc((382 - var(--size)) * var(--u));
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+  --high: calc((var(--y) + var(--size) / 2 - 382) * var(--u));
+}
+.lab-fallen.hard {
+  animation: lab-drops-hard 1s both;
+}
+.lab-fallen.soft {
+  animation: lab-drops-soft 1.25s both;
+}
+.lab-puffs i {
+  position: absolute;
+  left: calc(335 * var(--u));
+  top: calc(362 * var(--u));
+  width: calc(22 * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  animation: lab-puffs 0.6s 1.15s ease-out both;
+}
+.lab-puffs i:nth-child(1) {
+  --px: -66;
+}
+.lab-puffs i:nth-child(2) {
+  --px: 0;
+}
+.lab-puffs i:nth-child(3) {
+  --px: 66;
+}
+
+/* One thing by itself over the water, and the two things that can happen */
+.lab-grab {
+  position: absolute;
+  left: calc((var(--x) - var(--size) / 2) * var(--u));
+  top: calc((60 - var(--size) / 2) * var(--u));
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+  animation: lab-sway 2.6s ease-in-out infinite;
+  transform-origin: 50% -60%;
+}
+.lab-grab > svg {
+  position: absolute;
+  left: 50%;
+  bottom: 62%;
+  width: calc(60 * var(--u));
+  margin-left: calc(-30 * var(--u));
+}
+.lab-grab::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: calc(6 * var(--u));
+  height: calc(300 * var(--u) + var(--over));
+  margin-left: calc(-3 * var(--u));
+  background: #8d97a8;
+}
+.lab-mini {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lab-mini > svg {
+  width: 100%;
+  height: 100%;
+}
+.lab-mini > span {
+  position: absolute;
+  left: 31%;
+  width: 38%;
+  aspect-ratio: 1;
+}
+.lab-mini.floats > span {
+  top: 17%;
+}
+.lab-mini.sinks > span {
+  top: 50%;
+}
+.lab-mini > span > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The race */
+.lab-lane {
+  position: absolute;
+  left: 0;
+  top: calc((var(--floor) - 148) * var(--u));
+  width: 100%;
+  height: calc(170 * var(--u));
+}
+.lab-track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lab-car {
+  position: absolute;
+  left: calc(2 * var(--u));
+  bottom: calc(22 * var(--u));
+  width: calc(84 * var(--u));
+}
+.lab-car > span {
+  display: block;
+  transform: translateY(calc(-1 * var(--high) * var(--u)));
+}
+.lab-car svg,
+.lab-pic .lab-wheel {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lab-tray.wide .lab-pic {
+  width: calc(var(--cell) * 1.16);
+  aspect-ratio: 88 / 52;
+}
+.lab-lane.runs .lab-car {
+  animation: lab-drives-on var(--time) 0.7s cubic-bezier(0.16, 0.5, 0.4, 1) both;
+}
+.lab-lane.runs .lab-car > span {
+  animation: lab-drives-down 0.7s both;
+}
+.lab-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lab-lane.runs .lab-wheel {
+  animation: lab-spins calc(0.7s + var(--time)) cubic-bezier(0.3, 0.3, 0.4, 1) both;
+}
+.lab-trace {
+  position: absolute;
+  left: calc(166 * var(--u));
+  bottom: calc(12 * var(--u));
+  width: calc(var(--goes) * var(--u));
+  height: calc(10 * var(--u));
+  border-radius: 1rem;
+  background: var(--paint);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.lab-lane.runs .lab-trace {
+  animation: lab-trace var(--time) 0.7s cubic-bezier(0.16, 0.5, 0.4, 1) both;
+}
+.lab-flag {
+  position: absolute;
+  left: calc((166 + var(--goes) - 8) * var(--u));
+  bottom: calc(36 * var(--u));
+  width: calc(44 * var(--u));
+  opacity: 0;
+  transform-origin: 20% 100%;
+}
+.lab-flag > svg {
+  display: block;
+  width: 100%;
+}
+.lab-lane.runs .lab-flag {
+  animation: lab-flag 0.45s calc(0.75s + var(--time)) both;
+}
+
+/* A car can be chosen where it stands, too. */
+.lab-choose {
+  position: absolute;
+  inset: calc(-20 * var(--u)) 0 0;
+}
+.lab-lane.no-0 .lab-car svg {
+  animation: lab-no-a 0.36s;
+}
+.lab-lane.no-1 .lab-car svg {
+  animation: lab-no-b 0.36s;
+}
+.lab-lane.glad .lab-car svg {
+  transform-origin: 50% 100%;
+  animation: lab-jumps 0.6s 0.15s 3 both;
+}
+
+/* Mixing paints */
+.lab-pic > .lab-mini,
+.lab-pic > .lab-mini-sheet {
+  width: 100%;
+  height: 100%;
+}
+.lab-tray.pots .lab-pic {
+  aspect-ratio: 80 / 92;
+}
+.lab-pot,
+.lab-spot {
+  position: absolute;
+  top: calc(56 * var(--u));
+  width: calc(88 * var(--u));
+  aspect-ratio: 80 / 92;
+}
+.lab-pot {
+  z-index: 2;
+}
+.lab-pot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lab-pot.left,
+.lab-spot.left {
+  left: calc(38 * var(--u));
+}
+.lab-pot.right,
+.lab-spot.right {
+  right: calc(38 * var(--u));
+}
+.lab-spot {
+  border: calc(3 * var(--u)) dashed #a9c9cf;
+  border-radius: calc(16 * var(--u));
+  pointer-events: none;
+}
+.lab-paint {
+  transition: opacity 0.3s;
+}
+.lab-pot.used .lab-paint {
+  opacity: 0.12;
+}
+.lab-pot.left.pours {
+  animation: lab-tips-right 1.75s both;
+}
+.lab-pot.right.pours {
+  animation: lab-tips-left 1.75s both;
+}
+.lab-pot.pours .lab-paint {
+  animation: lab-runs-out 1.2s 0.45s both;
+}
+.lab-stream {
+  position: absolute;
+  top: calc(98 * var(--u));
+  width: calc(11 * var(--u));
+  height: calc(150 * var(--u));
+  border-radius: 1rem;
+  transform-origin: 50% 0;
+  animation: lab-stream 1.1s 0.42s both;
+}
+.lab-stream.left {
+  left: calc(211 * var(--u));
+}
+.lab-stream.right {
+  right: calc(211 * var(--u));
+}
+.lab-big {
+  position: absolute;
+  left: calc(110 * var(--u));
+  bottom: calc(26 * var(--u));
+  width: calc(240 * var(--u));
+}
+.lab-big svg {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.lab-big.mixing svg {
+  animation: lab-shivers 0.9s 1.4s both;
+}
+.lab-level {
+  animation: lab-level 1.1s 0.5s cubic-bezier(0.3, 0.2, 0.6, 1) both;
+}
+.lab-whirl {
+  transform-box: view-box;
+  transform-origin: 120px 190px;
+  animation: lab-whirl 1.25s 1.4s cubic-bezier(0.5, 0, 0.6, 1) both;
+}
+.lab-mixed {
+  animation: lab-ice 0.5s 2.05s both;
+}
+.lab-popper {
+  position: absolute;
+  left: 50%;
+  bottom: 94%;
+  width: calc(84 * var(--u));
+  margin-left: calc(-42 * var(--u));
+  aspect-ratio: 1;
+  transform-origin: 50% 100%;
+  animation: lab-pops-out 0.75s 2.42s both;
+}
+.lab-popper > img {
+  width: 100%;
+}
+.lab-popper.glad > img {
+  animation: lab-jumps 0.62s 3 both;
+}
+.lab-wanted {
+  position: absolute;
+  left: calc(182 * var(--u));
+  /* Halfway between the photos on the wall and what pops out of the flask. */
+  top: calc(2 * var(--u) - var(--over) * 0.25);
+  width: calc(96 * var(--u));
+}
+.lab-wanted > svg {
+  display: block;
+  width: 100%;
+}
+.lab-wanted.glad {
+  animation: lab-jumps 0.62s 3 both;
+}
+
+/* Light and shadow */
+.lab-night-window {
+  position: absolute;
+  left: calc(40 * var(--u));
+  top: calc(40 * var(--u) - var(--over) * 0.5);
+  width: calc(150 * var(--u));
+  aspect-ratio: 1;
+  border: calc(9 * var(--u)) solid #565a9c;
+  border-radius: 50%;
+  background: linear-gradient(#151740, #2c3172);
+  overflow: hidden;
+}
+.lab-night-window > img {
+  position: absolute;
+  left: 30%;
+  top: 26%;
+  width: 46%;
+}
+.lab-night-window > i {
+  position: absolute;
+  left: 18%;
+  top: 30%;
+  width: 5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff6cf;
+}
+.lab-night-window > i:nth-of-type(2) {
+  left: 72%;
+  top: 20%;
+  width: 6%;
+}
+.lab-night-window > i:nth-of-type(3) {
+  left: 34%;
+  top: 78%;
+  width: 4%;
+}
+.lab-sheet {
+  position: absolute;
+  left: calc(272 * var(--u));
+  right: calc(8 * var(--u));
+  top: calc(26 * var(--u) - var(--over) * 0.5);
+  bottom: calc(38 * var(--u));
+  border-radius: calc(4 * var(--u)) calc(4 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u));
+  background: #a9addb;
+}
+.lab-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 74%, #fffdf0 38%, #fff3c4 62%, #e9dcc0);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.lit-up .lab-sheet::after {
+  opacity: 1;
+}
+.lab-sheet > svg {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: 100%;
+  width: 100%;
+  margin-bottom: -7%;
+  overflow: visible;
+}
+.lab-cone {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 236, 150, 0.9), rgba(255, 242, 184, 0.5));
+  clip-path: polygon(
+    calc(var(--lens) * var(--u)) calc(324 * var(--u)),
+    calc(273 * var(--u)) calc((384 - var(--shadow) * 1.02) * var(--u)),
+    calc(273 * var(--u)) calc(401 * var(--u)),
+    calc(var(--lens) * var(--u)) calc(372 * var(--u))
+  );
+  transition: clip-path 1.1s ease-in-out;
+  animation: lab-ice 0.1s both;
+}
+.lab-shade {
+  position: absolute;
+  left: calc(312 * var(--u));
+  bottom: calc(42 * var(--u));
+  width: calc(100 * var(--u));
+  aspect-ratio: 1;
+  transform: scale(calc(var(--shadow) / 100));
+  transform-origin: 50% 100%;
+  transition: transform 1.1s ease-in-out;
+}
+.lab-shade > img,
+.lab-toy > img,
+.lab-frame > img,
+.lab-mini-sheet > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lab-shade > img {
+  filter: brightness(0);
+  opacity: 0.8;
+}
+.lab-shade.asked > img {
+  opacity: 0.42;
+}
+.lit-up .lab-shade.asked > img {
+  opacity: 0.16;
+}
+.lab-shade.cast > img {
+  animation: lab-falls-on 0.25s both;
+}
+.lab-shadow-set.glad .lab-shade.cast > img,
+.lab-shadow-set.glad .lab-toy > img {
+  opacity: 0.8;
+  transform-origin: 50% 94%;
+  animation: lab-dances 0.7s 0.2s 4 both;
+}
+.lab-shadow-set.glad .lab-toy > img {
+  opacity: 1;
+}
+.lab-frame {
+  position: absolute;
+  left: calc((362 - var(--shadow) / 2) * var(--u));
+  bottom: calc(42 * var(--u));
+  width: calc(var(--shadow) * var(--u));
+  aspect-ratio: 1;
+  border: calc(4.5 * var(--u)) dashed #ff7a45;
+  border-radius: calc(16 * var(--u));
+}
+
+.lab-frame > img {
+  margin: calc(-4.5 * var(--u));
+  width: calc(100% + 9 * var(--u));
+  height: calc(100% + 9 * var(--u));
+  filter: brightness(0);
+  opacity: 0.13;
+}
+.lab-stand {
+  position: absolute;
+  left: calc(164 * var(--u));
+  top: calc(386 * var(--u));
+  width: calc(108 * var(--u));
+}
+.lab-drop.toy,
+.lab-toy {
+  left: calc(174 * var(--u));
+  top: calc(314 * var(--u));
+  width: calc(88 * var(--u));
+}
+.lab-toy {
+  position: absolute;
+  aspect-ratio: 1;
+}
+.lab-torch {
+  position: absolute;
+  left: calc(-84 * var(--u));
+  top: calc(318 * var(--u));
+  width: calc(88 * var(--u));
+  transform: translateX(calc(var(--lens) * var(--u)));
+  transition: transform 1.1s ease-in-out;
+}
+.lab-torch svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lab-torch.movable {
+  touch-action: none;
+  cursor: grab;
+}
+.lab-shadow-set:has(.movable) .lab-torch,
+.lab-shadow-set:has(.movable) .lab-shade,
+.lab-shadow-set:has(.movable) .lab-cone {
+  transition-duration: 0.28s;
+}
+.lab-mini-sheet {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 6%;
+  border-radius: 12%;
+  background: radial-gradient(#fffef4 40%, #ffedb0);
+  box-shadow: 0 0 0 0.16rem #d9c58f;
+}
+.lab-mini-sheet > img {
+  filter: brightness(0);
+  opacity: 0.8;
+}
+.lab-mini-sheet.big > img {
+  width: 90%;
+  height: 90%;
+}
+.lab-mini-sheet.small > img {
+  width: 40%;
+  height: 40%;
+}
+
+/* What a plant needs */
+.lab-plant {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lab-was {
+  animation: lab-fades 0.9s both;
+}
+.lab-grows {
+  transform-box: view-box;
+  transform-origin: 80px 186px;
+  animation: lab-grows 1.5s cubic-bezier(0.3, 0, 0.3, 1.25) both;
+}
+.lab-grows.dry {
+  animation: lab-droops 1.4s both;
+}
+.lab-patient {
+  position: absolute;
+  z-index: 1;
+  left: calc(115 * var(--u));
+  bottom: calc(40 * var(--u));
+  width: calc(230 * var(--u));
+}
+.lab-garden.night .lab-patient {
+  filter: brightness(0.86);
+}
+.lab-patient.shrugs {
+  transform-origin: 50% 100%;
+  animation: lab-shrugs 0.7s 1.3s both;
+}
+.lab-garden.glad .lab-patient {
+  transform-origin: 50% 100%;
+  animation: lab-dances 0.8s 0.2s 3 both;
+}
+.lab-gift-sun {
+  position: absolute;
+  left: calc(26 * var(--u));
+  top: calc(16 * var(--u) + var(--over) * 0.2);
+  width: calc(112 * var(--u));
+}
+.lab-curtain {
+  position: absolute;
+  inset: 0;
+}
+.lab-curtain > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 52%;
+  background: repeating-linear-gradient(90deg, #3c3f7c 0 8%, #474b8f 8% 16%);
+  transform-origin: 0 0;
+  transition: transform 0.9s ease-in-out;
+}
+.lab-curtain > i:last-child {
+  left: auto;
+  right: 0;
+  transform-origin: 100% 0;
+}
+.lab-curtain.open > i {
+  transform: scaleX(0.13);
+}
+.lab-garden > .lab-window,
+.lab-garden > .lab-art {
+  transition: filter 0.9s;
+}
+.lab-garden.night > .lab-window,
+.lab-garden.night > .lab-art {
+  filter: brightness(0.72);
+}
+.lab-drop.sky {
+  left: calc(56 * var(--u));
+  top: calc(36 * var(--u) - var(--over) * 0.8);
+  width: calc(100 * var(--u));
+}
+.lab-drop.plant {
+  left: calc(318 * var(--u));
+  top: calc(200 * var(--u));
+  width: calc(110 * var(--u));
+}
+.lab-watering {
+  position: absolute;
+  z-index: 2;
+  left: calc(292 * var(--u));
+  top: calc(196 * var(--u));
+  width: calc(130 * var(--u));
+}
+.lab-watering > span {
+  display: block;
+  transform-origin: 60% 60%;
+  animation: lab-waters 2.4s both;
+}
+.lab-watering svg {
+  display: block;
+  width: 100%;
+}
+.lab-watering > i {
+  position: absolute;
+  left: calc((-12 + var(--n) * 7) * var(--u));
+  top: calc(52 * var(--u));
+  width: calc(9 * var(--u));
+  aspect-ratio: 0.75;
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  background: #3f97ea;
+  opacity: 0;
+  animation: lab-raindrop 0.5s calc(0.45s + var(--n) * 0.09s) ease-in 3;
+}
+.lab-present {
+  position: absolute;
+  z-index: 1;
+  left: calc(326 * var(--u));
+  bottom: calc(34 * var(--u));
+  width: calc(112 * var(--u));
+  aspect-ratio: 1;
+  animation: lab-plops 0.5s both;
+}
+.lab-present > img {
+  width: 100%;
+}
+/* On its head, where a hat belongs. */
+.lab-present.hat {
+  left: calc(182 * var(--u));
+  bottom: calc(190 * var(--u));
+  width: calc(96 * var(--u));
+  transition: transform 1.4s cubic-bezier(0.3, 0, 0.3, 1.25);
+}
+.lab-present.hat.up {
+  transform: translate(0, calc(-150 * var(--u)));
+}
+.lab-bee {
+  position: absolute;
+  z-index: 2;
+  left: calc(278 * var(--u));
+  top: calc(66 * var(--u));
+  width: calc(58 * var(--u));
+  animation: lab-visit 1.5s 0.5s both;
+}
+.lab-bee > img {
+  width: 100%;
+}
+
+/* The days go by */
+.lab-heaven {
+  position: absolute;
+  left: 50%;
+  top: calc(6 * var(--u) + var(--over) * 0.3);
+  width: calc(700 * var(--u));
+  height: calc(700 * var(--u));
+  margin-left: calc(-350 * var(--u));
+}
+.lab-heaven > img {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: calc(100 * var(--u));
+  margin-left: calc(-50 * var(--u));
+}
+.lab-heaven > img:last-child {
+  top: auto;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+.lab-nightfall {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#262a63, #4a4f96);
+  opacity: 0;
+}
+/* Pale, as land is that is far away: what she has to look at are the plants. */
+.lab-garden .lab-hills {
+  opacity: 0.6;
+}
+.lab-garden .lab-hills.night {
+  opacity: 0;
+}
+.runs .lab-heaven {
+  animation: lab-day 0.9s linear 4;
+}
+.runs .lab-nightfall,
+.runs .lab-hills.night {
+  animation: lab-night 0.9s linear 4;
+}
+.lab-place {
+  position: absolute;
+  left: calc((var(--x) - 73) * var(--u));
+  bottom: calc(40 * var(--u));
+  width: calc(146 * var(--u));
+  height: calc(300 * var(--u));
+}
+.lab-pot-art {
+  position: absolute;
+  left: 8%;
+  bottom: 0;
+  width: 84%;
+}
+.lab-place.glad .lab-pot-art {
+  transform-origin: 50% 100%;
+  animation: lab-dances 0.8s 0.2s 3 both;
+}
+.lab-box {
+  position: absolute;
+  inset: 22% 0 0;
+  border: calc(9 * var(--u)) solid #b98a57;
+  border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
+  background: #35304f;
+}
+.lab-signs {
+  position: absolute;
+  left: 50%;
+  bottom: calc(204 * var(--u));
+  display: flex;
+  gap: calc(6 * var(--u));
+  padding: calc(6 * var(--u)) calc(9 * var(--u));
+  border-radius: calc(18 * var(--u));
+  background: #fff;
+  box-shadow: 0 0.12rem 0.4rem rgba(40, 50, 90, 0.25);
+  transform: translateX(-50%);
+}
+.lab-signs > span {
+  position: relative;
+  width: calc(40 * var(--u));
+  aspect-ratio: 1;
+}
+.lab-signs img {
+  display: block;
+  width: 100%;
+}
+.lab-signs .none img {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.lab-signs .none::after {
+  content: '';
+  position: absolute;
+  left: -6%;
+  top: 44%;
+  width: 112%;
+  height: 13%;
+  border-radius: 1rem;
+  background: #e5484d;
+  transform: rotate(-42deg);
+}
+.lab-place .lab-watering {
+  left: 54%;
+  top: auto;
+  bottom: calc(66 * var(--u));
+  width: calc(72 * var(--u));
+}
+.lab-place .lab-watering > span {
+  animation-duration: 0.88s;
+}
+.lab-place .lab-watering > i {
+  top: calc(30 * var(--u));
+  width: calc(6 * var(--u));
+  animation: lab-raindrop 0.34s calc(0.2s + var(--n) * 0.06s) ease-in 1;
+}
+.lab-place.lit::before,
+.lab-glass.lit::before {
+  content: '';
+  position: absolute;
+  inset: 16% -3% -1%;
+  border-radius: 1.1rem;
+  background: rgba(255, 246, 190, 0.85);
+  box-shadow: 0 0 0 0.22rem #ffc531;
+}
+.lab-place .lab-hand,
+.lab-glass .lab-hand {
+  right: -6%;
+  bottom: 2%;
+  width: calc(64 * var(--u));
+}
+.lab-garden.asleep .lab-pot-art,
+.lab-glasses-set.asleep .lab-glass {
+  opacity: 0.72;
+}
+.lab-place.no-0,
+.lab-glass.no-0 {
+  transform-origin: 50% 100%;
+  animation: lab-no-a 0.36s;
+}
+.lab-place.no-1,
+.lab-glass.no-1 {
+  transform-origin: 50% 100%;
+  animation: lab-no-b 0.36s;
+}
+
+/* The glasses */
+.lab-glasses-set {
+  --rise: calc(var(--over) * 0.92 + 176 * var(--u));
+}
+.lab-heights {
+  position: absolute;
+  inset: 0;
+}
+.lab-heights > i {
+  position: absolute;
+  left: calc(66 * var(--u));
+  right: calc(8 * var(--u));
+  top: calc(56 * var(--u) - var(--over) * 0.92 + (var(--n) - 1) * var(--rise) / 5);
+  height: calc(4 * var(--u));
+  border-radius: 1rem;
+  background: rgba(120, 170, 180, 0.28);
+}
+.lab-listener {
+  /* Large enough for a finger on a small phone too, and always clear of the notes. */
+  --big: max(calc(60 * var(--u)), 3.2rem);
+  position: absolute;
+  left: calc(68 * var(--u) - var(--big));
+  width: var(--big);
+}
+.lab-listener.bird {
+  top: calc(20 * var(--u) - var(--over) * 0.92);
+}
+.lab-listener.bear {
+  top: calc(26 * var(--u) - var(--over) * 0.92 + 0.8 * var(--rise));
+}
+.lab-listener img {
+  display: block;
+  width: 100%;
+}
+.lab-listener.glad img {
+  animation: lab-jumps 0.6s 0.2s 4 both;
+}
+.lab-column {
+  position: absolute;
+  left: calc((var(--x) - var(--wide) / 2) * var(--u));
+  bottom: calc(32 * var(--u));
+  width: calc(var(--wide) * var(--u));
+}
+.lab-glass {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.lab-glass > span:first-child {
+  display: block;
+}
+.lab-glass svg:not(.hand) {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lab-rings {
+  transform-origin: 50% 100%;
+  animation: lab-rings 0.7s both;
+}
+.lab-glass.glad {
+  animation: lab-jumps 0.62s 0.1s 3 both;
+}
+.lab-spoon {
+  position: absolute;
+  left: 66%;
+  top: -34%;
+  width: calc(76 * var(--u));
+  transform-origin: 90% 90%;
+  animation: lab-spoon 0.5s both;
+}
+.lab-spoon > img {
+  width: 100%;
+}
+.lab-note {
+  position: absolute;
+  z-index: 1;
+  /* Above its glass, but never on top of the bird or the bear. */
+  left: max(calc(50% - 28 * var(--u)), calc((69 - var(--x) + var(--wide) / 2) * var(--u)));
+  bottom: calc(100% - 20 * var(--u));
+  width: calc(56 * var(--u));
+  /* From the rim of the glass to the line that belongs to it. */
+  --to: calc((var(--wide) * 1.354 - 360) * var(--u) - var(--over) * 0.92 + (var(--n) - 1) * var(--rise) / 5);
+  animation: lab-note 0.8s both;
+}
+.lab-note > svg {
+  display: block;
+  width: 100%;
+}
+
+/* The end of the round */
+.lab-cauldron {
+  position: absolute;
+  left: calc(110 * var(--u));
+  bottom: calc(26 * var(--u));
+  width: calc(240 * var(--u));
+}
+.lab-cauldron > svg {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.lab-cauldron.rumble {
+  transform-origin: 50% 100%;
+  animation: lab-rumble 0.18s 5;
+}
+.lab-layer {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    transform 0.5s 0.22s,
+    opacity 0.2s 0.22s;
+}
+.lab-layer.in {
+  opacity: 1;
+  transform: none;
+}
+.lab-vial {
+  position: absolute;
+  left: calc((28 + var(--n) * 70) * var(--u));
+  top: calc((44 - var(--n) * (5 - var(--n)) * 5) * var(--u));
+  width: calc(34 * var(--u));
+  height: calc(96 * var(--u));
+  border: calc(3.4 * var(--u)) solid #b5d0de;
+  border-top-width: calc(8 * var(--u));
+  border-radius: calc(4 * var(--u)) calc(4 * var(--u)) calc(17 * var(--u)) calc(17 * var(--u));
+  background: rgba(255, 255, 255, 0.85);
+  overflow: hidden;
+  transform-origin: 50% 10%;
+}
+.lab-vial > i {
+  position: absolute;
+  inset: 24% 0 0;
+  background: var(--paint);
+}
+.lab-vial.pours {
+  animation: lab-vial 0.62s both;
+}
+.lab-foam {
+  position: absolute;
+  left: 0;
+  bottom: calc(26 * var(--u));
+  width: 100%;
+  overflow: visible;
+}
+.lab-foam + .lab-cauldron {
+  z-index: 1;
+}
+.lab-arch {
+  transform-box: view-box;
+  transform-origin: 230px 250px;
+  animation: lab-arch 1.1s calc(var(--n) * 0.09s) cubic-bezier(0.2, 0.7, 0.3, 1.3) both;
+}
+.lab-blob {
+  position: absolute;
+  left: calc((230 - var(--size) / 2) * var(--u));
+  top: calc(150 * var(--u));
+  width: calc(var(--size) * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff, var(--paint) 46%);
+  animation: lab-blob 1.7s var(--late) both;
+}
+
+@keyframes lab-hop {
+  40% {
+    transform: translateY(-16%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-tickle {
+  20% {
+    transform: rotate(-9deg) scale(1.04);
+  }
+  50% {
+    transform: rotate(9deg) scale(1.06);
+  }
+  75% {
+    transform: rotate(-5deg);
+  }
+}
+@keyframes lab-bubble {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-330%);
+    opacity: 0;
+  }
+}
+@keyframes lab-burp {
+  0% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--bx), var(--by)) scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes lab-poke-a {
+  30% {
+    transform: scale(1.07, 0.9) rotate(-3deg);
+  }
+  62% {
+    transform: scale(0.95, 1.08) rotate(3deg);
+  }
+}
+@keyframes lab-poke-b {
+  30% {
+    transform: scale(1.07, 0.9) rotate(-3deg);
+  }
+  62% {
+    transform: scale(0.95, 1.08) rotate(3deg);
+  }
+}
+@keyframes lab-touch {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes lab-no-a {
+  25% {
+    transform: rotate(-9deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes lab-no-b {
+  25% {
+    transform: rotate(-9deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes lab-fly {
+  0% {
+    transform: translate(var(--dx), var(--dy)) scale(var(--from));
+    animation-timing-function: cubic-bezier(0.3, 0.5, 0.6, 1);
+  }
+  55% {
+    transform: translate(calc(var(--dx) * 0.42), calc(var(--dy) * 0.3 - 9cqh)) scale(1.08);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-lies-down {
+  0%,
+  40% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(calc(var(--gap, 0) * 100%)) rotate(var(--lay, 0deg));
+  }
+}
+@keyframes lab-float {
+  0% {
+    transform: translateY(var(--start));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  11% {
+    transform: translateY(var(--touch));
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.4, 1);
+  }
+  25% {
+    transform: translateY(calc(var(--rest) + 78 * var(--u))) rotate(-7deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1);
+  }
+  42% {
+    transform: translateY(calc(var(--rest) - 22 * var(--u))) rotate(6deg);
+    animation-timing-function: ease-in-out;
+  }
+  58% {
+    transform: translateY(calc(var(--rest) + 10 * var(--u))) rotate(-4deg);
+    animation-timing-function: ease-in-out;
+  }
+  74% {
+    transform: translateY(calc(var(--rest) - 5 * var(--u))) rotate(2deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(var(--rest));
+  }
+}
+@keyframes lab-bob {
+  50% {
+    transform: translateY(calc(4 * var(--u))) rotate(2.5deg);
+  }
+}
+@keyframes lab-sink {
+  0% {
+    transform: translateY(var(--start));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  13% {
+    transform: translateY(var(--touch));
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.6, 0.9);
+  }
+  30% {
+    transform: translate(calc(-7 * var(--u)), calc(var(--touch) + 92 * var(--u))) rotate(calc(var(--lay) * 0.3 - 5deg));
+    animation-timing-function: linear;
+  }
+  54% {
+    transform: translate(calc(7 * var(--u)), calc(var(--touch) * 0.35 + var(--rest) * 0.65))
+      rotate(calc(var(--lay) * 0.7 + 4deg));
+    animation-timing-function: ease-in;
+  }
+  78% {
+    transform: translateY(var(--rest)) rotate(var(--lay));
+    animation-timing-function: ease-out;
+  }
+  86% {
+    transform: translateY(calc(var(--rest) - 7 * var(--u))) rotate(var(--lay));
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateY(var(--rest)) rotate(var(--lay));
+  }
+}
+@keyframes lab-trail {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(calc(-1 * (36 + var(--n) * 26) * var(--u)));
+    opacity: 0;
+  }
+}
+@keyframes lab-wave {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes lab-ring {
+  0% {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+@keyframes lab-spray {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.5, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(calc(var(--sx) * 0.65 * var(--u)), calc(var(--sy) * var(--u)));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--sx) * var(--u)), 0);
+    opacity: 0;
+  }
+}
+@keyframes lab-swim {
+  50% {
+    transform: translate(3%, -7%) rotate(3deg);
+  }
+}
+@keyframes lab-leap {
+  0%,
+  100% {
+    transform: none;
+  }
+  45% {
+    transform: translate(-60%, -235%) rotate(10deg);
+    animation-timing-function: ease-in;
+  }
+  0% {
+    animation-timing-function: ease-out;
+  }
+}
+
+@keyframes lab-pulls {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  30% {
+    transform: translateY(calc(var(--down) * var(--u) + var(--up)));
+  }
+  48% {
+    transform: translateY(calc(var(--down) * var(--u) + var(--up)));
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+  84%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-leaps-on {
+  0% {
+    transform: translateY(calc(var(--low) * var(--u) + var(--up)));
+    animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  30%,
+  38% {
+    transform: translateY(calc((var(--low) - var(--down)) * var(--u)));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  43%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-turns-up {
+  0%,
+  31% {
+    transform: translateY(calc(var(--gap) * 100%)) rotate(var(--lay));
+  }
+  33% {
+    transform: translateY(calc(var(--gap) * 100%)) rotate(calc(var(--lay) - 5deg));
+  }
+  35% {
+    transform: translateY(calc(var(--gap) * 100%)) rotate(calc(var(--lay) + 5deg));
+  }
+  38% {
+    transform: translateY(calc(var(--gap) * 100%)) rotate(calc(var(--lay) - 4deg));
+  }
+  43%,
+  100% {
+    transform: translateY(calc(var(--head) * -100%)) rotate(var(--hang));
+  }
+}
+@keyframes lab-dangle {
+  0%,
+  43% {
+    transform: none;
+  }
+  56% {
+    transform: rotate(9deg);
+  }
+  70% {
+    transform: rotate(-7deg);
+  }
+  85% {
+    transform: rotate(4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-pull {
+  0%,
+  28% {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+  32% {
+    opacity: 1;
+    transform: none;
+  }
+  35% {
+    opacity: 0.3;
+  }
+  39% {
+    opacity: 1;
+    transform: none;
+  }
+  43%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes lab-tries {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+  }
+  31% {
+    transform: translateY(calc(var(--down) * var(--u) + var(--up)));
+    animation-timing-function: ease-out;
+  }
+  39% {
+    transform: translateY(calc((var(--down) - 24) * var(--u) + var(--up)));
+    animation-timing-function: ease-in;
+  }
+  47%,
+  60% {
+    transform: translateY(calc(var(--down) * var(--u) + var(--up)));
+    animation-timing-function: cubic-bezier(0.45, 0, 0.4, 1);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-nudge {
+  0%,
+  30% {
+    transform: none;
+  }
+  34% {
+    transform: rotate(-3deg);
+  }
+  38%,
+  46% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+  54%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-swing {
+  20% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+  76% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes lab-bit {
+  0% {
+    transform: translate(calc((var(--x0) - var(--x)) * var(--u)), calc(var(--y0) * var(--u))) rotate(-300deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-rolls {
+  0%,
+  8% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.85, 0.75);
+  }
+  38% {
+    transform: translate(calc(var(--x1) * var(--u)), calc(var(--y1) * var(--u)));
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.8, 0.7);
+  }
+  47% {
+    transform: translate(calc(var(--x2) * var(--u)), calc(var(--y2) * var(--u)));
+    animation-timing-function: cubic-bezier(0.4, 0.1, 0.8, 0.85);
+  }
+  82% {
+    transform: translate(calc(var(--x3) * var(--u)), calc(var(--y3) * var(--u)));
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translate(calc(var(--x4) * var(--u)), calc(var(--y4) * var(--u)));
+  }
+}
+@keyframes lab-turns {
+  0%,
+  8% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.85, 0.75);
+  }
+  38% {
+    transform: rotate(var(--a1));
+    animation-timing-function: linear;
+  }
+  47% {
+    transform: rotate(var(--a2));
+    animation-timing-function: cubic-bezier(0.4, 0.1, 0.8, 0.85);
+  }
+  82% {
+    transform: rotate(var(--a3));
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: rotate(var(--a4));
+  }
+}
+@keyframes lab-stays {
+  0% {
+    transform: none;
+  }
+  14% {
+    transform: rotate(20deg);
+  }
+  26% {
+    transform: rotate(14deg);
+  }
+  36% {
+    transform: rotate(16.4deg);
+    animation-timing-function: ease-in;
+  }
+  58% {
+    transform: translate(calc(17 * var(--u)), calc(5 * var(--u))) rotate(13deg);
+  }
+  70%,
+  100% {
+    transform: translate(calc(17 * var(--u)), calc(5 * var(--u))) rotate(16.4deg);
+  }
+}
+@keyframes lab-skittle {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  45% {
+    transform: translate(calc(-14 * var(--u)), calc(var(--hop) * var(--u))) rotate(calc(var(--fall) * 0.6));
+    animation-timing-function: ease-in;
+  }
+  80% {
+    transform: translate(calc(-18 * var(--u)), 0) rotate(var(--fall));
+  }
+  90% {
+    transform: translate(calc(-19 * var(--u)), calc(-5 * var(--u))) rotate(var(--fall));
+  }
+  100% {
+    transform: translate(calc(-20 * var(--u)), 0) rotate(var(--fall));
+  }
+}
+@keyframes lab-visit {
+  0% {
+    transform: translate(260%, -330%);
+  }
+  40% {
+    transform: translate(60%, -190%) rotate(-12deg);
+  }
+  70% {
+    transform: translate(70%, -60%) rotate(10deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-flutter {
+  50% {
+    transform: scaleX(0.62);
+  }
+}
+@keyframes lab-throb {
+  50% {
+    transform: scale(1.05) rotate(5deg);
+  }
+}
+@keyframes lab-shades {
+  0% {
+    transform: translateY(-240%) rotate(-30deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-beam {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lab-puddle {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-goes {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.05, 0.78);
+  }
+  70% {
+    transform: scale(1.02, 0.34);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.8, 0.05);
+    opacity: 0;
+  }
+}
+@keyframes lab-left-over {
+  0%,
+  20% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(var(--fall, 0)) rotate(var(--lie, 0deg));
+  }
+}
+@keyframes lab-drip {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  30% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  95% {
+    transform: translateY(420%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(430%);
+    opacity: 0;
+  }
+}
+@keyframes lab-warm {
+  0% {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+}
+@keyframes lab-snow-on {
+  0% {
+    transform: translateY(-260%);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    transform: none;
+  }
+  82% {
+    transform: scale(1.06, 0.86);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-ice {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes lab-glint {
+  0% {
+    transform: scale(0) rotate(-40deg);
+  }
+  45% {
+    transform: scale(1.1) rotate(0);
+  }
+  100% {
+    transform: scale(0) rotate(40deg);
+  }
+}
+@keyframes lab-crack {
+  30% {
+    transform: rotate(-2deg);
+  }
+  70% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes lab-flake {
+  0% {
+    transform: none;
+  }
+  50% {
+    transform: translate(calc(16 * var(--u)), calc(190 * var(--u) + var(--over) * 0.5));
+  }
+  100% {
+    transform: translate(0, calc(380 * var(--u) + var(--over)));
+  }
+}
+@keyframes lab-skate {
+  0% {
+    transform: translateX(-110%);
+  }
+  30% {
+    transform: translateX(120%) rotate(-9deg);
+  }
+  55% {
+    transform: translateX(240%) rotate(8deg);
+  }
+  78% {
+    transform: translateX(370%) rotate(-7deg);
+  }
+  100% {
+    transform: translateX(560%);
+  }
+}
+@keyframes lab-breathe {
+  50% {
+    transform: scale(1.015, 1.035);
+  }
+}
+@keyframes lab-startle {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  40% {
+    transform: translateY(calc(-58 * var(--u))) rotate(-6deg);
+    animation-timing-function: ease-in;
+  }
+  75% {
+    transform: none;
+  }
+  86% {
+    transform: translateY(calc(-9 * var(--u)));
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-snore {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(56 * var(--u)), calc(-78 * var(--u))) rotate(14deg);
+    opacity: 0;
+  }
+}
+@keyframes lab-plate {
+  15% {
+    transform: translateY(calc(3 * var(--u))) rotate(-3deg);
+  }
+  40% {
+    transform: rotate(2.4deg);
+  }
+  65% {
+    transform: rotate(-1.4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-bang {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.12) rotate(-3deg);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+@keyframes lab-drops-hard {
+  0% {
+    transform: translateY(var(--high));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  }
+  33% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(calc(-52 * var(--u))) rotate(-10deg);
+    animation-timing-function: ease-in;
+  }
+  68% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  78% {
+    transform: translateY(calc(-14 * var(--u))) rotate(4deg);
+    animation-timing-function: ease-in;
+  }
+  88%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-drops-soft {
+  0% {
+    transform: translateY(var(--high));
+    animation-timing-function: ease-in-out;
+  }
+  26% {
+    transform: translate(calc(-30 * var(--u)), calc(var(--high) * 0.76)) rotate(-16deg);
+    animation-timing-function: ease-in-out;
+  }
+  52% {
+    transform: translate(calc(26 * var(--u)), calc(var(--high) * 0.48)) rotate(14deg);
+    animation-timing-function: ease-in-out;
+  }
+  78% {
+    transform: translate(calc(-14 * var(--u)), calc(var(--high) * 0.18)) rotate(-8deg);
+    animation-timing-function: ease-in-out;
+  }
+  92% {
+    transform: scale(1.05, 0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-puffs {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(calc(var(--px) * var(--u)), calc(-14 * var(--u))) scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes lab-sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes lab-drives-down {
+  0% {
+    transform: translate(0, calc(-1 * var(--high) * var(--u)));
+    animation-timing-function: ease-in;
+  }
+  32% {
+    transform: translate(calc(34 * var(--u)), calc(-1 * var(--high) * var(--u)));
+    animation-timing-function: linear;
+  }
+  40% {
+    transform: translate(calc(50 * var(--u)), calc(-0.88 * var(--high) * var(--u))) rotate(var(--slope));
+    animation-timing-function: ease-in;
+  }
+  92% {
+    transform: translate(calc(112 * var(--u)), calc(-0.1 * var(--high) * var(--u))) rotate(var(--slope));
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translate(calc(122 * var(--u)), 0);
+  }
+}
+@keyframes lab-drives-on {
+  0% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(calc(var(--goes) * var(--u)));
+  }
+}
+@keyframes lab-spins {
+  to {
+    transform: rotate(calc(500deg + var(--turn)));
+  }
+}
+@keyframes lab-trace {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-flag {
+  0% {
+    transform: translateY(60%) scaleY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleY(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes lab-tips-right {
+  0% {
+    transform: none;
+  }
+  24%,
+  74% {
+    transform: translate(calc(84 * var(--u)), calc(-14 * var(--u))) rotate(106deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-tips-left {
+  0% {
+    transform: none;
+  }
+  24%,
+  74% {
+    transform: translate(calc(-84 * var(--u)), calc(-14 * var(--u))) rotate(-106deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-runs-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.12;
+  }
+}
+@keyframes lab-stream {
+  0% {
+    transform: scaleY(0);
+  }
+  18% {
+    transform: none;
+  }
+  82% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(60%) scaleY(0.4);
+    opacity: 0;
+  }
+}
+@keyframes lab-shivers {
+  20% {
+    transform: rotate(-2.5deg);
+  }
+  45% {
+    transform: rotate(2.5deg);
+  }
+  70% {
+    transform: rotate(-1.5deg);
+  }
+}
+@keyframes lab-level {
+  0% {
+    transform: translateY(126px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-whirl {
+  0% {
+    transform: rotate(0) scale(0.6);
+    opacity: 0;
+  }
+  22% {
+    transform: rotate(80deg);
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(620deg);
+    opacity: 1;
+  }
+}
+@keyframes lab-pops-out {
+  0% {
+    transform: translateY(70%) scale(0.2);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(-46%) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes lab-jumps {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: scale(1.08, 0.9);
+  }
+  50% {
+    transform: translateY(-24%) scale(0.97, 1.05);
+  }
+  88% {
+    transform: scale(1.06, 0.92);
+  }
+}
+@keyframes lab-falls-on {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+@keyframes lab-dances {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-7deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes lab-fades {
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lab-grows {
+  0% {
+    transform: scale(0.45, 0.25);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-droops {
+  0% {
+    transform: scale(0.9, 1.1);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-shrugs {
+  25% {
+    transform: rotate(-5deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes lab-waters {
+  0% {
+    transform: none;
+  }
+  18%,
+  78% {
+    transform: rotate(-34deg);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes lab-raindrop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(76 * var(--u)));
+    opacity: 0;
+  }
+}
+@keyframes lab-plops {
+  0% {
+    transform: translateY(-30%);
+  }
+  60% {
+    transform: scale(1.1, 0.88);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-day {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lab-night {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  38%,
+  62% {
+    opacity: 0.94;
+  }
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lab-rings {
+  8% {
+    transform: rotate(-3deg);
+  }
+  25% {
+    transform: rotate(2.4deg);
+  }
+  45% {
+    transform: rotate(-1.6deg);
+  }
+  70% {
+    transform: rotate(0.9deg);
+  }
+}
+@keyframes lab-spoon {
+  0% {
+    transform: rotate(24deg);
+    opacity: 0;
+  }
+  20% {
+    transform: rotate(-8deg);
+    opacity: 1;
+  }
+  45% {
+    transform: rotate(20deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(34deg);
+    opacity: 0;
+  }
+}
+@keyframes lab-note {
+  0% {
+    transform: translateY(20%) scale(0.3);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(calc(var(--to) - 8 * var(--u))) scale(1.1);
+  }
+  100% {
+    transform: translateY(var(--to));
+  }
+}
+@keyframes lab-vial {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translate(calc((196 - var(--n) * 70) * var(--u)), calc(-10 * var(--u)));
+    opacity: 1;
+  }
+  70% {
+    transform: translate(calc((190 - var(--n) * 70) * var(--u)), 0) rotate(168deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc((190 - var(--n) * 70) * var(--u)), calc(-20 * var(--u))) rotate(180deg);
+    opacity: 0;
+  }
+}
+@keyframes lab-rumble {
+  25% {
+    transform: rotate(-2.4deg);
+  }
+  75% {
+    transform: rotate(2.4deg);
+  }
+}
+@keyframes lab-arch {
+  0% {
+    transform: scale(0.14, 0.1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lab-blob {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1);
+  }
+  8% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--side) * 0.6 * var(--u)), calc(-1 * var(--rise) * var(--u)));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--side) * var(--u)), calc(230 * var(--u)));
+    opacity: 0;
+  }
+}
+
+@keyframes lab-drift {
+  to {
+    transform: translateX(34%);
+  }
+}
+
+@keyframes lab-photo {
+  0% {
+    transform: translateY(-120%) rotate(14deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  52% {
+    transform: rotate(-9deg);
+  }
+  74% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(var(--tilt));
+    opacity: 1;
+  }
+}
+
+/* Without movement, everything is seen where it ends up. */
+@media (prefers-reduced-motion: reduce) {
+  .lab-roller.rolls {
+    animation: none;
+    transform: translate(calc(var(--x3) * var(--u)), calc(var(--y3) * var(--u)));
+  }
+  .lab-roller.follows {
+    display: none;
+  }
+  .lab-beam {
+    animation: none;
+  }
+  .lab-snore b {
+    animation: none;
+  }
+  .lab-snore b:nth-child(2) {
+    transform: translate(calc(26 * var(--u)), calc(-34 * var(--u)));
+  }
+  .lab-snore b:nth-child(3) {
+    transform: translate(calc(50 * var(--u)), calc(-64 * var(--u)));
+  }
+}

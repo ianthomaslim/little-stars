@@ -26,7 +26,7 @@ import {
   type FishTarget,
 } from '../games/fishing'
 import { clipsOn, loadLines } from '../lib/clips'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { calm, useAlive, useLater, useMount } from '../lib/hooks'
 import { pick } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -124,7 +124,7 @@ export function FishGame({ onFinish, onHome }: Props) {
   const [level] = useState(() => getState().games.fishing.level)
   const [round] = useState<FishTarget[]>(() => makeFishRound(level, Math.random, clipsOn(), itemWeight))
   const guide = level >= WAYS_LEVEL ? GUIDE_WAYS : GUIDE
-  const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
+  const [still] = useState(calm)
   const [index, setIndex] = useState(0)
   const [fish, setFish] = useState<Fish[]>([])
   const [reels, setReels] = useState<Reel[]>([])

@@ -11,7 +11,7 @@ import { NightTown } from '../components/NightTown'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { yearOf } from '../data/festive'
-import { useLater, useMount } from '../lib/hooks'
+import { calm, useLater, useMount } from '../lib/hooks'
 import { pick } from '../lib/random'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { festiveToday, getState, playerName } from '../lib/store'
@@ -42,8 +42,6 @@ const CAN_WATCH = new Set<EmojiId>([
   ...['dog', 'cat', 'rabbit', 'bear', 'panda', 'koala', 'tiger', 'lion', 'cow', 'pig', 'frog', 'monkey', 'fox'],
   ...['mouse', 'hamster', 'penguin', 'chick', 'owl', 'unicorn', 'elephant', 'teddy', 'robot', 'snowman'],
 ] as EmojiId[])
-
-const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 function ShapeArt({ shape }: { shape: SkyShape | 'surprise' }) {
   const dot = (x: number, y: number, r = 1.5) => <circle key={`${x},${y}`} cx={x} cy={y} r={r} />
@@ -154,7 +152,7 @@ export function FireworksToy({ onBack }: ToyProps) {
       s.bang = at
       sfx.boom()
     }
-    if (still()) return
+    if (calm()) return
     if (at - s.glow > GLOW_MS && glow.current?.animate) {
       s.glow = at
       glow.current.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${colour}, transparent 62%)`

@@ -1,6 +1,7 @@
 import { KATA_BY_ID, SUKU, wordWith, written } from '../data/bahasa'
 import { BY_HANZI, COMPOUNDS, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, emojiName, withArticle, type CategoryId } from '../data/emoji'
+import { topicLabel } from '../data/lab'
 import { numberWord } from '../data/letters'
 import { clueLabel } from '../data/nature'
 import { RHYMES, TWO_WAYS } from '../data/sounds'
@@ -20,6 +21,37 @@ const CHINESE: Record<string, string> = {
   colour: 'Chinese: colours of things (红色的花, a red flower)',
   place: 'Chinese: where it is (猫在里面, the cat is inside)',
   doing: 'Chinese: who does what (猫吃鱼, the cat eats fish)',
+}
+
+const POSITIONS: Record<string, string> = {
+  in: 'Where it is: in',
+  on: 'Where it is: on',
+  under: 'Where it is: under',
+  behind: 'Where it is: behind',
+  front: 'Where it is: in front of',
+  next: 'Where it is: next to',
+  between: 'Where it is: between',
+  above: 'Where it is: above',
+  below: 'Where it is: below',
+  size: 'Where it is: in the big one or the small one',
+  colour: 'Where it is: under the red one or the blue one',
+  left: 'Where it is: on the left',
+  right: 'Where it is: on the right',
+  top: 'Where it is: on the top shelf',
+  middle: 'Where it is: on the middle shelf',
+  bottom: 'Where it is: on the bottom shelf',
+  first: 'In a row: the first one from the left',
+  second: 'In a row: the second one from the left',
+  third: 'In a row: the third one from the left',
+  last: 'In a row: the last one from the left',
+  three: 'Three things to put away, heard once',
+  read: 'Reading where somebody is (The dog is in the box)',
+  'tell-in': 'Saying where it is: in',
+  'tell-on': 'Saying where it is: on',
+  'tell-under': 'Saying where it is: under',
+  'tell-behind': 'Saying where it is: behind',
+  'tell-front': 'Saying where it is: in front of',
+  'tell-next': 'Saying where it is: next to',
 }
 
 const BELONGING: Record<string, string> = {
@@ -183,6 +215,19 @@ const PACKING: Record<string, string> = {
   after: 'Listening: after',
 }
 
+const MASS: Record<string, string> = {
+  heavier: 'Weight: which is heavier',
+  lighter: 'Weight: which is lighter',
+  size: 'Weight: big is not always heavy',
+  guess: 'Weight: guessing which is heavier',
+  guesslight: 'Weight: guessing which is lighter',
+  blocks: 'Weight: weighing with blocks',
+  heaviest: 'Weight: the heaviest of three',
+  lightest: 'Weight: the lightest of three',
+  middle: 'Weight: the one in the middle',
+  more: 'Weight: how many blocks heavier',
+}
+
 const SENTENCES: Record<string, string> = {
   who: 'Sentences: who it is about',
   one: 'Sentences: one frog',
@@ -261,8 +306,14 @@ export function itemLabel(key: string): string {
       return PLANNING[value] ?? `Which way: ${value}`
     case 'nature':
       return clueLabel(value) ?? key
+    case 'lab':
+      return topicLabel(value) ?? key
     case 'bag':
       return PACKING[value] ?? key
+    case 'mass':
+      return MASS[value] ?? key
+    case 'level':
+      return value === 'both' ? 'A balance: 5 + 3 = 6 + ?' : `A balance: the same as ${value} on the other side`
     case 'week':
       return `Days of the week: ${value}`
     case 'sen':
@@ -384,6 +435,8 @@ export function itemLabel(key: string): string {
       return BELONGING[key] ? `Odd one out: ${BELONGING[key]}` : key
     case 'shows':
       return `Different ways to show ${value}`
+    case 'pos':
+      return POSITIONS[value] ?? key
     case 'hop':
       return COUNTING[value] ?? key
     case 'pay':

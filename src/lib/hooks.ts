@@ -69,6 +69,9 @@ export function useMount(effect: () => void | (() => void)): void {
   useEffect(() => saved.current(), [])
 }
 
+/** The device asks for less movement: things are where they belong at once, and nothing flies about. */
+export const calm = (): boolean => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
 const BLINK_EVERY_MS = 4200
 const BLINK_MS = 130
 
@@ -79,7 +82,7 @@ const BLINK_MS = 130
 export function useBlink(awake = true) {
   const eyes = useRef<SVGGElement>(null)
   useEffect(() => {
-    if (!awake || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (!awake || calm()) return
     const el = eyes.current
     let open: ReturnType<typeof setTimeout> | undefined
     const blink = setInterval(() => {

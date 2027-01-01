@@ -17,15 +17,17 @@ import { useRef, useState } from 'react'
 import { Board } from '../components/Board'
 import { Hand } from '../components/Hand'
 import { Icon } from '../components/Icon'
+import { RideEnd } from '../components/RideEnd'
 import { countOf, sceneFor, type Scene } from '../components/scenes'
 import { TopBar } from '../components/TopBar'
 import { VisualView } from '../components/Visual'
 import type { QuizGameId } from '../data/games'
 import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
+import { RIDES, type RideId } from '../data/rides'
 import { makeRound } from '../games'
 import { describe } from '../games/describe'
 import { tryAgain } from '../games/phrases'
-import { RUSH_MS, movedAbout, roundScore } from '../games/round'
+import { RUSH_LIMIT, RUSH_MS, movedAbout, roundScore } from '../games/round'
 import type { Question, Stimulus } from '../games/types'
 import { loadLines, playLine, stopClips, type Line } from '../lib/clips'
 import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
@@ -76,6 +78,8 @@ export function QuizGame({ game, onFinish, onHome }: Props) {
   )
   const [step, setStep] = useState(0)
   const [marks, setMarks] = useState<(boolean | null)[]>(() => round.map(() => null))
+  /** Every question is done: the train leaves, the eggs have hatched. */
+  const [full, setFull] = useState(false)
   // The same, for the callbacks that run later; plus what the end of the round needs to know.
   const tally = useRef({ turns, marks, firstTry: 0, hurried: 0 })
 
@@ -95,12 +99,8 @@ export function QuizGame({ game, onFinish, onHome }: Props) {
     }
   }
 
-  const next = () => {
+  const finish = () => {
     const t = tally.current
-    if (step + 1 < t.turns.length) {
-      setStep(step + 1)
-      return
-    }
     const alone = t.marks.filter(Boolean).length
     onFinish({
       asked: round.length,
@@ -110,7 +110,17 @@ export function QuizGame({ game, onFinish, onHome }: Props) {
     })
   }
 
+  const next = () => {
+    const t = tally.current
+    if (step + 1 < t.turns.length) setStep(step + 1)
+    // Tapped through without looking: nothing sets off, and she is told how to win.
+    else if (t.hurried >= RUSH_LIMIT) finish()
+    else setFull(true)
+  }
+
+  const ride = RIDES[game]
   const turn = turns[step]
+  if (full) return <RideEnd ride={ride} marks={marks} onDone={finish} />
   return (
     <Asking
       key={step}
@@ -118,6 +128,8 @@ export function QuizGame({ game, onFinish, onHome }: Props) {
       again={turn.again}
       marks={marks}
       current={turn.origin}
+      ride={ride.id}
+      hello={step === 0 ? ride.hello : undefined}
       onMark={mark}
       onHurry={() => tally.current.hurried++}
       onNext={next}
@@ -132,6 +144,9 @@ type AskingProps = {
   again: boolean
   marks: (boolean | null)[]
   current: number
+  /** What is being filled, and what is said about it before the first question. */
+  ride: RideId
+  hello?: string
   /** Called as soon as the right answer is tapped. */
   onMark: (firstTry: boolean) => void
   /** Called for a wrong answer tapped without looking first. */
@@ -142,7 +157,7 @@ type AskingProps = {
 }
 
 /** One question, from asking it to the right answer. */
-function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHome }: AskingProps) {
+function Asking({ question, again, marks, current, ride, hello, onMark, onHurry, onNext, onHome }: AskingProps) {
   const [wrong, setWrong] = useState<number[]>([])
   const [solved, setSolved] = useState(false)
   const [counted, setCounted] = useState<number[]>([])
@@ -311,21 +326,32 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
     remind()
   }
 
+  /** What there is to fill is said once, the first time she sees it. */
+  const begun = async (id: number) => {
+    const seen = `ride-${ride}`
+    if (!hello || !needsGuide(seen)) return
+    await say(hello, true)
+    if (live(id)) markGuided(seen)
+  }
+
   // Ask the question; the first time this kind of question is met, show how it is done.
   useMount(() => {
     if (question.sounds) loadLines([question.sounds])
     const firstTime = !again && needsGuide(question.kind)
     now.current.firstTime = firstTime
     const id = begin()
-    const asked = say(again ? `${ONCE_MORE} ${question.say}` : question.say)
-    // Listen first, then choose: the choices wake up once the question has been asked.
-    void Promise.all([Promise.race([asked, pause(LISTEN_MS[1])]), pause(LISTEN_MS[0])]).then(() => {
-      if (now.current.sleeps === 0) wake()
-    })
-    void asked.then(() => {
+    void begun(id).then(() => {
       if (!live(id)) return
-      if (firstTime) void coach()
-      else watch()
+      const asked = say(again ? `${ONCE_MORE} ${question.say}` : question.say)
+      // Listen first, then choose: the choices wake up once the question has been asked.
+      void Promise.all([Promise.race([asked, pause(LISTEN_MS[1])]), pause(LISTEN_MS[0])]).then(() => {
+        if (now.current.sleeps === 0) wake()
+      })
+      void asked.then(() => {
+        if (!live(id)) return
+        if (firstTime) void coach()
+        else watch()
+      })
     })
     return () => {
       script.current++
@@ -454,6 +480,7 @@ function Asking({ question, again, marks, current, onMark, onHurry, onNext, onHo
         onShowMe={showMe}
         marks={marks}
         current={current}
+        ride={ride}
       />
       <main className="quiz-body">
         {split && (

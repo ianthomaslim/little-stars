@@ -359,6 +359,7 @@ const ENTRIES = {
   globe: { name: 'globe' },
   wave: { name: 'wave' },
   rock: { name: 'rock' },
+  feather: { name: 'feather' },
   sky: { name: 'sky', plural: 'skies' },
   beach: { name: 'beach', plural: 'beaches' },
   island: { name: 'island' },

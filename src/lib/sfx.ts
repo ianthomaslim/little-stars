@@ -322,6 +322,134 @@ export const sfx = {
       { freq: 330, to: 880, dur: 0.22, wave: 'triangle', gain: 0.13 },
       { freq: 1175, at: 0.2, dur: 0.16, wave: 'triangle', gain: 0.12 },
     ]),
+  /** Something comes down on the seesaw, or the seesaw on the grass: the heavier (0 to 1), the lower and louder. */
+  thump: (heavy: number) => {
+    const loud = Math.sqrt(heavy)
+    play([
+      { freq: 210 - 70 * heavy, to: 60, dur: 0.16, wave: 'triangle', gain: 0.05 + 0.17 * loud },
+      { freq: 480 - 200 * heavy, to: 150, dur: 0.045, wave: 'triangle', gain: 0.035 + 0.045 * loud },
+    ])
+  },
+  /** The small voice of an animal that is tickled. The smaller it is, the higher: 1 for a mouse, 0 for an elephant. */
+  squeak: (high: number) => {
+    const freq = 240 * 2 ** (2.2 * high)
+    play([
+      { freq, to: freq * 1.5, dur: 0.09, wave: 'triangle', gain: 0.1 },
+      { freq: freq * 1.35, to: freq * 0.95, at: 0.11, dur: 0.12, wave: 'triangle', gain: 0.1 },
+    ])
+  },
+  /** Up we go! Soft, for somebody may be talking meanwhile. */
+  whee: (high: number) => {
+    const freq = 380 * 2 ** (1.1 * high)
+    play([
+      { freq, to: freq * 2.1, dur: 0.34, wave: 'sine', gain: 0.06 },
+      { freq: freq * 2.1, to: freq * 1.4, at: 0.33, dur: 0.24, wave: 'sine', gain: 0.045 },
+    ])
+  },
+  /** Thrown into the air. */
+  fling: () =>
+    play([
+      { freq: 160, to: 640, dur: 0.2, wave: 'triangle', gain: 0.13 },
+      { freq: 640, to: 420, at: 0.19, dur: 0.16, wave: 'sine', gain: 0.08 },
+    ]),
+  /** Somebody small who cannot keep quiet. */
+  giggle: () =>
+    play(
+      [880, 990, 932, 1109, 988].map((freq, i) => ({ freq, to: freq * 1.18, at: i * 0.085, dur: 0.075, gain: 0.075 })),
+    ),
+  /** Little feet running off to hide. */
+  patter: () =>
+    play(
+      Array.from({ length: 9 }, (_, i) => ({
+        freq: i % 2 ? 330 : 280,
+        to: 170,
+        at: i * 0.075,
+        dur: 0.04,
+        wave: 'triangle' as const,
+        gain: 0.13 * (1 - i * 0.08),
+      })),
+    ),
+  /** Something light flies through the air. */
+  whoosh: () =>
+    play([
+      { freq: 260, to: 920, dur: 0.2, gain: 0.08 },
+      { freq: 920, to: 380, at: 0.16, dur: 0.2, gain: 0.06 },
+    ]),
+  /** A spring. */
+  boing: () =>
+    play([
+      { freq: 160, to: 470, dur: 0.14, wave: 'triangle', gain: 0.14 },
+      { freq: 470, to: 210, at: 0.13, dur: 0.16, wave: 'triangle', gain: 0.1 },
+      { freq: 210, to: 320, at: 0.28, dur: 0.13, wave: 'triangle', gain: 0.06 },
+    ]),
+  /** A chicken: tock, tock, tockaw. */
+  cluck: () =>
+    play([
+      { freq: 540, to: 310, dur: 0.06, wave: 'triangle', gain: 0.14 },
+      { freq: 540, to: 310, at: 0.16, dur: 0.06, wave: 'triangle', gain: 0.14 },
+      { freq: 470, to: 900, at: 0.31, dur: 0.13, wave: 'triangle', gain: 0.13 },
+      { freq: 900, to: 520, at: 0.43, dur: 0.12, wave: 'triangle', gain: 0.1 },
+    ]),
+  /** A small trumpet. */
+  toot: () =>
+    play([
+      { freq: 392, dur: 0.13, wave: 'triangle', gain: 0.13 },
+      { freq: 784, dur: 0.13, wave: 'square', gain: 0.018 },
+      { freq: 523, at: 0.16, dur: 0.34, wave: 'triangle', gain: 0.14 },
+      { freq: 1046, at: 0.16, dur: 0.34, wave: 'square', gain: 0.018 },
+    ]),
+  /** A toy robot. */
+  beep: () =>
+    play([
+      { freq: 880, dur: 0.07, wave: 'square', gain: 0.04 },
+      { freq: 1320, at: 0.11, dur: 0.07, wave: 'square', gain: 0.04 },
+      { freq: 660, at: 0.22, dur: 0.12, wave: 'square', gain: 0.04 },
+    ]),
+  /** A duck, twice. */
+  quack: () =>
+    play(
+      [0, 0.2].flatMap((at) => [
+        { freq: 430, to: 290, at, dur: 0.13, wave: 'sawtooth' as const, gain: 0.05 },
+        { freq: 860, to: 560, at, dur: 0.1, wave: 'triangle' as const, gain: 0.05 },
+      ]),
+    ),
+  /** A little bell. */
+  ding: () =>
+    play([
+      { freq: 1568, dur: 0.5, gain: 0.11 },
+      { freq: 3136, dur: 0.22, gain: 0.03 },
+      { freq: 1568, at: 0.2, dur: 0.5, gain: 0.08 },
+    ]),
+  /** A toy car drives off. */
+  zoom: () =>
+    play([
+      { freq: 110, to: 340, dur: 0.36, wave: 'sawtooth', gain: 0.045 },
+      { freq: 340, to: 150, at: 0.34, dur: 0.32, wave: 'sawtooth', gain: 0.03 },
+    ]),
+  /** Bubbles going up. */
+  bubble: () =>
+    play([0, 0.1, 0.19, 0.27].map((at, i) => ({ freq: 420 + i * 110, to: 980 + i * 160, at, dur: 0.07, gain: 0.1 }))),
+  /** A sheep. */
+  baa: () =>
+    play(
+      Array.from({ length: 9 }, (_, i) => ({
+        freq: i % 2 ? 300 : 335,
+        at: i * 0.055,
+        dur: 0.075,
+        wave: 'triangle' as const,
+        gain: 0.1 * (1 - i * 0.07),
+      })),
+    ),
+  /** A chick. */
+  cheep: () => play([0, 0.13, 0.24].map((at) => ({ freq: 2100, to: 2900, at, dur: 0.06, gain: 0.06 }))),
+  /** A gull over the sea. */
+  squawk: () =>
+    play(
+      [0, 0.34].flatMap((at) => [
+        { freq: 880, to: 1450, at, dur: 0.1, wave: 'triangle' as const, gain: 0.07 },
+        { freq: 1450, to: 820, at: at + 0.09, dur: 0.2, wave: 'triangle' as const, gain: 0.06 },
+      ]),
+    ),
   /** One of a row popping up: each a step higher than the one before. */
   hop: (step: number) => {
     const freq = 392 * 2 ** ((Math.min(step, 14) * 2) / 12)

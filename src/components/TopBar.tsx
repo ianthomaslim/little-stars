@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { Hand } from './Hand'
 import { Icon, Star } from './Icon'
 import { Mascot } from './Mascot'
+import { Ride } from './Ride'
+import type { RideId } from '../data/rides'
 
 /** Words with Chinese in them are set in the Chinese font, which also has every tone mark. */
 const CHINESE = /[\u4e00-\u9fff]/
@@ -31,6 +33,8 @@ type Props = {
   marks?: (boolean | null)[]
   /** Which step is in play (gets a ring). */
   current?: number
+  /** Something to fill, in place of the row of stars. */
+  ride?: RideId
   children?: ReactNode
 }
 
@@ -44,6 +48,7 @@ export function TopBar({
   onShowMe,
   marks,
   current,
+  ride,
   children,
 }: Props) {
   // Some hard ones in a row of stars: a wave of the hand says that help is there.
@@ -53,7 +58,8 @@ export function TopBar({
       <button className="round-btn" onClick={onHome} aria-label={back ? 'Back' : 'Home'}>
         <Icon name={back ? 'back' : 'home'} />
       </button>
-      {marks && (
+      {marks && ride && <Ride ride={ride} marks={marks} current={current} />}
+      {marks && !ride && (
         <div className="marks" role="img" aria-label={`Question ${(current ?? 0) + 1} of ${marks.length}`}>
           {marks.map((mark, i) => (
             <Star

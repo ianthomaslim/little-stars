@@ -24,7 +24,7 @@ import {
   type Face,
   type PopTarget,
 } from '../games/pop'
-import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
+import { calm, useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak, voiceOn } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -178,7 +178,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     round.some(({ face }) => face.kind === 'blocks' || (face.kind === 'text' && face.text.length > 7)),
   )
   const pace = long ? PACE.long : game === 'sumpop' || level >= CALM_FROM ? PACE.sumpop : PACE.pop
-  const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
+  const [still] = useState(calm)
   const [index, setIndex] = useState(0)
   const [bubbles, setBubbles] = useState<Bubble[]>([])
   const [popped, setPopped] = useState(0)

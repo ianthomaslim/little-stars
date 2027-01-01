@@ -12,6 +12,7 @@ import { makeGardenRound } from './ladybird'
 import { makeBridgeRound } from './bridge'
 import { makeBusRound } from './bus'
 import { makeTreasureMap } from './harta'
+import { makeHideRound } from './hide'
 import { makeSateRound } from './sate'
 import { makeDragonRound } from './dragon'
 import { makeFishRound } from './fishing'
@@ -19,6 +20,7 @@ import { makeHopRound } from './hop'
 import { makeRound } from './index'
 import { makeSpyRound } from './ispy'
 import { buildDeck } from './memory'
+import { makeLabRound } from './lab'
 import { makeLanternRound } from './lanterns'
 import { makeParty } from './party'
 import { makeStories } from './peekaboo'
@@ -26,6 +28,7 @@ import { makePopRound, makeSumRound } from './pop'
 import { makePuppetRound } from './puppets'
 import { makeStoryRound } from './story'
 import { makeRobotRound } from './robot'
+import { makeSeesawRound } from './seesaw'
 import { makePicnics } from './share'
 import { makeSales } from './shop'
 import { makeWizardRound } from './wizard'
@@ -43,6 +46,8 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   robot: (level, rng, weigh) => makeRobotRound(level, rng, true, weigh).map((t) => t.key),
   wizard: (level, rng, weigh) => makeWizardRound(level, rng, true, weigh).map((t) => t.key),
   bus: (level, rng, weigh) => makeBusRound(level, rng, weigh).map((t) => t.key),
+  hide: (level, rng, weigh) => makeHideRound(level, rng, weigh).map((t) => t.key),
+  lab: (level, rng, weigh) => makeLabRound(level, rng, weigh).map((t) => t.key),
   lanterns: (level, rng, weigh) => makeLanternRound(level, rng, weigh).map((t) => t.key),
   dragon: (level, rng, weigh) => makeDragonRound(level, rng, weigh).map((t) => t.key),
   angklung: (level, rng, weigh) => makeAngklungRound(level, rng, weigh).map((t) => t.key),
@@ -55,6 +60,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   ladybird: (level, rng, weigh) => makeGardenRound(level, rng, weigh).map((g) => g.key),
   bag: (level, rng, weigh) => makeBagRound(level, rng, weigh).map((b) => b.key),
   bridge: (level, rng, weigh) => makeBridgeRound(level, rng, weigh).map((b) => b.key),
+  seesaw: (level, rng, weigh) => makeSeesawRound(level, rng, weigh).map((t) => t.key),
   hop: (level, rng, weigh) => makeHopRound(level, rng, weigh).map((t) => t.key),
   puppets: (level, rng, weigh) => makePuppetRound(level, rng, true, weigh).flatMap((t) => (t.key ? [t.key] : [])),
   words: (level, rng, weigh) => makeWordRound(level, rng, true, weigh).map((t) => t.key),

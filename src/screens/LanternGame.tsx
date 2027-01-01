@@ -16,7 +16,7 @@ import { phraseClip } from '../data/sounds'
 import { meetWord, said, saidTwice, thisIsWord } from '../games/chinese'
 import { LIGHTS_EACH, STAR_PICTURES, makeLanternRound, nextLantern, type LanternTarget } from '../games/lanterns'
 import { clipsOn, loadLines, type Line } from '../lib/clips'
-import { useAlive, useLater, useMount } from '../lib/hooks'
+import { calm, useAlive, useLater, useMount } from '../lib/hooks'
 import { pick } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -79,7 +79,7 @@ export function LanternGame({ onFinish, onHome }: Props) {
   )
   const [heard] = useState(clipsOn)
   const [stars] = useState(() => pick(Math.random, STAR_PICTURES).stars)
-  const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
+  const [still] = useState(calm)
   const [index, setIndex] = useState(0)
   const [lanterns, setLanterns] = useState<Lantern[]>([])
   const [flights, setFlights] = useState<Flight[]>([])

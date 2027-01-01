@@ -10,6 +10,7 @@ import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
 import { PLACES, PLACE_IDS, prizeSaid } from '../data/places'
 import { PHRASES, RHYMES, SOUND_COUNTS, SPY_PICTURES, TWO_STARTS, rhymeOf } from '../data/sounds'
 import { STICKERS } from '../data/stickers'
+import { RIDE_SAYS } from '../data/rides'
 import { TIPS } from '../data/tips'
 import { TOY_IDS, TOYS } from '../data/toys'
 import { makeDotRound } from '../games/dots'
@@ -73,6 +74,7 @@ const levelsOf = (game: keyof typeof GAMES) => GAMES[game].levels.map((_, i) => 
 /** Said the same way every time. */
 const ALWAYS = [
   'Here is a tip!',
+  ...RIDE_SAYS,
   ...Object.values(TIPS).flat(),
   `Hello ${PLAYER_NAME}! Can you find the letter B?`,
   `Time for a break, ${PLAYER_NAME}! Twinkle is having a rest. See you soon!`,
