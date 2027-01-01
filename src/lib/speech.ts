@@ -81,6 +81,8 @@ function chooseVoice(lang: VoiceLang): SpeechSynthesisVoice | null {
 export type SpeakOptions = {
   /** Slower than the default, for single words worth hearing clearly. */
   slow?: boolean
+  /** For words that are not in English. */
+  lang?: 'id-ID' | 'zh-CN'
 }
 
 /**
@@ -143,9 +145,9 @@ function speakByDevice(text: string, options: SpeakOptions, mine: number): Promi
     const start = () => {
       if (mine !== token) return done()
       try {
-        const lang = getState().settings.lang
+        const lang = options.lang ?? getState().settings.lang
         const u = new SpeechSynthesisUtterance(text)
-        const voice = chooseVoice(lang)
+        const voice = options.lang ? null : chooseVoice(getState().settings.lang)
         if (voice) u.voice = voice
         u.lang = voice?.lang.replace('_', '-') ?? lang
         // A voice sounds most like a person at its own pitch: raising or lowering it is what makes it sound like a

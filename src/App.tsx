@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { festiveOn } from './data/festive'
 import { GAMES } from './data/games'
 import { nextUp } from './lib/journey'
 import { goHome, resetToHome, useRoute } from './lib/router'
 import { startSession } from './lib/session'
 import { sfx, unlockAudio } from './lib/sfx'
 import { speak } from './lib/speech'
-import { getState, placeOpen, playerName } from './lib/store'
+import { festiveToday, getState, placeOpen, playerName } from './lib/store'
 import { nowAt } from './lib/update'
 import { Break } from './screens/Break'
 import { Home } from './screens/Home'
@@ -35,7 +34,7 @@ export default function App() {
       unlockAudio()
       sfx.tap()
       const name = playerName(getState())
-      const today = festiveOn(new Date())
+      const today = festiveToday()
       void speak(
         today
           ? `${today.title}, ${name}! ${today.invite}`

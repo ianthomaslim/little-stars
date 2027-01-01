@@ -48,7 +48,7 @@ describe('a copy of the progress', () => {
     setSetting('breakMins', 15)
     setState((s) => ({
       ...s,
-      profile: { name: 'Mia' },
+      profile: { name: 'Mia', birthday: '03-09' },
       guides: { count: 2 },
       tracing: { ...s.tracing, upper: 6, traced: { A: 3 } },
       scenes: { farm: [{ id: s.stickers[0], x: 0.4, y: 0.75, size: 3, flip: true }] },
@@ -77,17 +77,17 @@ describe('a copy of the progress', () => {
     expect(read(text).save.stars).toBe(18)
   })
 
-  it('leaves the voice of this device as it is, and its name if the copy has none', () => {
+  it('leaves the voice of this device as it is, and the name and birthday if the copy has none', () => {
     play(2)
     setSetting('voiceName', 'Kate')
     const text = writeCopy(getState(), NOON)
-    setState(() => ({ ...defaultSave(), profile: { name: 'Mia' } }))
+    setState(() => ({ ...defaultSave(), profile: { name: 'Mia', birthday: '03-09' } }))
     setSetting('voiceName', 'Daniel')
     setSetting('voice', false)
     bringBack(read(text), NOON)
     expect(getState().settings.voiceName).toBe('Daniel')
     expect(getState().settings.voice).toBe(false)
-    expect(getState().profile.name).toBe('Mia')
+    expect(getState().profile).toEqual({ name: 'Mia', birthday: '03-09' })
   })
 
   it('knows a file that is not a copy, one that is damaged and one from a later version', () => {
@@ -107,7 +107,7 @@ describe('a copy of the progress', () => {
   it('takes from a file only what makes sense', () => {
     const save = {
       v: 2,
-      profile: { name: 5 },
+      profile: { name: 5, birthday: '31-02' },
       settings: { breakMins: 'often', lang: 'en-AU', allOpen: 'yes' },
       games: { numbers: { level: 99, rounds: '7', wins: null, asked: 6, firstTry: -1 } },
       guides: { count: 1, pop: 'x' },
@@ -118,7 +118,7 @@ describe('a copy of the progress', () => {
     const read = readCopy(JSON.stringify({ 'little-stars-progress': 1, app: '1.0.0', at: NOON, save }))
     if (typeof read === 'string') throw new Error(read)
     const start = defaultSave()
-    expect(read.save.profile.name).toBe('')
+    expect(read.save.profile).toEqual({ name: '', birthday: '' })
     expect(read.save.settings).toEqual({ ...start.settings, lang: 'en-AU' })
     expect(read.save.games.numbers).toMatchObject({ rounds: 0, wins: 0, asked: 6, firstTry: 0 })
     expect(read.save.guides).toEqual({ count: 1 })

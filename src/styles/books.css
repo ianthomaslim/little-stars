@@ -1,0 +1,797 @@
+/* The bookshelf: the shelf with its covers, and the open book that reads itself aloud. */
+
+/* A picture is always 4 by 3; everything in it is placed in hundredths of it. */
+.tale-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  container-type: size;
+}
+.page-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tale-one {
+  position: absolute;
+  translate: -50% -100%;
+}
+.tale-one.to-tap {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tale-act,
+.tale-self,
+.tale-self > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tale-self .turned {
+  scale: -1 1;
+}
+.tale-self > span > svg,
+.tale-self > span > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* What they do on the page. */
+.tale-act {
+  transform-origin: 50% 100%;
+}
+.tale-act.hop {
+  animation: tale-hop 1.5s cubic-bezier(0.3, 0, 0.5, 1) infinite;
+}
+.tale-act.sway {
+  animation: tale-sway 3.2s ease-in-out infinite;
+}
+.tale-act.walk {
+  animation: tale-walk 2.2s ease-in-out infinite;
+}
+.tale-act.run {
+  animation: tale-run 0.7s ease-in-out infinite;
+}
+.tale-act.float {
+  animation: tale-float 4s ease-in-out infinite;
+}
+.tale-act.bob {
+  animation: tale-bob 2.4s ease-in-out infinite;
+}
+.tale-act.shake {
+  animation: tale-shake 0.9s ease-in-out infinite;
+}
+.tale-act.spin {
+  transform-origin: 50% 50%;
+  animation: tale-spin 8s linear infinite;
+}
+.tale-act.snore {
+  animation: tale-snore 3.4s ease-in-out infinite;
+}
+.tale-act.pull {
+  animation: tale-pull 1.6s ease-in-out infinite;
+}
+.tale-act.blow {
+  animation: tale-blow 1.5s ease-in-out infinite;
+}
+.tale-act.twinkle {
+  transform-origin: 50% 50%;
+  animation: tale-twinkle 2s ease-in-out infinite;
+}
+.tale-act.grow {
+  animation: tale-grow 2.4s ease-out both;
+}
+.tale-act.fall {
+  animation: tale-fall 1.1s ease-in both;
+}
+.tale-act.swing {
+  transform-origin: 50% 0;
+  animation: tale-swing 2.8s ease-in-out infinite;
+}
+@keyframes tale-hop {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-16%);
+  }
+}
+@keyframes tale-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes tale-walk {
+  0%,
+  100% {
+    transform: translateX(-8%) rotate(-2deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-3%);
+  }
+  50% {
+    transform: translateX(8%) rotate(2deg);
+  }
+}
+@keyframes tale-run {
+  0%,
+  100% {
+    transform: translateX(-3%) rotate(-2deg);
+  }
+  50% {
+    transform: translate(3%, -6%) rotate(2deg);
+  }
+}
+@keyframes tale-float {
+  0%,
+  100% {
+    transform: translate(-10%, 6%);
+  }
+  50% {
+    transform: translate(10%, -14%);
+  }
+}
+@keyframes tale-bob {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-3.5%) scale(1.01, 1.02);
+  }
+}
+@keyframes tale-shake {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg) translateX(1.5%);
+  }
+}
+@keyframes tale-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes tale-snore {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015, 1.045);
+  }
+}
+@keyframes tale-pull {
+  0%,
+  100% {
+    transform: translateX(3%) rotate(2deg);
+  }
+  50% {
+    transform: translateX(-4%) rotate(-4deg);
+  }
+}
+@keyframes tale-blow {
+  0% {
+    transform: translateX(-14%);
+    opacity: 0;
+  }
+  35%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(22%);
+    opacity: 0;
+  }
+}
+@keyframes tale-twinkle {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes tale-grow {
+  from {
+    transform: scale(0.2);
+  }
+}
+@keyframes tale-fall {
+  from {
+    transform: translateY(-120%);
+  }
+}
+@keyframes tale-swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+/* The shelf: every book with its cover to the front, standing on a board. */
+.tale-shelf-screen {
+  background: linear-gradient(#e9c79b, #d9ae7a);
+}
+.tale-shelf {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
+  gap: 0 var(--gap);
+  max-width: 46rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0.2rem;
+}
+.tale-cover {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0.5rem 0.1rem 0.75rem;
+}
+/* The board under each of them runs on to the next one. */
+.tale-cover::after {
+  content: '';
+  position: absolute;
+  inset: auto calc(var(--gap) * -0.5 - 1px) 0;
+  height: 0.75rem;
+  border-radius: 2px;
+  background: linear-gradient(#b0784a 0 30%, #8f5c34 30% 100%);
+  box-shadow: 0 0.35rem 0.5rem rgba(90, 50, 20, 0.25);
+}
+.tale-binding {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 15rem;
+  padding: 0.3rem 0.3rem 0.35rem 0.55rem;
+  border-radius: 0.3rem 0.6rem 0.6rem 0.3rem;
+  color: #fff;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.28) 0 0.2rem,
+      transparent 0.2rem 0.34rem,
+      rgba(0, 0, 0, 0.12) 0.34rem 0.4rem,
+      transparent 0.4rem
+    ),
+    var(--cover);
+  box-shadow:
+    0.15rem 0 0 #fff8ea,
+    0.22rem 0 0 rgba(0, 0, 0, 0.16);
+  transition: transform 0.16s ease;
+}
+.tale-cover:active .tale-binding {
+  transform: translateY(-0.3rem) rotate(-1.5deg);
+}
+.tale-binding .tale-art {
+  border-radius: 0.35rem;
+}
+.tale-binding strong {
+  display: grid;
+  place-items: center;
+  min-height: 2.5em;
+  padding-top: 0.2rem;
+  font-size: clamp(0.72rem, 3.1cqw + 0.35rem, 1.25rem);
+  font-weight: 600;
+  line-height: 1.12;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+.tale-ribbon {
+  position: absolute;
+  top: -0.2rem;
+  right: 0.6rem;
+  width: 0.85rem;
+  height: 1.9rem;
+  background: #ffe066;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+@media (orientation: landscape) {
+  .tale-shelf {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 84rem;
+  }
+  .tale-binding {
+    max-width: min(15rem, 27vh);
+  }
+}
+/* Four rows of books have to fit on whatever is held upright. */
+@media (orientation: portrait) {
+  .tale-cover {
+    padding-top: 0.1rem;
+  }
+  .tale-binding {
+    max-width: min(15rem, 15.5vh);
+  }
+  .tale-binding strong {
+    font-size: clamp(0.72rem, 1.9vh, 1.15rem);
+    min-height: 2.3em;
+  }
+}
+@media (orientation: portrait) and (min-width: 40rem) {
+  .tale-shelf {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: 60rem;
+  }
+  .tale-binding {
+    max-width: min(15rem, 19vh);
+  }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .tale-cover {
+    padding-top: 0.2rem;
+  }
+  .tale-binding strong {
+    font-size: 0.82rem;
+    min-height: 2.3em;
+  }
+}
+
+/* Stories, or the books she reads herself. */
+.topbar > .tale-rows {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 99rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgba(0, 0, 0, 0.12);
+}
+.tale-rows button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 99rem;
+  font-size: clamp(1rem, 2.6vmin, 1.3rem);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.tale-rows .on {
+  color: #fff;
+  background: #7a5bc7;
+}
+
+/* The open book. */
+.tale-screen {
+  background: color-mix(in srgb, var(--game) 22%, #fff7e6);
+}
+.topbar > .tale-bar {
+  grid-area: marks;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.tale-dots {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.14rem, 1vw, 0.45rem);
+}
+.tale-dots i {
+  flex: none;
+  width: clamp(0.36rem, 1.6vw, 0.6rem);
+  height: clamp(0.36rem, 1.6vw, 0.6rem);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--game) 32%, #fff);
+}
+.tale-dots .past {
+  background: var(--game);
+}
+.tale-dots .here {
+  width: 0.85rem;
+  height: 0.85rem;
+  background: var(--game);
+  box-shadow: 0 0 0 0.16rem #fff;
+}
+.tale-how {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border-radius: 99rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgba(0, 0, 0, 0.1);
+}
+.tale-how button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+.tale-how button svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.tale-how .on {
+  color: #fff;
+  background: var(--game);
+}
+.tale-main {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  touch-action: pan-y;
+}
+.tale-page {
+  --art: min(100cqw, (100cqh - 14rem) * 4 / 3, 60rem);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  transform-origin: 0 50%;
+}
+.tale-page.from-right {
+  animation: tale-turn 0.42s ease-out;
+}
+.tale-page.from-left {
+  animation: tale-turn-back 0.42s ease-out;
+}
+@keyframes tale-turn {
+  from {
+    transform: translateX(30%) rotate(2deg);
+    opacity: 0;
+  }
+}
+@keyframes tale-turn-back {
+  from {
+    transform: translateX(-30%) rotate(-2deg);
+    opacity: 0;
+  }
+}
+.tale-frame {
+  position: relative;
+  flex: none;
+  display: block;
+  width: var(--art);
+}
+.tale-frame .tale-art {
+  box-shadow:
+    0 0 0 0.3rem #fff,
+    0 0.4rem 1rem rgba(60, 40, 20, 0.28);
+}
+.tale-tag {
+  position: absolute;
+  z-index: 2;
+  translate: -50% -60%;
+  padding: 0.15em 0.6em 0.2em;
+  border-radius: 99rem;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 4cqw, 1.9rem);
+  white-space: nowrap;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.28);
+  animation: tale-tag 0.25s ease-out;
+  pointer-events: none;
+}
+@keyframes tale-tag {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* The words: large, in the letters she learns to read with. */
+.tale-words {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 0.35em;
+  padding: 0.35rem 0.2rem;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.12rem, min(6.4cqw, 3.8cqh), 2.6rem);
+  line-height: 1.32;
+  color: var(--ink);
+}
+.tale-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0;
+}
+.tale-line:not(.said) {
+  justify-content: center;
+  text-align: center;
+}
+.tale-line.said {
+  align-self: center;
+  max-width: 100%;
+  padding: 0.12em 0.7em 0.16em 0.25em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 0.12em 0 color-mix(in srgb, var(--game) 40%, transparent);
+}
+.tale-who {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+}
+.tale-who svg,
+.tale-who img {
+  width: 100%;
+  height: 100%;
+}
+.tale-word {
+  cursor: pointer;
+  border-radius: 0.35em;
+  padding: 0.06em 0.1em;
+  margin: 0 -0.1em;
+  transition: background-color 0.12s;
+}
+.tale-words.first {
+  text-align: center;
+  font-size: clamp(1.7rem, min(9.5cqw, 6.6cqh), 4.2rem);
+  line-height: 1.4;
+}
+.tale-word i {
+  font-style: normal;
+  border-radius: 0.25em;
+}
+/* Mandarin: the characters as they are written by hand, with the pinyin small above each word. */
+.tale-words.zh,
+.tale-title.zh,
+.tale-end strong.zh,
+.tale-binding strong.zh {
+  font-family: var(--kai);
+  font-weight: 500;
+}
+.tale-words.zh {
+  text-align: center;
+  gap: 0.5em;
+  font-size: clamp(1.6rem, min(9cqw, 5.2cqh), 3.6rem);
+  line-height: 1.15;
+}
+.tale-words.zh .tale-line {
+  text-wrap: balance;
+}
+.zh .tale-word {
+  display: inline-grid;
+  justify-items: center;
+  vertical-align: bottom;
+  margin: 0 0.05em;
+}
+.zh small,
+.tale-tag small {
+  display: block;
+  font-family: var(--kai);
+  font-size: 0.46em;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ink-soft);
+}
+.tale-binding .zh small {
+  font-size: 0.72em;
+  color: inherit;
+}
+.tale-word .sounding {
+  color: #fff;
+  background: var(--game);
+  box-shadow: 0 0 0 0.06em var(--game);
+}
+.tale-word.lit {
+  background: #ffe066;
+  box-shadow: 0 0 0 0.08em #ffe066;
+}
+.tale-title {
+  align-self: stretch;
+  flex: 1;
+  display: block;
+  align-content: center;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.7rem, min(9cqw, 6cqh), 3.6rem);
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--game) 55%, #1d1838);
+}
+.tale-turn {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.3rem 0.3rem;
+}
+.tale-turn .round-btn {
+  width: 3.7rem;
+  height: 3.7rem;
+}
+.tale-turn .round-btn:disabled {
+  visibility: hidden;
+}
+.tale-turn .tale-next {
+  color: #fff;
+  background: var(--go);
+  box-shadow: 0 0.3rem 0 var(--go-shade);
+}
+.tale-next.waving {
+  animation: tale-waving 1.3s ease-in-out infinite;
+}
+@keyframes tale-waving {
+  50% {
+    transform: translateX(0.35rem) scale(1.08);
+  }
+}
+.tale-again.talking {
+  color: var(--game);
+}
+.tale-end {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+.tale-end strong {
+  font-family: var(--learn);
+  font-size: clamp(2rem, 9cqh, 3.8rem);
+  color: color-mix(in srgb, var(--game) 55%, #1d1838);
+}
+.tale-end > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.tale-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.4rem;
+  padding: 0.4rem 1.3rem 0.4rem 1rem;
+  border-radius: 99rem;
+  font-size: clamp(1.1rem, 4cqw, 1.5rem);
+  font-weight: 700;
+  color: #fff;
+  background: var(--game);
+  box-shadow: 0 0.3rem 0 color-mix(in srgb, var(--game) 70%, #000);
+}
+.tale-button.soft {
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 0.3rem 0 rgba(0, 0, 0, 0.14);
+}
+.tale-button:active {
+  transform: translateY(0.18rem);
+}
+.tale-button .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+/* Telling the story: only the picture, as large as it can be. */
+.tale-tell .tale-page {
+  --art: min(100cqw, (100cqh - 5rem) * 4 / 3, 70rem);
+  justify-content: center;
+}
+@media (orientation: landscape) {
+  .tale-page {
+    --art: min(57cqw, (100cqh - 0.8rem) * 4 / 3, 66rem);
+    flex-direction: row;
+    gap: 1.2rem;
+    padding-bottom: 0;
+  }
+  .tale-main {
+    position: relative;
+  }
+  .tale-page > :last-child:not(.tale-frame) {
+    padding-bottom: 4.4rem;
+    box-sizing: border-box;
+    height: 100%;
+  }
+  .tale-words,
+  .tale-title {
+    font-size: clamp(1.12rem, min(2.7cqw, 6.4cqh), 2.5rem);
+  }
+  .tale-words.first {
+    font-size: clamp(1.7rem, min(4.6cqw, 11cqh), 4.2rem);
+  }
+  .tale-words.zh {
+    font-size: clamp(1.5rem, min(3.9cqw, 9cqh), 3.4rem);
+  }
+  .tale-title {
+    font-size: clamp(1.7rem, min(4.4cqw, 11cqh), 3.8rem);
+  }
+  .tale-turn {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(100% - min(57cqw, (100cqh - 0.8rem) * 4 / 3, 66rem) - 1.2rem);
+    box-sizing: border-box;
+  }
+  .tale-tell .tale-page {
+    --art: min(100cqw - 10rem, (100cqh - 0.8rem) * 4 / 3);
+  }
+  .tale-tell .tale-turn {
+    left: 0;
+    width: 100%;
+    top: 0;
+    align-items: center;
+    pointer-events: none;
+  }
+  .tale-tell .tale-turn button {
+    pointer-events: auto;
+  }
+}
+
+/* Whoever is talking nods along, and whoever is tapped jumps. */
+.tale-self {
+  transform-origin: 50% 100%;
+}
+.tale-self.talks {
+  animation: tale-talks 0.42s ease-in-out infinite alternate;
+}
+.tale-self.tapped {
+  animation: tale-tapped 0.6s cubic-bezier(0.3, 0, 0.4, 1);
+}
+@keyframes tale-talks {
+  from {
+    transform: scale(1.03, 0.98);
+  }
+  to {
+    transform: scale(0.99, 1.035) rotate(1.2deg);
+  }
+}
+@keyframes tale-tapped {
+  30% {
+    transform: translateY(-18%) scale(0.96, 1.06) rotate(-4deg);
+  }
+  65% {
+    transform: scale(1.08, 0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tale-act,
+  .tale-self,
+  .tale-page,
+  .tale-next.waving {
+    animation: none !important;
+  }
+}

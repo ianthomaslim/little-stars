@@ -13,7 +13,7 @@ import { Mascot } from '../components/Mascot'
 import { SmallScene } from '../components/SmallScene'
 import { ToyBoxIcon, ToyIcon } from '../components/ToyIcon'
 import { emojiUrl } from '../data/emoji'
-import { festiveOn, type Festive } from '../data/festive'
+import type { Festive } from '../data/festive'
 import { GAMES, MAX_LEVEL } from '../data/games'
 import { PLACE_IDS, PLACES, prizeSaid, stickersToOpen } from '../data/places'
 import { STICKERS } from '../data/stickers'
@@ -21,7 +21,7 @@ import { isNew, nextUp } from '../lib/journey'
 import { go } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { copyDue, getState, playerName, useStore } from '../lib/store'
+import { copyDue, festiveToday, getState, playerName, useStore } from '../lib/store'
 
 export function Home() {
   const name = useStore(playerName)
@@ -29,7 +29,7 @@ export function Home() {
   const stickers = useStore((s) => s.stickers)
   const golden = useStore((s) => s.golden)
   const allOpen = useStore((s) => s.settings.allOpen)
-  const [today] = useState(() => festiveOn(new Date()))
+  const [today] = useState(() => festiveToday())
   // Everything else is worked out from the whole save, which does not change while this screen is up.
   const save = getState()
   const next = nextUp(save)

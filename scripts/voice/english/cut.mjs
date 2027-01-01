@@ -1,5 +1,6 @@
 /** The pieces that can be cut from what has been read, and how each is cut. */
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { RATE } from './say.mjs'
 
 /** Two pieces run into each other for 10 ms, as in src/lib/recorded.ts. */
@@ -24,7 +25,7 @@ export function idOfPart(part, last) {
 }
 
 /** Every piece there is, by its name. One from a longer sentence is preferred: a word all by itself sounds clipped. */
-export function catalogue(dir = 'read') {
+export function catalogue(dir = fileURLToPath(new URL('./read', import.meta.url))) {
   const all = new Map()
   for (const name of fs.readdirSync(dir)) {
     if (!name.endsWith('.json')) continue
@@ -49,7 +50,7 @@ export function catalogue(dir = 'read') {
   return all
 }
 
-function loudness(x, from, to) {
+export function loudness(x, from, to) {
   const a = Math.max(0, from)
   const b = Math.min(x.length, to)
   let sum = 0
@@ -58,7 +59,7 @@ function loudness(x, from, to) {
 }
 
 /** A sentence, made as loud as every other: by its loud parts, so that pauses do not count. */
-function evened(x) {
+export function evened(x) {
   const frames = []
   for (let t = 0; t + 480 <= x.length; t += 480) frames.push(loudness(x, t, t + 480))
   frames.sort((a, b) => b - a)
@@ -84,7 +85,7 @@ function waveOf(file) {
 }
 
 /** The quietest place near a moment, from so much before it to so much after it. */
-function quietest(x, at, before, after) {
+export function quietest(x, at, before, after) {
   let best = at
   let low = Infinity
   for (let t = at - before; t <= at + after; t += 60) {

@@ -24,7 +24,7 @@ const DAYS: Record<FestiveId, Festive> = {
   children: { id: 'children', title: "Happy Children's Day", invite: "Let's make fireworks!", toy: 'fireworks' },
   merdeka: { id: 'merdeka', title: 'Happy Independence Day', invite: "Let's make fireworks!", toy: 'fireworks' },
   christmas: { id: 'christmas', title: 'Merry Christmas', invite: "Let's make fireworks!", toy: 'fireworks' },
-  birthday: { id: 'birthday', title: 'Happy birthday', invite: "Let's make fireworks!", toy: 'fireworks' },
+  birthday: { id: 'birthday', title: 'Happy birthday', invite: "Let's bake a cake!", toy: 'kitchen' },
 }
 export const FESTIVE = Object.values(DAYS)
 
@@ -51,6 +51,33 @@ const BY_MOON: Record<number, Partial<Record<FestiveId, [first: string, last: st
 const two = (n: number) => String(n).padStart(2, '0')
 /** "03-09": sorts as the calendar does. */
 export const dayKey = (day: Date): string => `${two(day.getMonth() + 1)}-${two(day.getDate())}`
+
+export const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
+/** A month and a day as "03-09", or empty when there is no such day. 2028 is a leap year: the 29th of February is a day. */
+export function birthdayKey(month: number, day: number): string {
+  const date = new Date(2028, month - 1, day, 12)
+  return month >= 1 && month <= 12 && date.getMonth() === month - 1 && date.getDate() === day ? dayKey(date) : ''
+}
+
+/** What was stored for a birthday, if it is one. */
+export function readBirthday(raw: unknown): string {
+  const parts = typeof raw === 'string' ? /^(\d\d)-(\d\d)$/.exec(raw) : null
+  return parts ? birthdayKey(Number(parts[1]), Number(parts[2])) : ''
+}
 
 /** What there is to celebrate on this day, if anything. `birthday` is hers as "03-09", or empty when nobody typed it in. */
 export function festiveOn(day: Date, birthday = ''): Festive | null {

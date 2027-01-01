@@ -113,7 +113,11 @@ export function bringBack(copy: Copy, now: number): void {
   setAside(now)
   setState((here) => ({
     ...copy.save,
-    profile: copy.save.profile.name.trim() ? copy.save.profile : here.profile,
+    // A name or a birthday that is not in the copy stays as it was typed in here.
+    profile: {
+      name: copy.save.profile.name.trim() ? copy.save.profile.name : here.profile.name,
+      birthday: copy.save.profile.birthday || here.profile.birthday,
+    },
     settings: {
       ...copy.save.settings,
       voice: here.settings.voice,

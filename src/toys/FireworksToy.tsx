@@ -10,11 +10,11 @@ import { Mascot } from '../components/Mascot'
 import { NightTown } from '../components/NightTown'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl, type EmojiId } from '../data/emoji'
-import { festiveOn, yearOf } from '../data/festive'
+import { yearOf } from '../data/festive'
 import { useLater, useMount } from '../lib/hooks'
 import { pick } from '../lib/random'
 import { sfx, unlockAudio } from '../lib/sfx'
-import { getState, playerName } from '../lib/store'
+import { festiveToday, getState, playerName } from '../lib/store'
 import { useSay } from '../lib/talk'
 import { makeShow, SKY_COLOURS, SKY_SHAPES, type SkyPaint, type SkyShape } from './sky'
 import type { ToyProps } from './types'
@@ -119,7 +119,7 @@ export function FireworksToy({ onBack }: ToyProps) {
   const [shape, setShape] = useState<SkyShape | 'surprise'>('surprise')
   const [paint, setPaint] = useState<SkyPaint>('rainbow')
   const [show, setShow] = useState(false)
-  const [today] = useState(() => festiveOn(new Date()))
+  const [today] = useState(() => festiveToday())
   const [crowd] = useState(() => {
     const own = [...getState().stickers].reverse().filter((id) => CAN_WATCH.has(id))
     return [...own, ...CROWD.filter((id) => !own.includes(id))].slice(0, 3)

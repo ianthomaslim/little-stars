@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import type { EmojiId } from '../data/emoji'
+import { festiveOn, readBirthday, type Festive } from '../data/festive'
 import { ALWAYS_THERE, GAME_IDS, MAX_LEVEL, START_LEVEL, type GameId } from '../data/games'
 import { PLACE_IDS, PLACES, stickersToOpen, type PlaceId } from '../data/places'
 import { STICKERS } from '../data/stickers'
@@ -46,7 +47,7 @@ export type ItemStat = {
 
 export type Save = {
   v: 2
-  profile: { name: string }
+  profile: { name: string; /** Month and day, "03-09", or empty when nobody typed it in. */ birthday: string }
   settings: {
     voice: boolean
     sfx: boolean
@@ -103,7 +104,7 @@ function freshGames(): Record<GameId, GameProgress> {
 export function defaultSave(): Save {
   return {
     v: 2,
-    profile: { name: '' },
+    profile: { name: '', birthday: '' },
     settings: {
       voice: true,
       sfx: true,
@@ -195,7 +196,7 @@ export function normalise(raw: unknown): Save {
   const stickers = readStickers(r.stickers)
   return {
     v: 2,
-    profile: readLike(base.profile, r.profile),
+    profile: { ...readLike(base.profile, r.profile), birthday: readBirthday(r.profile?.birthday) },
     settings: readLike(base.settings, r.settings),
     games,
     journey: readJourney(r.journey, games),
@@ -306,6 +307,14 @@ export function setName(name: string): void {
   const clean = name.replace(/\s+/g, ' ').trimStart().slice(0, 20)
   setState((s) => ({ ...s, profile: { ...s.profile, name: clean } }))
 }
+
+/** The day as "03-09", or empty to take it out again. */
+export function setBirthday(birthday: string): void {
+  setState((s) => ({ ...s, profile: { ...s.profile, birthday } }))
+}
+
+/** What there is to celebrate today, if anything: a day of the calendar, or her birthday. */
+export const festiveToday = (): Festive | null => festiveOn(new Date(), state.profile.birthday)
 
 export function setSetting<K extends keyof Save['settings']>(key: K, value: Save['settings'][K]): void {
   setState((s) => ({ ...s, settings: { ...s.settings, [key]: value } }))

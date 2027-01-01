@@ -1,4 +1,6 @@
 /** What is said outside the rounds of the games: greetings, results, counting along, the sticker book and its stories. */
+import { NAME } from '../books/book'
+import { BOOKS } from '../books/shelf'
 import { COLOR_IDS } from '../data/shapes'
 import { CVC_WORDS, MONSTER_NAMES } from '../data/cvc'
 import { EMOJI_IDS, emojiName, emojiPlural, oneOf, type EmojiId } from '../data/emoji'
@@ -35,18 +37,30 @@ import {
 } from '../paint/task'
 import { WALL_SAY } from '../paint/wall'
 import { SONGS } from '../toys/band'
+import { MOST_FISH, NAMES } from '../toys/fish'
 import { DISHES, DRAWN, FLAVOURS, isDrawn, SAUCES, toppingsFor } from '../toys/kitchen'
 import { FOLDS } from '../toys/mirror'
 import { SKY_COLOURS } from '../toys/sky'
 import {
   BAND_SAYS,
+  BODY_NAMES,
+  BOOK_SAYS,
   BRUSH_NAMES,
   DISH_NAMES,
+  EXTRA_NAMES,
+  EYE_NAMES,
   FIREWORK_SAYS,
   INSTRUMENT_NAMES,
+  inTheTank,
   KITCHEN_SAYS,
   MIRROR_SAYS,
+  PAINT_NAMES,
+  PATTERN_NAMES,
+  ROW_NAMES,
   SHAPE_NAMES,
+  TAIL_NAMES,
+  TANK_SAYS,
+  THING_NAMES,
   TOYS_ASK,
 } from '../toys/words'
 import { GLYPHS } from '../tracing/glyphs'
@@ -148,6 +162,18 @@ const ALWAYS = [
   ...DISHES.flatMap(toppingsFor).map((id) => (isDrawn(id) ? DRAWN[id] : emojiName(id))),
   ...Object.values(FLAVOURS).map(({ name }) => name),
   ...Object.values(SAUCES).map(({ name }) => name),
+  ...Object.values(BOOK_SAYS),
+  ...Object.values(ROW_NAMES),
+  // In the books of other languages the voice of the book says them.
+  ...BOOKS.filter(({ lang }) => lang === 'en')
+    .flatMap(({ cover, pages }) => [cover, ...pages].flatMap(({ items }) => items.map(({ called }) => called)))
+    .map((called) => called.replaceAll(NAME, PLAYER_NAME)),
+  ...Object.values(TANK_SAYS),
+  ...NAMES.flatMap((name) => [`${name}!`, `${TANK_SAYS.welcome}, ${name}!`, `${TANK_SAYS.bye}, ${name}!`]),
+  ...Array.from({ length: MOST_FISH }, (_, i) => inTheTank(i + 1)),
+  ...[BODY_NAMES, TAIL_NAMES, PATTERN_NAMES, EYE_NAMES, EXTRA_NAMES, PAINT_NAMES, THING_NAMES].flatMap((names) =>
+    Object.values(names),
+  ),
   // Special days
   ...FESTIVE.flatMap(({ title, invite }) => [
     invite,

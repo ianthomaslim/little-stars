@@ -49,6 +49,7 @@ const OWN = {
   live: 'lˈɪv',
   lives: 'lˈɪvz',
   angklung: 'ˈaŋklʊŋ',
+  nian: 'njˈɛn',
 }
 
 /** Small words are said differently from place to place ("a", "the", "to"), and the phonemizer looks at the place. */

@@ -1,6 +1,6 @@
 # The recorded voice
 
-There are two kinds of recordings. **What Twinkle says**, every English sentence of the games, is in `src/assets/speech/`: some four hundred kilobytes to a file, all of them made and packed by a workflow (see [Twinkle's sentences](#twinkles-sentences)). **Letter sounds and words** are single files in `src/assets/voice/`, which can be replaced one by one.
+There are three kinds of recordings. **What Twinkle says**, every English sentence of the games, is in `src/assets/speech/`: some four hundred kilobytes to a file, all of them made and packed by a workflow (see [Twinkle's sentences](#twinkles-sentences)). **Letter sounds and words** are single files in `src/assets/voice/`, which can be replaced one by one. **The picture books** are in `src/assets/books/` (see [The picture books](#the-picture-books)).
 
 ## Letter sounds and words
 
@@ -77,3 +77,16 @@ A few dozen new sentences take a minute or two. A sentence with a number or a na
 A new sentence that is not made in `src/said/` is not known to the scripts: the device's own voice would say it. Add it there.
 
 The child's name is recorded too, from `PLAYER_NAME` in `src/lib/store.ts`; the list writes `{name}` in its place. For another child, change the name there and read everything again.
+
+## The picture books
+
+In a book (`src/books/`) every line is one recording, in the voice of whoever says it: nothing is put together from pieces. Every word is there by itself as well, for a child who taps it; cut out of a line it would sound chopped. In `english/`:
+
+```sh
+node books.mjs read      # reads the lines and the words that have not been read yet (`read 0 2` and `read 1 2` share the work)
+node books.mjs pack      # writes a file for each book, one with the words, and notes.json: when each word begins
+```
+
+Besides Twinkle seven voices take part, each mixed by `models.mjs` from two or three of those that come with Kokoro-82M. A small animal is made by speaking slowly and playing it faster, a big one the other way round. A line that has been changed has to be read again; `npm test` says which.
+
+Kancil speaks Bahasa Indonesia and the big radish Mandarin, read by the two models that said the words in those languages: voices `F5`, `F2` and `M1` of Supertonic 3, and `zf_001`, `zf_003` and `zm_010` of Kokoro-82M-v1.1-zh. `books.mjs` cannot read these. Their lines and words were read by those two models, the clearest of several tries was kept (a speech recogniser wrote down what it heard), and their sound was lifted in the same way. They are laid in `read-books/` under the names `books.mjs` gives them, and `pack` takes them from there; it says which are missing.

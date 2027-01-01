@@ -115,14 +115,12 @@ const KEPT = 80
 let queue: Promise<unknown> = Promise.resolve()
 
 /** A recording: how long it is in tenths of a millisecond (two bytes), then its packets, each after its size. */
-async function unpack(ctx: AudioContext, id: string): Promise<AudioBuffer | null> {
-  const place = places.get(id)
-  if (!place) return null
-  const [bytes, opus] = await Promise.all([pack(place.pack), loadDecoder()])
-  if (!bytes || !opus) return null
-  const samples = Math.round((((bytes[place.from] << 8) | bytes[place.from + 1]) * RATE) / 10000)
+async function decode(ctx: AudioContext, bytes: Uint8Array, from: number, to: number): Promise<AudioBuffer | null> {
+  const opus = await loadDecoder()
+  if (!opus) return null
+  const samples = Math.round((((bytes[from] << 8) | bytes[from + 1]) * RATE) / 10000)
   const packets: Uint8Array[] = []
-  for (let at = place.from + 2; at < place.to;) {
+  for (let at = from + 2; at < to;) {
     const size = bytes[at] < 255 ? bytes[at] : 255 + bytes[at + 1]
     at += bytes[at] < 255 ? 1 : 2
     packets.push(bytes.subarray(at, at + size))
@@ -134,6 +132,19 @@ async function unpack(ctx: AudioContext, id: string): Promise<AudioBuffer | null
   const buffer = ctx.createBuffer(1, samples, RATE)
   buffer.getChannelData(0).set(sound.subarray(RUN_IN, RUN_IN + samples))
   return buffer
+}
+
+/** The recording that lies there among the bytes, once it is its turn. */
+export function soundIn(ctx: AudioContext, bytes: Uint8Array, from: number, to: number): Promise<AudioBuffer | null> {
+  const made = queue.then(() => decode(ctx, bytes, from, to)).catch(() => null)
+  queue = made
+  return made
+}
+
+async function unpack(ctx: AudioContext, id: string): Promise<AudioBuffer | null> {
+  const place = places.get(id)
+  const [bytes] = await Promise.all([place && pack(place.pack), loadDecoder()])
+  return place && bytes ? decode(ctx, bytes, place.from, place.to) : null
 }
 
 function piece(ctx: AudioContext, id: string): Promise<AudioBuffer | null> {

@@ -2618,6 +2618,16 @@ p {
   box-sizing: border-box;
 }
 
+/* Two of them on one line, day and month. */
+.birthday select {
+  flex: 0 1 auto;
+  width: auto;
+}
+
+.birthday span {
+  flex: 1;
+}
+
 .switch {
   display: flex;
   align-items: center;

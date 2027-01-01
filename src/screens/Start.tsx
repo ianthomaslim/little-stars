@@ -8,7 +8,7 @@ import { Festoon } from '../components/Festoon'
 import { FireworkSky, type SkyHandle } from '../components/FireworkSky'
 import { Icon } from '../components/Icon'
 import { Mascot } from '../components/Mascot'
-import { festiveOn } from '../data/festive'
+import { festiveToday } from '../lib/store'
 import { calmCue } from '../toys/sky'
 
 /** Between one rocket and the next: calm, for it goes on as long as nobody taps. */
@@ -31,7 +31,7 @@ function Fireworks() {
 }
 
 export function Start({ onStart }: { onStart: () => void }) {
-  const [today] = useState(() => festiveOn(new Date()))
+  const [today] = useState(() => festiveToday())
   return (
     <div className={today ? 'screen start at-night' : 'screen start'}>
       <div className="start-sky" aria-hidden="true">

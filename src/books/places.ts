@@ -1,0 +1,27 @@
+/** The places the books are set in (drawn in Backdrop.tsx). */
+export const BACKDROPS = [
+  'meadow',
+  'savanna',
+  'wood',
+  'garden',
+  'field',
+  'room',
+  'kitchen',
+  'bedroom',
+  'bedtime',
+  'sunset',
+  'nightsea',
+  'night',
+  'nightsky',
+  'lake',
+  'village',
+  'villagenight',
+  'river',
+  'shore',
+  'street',
+  'sea',
+  'darksea',
+  'space',
+  'moonland',
+] as const
+export type BackdropId = (typeof BACKDROPS)[number]

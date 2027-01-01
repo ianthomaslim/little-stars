@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => {
     // Relative paths, so the app works from any folder (such as username.github.io/little-stars/).
     base: './',
     define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+    // The recordings. The tests look at how long they are.
+    assetsInclude: ['**/*.bin'],
     // Keep each picture as its own small file rather than swelling the script.
     build: single ? { outDir: 'dist-single' } : { assetsInlineLimit: 0 },
     plugins: [

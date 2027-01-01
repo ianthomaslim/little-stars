@@ -1,0 +1,561 @@
+/* The Fish Tank: water, light from above and sand. `--u` is a hundredth of the shorter side of the tank. */
+.tank-frame {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+}
+
+.tank,
+.tank-stage {
+  --u: 1vmin;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(#8fe3fb 0%, #46b7ea 34%, #1f82cd 74%, #1767ad 100%);
+  isolation: isolate;
+}
+
+.tank {
+  touch-action: none;
+  cursor: pointer;
+  contain: layout paint;
+}
+
+.tank-ray {
+  position: absolute;
+  top: -8%;
+  left: 12%;
+  width: 26%;
+  height: 96%;
+  background: linear-gradient(rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+  clip-path: polygon(38% 0, 72% 0, 100% 100%, 0 100%);
+  transform: rotate(9deg);
+  animation: tank-ray 7s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.tank-ray.two {
+  left: 56%;
+  width: 34%;
+  transform: rotate(-7deg);
+  animation-delay: -3s;
+  animation-duration: 9s;
+}
+
+@keyframes tank-ray {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+.tank-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 23%;
+  background:
+    radial-gradient(circle at 12% 62%, rgba(255, 255, 255, 0.55) 0 0.16rem, transparent 0.2rem),
+    radial-gradient(circle at 37% 82%, rgba(196, 141, 74, 0.6) 0 0.2rem, transparent 0.24rem),
+    radial-gradient(circle at 63% 58%, rgba(255, 255, 255, 0.5) 0 0.18rem, transparent 0.22rem),
+    radial-gradient(circle at 88% 78%, rgba(196, 141, 74, 0.6) 0 0.18rem, transparent 0.22rem),
+    linear-gradient(#f7dfa6, #e3b96c);
+  border-radius: 50% 50% 0 0 / 16% 22% 0 0;
+}
+
+.tank-things,
+.tank-swim,
+.tank-food,
+.tank-air,
+.tank-dark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tank-thing {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.tank-thing > span {
+  display: block;
+  transform-origin: 50% 100%;
+}
+
+.tank-thing svg,
+.tank-thing img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* A fish: its place is set from the script, at the middle of it. */
+.tank-swimmer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  will-change: transform;
+}
+
+.tank-swimmer > .tank-fish {
+  width: 100%;
+  margin: -48.7% 0 0 -50%;
+}
+
+.tank-fish {
+  position: relative;
+  display: block;
+  aspect-ratio: 152 / 148;
+}
+
+.tank-fish > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tank-food > i {
+  position: absolute;
+  left: calc(var(--u) * -1);
+  top: calc(var(--u) * -0.7);
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 1.4);
+  min-width: 6px;
+  min-height: 4px;
+  border-radius: 45% 55% 50% 50%;
+  background: #ff9b4a;
+}
+
+.tank-food > i:nth-child(3n) {
+  background: #ffe066;
+}
+
+.tank-food > i:nth-child(3n + 1) {
+  background: #e4574c;
+}
+
+.tank-air > i {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fff 0 14%,
+    rgba(255, 255, 255, 0.28) 22% 60%,
+    rgba(255, 255, 255, 0.6) 100%
+  );
+}
+
+/* Night falls: everything is blue and dim, and small things glow. */
+.tank-dark {
+  background: linear-gradient(rgba(12, 18, 74, 0.55), rgba(8, 12, 52, 0.66));
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+
+.tank.night > .tank-dark {
+  opacity: 1;
+}
+
+.tank-dark > i {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #eaffb0 0 25%, rgba(190, 255, 140, 0.5) 45%, transparent 70%);
+  left: calc(8% + var(--n) * 10%);
+  top: calc(16% + var(--m) * 1%);
+}
+
+.tank.night > .tank-dark > i {
+  animation: tank-glow 3.6s ease-in-out infinite alternate;
+  animation-delay: calc(var(--n) * -1.3s);
+}
+
+.tank-dark > i:nth-child(1) {
+  --n: 0;
+  --m: 20;
+}
+.tank-dark > i:nth-child(2) {
+  --n: 1;
+  --m: 48;
+}
+.tank-dark > i:nth-child(3) {
+  --n: 2;
+  --m: 8;
+}
+.tank-dark > i:nth-child(4) {
+  --n: 3;
+  --m: 36;
+}
+.tank-dark > i:nth-child(5) {
+  --n: 4;
+  --m: 62;
+}
+.tank-dark > i:nth-child(6) {
+  --n: 5;
+  --m: 14;
+}
+.tank-dark > i:nth-child(7) {
+  --n: 6;
+  --m: 44;
+}
+.tank-dark > i:nth-child(8) {
+  --n: 7;
+  --m: 26;
+}
+.tank-dark > i:nth-child(9) {
+  --n: 8;
+  --m: 54;
+}
+
+@keyframes tank-glow {
+  from {
+    opacity: 0.1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-0.9rem);
+  }
+}
+
+/* The buttons over the water. */
+.tank-new {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  height: clamp(3.3rem, 13vmin, 4.6rem);
+  padding: 0 0.9rem 0 0.6rem;
+  border-radius: 99rem;
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.3rem 0 var(--go-shade);
+}
+
+.tank-new:active,
+.tank-done:active,
+.tank-dice:active {
+  transform: translateY(0.2rem);
+  box-shadow: none;
+}
+
+.tank-new > .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.tank-new > img {
+  height: 72%;
+}
+
+.tank-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 0.7rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border-radius: 99rem;
+  background: rgba(255, 255, 255, 0.86);
+  animation: fade-in 0.2s both;
+}
+
+.tank-tag > .round-btn {
+  box-shadow: 0 0.18rem 0 var(--edge);
+}
+
+.tank-tag > .round-btn > img,
+.tank-shop > img {
+  width: 72%;
+  height: 72%;
+}
+
+.tank-tag > .round-btn.asked {
+  outline: 0.25rem solid var(--gold);
+  animation: tank-asked 0.7s ease-in-out 6 alternate;
+}
+
+@keyframes tank-asked {
+  to {
+    transform: scale(1.16);
+  }
+}
+
+.topbar .tank-shop.on {
+  outline: 0.22rem solid var(--gold);
+}
+
+.tank-name {
+  min-height: max(2.9rem, 44px);
+  padding: 0 1.1rem;
+  border-radius: 99rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(1.15rem, 5vmin, 1.7rem);
+  font-weight: 700;
+  box-shadow: 0 0.18rem 0 var(--edge);
+}
+
+/* What there is to choose: here for the tank, and for a fish in the workshop. */
+.tank-shelf,
+.tank-row {
+  display: grid;
+  gap: 0.35rem;
+  justify-content: center;
+}
+
+.tank-shelf {
+  flex: none;
+  grid-template-columns: repeat(6, minmax(44px, 3.6rem));
+}
+
+.tank-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 0.95rem;
+  background: var(--card);
+  box-shadow: 0 0.18rem 0 var(--edge);
+}
+
+.tank-pick.on {
+  outline: 0.22rem solid var(--gold);
+  outline-offset: 0.02rem;
+}
+
+.tank-pick > svg,
+.tank-pick > img {
+  display: block;
+  width: 80%;
+  height: 80%;
+  min-width: 0;
+}
+
+/* The picture of a fish has room around it for tails and hats: on a button that room lies outside. */
+.tank-pick > .tank-fish,
+.tank-box > .tank-fish {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(112%, 4.4rem);
+  transform: translate(-53%, -50%);
+}
+
+/* The workshop. */
+.tank-stage {
+  display: grid;
+  place-items: center;
+}
+
+/* Above the buttons, in the middle of what is left. */
+.tank-model {
+  padding-bottom: 3.4rem;
+}
+
+.tank-stage {
+  container-type: size;
+}
+
+.tank-model > .tank-fish {
+  width: min(88cqw, 108cqh - 4.4rem, 26rem);
+  animation: tank-hover 3s ease-in-out infinite alternate;
+}
+
+.tank-model > .tank-fish > .tank-tail {
+  animation: tank-wag 0.55s ease-in-out infinite alternate;
+}
+
+.tank-model.jump {
+  animation: tank-jump 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes tank-hover {
+  from {
+    transform: translateY(3%);
+  }
+  to {
+    transform: translateY(-4%);
+  }
+}
+
+@keyframes tank-wag {
+  from {
+    transform: scaleX(0.72) skewY(-4deg);
+  }
+  to {
+    transform: scaleX(1) skewY(4deg);
+  }
+}
+
+@keyframes tank-jump {
+  0% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+
+.tank-done,
+.tank-dice {
+  position: absolute;
+  bottom: 0.7rem;
+  width: clamp(3.3rem, 13vmin, 4.6rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.tank-done {
+  right: 0.7rem;
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.3rem 0 var(--go-shade);
+}
+
+.tank-done > .icon {
+  width: 62%;
+  height: 62%;
+}
+
+.tank-dice {
+  left: 0.7rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+
+.tank-dice > img {
+  width: 66%;
+  height: 66%;
+}
+
+.tank-stage > .tank-name {
+  position: absolute;
+  bottom: 0.95rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tank-choices {
+  flex: none;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.tank-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.tank-box {
+  flex: 0 1 5.4rem;
+  position: relative;
+  height: max(2.9rem, 44px);
+  display: grid;
+  place-items: center;
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tank-box.on {
+  background: var(--card);
+  box-shadow: 0 0.18rem 0 var(--edge);
+  outline: 0.2rem solid #2fa4dc;
+}
+
+.tank-box > svg {
+  height: 82%;
+}
+
+/* As tall as its fullest box on a phone held upright, so that the fish does not move when another box is opened. */
+.tank-lot {
+  display: grid;
+  gap: 0.5rem;
+  align-content: center;
+  min-height: 13.2rem;
+}
+
+.tank-row {
+  grid-template-columns: repeat(4, minmax(44px, 4rem));
+}
+
+.tank-row.tail,
+.tank-row.colour,
+.tank-row.second {
+  grid-template-columns: repeat(5, minmax(44px, 4rem));
+}
+
+.tank-row > .tank-pick {
+  aspect-ratio: auto;
+  height: max(3rem, 44px);
+}
+
+.tank-row.pattern > .tank-pick {
+  height: 4.6rem;
+}
+
+/* Lower and wider: the choices stand beside the water. */
+@media (orientation: landscape) {
+  .screen.tank-shopfloor,
+  .screen.tank-screen:has(> .tank-shelf) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .tank-shopfloor > .topbar,
+  .tank-screen > .topbar {
+    grid-column: 1 / -1;
+  }
+  .tank-choices {
+    align-content: center;
+    width: min(21rem, 44vw);
+  }
+  .tank-shelf {
+    grid-template-columns: repeat(2, minmax(44px, 4.6rem));
+    align-content: center;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  .tank-shelf {
+    grid-template-columns: repeat(3, 44px);
+  }
+  .tank-lot {
+    min-height: 0;
+  }
+  .tank-row > .tank-pick {
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tank-ray,
+  .tank.night > .tank-dark > i,
+  .tank-model > .tank-fish,
+  .tank-model > .tank-fish > .tank-tail,
+  .tank-model.jump,
+  .tank-tag > .round-btn.asked {
+    animation: none;
+  }
+}

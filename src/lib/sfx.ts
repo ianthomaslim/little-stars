@@ -303,6 +303,13 @@ export const sfx = {
       { freq: 300, to: 700, at: 0.14, dur: 0.09, wave: 'sine', gain: 0.09 },
       { freq: 420, to: 900, at: 0.22, dur: 0.08, wave: 'sine', gain: 0.07 },
     ]),
+  /** Two or three bubbles on their way up. */
+  bubbles: () =>
+    play([
+      { freq: 340, to: 760, dur: 0.08, wave: 'sine', gain: 0.08 },
+      { freq: 430, to: 980, at: 0.1, dur: 0.07, wave: 'sine', gain: 0.07 },
+      { freq: 390, to: 860, at: 0.22, dur: 0.08, wave: 'sine', gain: 0.05 },
+    ]),
   /** A spade in the sand, twice. */
   dig: () =>
     play([

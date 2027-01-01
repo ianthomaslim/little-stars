@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayKey, FESTIVE, festiveOn, yearOf } from './festive'
+import { birthdayKey, dayKey, FESTIVE, festiveOn, readBirthday, yearOf } from './festive'
 import { isToy } from './toys'
 
 const on = (text: string, birthday?: string) => festiveOn(new Date(text), birthday)?.id ?? null
@@ -41,6 +41,22 @@ describe('special days', () => {
     expect(on('2027-02-28T10:00', '02-29')).toBe('birthday')
     expect(on('2028-02-28T10:00', '02-29')).not.toBe('birthday')
     expect(on('2027-05-05T10:00', '')).toBeNull()
+  })
+
+  it('takes only real days for a birthday', () => {
+    expect(birthdayKey(3, 9)).toBe('03-09')
+    expect(birthdayKey(2, 29)).toBe('02-29')
+    for (const [month, day] of [
+      [0, 9],
+      [3, 0],
+      [2, 30],
+      [4, 31],
+      [13, 1],
+    ])
+      expect(birthdayKey(month, day)).toBe('')
+    expect(readBirthday('12-31')).toBe('12-31')
+    for (const raw of ['31-12', '3-9', '', 'birthday', '02-30', 39, null, undefined, {}])
+      expect(readBirthday(raw)).toBe('')
   })
 
   it('has a toy to celebrate with for each', () => {

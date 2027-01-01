@@ -81,6 +81,58 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <image href={emojiUrl('kiwi')} x={66} y={29} width={12} height={12} />
         </svg>
       )
+    case 'books':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M50 20Q32 8 8 12v44q24 -4 42 8 18 -12 42 -8V12Q68 8 50 20z" fill="#3f2a78" />
+          <path d="M50 18Q34 8 12 11v40q22 -3 38 8z" fill="#fffdf4" />
+          <path d="M50 18Q66 8 88 11v40q-22 -3 -38 8z" fill="#fff6df" />
+          <path d="M50 18v41" stroke="#e3d3b4" strokeWidth={2} />
+          <path d="M18 40q12 -2 26 5v7q-14 -8 -26 -7z" fill="#8fd06a" />
+          <circle cx={23} cy={21} r={5} fill="#ffc531" />
+          <g transform="translate(24 24) scale(0.62)">
+            <path d="M4 34q-2 -12 8 -14 10 -2 14 6 4 8 -2 12h-18q-2 0 -2 -4z" fill="#cdc4d6" />
+            <path d="M14 20q-6 -12 -1 -18 6 6 5 16M20 20q0 -12 7 -15 2 8 -4 17" fill="#cdc4d6" />
+            <circle cx={18} cy={25} r={1.8} fill="#2b2a4c" />
+          </g>
+          <path
+            d="M57 24q12 -5 25 -5M57 32q12 -5 25 -5M57 40q10 -4 18 -5"
+            stroke="#a893dc"
+            strokeWidth={3}
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path d="M80 9v15l-4 -4 -4 4V8.5z" fill="#ff5d7a" />
+        </svg>
+      )
+    case 'tank':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M6 62q22 -10 44 -5t44 0v10q0 3 -3 3H9q-3 0 -3 -3z" fill="#f2d08c" />
+          <path
+            d="M15 62c-5 -10 6 -16 1 -27 9 8 8 16 5 21 5 5 1 7 0 7zM84 60c4 -8 -4 -12 0 -21 6 6 6 12 4 17 3 3 1 5 0 5z"
+            fill="#4cc27a"
+          />
+          <g transform="translate(20 7) scale(0.5)">
+            <path d="M27 52C15 46 4 24 -14 19 -9 30 -7 40 -8 50 -7 60 -9 70 -14 83 4 78 15 58 27 52z" fill="#ff6bb0" />
+            <path d="M40 30C46 6 76 0 90 20L84 30zM50 80C50 98 72 103 82 86L78 78z" fill="#ff6bb0" />
+            <path
+              d="M22 52C27 26 55 13 80 21 99 28 109 41 109 52 109 64 99 77 80 83 55 91 27 78 22 52z"
+              fill="#ffb52e"
+            />
+            <path d="M44 27q9 25 0 53M60 20q9 32 0 66" stroke="#ff6bb0" strokeWidth={8} fill="none" />
+            <circle cx={87} cy={42} r={10} fill="#fff" />
+            <circle cx={89} cy={42} r={6} fill="#2f2b45" />
+            <circle cx={91.4} cy={39.6} r={2.2} fill="#fff" />
+            <path d="M92 59q6 7 12 0" stroke="#2f2b45" strokeWidth={3} strokeLinecap="round" fill="none" />
+          </g>
+          <g fill="none" stroke="#fff" strokeWidth={1.8}>
+            <circle cx={84} cy={24} r={4} />
+            <circle cx={90} cy={12} r={2.6} />
+            <circle cx={12} cy={16} r={3} />
+          </g>
+        </svg>
+      )
   }
 }
 

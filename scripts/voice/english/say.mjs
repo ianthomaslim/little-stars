@@ -18,7 +18,6 @@ async function start() {
   ort = (await import('onnxruntime-node')).default
   return {
     vocab: JSON.parse(fs.readFileSync(new URL('tokenizer.json', DIR))).model.vocab,
-    voice: new Float32Array(new Uint8Array(fs.readFileSync(new URL('voice.bin', DIR))).buffer),
     session: await ort.InferenceSession.create(new URL('model.onnx', DIR).pathname, {
       intraOpNumThreads: Number(process.env.THREADS ?? 4),
     }),
@@ -26,10 +25,33 @@ async function start() {
 }
 const load = () => (loaded ??= start())
 
+const voices = new Map()
+/** Twinkle is `voice`; the others read in the books (see models.mjs). */
+function voiceOf(name) {
+  if (!voices.has(name))
+    voices.set(name, new Float32Array(new Uint8Array(fs.readFileSync(new URL(`${name}.bin`, DIR))).buffer))
+  return voices.get(name)
+}
+
 export async function say(pieces, speed = SPEED) {
-  const { vocab, voice, session } = await load()
   const phones = []
   for (const piece of pieces) phones.push(await phonesOf(piece, pieces.join('')))
+  return aloud(phones, speed, 'voice')
+}
+
+/** The same with every word as a piece, for the books: as much as can be is worked out from the whole line. */
+export async function sayWords(text, speed, voice) {
+  const words = text.split(' ')
+  const whole = (await phonesOf(text)).trim().split(' ')
+  const phones = []
+  for (const [i, word] of words.entries())
+    phones.push(whole.length === words.length ? `${whole[i]} ` : await phonesOf(`${word} `, text))
+  return aloud(phones, speed, voice)
+}
+
+async function aloud(phones, speed, voiceName) {
+  const { vocab, session } = await load()
+  const voice = voiceOf(voiceName)
   phones[0] = phones[0].trimStart()
   phones[phones.length - 1] = phones[phones.length - 1].trimEnd()
 

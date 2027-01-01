@@ -7,6 +7,7 @@ import { KataText } from '../components/Suku'
 import { KATA_SETS, SUKU_SETS, written } from '../data/bahasa'
 import { CHARACTER_SETS, CHARACTERS, WORD_SETS } from '../data/chinese'
 import { emojiName } from '../data/emoji'
+import { birthdayKey, MONTHS } from '../data/festive'
 import { ALWAYS_THERE, GAMES, MAX_LEVEL, STAGES, STAGE_NAMES } from '../data/games'
 import { TIPS } from '../data/tips'
 import { SOUND_SETS, soundClip, wordClip } from '../data/sounds'
@@ -27,6 +28,7 @@ import {
   playerName,
   resetProgress,
   roundsPlayed,
+  setBirthday,
   setLevel,
   setName,
   setSetting,
@@ -54,6 +56,39 @@ const KEPT_SAYS: Record<Kept, string | null> = {
   all: 'Everything is stored on this device: every game works without the internet, with its voice.',
   failed:
     'Not everything could be stored on this device, so the app needs the internet for now. It tries again each time it is opened. Is there about 100 MB of room left?',
+}
+
+/** Day and month. It is only stored once both are there and make a day; the year is not asked for. */
+function Birthday() {
+  const [[month, day], setParts] = useState(() => {
+    const [month = 0, day = 0] = getState().profile.birthday.split('-').map(Number)
+    return [month, day]
+  })
+  const choose = (month: number, day: number) => {
+    setParts([month, day])
+    setBirthday(birthdayKey(month, day))
+  }
+  return (
+    <div className="field birthday">
+      <span>Birthday</span>
+      <select value={day} onChange={(e) => choose(month, Number(e.target.value))} aria-label="Birthday: day">
+        <option value={0}>Day</option>
+        {Array.from({ length: 31 }, (_, i) => (
+          <option key={i} value={i + 1}>
+            {i + 1}
+          </option>
+        ))}
+      </select>
+      <select value={month} onChange={(e) => choose(Number(e.target.value), day)} aria-label="Birthday: month">
+        <option value={0}>Month</option>
+        {MONTHS.map((name, i) => (
+          <option key={name} value={i + 1}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
 }
 
 export function Parents() {
@@ -127,6 +162,10 @@ export function Parents() {
           <p className="hint">
             Used in greetings, and in Trace &amp; Write so they can practise writing their own name. Leave it empty for{' '}
             {PLAYER_NAME}; a name typed here stays on this device, and in any copy you save.
+          </p>
+          <Birthday key={cleared} />
+          <p className="hint">
+            On that day there are balloons and a cake to bake. It stays on this device too, without the year.
           </p>
         </section>
 

@@ -274,18 +274,23 @@ At the top of the sticker book are nine places for the stickers she has won: a f
 Beside the games is a box with things to play with just for fun, in the way of painting. There is nothing to win in it and nothing to lose: no stars, no levels, no clock, and nothing that calls her back. What she makes is kept, a show or a song comes to an end by itself, and a play timer set by a grown-up counts here too.
 
 <p>
+  <img src="docs/books.png" width="150" alt="Bookshelf: twelve picture books, the last two in Bahasa Indonesia and Mandarin" />
+  <img src="docs/reading.png" width="150" alt="A page of The Three Little Pigs: the word that is being read is lit up" />
+  <img src="docs/tank.png" width="150" alt="Fish Tank: a striped fish with a crown and its friends, a castle and a treasure chest" />
   <img src="docs/fireworks.png" width="150" alt="Fireworks: hearts, stars and balls of light over a town by the water, with Twinkle and three animals watching" />
   <img src="docs/mirror.png" width="150" alt="Magic Mirror: a flower of coloured lines, drawn with one finger and mirrored all round" />
   <img src="docs/band.png" width="150" alt="Animal Band: six animals with instruments on a stage, and eight coloured bars to play on" />
   <img src="docs/kitchen.png" width="150" alt="Little Kitchen: a cake of three tiers with cherries, strawberries and candles" />
 </p>
 
+- **Bookshelf.** Twelve picture books are read to her: one in which she meets Twinkle herself, by her own name; old stories told afresh (the hare and the tortoise, the enormous turnip, the lion and the mouse, the little red hen, Goldilocks, the three little pigs); the monster Nian for Chinese New Year, the monkeys who wanted to save the moon, and a quiet one for bedtime. The clever mouse-deer Kancil and his crocodiles speak Bahasa Indonesia, and the turnip is pulled out once more in Mandarin, with the pinyin above the characters. Everyone in them has a voice of their own, and each word lights up as it is read. Whatever is in a picture jumps and says its name when she taps it. At the end comes her turn: the pictures once more, without the words, and she tells the story. On the other shelf are twelve little books to read by herself, made only of words that are written as they sound and a few small ones to know by heart. The first seven have short sounds (Sam the Cat), the next five long ones written with two letters (Goat in a Boat). A tap on a word helps: f, i, sh, fish.
+- **Fish Tank.** She makes her own fish, with a shape, a tail, a pattern and a hat, and there it swims. Fish come for food and to a finger on the glass, and turn a somersault when they are tapped; the treasure chest opens, and at night the tank glows. They never get hungry or ill, and nothing happens to them while she is away.
 - **Fireworks.** A tap on the night sky sends a rocket up that opens right there, as a ball, a heart, a star, a flower or a smile, in any colour. A finger that moves leaves glitter. The big show goes along with a tune.
 - **Magic Mirror.** Every line is drawn again all round the middle, so that a scribble becomes a butterfly, a flower or a snowflake: symmetry to play with. The picture can turn like a kaleidoscope and hang on the wall next to her paintings.
 - **Animal Band.** Each animal she taps joins in, always in time and in tune with the others. She plays along on eight bars, on a xylophone, a gamelan, an angklung or a piano, and the parrot plays back what she played. For eleven old songs a star shows which bar comes next, as slowly as she likes, and at the end the whole song is played for her.
 - **Little Kitchen.** Cakes with up to three tiers, pizzas and ice creams, in any flavour and with anything on top. Candles can be blown out, the pizza goes into the oven, and then her friends come and eat it all up.
 
-On special days (New Year, Chinese New Year, Eid, Kartini Day, Children's Day, Independence Day, Christmas) the start and the home screen are dressed up, Twinkle says the greeting of the day, and there is a toy to celebrate with. The days that follow the moon are filled in up to 2030, in `src/data/festive.ts`.
+On special days (New Year, Chinese New Year, Eid, Kartini Day, Children's Day, Independence Day, Christmas, and her birthday, if a grown-up has filled it in) the start and the home screen are dressed up, Twinkle says the greeting of the day, and there is a toy to celebrate with. The days that follow the moon are filled in up to 2030, in `src/data/festive.ts`.
 
 ## How it is designed for a four-year-old
 
@@ -297,7 +302,7 @@ On special days (New Year, Chinese New Year, Eid, Kartini Day, Children's Day, I
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Letters, numbers and words have to be learned one by one, so a level that teaches them is not left behind until most of them have come up, and the rest come back a question at a time.
 - **More of what is hard.** Whatever is missed (a letter, a number, a sum, a word, half past) comes up more often, in every game that uses it: a 7 missed in Bubble Pop also turns up in Numbers. It gets up to half of a round, with steadier things in between and one of those first, and takes two to four right answers running to clear. Something still shaky from an earlier level comes back too. Memory deals the shaky letters and numbers, and Trace & Write adds them to the set. Dot to Dot, Puzzles and Paint & Draw do not follow single things; there only the level moves.
 - **Big targets.** Everything is sized for small fingers on a phone or a tablet, upright or sideways.
-- **For grown-ups**, behind a times-table question: the child's name, voice and accent, sound effects, an optional "time for a break" timer, how to install the app on the device in hand, a copy of the progress to keep, a list of the games to start any of them, with its level and progress, what is worth practising together, and a reset.
+- **For grown-ups**, behind a times-table question: the child's name and birthday, voice and accent, sound effects, an optional "time for a break" timer, how to install the app on the device in hand, a copy of the progress to keep, a list of the games to start any of them, with its level and progress, what is worth practising together, and a reset.
 
 Letter and number shapes use Andika, a typeface designed for early readers, so `a` and `g` look the way children are taught to write them. Chinese characters are in LXGW WenKai, which has the shapes of brush and pencil writing, as in a first reader.
 
@@ -371,7 +376,8 @@ src/
   games/        question makers for each game, with the hint and the walk-through for every question, and the rules and
                 pictures of the play games, and the stories about the stickers (plain functions, tested)
   tracing/      the strokes for every line, number and letter, and finger-following
-  toys/         the toy box: fireworks, the magic mirror, the band and the kitchen, and what is kept of them
+  toys/         the toy box: the bookshelf, the fish tank, fireworks, the magic mirror, the band and the kitchen, and what is kept of them
+  books/        the picture books: how a page is written down, who and what can be in it, and the stories
   paint/        the paint box: brush strokes and stickers, the pictures to colour, paint by numbers
   screens/      one file per screen
   components/   shared pieces: pictures, ten frames and number bonds, the pointing hand, the mascot, the reward card
@@ -394,7 +400,7 @@ The name the app greets is `PLAYER_NAME` in `src/lib/store.ts`; a different one 
 
 ## Credits
 
-- Twinkle's voice, the letter sounds, and the words and phrases of the sound games: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0. The Mandarin words: made with [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), Apache 2.0. The Bahasa Indonesia syllables, words and phrases: made with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) by Supertone, OpenRAIL-M. All of these voices are made by a computer.
+- Twinkle's voice, everybody in the English picture books, the letter sounds, and the words and phrases of the sound games: made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0. The Mandarin words and book: made with [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), Apache 2.0. The Bahasa Indonesia syllables, words, phrases and book: made with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) by Supertone, OpenRAIL-M. All of these voices are made by a computer.
 - Pictures: [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT licence.
 - Fonts: [Andika](https://software.sil.org/andika/) by SIL International, [Fredoka](https://fonts.google.com/specimen/Fredoka) by the Fredoka Project Authors and [LXGW WenKai](https://github.com/lxgw/LxgwWenkaiGB) by LXGW (cut down to the characters used here), all under the SIL Open Font License 1.1.
 - The recordings are played with [opus-decoder](https://github.com/eshaz/wasm-audio-decoders) by Ethan Halsall, MIT licence, which contains the [Opus](https://opus-codec.org/) codec by Xiph.Org and others, BSD licence.

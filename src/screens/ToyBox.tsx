@@ -6,10 +6,14 @@ import { useMount } from '../lib/hooks'
 import { go, goHome } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
+import { useStore } from '../lib/store'
 import { TOYS_ASK } from '../toys/words'
 import '../styles/toybox.css'
 
 export function ToyBox() {
+  // A band without a sound is nothing to play with.
+  const sounds = useStore((s) => s.settings.sfx)
+  const toys = TOY_IDS.filter((id) => sounds || id !== 'band')
   useMount(() => {
     void speak(TOYS_ASK)
   })
@@ -22,8 +26,8 @@ export function ToyBox() {
   return (
     <div className="screen toybox">
       <TopBar onHome={goHome} prompt={TOYS_ASK} onReplay={() => void speak(TOYS_ASK)} />
-      <main className={`toy-shelf of-${TOY_IDS.length}`}>
-        {TOY_IDS.map((id) => (
+      <main className={`toy-shelf of-${toys.length}`}>
+        {toys.map((id) => (
           <button
             key={id}
             className="toy"

@@ -3,17 +3,19 @@
  * and notes where each piece begins and ends.
  */
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { RATE, say, wav } from './say.mjs'
 import { split } from './split.mjs'
 
 const [file, part = '0', of = '1'] = process.argv.slice(2)
 const { plan } = JSON.parse(fs.readFileSync(file))
-fs.mkdirSync('read', { recursive: true })
+const DIR = fileURLToPath(new URL('./read', import.meta.url))
+fs.mkdirSync(DIR, { recursive: true })
 let count = 0
 let seconds = 0
 let failed = 0
 for (let i = Number(part); i < plan.length; i += Number(of)) {
-  const name = `read/${i}`
+  const name = `${DIR}/${i}`
   if (fs.existsSync(`${name}.json`)) continue
   const parts = split(plan[i])
   try {
