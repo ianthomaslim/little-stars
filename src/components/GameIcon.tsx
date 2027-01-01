@@ -3,6 +3,7 @@ import { emojiUrl } from '../data/emoji'
 import type { GameId } from '../data/games'
 import { Munch } from './Munch'
 import { STAR } from './starPath'
+import { KartArt } from './race/Kart'
 import { BirdArt } from './tones/Bird'
 
 export function GameIcon({ game }: { game: GameId }) {
@@ -384,6 +385,27 @@ export function GameIcon({ game }: { game: GameId }) {
           </svg>
           <svg x={52} y={4} width={46} height={46} viewBox="0 0 100 100" overflow="visible">
             <BirdArt tone={4} flies open />
+          </svg>
+        </svg>
+      )
+    case 'race':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M2 64H98" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.5} />
+          <path d="M86 62V6" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" />
+          <rect x={66} y={7} width={20} height={15} fill="#fff" />
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <rect
+              key={i}
+              x={66 + ((i * 2) % 4) * 5 + (i > 1 && i < 4 ? 5 : 0)}
+              y={7 + Math.floor(i / 2) * 5}
+              width={5}
+              height={5}
+              fill="#2B2A4C"
+            />
+          ))}
+          <svg x={4} y={9} width={66} height={55} viewBox="0 0 110 92" overflow="visible">
+            <KartArt who="rabbit" />
           </svg>
         </svg>
       )

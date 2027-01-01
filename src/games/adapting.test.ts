@@ -33,6 +33,7 @@ import { makeTopsyRound } from './topsy'
 import { makeTwinsRound } from './twins'
 import { makePulauRound } from './pulau'
 import { makePostRound } from './post'
+import { makeRaceRound } from './race'
 import { makeToneRound } from './tones'
 import { makeTvRound } from './tv'
 import { makeWarungRound } from './warung'
@@ -89,6 +90,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   pulau: (level, rng, weigh) => makePulauRound(level, rng, weigh).map((t) => t.key),
   post: (level, rng, weigh) => makePostRound(level, rng, weigh).map((t) => t.key),
   tones: (level, rng, weigh) => makeToneRound(level, rng, weigh).map((t) => t.key),
+  race: (level, rng, weigh) => makeRaceRound(level, rng, weigh).map((t) => t.key),
   tv: (level, rng, weigh) => makeTvRound(level, rng, weigh).map((t) => t.key),
   warung: (level, rng, weigh) => makeWarungRound(level, rng, weigh).map((t) => t.key),
   treasure: (level, rng, weigh) => makeTreasureMap(level, rng, weigh).clues.map((c) => c.key),

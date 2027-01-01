@@ -482,6 +482,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Listen to one part at a time. Then draw how it goes.',
     'Hum the row to yourself before you begin.',
   ],
+  race: [
+    'Look at the flag. Who is next to it?',
+    'Count from the flag: first, second, third.',
+    'Put your finger on the first one, and count on.',
+    'Count from the flag, and say the places aloud.',
+    'In front is nearer to the flag. Behind is further away.',
+    'Begin at the flag, and go along the road with your finger.',
+    'Each kart it overtakes is one place.',
+    'Say the places before it, and count them on your fingers.',
+    'Read one clue at a time. Who do you know for sure?',
+    'Draw the row with your finger. Count everybody once.',
+  ],
   tv: [
     'Listen for the last word. That is who it is.',
     'Listen for the last word. That is what the guest likes.',

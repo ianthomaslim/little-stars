@@ -36,6 +36,7 @@ import { DrumsGame } from './DrumsGame'
 import { FogGame } from './FogGame'
 import { MolesGame } from './MolesGame'
 import { PostGame } from './PostGame'
+import { RaceGame } from './RaceGame'
 import { PaintGame } from './PaintGame'
 import { PartyGame } from './PartyGame'
 import { PizzaGame } from './PizzaGame'
@@ -211,6 +212,8 @@ export function Play({ game, onBreak }: Props) {
         <PulauGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'post' ? (
         <PostGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'race' ? (
+        <RaceGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'tones' ? (
         <TonesGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'tv' ? (

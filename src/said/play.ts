@@ -51,6 +51,7 @@ import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
 import { DONE, makeLabRound, NEWS, saidOf, SEE_NOW } from '../games/lab'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
 import { ALBUM_SAY, makeSafari, ONE_MORE } from '../games/safari'
+import { GENERAL as RACE_WORDS, makeRaceRound, wordsOf as raceWordsOf } from '../games/race'
 import { GENERAL as SEESAW_WORDS, makeSeesawRound, wordsOf } from '../games/seesaw'
 import {
   ASLEEP,
@@ -231,6 +232,10 @@ export function safariSays(level: number, rng: Rng): string[] {
     ALBUM_SAY,
     ...makeSafari(level, rng, evenly).flatMap((sight) => [sight.say, sight.hint, ...sight.facts]),
   ]
+}
+
+export function raceSays(level: number, rng: Rng): string[] {
+  return [...RACE_WORDS, ...makeRaceRound(level, rng, evenly).flatMap(raceWordsOf)]
 }
 
 export function seesawSays(level: number, rng: Rng): string[] {
