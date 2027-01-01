@@ -1,6 +1,8 @@
 /** The makers of the games whose English is spoken aloud. The ones in Bahasa and Chinese have recordings of their own. */
 import { GAMES, QUIZ_GAME_IDS, type GameId } from '../data/games'
+import { everythingSaid as brushSays } from '../games/brush'
 import { makeClockRound } from '../games/clock'
+import { makeDrumRound } from '../games/drums'
 import { makeOrders } from '../games/feed'
 import { makeHopRound } from '../games/hop'
 import { makeRound } from '../games/index'
@@ -15,13 +17,22 @@ import {
   bagSays,
   bridgeSays,
   detectiveSays,
+  fogSays,
+  friendsSays,
   gardenSays,
   hideSays,
   labSays,
+  mazeSays,
   molesSays,
+  pizzaSays,
   puppetsSay,
   safariSays,
   seesawSays,
+  sleepySays,
+  saysSays,
+  topsySays,
+  vanSays,
+  squaresSays,
   storySays,
   townSays,
 } from './play'
@@ -105,16 +116,27 @@ export const ALL_GAMES_SPOKEN: Maker[] = [
   maker('shop', (level, rng) => makeSales(level, rng, evenly)),
   maker('share', (level, rng) => makePicnics(level, rng, evenly)),
   maker('clock', (level, rng) => makeClockRound(level, rng, evenly)),
+  maker('pizza', pizzaSays),
+  maker('sleepy', sleepySays),
+  maker('van', vanSays),
+  maker('says', saysSays),
+  maker('topsy', topsySays),
+  maker('drums', (level, rng) => makeDrumRound(level, rng, evenly)),
+  maker('fog', fogSays),
+  maker('maze', mazeSays),
   maker('moles', molesSays),
   maker('puppets', puppetsSay),
   maker('bridge', bridgeSays),
+  maker('brush', brushSays),
   maker('town', townSays),
+  maker('squares', squaresSays),
   maker('bag', bagSays),
   maker('safari', safariSays),
   maker('seesaw', seesawSays),
   maker('hide', hideSays),
   maker('lab', labSays),
   maker('detective', detectiveSays),
+  maker('friends', friendsSays),
   maker('ladybird', gardenSays),
   maker('story', storySays),
   maker('memory', (level, rng) => buildDeck(level, rng, evenly)),

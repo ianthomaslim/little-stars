@@ -59,6 +59,8 @@ export default defineConfig(({ mode }) => {
         injectManifest: {
           // Store everything on the device at install, so every game works with no connection.
           globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,bin,txt}'],
+          // All the games are one script, which has grown over the usual limit of 2 MB.
+          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         },
       }),
     ],

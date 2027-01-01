@@ -374,6 +374,20 @@
   font-weight: 700;
   color: var(--ink-soft);
 }
+.tale-rows .zh {
+  font-family: var(--kai);
+  font-weight: 500;
+}
+/* Four boards have to fit beside the way home and the loudspeaker. */
+@media (max-width: 30rem) {
+  .tale-rows button {
+    padding: 0 0.5rem;
+    font-size: clamp(0.8rem, 3.6vw, 1rem);
+  }
+  .topbar > .tale-rows {
+    gap: 0;
+  }
+}
 .tale-rows .on {
   color: #fff;
   background: #7a5bc7;

@@ -24,12 +24,50 @@ import {
 } from '../games/hide'
 import { SAID } from '../data/hideThings'
 import { everythingSaid } from '../games/detective'
+import { makeFogRound } from '../games/fog'
+import { cardSay, makePizzaRound } from '../games/pizza'
+import { bedtimeSay, makeSleepyRound, wrongSay } from '../games/sleepy'
+import { answersOf, makeSaysRound } from '../games/says'
+import { makeTopsyRound, saidOf as topsySaid } from '../games/topsy'
+import { makeVanRound, rowSay } from '../games/van'
+import { WEEK } from '../data/calendar'
+import { AT_NIGHT, FUNNY, WORLDS } from '../data/mazePlaces'
+import {
+  comeSay,
+  FIREFLY_SAY,
+  FRIEND_SAY,
+  HAND_SAY,
+  makeMazeRound,
+  MISSING_SAY,
+  needSay,
+  PARTY_SAY,
+} from '../games/maze'
 import { ALL_UP, BOOP_IT, makeMolesRound, meetSay, mineSay, whySay } from '../games/moles'
+import { saidOn } from '../games/friends'
 import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
 import { DONE, makeLabRound, NEWS, saidOf, SEE_NOW } from '../games/lab'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
 import { ALBUM_SAY, makeSafari, ONE_MORE } from '../games/safari'
 import { GENERAL as SEESAW_WORDS, makeSeesawRound, wordsOf } from '../games/seesaw'
+import {
+  ASLEEP,
+  GOOD_NIGHT,
+  MY_WINDOW,
+  castOf,
+  guessSay,
+  helloSay,
+  homeSay,
+  lookSay,
+  makeSquaresRound,
+  missingSay,
+  mustSay,
+  nameSay,
+  twinSay,
+  whereSay,
+  wholeSay,
+  windowSay,
+  type Shared,
+} from '../games/squares'
 import { lookAgainSay, makeStoryRound, NOT_YET, orderSay, titleSaid, WIND } from '../games/story'
 import {
   TOWN_DONE,
@@ -84,6 +122,68 @@ export function bridgeSays(level: number, rng: Rng): string[] {
     )
     return [bridge.say, `${bridge.say} ${bridge.hint}`, bridgeSay(bridge, way), ...steps, ...wrong]
   })
+}
+
+export const topsySays = (level: number, rng: Rng): string[] => makeTopsyRound(level, rng, evenly).flatMap(topsySaid)
+
+export const saysSays = (level: number, rng: Rng): string[] =>
+  makeSaysRound(level, rng, evenly).flatMap((task) => [...task.calls.map(({ say }) => say), ...answersOf(task)])
+
+export const vanSays = (level: number, rng: Rng): string[] =>
+  makeVanRound(level, rng, evenly).flatMap((task) => [
+    task.say,
+    task.right,
+    ...(task.wrong ? [task.wrong] : []),
+    ...(task.cards.length > 0 || task.kind === 'mark'
+      ? []
+      : task.rows.flatMap((_, i) => (i === task.answer && task.kind !== 'build' ? [] : [rowSay(task, i)]))),
+  ])
+
+export const sleepySays = (level: number, rng: Rng): string[] =>
+  makeSleepyRound(level, rng, evenly).flatMap((task) => {
+    const { kind, today, goal, cards, answer, page } = task
+    const wrong =
+      cards.length > 0
+        ? cards.map((_, i) => i).filter((i) => i !== answer)
+        : page && kind !== 'column'
+          ? Array.from({ length: page.days }, (_, i) => i + 1).filter((i) => i !== goal)
+          : WEEK.map((_, i) => i).filter((i) => i !== goal)
+    return [
+      ...(kind === 'wake' ? [bedtimeSay(today)] : []),
+      task.say,
+      task.right,
+      ...cards.flatMap((card) => ('day' in card ? [`${card.day}?`] : 'month' in card ? [`${card.month}?`] : [])),
+      ...wrong.map((i) => wrongSay(task, i)),
+    ]
+  })
+
+export const pizzaSays = (level: number, rng: Rng): string[] =>
+  makePizzaRound(level, rng, evenly).flatMap((task) => [
+    task.say,
+    task.right,
+    ...task.cards.flatMap((_, i) => (i === task.answer ? [] : [cardSay(task, i)])),
+  ])
+
+export const fogSays = (level: number, rng: Rng): string[] =>
+  makeFogRound(level, rng, rng() < 0.9, evenly).flatMap(({ say, right }) => [say, right])
+export function mazeSays(level: number, rng: Rng): string[] {
+  return [
+    HAND_SAY,
+    FIREFLY_SAY,
+    PARTY_SAY,
+    ...makeMazeRound(level, rng, evenly).flatMap((task) => {
+      const world = WORLDS[task.world]
+      return [
+        task.say,
+        task.done,
+        ...(task.kind === 'night' ? AT_NIGHT : world.funny).map((id) => FUNNY[id].say),
+        ...(task.kind === 'collect' ? ['1', '2', '3', MISSING_SAY] : []),
+        ...(task.kind === 'word' ? [MISSING_SAY] : []),
+        ...(task.kind === 'count' ? [...task.items.flatMap((item) => [item, needSay(item)]), MISSING_SAY] : []),
+        ...(task.kind === 'friend' ? [comeSay(world), FRIEND_SAY] : []),
+      ]
+    }),
+  ]
 }
 
 export function molesSays(level: number, rng: Rng): string[] {
@@ -202,6 +302,9 @@ export const labSays = fromRounds(PLENTY, (level, rng) => [
 /** Clues and answers are made of a few words each, so that all of them can be listed. */
 export const detectiveSays = (level: number): string[] => everythingSaid(level)
 
+/** Every scene of a level is on the list, and so is whatever can follow in it. */
+export const friendsSays = (level: number): string[] => saidOn(level)
+
 export function gardenSays(level: number, rng: Rng): string[] {
   return makeGardenRound(level, rng, evenly).flatMap((garden) => [
     garden.say,
@@ -262,6 +365,37 @@ export function townSays(level: number, rng: Rng): string[] {
         wrongShapeSay(task, i, 'turn'),
         ...(task.kind === 'shadow' || task.kind === 'big' ? [wrongShapeSay(task, i, 'hole')] : []),
       ]),
+    ]),
+  ]
+}
+
+/** Everything of a level at once: whoever it is can be missing at any kind of window. */
+export function squaresSays(level: number): string[] {
+  const { guests, looks } = castOf(level)
+  const houses = makeSquaresRound(level, seededRng(level))
+  const likeness: Shared[] = guests[0].number ? ['number'] : guests[0].hat ? ['friend', 'hat'] : ['friend']
+  return [
+    ASLEEP,
+    GOOD_NIGHT,
+    MY_WINDOW,
+    guessSay(guests.slice(0, 3)),
+    ...houses.flatMap((house) => [
+      ...house.rules.map((rule) => rule.say),
+      house.say,
+      wholeSay(house),
+      windowSay(house),
+      ...guests.map((guest) => homeSay(house, guest)),
+    ]),
+    ...guests.flatMap((guest, i) => [
+      mustSay(guest),
+      helloSay(guest),
+      whereSay(guest),
+      nameSay(guest),
+      ...looks.flatMap((look) => [lookSay(guest, look), missingSay(guest, look)]),
+      ...looks
+        .filter((look) => look.length === 1)
+        .flatMap(([line]) => likeness.map((shared) => twinSay(guest, { shared, line }))),
+      ...(level > 1 ? guests.slice(i + 1).map((other) => guessSay([guest, other])) : []),
     ]),
   ]
 }

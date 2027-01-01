@@ -1,0 +1,1011 @@
+/* ------------------------------------------------------------ honey maze
+ *
+ * The maze is measured in `--cell`, the width of one of its cells in pixels:
+ * the script works it out from the room there is. What lies on a place has its
+ * middle at `left` and `top`.
+ *
+ * This file is read before app.css: where both have something to say about an
+ * element, two class names are needed here to have the last word.
+ */
+
+.maze .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+/* The place reaches to the edges of the screen, and behind the bar as well. */
+.maze-body {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  container-type: size;
+}
+
+.maze-stage {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  padding: 0.3rem calc(0.25rem + env(safe-area-inset-right)) calc(0.5rem + env(safe-area-inset-bottom))
+    calc(0.25rem + env(safe-area-inset-left));
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@container (min-aspect-ratio: 5/4) {
+  .maze-stage {
+    flex-direction: row;
+  }
+}
+
+.maze-room {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------------------------------------------- the places */
+
+.maze-stage.garden {
+  --above: linear-gradient(#86d0f6, #d8f2fc);
+  --land: linear-gradient(#b4e283, #97d063);
+  --mass: #58a845;
+  --mass-low: #37762c;
+  --face: #3a7d2d;
+  --floor: #fbeccb;
+  --bump: #63b64d;
+  --bump-low: #3d8631;
+  --bump-top: #97d978;
+  --bit: #6cbf52;
+  --rim: #7cc254;
+}
+.maze-stage.burrow {
+  --above: linear-gradient(#86d0f6, #d8f2fc);
+  --land: linear-gradient(#a06c43, #855433);
+  --mass: #7d4d2d;
+  --mass-low: #56321a;
+  --face: #573218;
+  --floor: #efd3a4;
+  --bit: #b98457;
+  --rim: #7cc254;
+}
+.maze-stage.pillows {
+  --above: linear-gradient(#ffd5e2, #ffe9ef);
+  --land: linear-gradient(#f0cf9d, #e3b97e);
+  --mass: #8d7bd8;
+  --mass-low: #6655ab;
+  --face: #6c5bb4;
+  --floor: #fff6e6;
+  --bit: #ffffff;
+  --rim: #d9a768;
+}
+.maze-stage.snow {
+  --above: linear-gradient(#a9d3f0, #dceefa);
+  --land: linear-gradient(#e6f2fb, #cfe3f3);
+  --mass: #ffffff;
+  --mass-low: #a7c6e0;
+  --face: #93b8d8;
+  --floor: #cbe3f5;
+  --bump: #ffffff;
+  --bump-low: #b4d0e8;
+  --bump-top: #ffffff;
+  --bit: #ffffff;
+  --rim: #f7fbff;
+}
+.maze-stage.sky {
+  --above: linear-gradient(#47aceb, #6fc2f2);
+  --land: linear-gradient(#a9dcf8, #e2f4fe);
+  --mass: #ffffff;
+  --mass-low: #b3daf0;
+  --face: #c3e3f5;
+  --floor: #5db4ea;
+  --bump: #ffffff;
+  --bump-low: #cbe6f6;
+  --bump-top: #ffffff;
+  --bit: #ffffff;
+  --rim: #c9e9fb;
+}
+.maze-stage.town {
+  --above: linear-gradient(#a5dcf7, #e2f5fd);
+  --land: linear-gradient(#a9d98c, #8cc76c);
+  --mass: #e6e9ee;
+  --mass-low: #98a3b3;
+  --face: #aab4c3;
+  --floor: #7c889d;
+  --bit: #cfd5de;
+  --rim: #7cc254;
+}
+.maze-stage.night {
+  --above: linear-gradient(#141b4d, #27347c);
+}
+
+.maze-ground {
+  position: absolute;
+  z-index: -1;
+  top: -40vh;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--land);
+}
+/* What is above: the sky behind the bar, down to the edge of the lawn. */
+.maze-ground::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(40vh - 0.35rem);
+  border-bottom: 0.35rem solid var(--rim);
+  background: var(--above);
+}
+
+.maze-around {
+  position: absolute;
+  touch-action: none;
+}
+.maze-around img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.maze-around[data-played] img {
+  animation: maze-hey 0.6s;
+}
+
+/* ---------------------------------------------- what there is to pick up */
+
+.maze-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  pointer-events: none;
+  --slot: clamp(2.3rem, 8.4cqmin, 4rem);
+}
+@container (min-aspect-ratio: 5/4) {
+  .maze-strip {
+    flex-direction: column;
+    padding: 0 0.35rem;
+    --slot: clamp(2.3rem, 11cqh, 5rem);
+  }
+}
+.maze-slot {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--slot);
+  height: var(--slot);
+  border: 0.16rem dashed rgba(43, 42, 76, 0.38);
+  border-radius: 28%;
+  background: rgba(255, 255, 255, 0.72);
+  color: rgba(43, 42, 76, 0.34);
+  font-family: var(--learn);
+  font-size: calc(var(--slot) * 0.66);
+  font-weight: 700;
+  line-height: 1;
+}
+.maze-slot img,
+.maze-slot svg {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.34;
+}
+.maze-slot.next {
+  border: 0.2rem solid #ffb400;
+  background: #fff;
+}
+.maze-slot.full {
+  border: 0.16rem solid #ffc531;
+  background: #fff;
+  color: var(--ink);
+  animation: maze-pop 0.4s 0.6s backwards;
+}
+.maze-slot.full img,
+.maze-slot.full svg {
+  filter: none;
+  opacity: 1;
+}
+.maze-wanted {
+  box-sizing: border-box;
+  width: calc(var(--slot) * 1.3);
+  height: calc(var(--slot) * 1.3);
+  padding: 0.25rem;
+  border-radius: 24%;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: 0 0.15rem 0.3rem rgba(40, 40, 70, 0.18);
+}
+
+/* ---------------------------------------------- the maze */
+
+.maze-board {
+  position: absolute;
+  pointer-events: none;
+  animation: maze-in 0.45s ease-out;
+}
+.maze-board.over-dark {
+  z-index: 7;
+}
+.maze-art {
+  position: absolute;
+  top: calc(var(--cell) * -0.3);
+  overflow: visible;
+}
+.maze-mass-low {
+  stroke: var(--mass-low);
+}
+.maze-mass {
+  stroke: var(--mass);
+}
+.maze-face {
+  fill: var(--face);
+}
+.maze-floor {
+  stroke: var(--floor);
+}
+.maze-lines {
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-dasharray: 15 18.333;
+}
+.maze-bump-low {
+  stroke: var(--bump-low);
+}
+.maze-bump {
+  stroke: var(--bump);
+}
+.maze-bump-top {
+  stroke: var(--bump-top);
+}
+.maze-stone {
+  fill: #b58a61;
+}
+.maze-stone-low {
+  fill: #573218;
+}
+.maze-prints {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.maze-bridge {
+  position: absolute;
+  z-index: 2;
+  width: calc(var(--cell) * 1.2);
+  transform: translate(-50%, -50%);
+}
+/* Somebody goes below: the bridge is over them, and they still show through. */
+.maze-bridge.above {
+  z-index: 6;
+  opacity: 0.66;
+}
+.maze-planks {
+  fill: #d9a05f;
+}
+.maze-gaps {
+  stroke: #b67c3f;
+}
+.maze-rail {
+  stroke: #8a5628;
+}
+.maze-rail-top {
+  stroke: #c08648;
+}
+
+/* ---------------------------------------------- what lies on the way */
+
+.maze-thing,
+.maze-funny {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: calc(var(--cell) * 0.6);
+  height: calc(var(--cell) * 0.6);
+  transform: translate(-50%, -50%);
+}
+.maze-thing img,
+.maze-funny img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 calc(var(--cell) * 0.025) calc(var(--cell) * 0.02) rgba(40, 30, 20, 0.3));
+}
+.maze-thing.sign {
+  width: calc(var(--cell) * 0.66);
+  height: calc(var(--cell) * 0.66);
+  box-sizing: border-box;
+  border: calc(var(--cell) * 0.045) solid #ffb400;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 calc(var(--cell) * 0.04) calc(var(--cell) * 0.05) rgba(40, 30, 20, 0.28);
+  color: var(--ink);
+  font-family: var(--learn);
+  font-size: calc(var(--cell) * 0.46);
+  font-weight: 700;
+  line-height: 1;
+}
+.maze-thing.sign span {
+  display: block;
+  margin-top: -0.08em;
+}
+/* While it is taken to the top it is still drawn here, by a movement of its own. */
+.maze-thing.taken {
+  z-index: 8;
+  opacity: 0;
+}
+.maze-thing[data-no],
+.maze-goal[data-no] > .maze-prize {
+  animation: maze-no 0.5s;
+}
+.maze-thing[data-hey],
+.maze-goal[data-hey] > .maze-prize {
+  animation: maze-hey 0.6s;
+}
+
+.maze-funny b {
+  position: absolute;
+  top: -22%;
+  right: -12%;
+  color: #5b63a8;
+  font-size: calc(var(--cell) * 0.19);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 2px #fff,
+    0 0 3px #fff,
+    0 0 5px #fff;
+}
+.maze-funny.sleep[data-played] {
+  animation: maze-breath 1.3s ease-in-out;
+}
+.maze-funny.hop[data-played] {
+  animation: maze-leap 1.2s;
+}
+.maze-funny.fly[data-played] {
+  z-index: 8;
+  animation: maze-off 3.2s ease-in-out;
+}
+.maze-funny.hide[data-played] {
+  animation: maze-peep 1.8s;
+}
+.maze-funny.bounce[data-played] {
+  animation: maze-hey 0.7s;
+}
+.maze-funny.wiggle[data-played] {
+  animation: maze-no 0.8s;
+}
+.maze-funny.rise[data-played] {
+  z-index: 8;
+  animation: maze-rise 3s ease-in-out;
+}
+.maze-funny.shine[data-played] {
+  animation: maze-shine 1.1s;
+}
+
+/* A face in the dark would not be a friendly thing: it comes out in the light. */
+.maze-stage.night .maze-funny {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.maze-stage.night .maze-funny.lit,
+.maze-stage.night.over .maze-funny {
+  opacity: 1;
+}
+
+/* Where it began: a round mat. */
+.maze-home {
+  position: absolute;
+  z-index: 0;
+  width: calc(var(--cell) * 0.62);
+  height: calc(var(--cell) * 0.62);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.maze-goal {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+}
+.maze-halo {
+  position: absolute;
+  left: calc(var(--cell) * -0.5);
+  top: calc(var(--cell) * -0.5);
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: 50%;
+  background: radial-gradient(rgba(255, 221, 87, 0.95), rgba(255, 221, 87, 0) 68%);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.maze-goal.open .maze-halo {
+  opacity: 1;
+}
+.maze-prize {
+  position: absolute;
+  left: calc(var(--cell) * -0.43);
+  top: calc(var(--cell) * -0.5);
+  width: calc(var(--cell) * 0.86);
+  height: calc(var(--cell) * 0.86);
+  transition: transform 0.55s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.maze-prize img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 calc(var(--cell) * 0.03) calc(var(--cell) * 0.03) rgba(40, 30, 20, 0.3));
+}
+/* They have got it: up it goes, over their heads, where it does not hide their faces. */
+.maze-goal.done {
+  z-index: 6;
+}
+.maze-goal.done > .maze-prize {
+  transform: translateY(calc(var(--cell) * -1.22)) scale(1.1);
+}
+.maze-goal.done.low > .maze-prize {
+  transform: translateY(calc(var(--cell) * 0.19)) scale(0.66);
+}
+.maze-goal.done > .maze-prize > img {
+  animation: maze-jump 0.34s 0.12s 4;
+}
+/* This is nothing to lift up, but somewhere to go in, or to sit on. */
+.maze-goal.maze-enter.done,
+.maze-goal.maze-rest.done {
+  z-index: 3;
+}
+.maze-goal.maze-enter.done > .maze-prize,
+.maze-goal.maze-rest.done > .maze-prize {
+  transform: translateY(calc(var(--cell) * -0.06)) scale(1.55);
+}
+.maze-goal.maze-enter.done > .maze-prize > img,
+.maze-goal.maze-rest.done > .maze-prize > img {
+  animation: none;
+}
+.maze-goal.maze-box.done > .maze-prize > img:first-child {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.maze-goal.done > .maze-prize > .maze-inside {
+  animation:
+    maze-pop 0.45s,
+    maze-jump 0.34s 0.46s 3;
+}
+
+/* ---------------------------------------------- everybody who walks */
+
+.maze-walker {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+.maze-walker.pal {
+  z-index: 4;
+}
+.maze-hop {
+  position: absolute;
+  left: calc(var(--cell) * -0.56);
+  top: calc(var(--cell) * -0.8);
+  width: calc(var(--cell) * 1.12);
+  transform-origin: 50% 92%;
+}
+.maze-figure {
+  width: 100%;
+  overflow: visible;
+}
+.maze-shade {
+  fill: rgba(40, 30, 50, 0.2);
+}
+.maze-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.maze-eyes.shut {
+  transform: scaleY(0.1);
+}
+.maze-figure [data-bone],
+.maze-figure [data-foot] {
+  transform-box: view-box;
+}
+.maze-figure [data-bone='head'] {
+  transform-origin: 50px 62px;
+}
+.maze-figure [data-bone='wings'] {
+  transform-origin: 50px 56px;
+}
+/* So happy that the eyes are shut: for as long as it laughs, and at the end for good. */
+.maze-laughing {
+  fill: none;
+  stroke: #2b211d;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.maze-walker.hops .maze-laughing {
+  opacity: 1;
+}
+.maze-walker.hops .maze-eyes > g {
+  opacity: 0;
+}
+.maze-walker[data-tickled] .maze-laughing,
+.maze-guest[data-played] .maze-laughing {
+  animation: maze-shown 0.9s step-end;
+}
+.maze-walker[data-tickled] .maze-eyes > g,
+.maze-guest[data-played] .maze-eyes > g {
+  animation: maze-hidden 0.9s step-end;
+}
+.maze-mouth {
+  fill: none;
+  stroke: #4a3226;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.maze-whiskers {
+  fill: none;
+  stroke: #6b5347;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+/* Sitting down: the body sinks, and the feet come out in front. */
+.maze-sit,
+.maze-spread {
+  transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.maze-walker.sits .maze-sit {
+  transform: translateY(5px);
+}
+.maze-walker.sits .maze-spread.left {
+  transform: translate(-8px, 1px);
+}
+.maze-walker.sits .maze-spread.right {
+  transform: translate(8px, 1px);
+}
+.maze-walker[data-tickled] .maze-hop {
+  animation: maze-hey 0.6s;
+}
+.maze-walker.hops .maze-hop {
+  animation: maze-jump 0.34s 0.12s 4;
+}
+.maze-walker.pal.hops .maze-hop {
+  animation-delay: 0.26s;
+}
+.maze-walker.hops.home .maze-hop {
+  animation:
+    maze-jump 0.34s 0.12s 2,
+    maze-inside 0.6s 1s forwards;
+}
+
+.maze-cheer {
+  position: absolute;
+}
+.maze-cheer img {
+  position: absolute;
+  left: calc(var(--cell) * -0.17);
+  top: calc(var(--cell) * -0.3);
+  width: calc(var(--cell) * 0.34);
+  opacity: 0;
+  animation: maze-float 1.5s ease-out 0.3s;
+}
+.maze-cheer img:nth-child(2) {
+  --to: -0.75;
+  animation-delay: 0.55s;
+}
+.maze-cheer img:nth-child(3) {
+  --to: 0.8;
+  animation-delay: 0.7s;
+}
+.maze-cheer img:nth-child(4) {
+  --to: -0.3;
+  animation-delay: 1.05s;
+}
+.maze-cheer img:nth-child(5) {
+  --to: 0.45;
+  animation-delay: 1.25s;
+}
+
+/* ---------------------------------------------- help */
+
+.maze-light {
+  position: absolute;
+  width: calc(var(--cell) * 0.17);
+  height: calc(var(--cell) * 0.17);
+  margin: calc(var(--cell) * -0.085);
+  border-radius: 50%;
+  background: #fffbe0;
+  box-shadow:
+    0 0 0 calc(var(--cell) * 0.025) #ffb400,
+    0 0 calc(var(--cell) * 0.14) calc(var(--cell) * 0.04) rgba(255, 196, 0, 0.75);
+  animation: maze-pop 0.35s backwards;
+}
+.maze-fly {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.maze-fly i {
+  position: absolute;
+  left: calc(var(--cell) * -0.36);
+  top: calc(var(--cell) * -0.46);
+  width: calc(var(--cell) * 0.72);
+  animation: maze-hover 1.5s ease-in-out infinite alternate;
+}
+.maze-hand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  --size: clamp(3.2rem, calc(var(--cell) * 0.95), 6rem);
+}
+/* The tip of the finger is where the way is. */
+.maze-hand .hand {
+  position: absolute;
+  left: calc(var(--size) * -0.47);
+  top: calc(var(--size) * -0.02);
+  width: var(--size);
+  height: var(--size);
+  filter: drop-shadow(0 0.2rem 0.25rem rgba(30, 30, 60, 0.35));
+}
+
+.maze-puff {
+  position: absolute;
+}
+.maze-puff i {
+  position: absolute;
+  width: calc(var(--cell) * 0.13);
+  height: calc(var(--cell) * 0.1);
+  border-radius: 60% 0 60% 0;
+  background: var(--bit);
+  box-shadow: 0 0 0 1px rgba(40, 60, 40, 0.25);
+  opacity: 0;
+  animation: maze-leaf 0.7s ease-out;
+}
+.maze-puff i:nth-child(1) {
+  --dx: -0.34;
+  --dy: -0.36;
+}
+.maze-puff i:nth-child(2) {
+  --dx: 0.36;
+  --dy: -0.3;
+}
+.maze-puff i:nth-child(3) {
+  --dx: -0.22;
+  --dy: 0.2;
+}
+.maze-puff i:nth-child(4) {
+  --dx: 0.26;
+  --dy: 0.26;
+}
+
+/* ---------------------------------------------- at night */
+
+.maze-dark {
+  position: absolute;
+  top: 0;
+  z-index: 6;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 1.2s;
+}
+/* They are home: now all of the maze can be seen. */
+.maze-stage.over .maze-dark {
+  opacity: 0.35;
+}
+.maze-glow {
+  position: absolute;
+  width: calc(var(--cell) * 0.13);
+  height: calc(var(--cell) * 0.13);
+  margin: calc(var(--cell) * -0.065);
+  border-radius: 50%;
+  background: #f2ffb8;
+  box-shadow: 0 0 calc(var(--cell) * 0.16) calc(var(--cell) * 0.08) rgba(190, 255, 92, 0.85);
+  animation: maze-pop 0.5s backwards;
+}
+/* Between the way home and the stars. When the bar is one row there is no sky to be seen, and no moon. */
+.maze > .maze-moon {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + 0.35rem);
+  left: 34%;
+  width: 3.3rem;
+  pointer-events: none;
+}
+@media (min-aspect-ratio: 5/4) {
+  .maze > .maze-moon {
+    display: none;
+  }
+}
+.maze-star {
+  position: absolute;
+  margin-top: calc(40vh - 7rem);
+  border-radius: 50%;
+  background: #fff6c9;
+  box-shadow: 0 0 0.4rem 0.1rem rgba(255, 246, 201, 0.55);
+}
+
+/* ---------------------------------------------- the party */
+
+.maze-pot,
+.maze-guest {
+  position: absolute;
+  padding: 0;
+  touch-action: manipulation;
+}
+.maze-pot {
+  z-index: 2;
+  left: 50%;
+  top: 52%;
+  width: min(34cqw, 40cqh);
+  transform: translate(-50%, -50%);
+}
+.maze-pot img {
+  width: 100%;
+  filter: drop-shadow(0 0.5rem 0.4rem rgba(60, 50, 10, 0.25));
+}
+.maze-pot[data-played] img {
+  animation: maze-hey 0.6s;
+}
+.maze-guest {
+  left: calc(50% + var(--x) * 35cqw);
+  top: calc(53% + var(--y) * 33cqh);
+  width: min(25cqw, 29cqh);
+  margin: calc(min(25cqw, 29cqh) / -2);
+  transform: translateX(95cqw);
+  transition: transform 1.5s cubic-bezier(0.25, 0.7, 0.4, 1);
+}
+.maze-guest.left {
+  transform: translateX(-95cqw);
+}
+.maze-guest.here {
+  transform: none;
+}
+.maze-guest.here svg {
+  animation: maze-jump 0.34s 6;
+}
+.maze-guest.here[data-played] svg {
+  animation: maze-hey 0.6s;
+}
+
+/* ---------------------------------------------- movements */
+
+@keyframes maze-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@keyframes maze-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+@keyframes maze-hey {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-14%) scale(0.96, 1.08);
+  }
+  55% {
+    transform: translateY(0) scale(1.1, 0.9);
+  }
+  78% {
+    transform: translateY(-5%) scale(0.99, 1.03);
+  }
+}
+@keyframes maze-no {
+  0%,
+  100% {
+    translate: 0;
+  }
+  20%,
+  60% {
+    translate: -9%;
+  }
+  40%,
+  80% {
+    translate: 9%;
+  }
+}
+@keyframes maze-jump {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-24%) scale(0.97, 1.05);
+  }
+}
+@keyframes maze-inside {
+  to {
+    transform: translateY(-14%) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes maze-breath {
+  0%,
+  100% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.14 1.2;
+  }
+}
+@keyframes maze-leap {
+  0%,
+  40%,
+  80%,
+  100% {
+    translate: 0;
+  }
+  20% {
+    translate: 0 -70%;
+  }
+  60% {
+    translate: 0 -45%;
+  }
+}
+@keyframes maze-off {
+  0% {
+    translate: 0;
+    opacity: 1;
+  }
+  25% {
+    translate: -70% -120%;
+    opacity: 1;
+  }
+  45% {
+    translate: 40% -260%;
+    opacity: 0;
+  }
+  70% {
+    translate: 120% -160%;
+    opacity: 0;
+  }
+  100% {
+    translate: 0;
+    opacity: 1;
+  }
+}
+@keyframes maze-rise {
+  0% {
+    translate: 0;
+  }
+  45%,
+  60% {
+    translate: 12% -170%;
+  }
+  100% {
+    translate: 0;
+  }
+}
+@keyframes maze-peep {
+  0%,
+  100% {
+    scale: 1;
+  }
+  15%,
+  55% {
+    scale: 0.3 0.2;
+  }
+  70% {
+    scale: 1.15;
+  }
+}
+@keyframes maze-shine {
+  0%,
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+  30% {
+    scale: 1.3;
+    rotate: -12deg;
+  }
+  60% {
+    scale: 1.3;
+    rotate: 12deg;
+  }
+}
+@keyframes maze-float {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--cell) * var(--to, 0.15)), calc(var(--cell) * -1.5)) scale(1.1);
+  }
+}
+@keyframes maze-shown {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes maze-hidden {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes maze-hover {
+  from {
+    transform: translateY(6%);
+  }
+  to {
+    transform: translateY(-10%);
+  }
+}
+@keyframes maze-leaf {
+  0% {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--cell) * var(--dx)), calc(var(--cell) * var(--dy))) rotate(140deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maze-board,
+  .maze-around *,
+  .maze-slot,
+  .maze-thing,
+  .maze-funny,
+  .maze-goal *,
+  .maze-walker *,
+  .maze-cheer img,
+  .maze-light,
+  .maze-fly i,
+  .maze-glow,
+  .maze-puff i,
+  .maze-pot *,
+  .maze-guest * {
+    animation: none !important;
+  }
+  .maze-prize,
+  .maze-stage.night .maze-funny,
+  .maze-sit,
+  .maze-spread,
+  .maze-dark,
+  .maze-guest {
+    transition: none;
+  }
+  .maze-walker.home .maze-hop {
+    opacity: 0;
+  }
+}

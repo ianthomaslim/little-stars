@@ -1,0 +1,972 @@
+/*
+ * The Garden. `--p` is a hundred units of a plant in pixels, and `--u` one unit of a plant where it stands: both are set
+ * from the script, which has to know where everything is.
+ */
+.topbar > .gar-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.gar-acts img {
+  width: 64%;
+  height: 64%;
+}
+
+.gar-acts > .round-btn:disabled,
+.gar-acts > .gar-dim > img {
+  opacity: 0.35;
+}
+
+.gar-acts > .gar-sure {
+  background: var(--gold);
+  box-shadow: 0 0.22rem 0 var(--gold-shade);
+  animation: gar-sure 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes gar-sure {
+  to {
+    transform: scale(1.1);
+  }
+}
+
+.gar-place {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  touch-action: none;
+}
+
+.gar-light {
+  position: absolute;
+}
+
+/* ------------------------------------------------------------ the land */
+
+.gar-scene {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* Not even a button that looks over the edge may move the picture when it is chosen. */
+  overflow: clip;
+  border-radius: var(--radius);
+  background: linear-gradient(#8fd2fb, #c9ecff 34%, #f2fbe9 52%);
+  box-shadow:
+    0 0 0 0.24rem #d9a868,
+    0 0.34rem 0 0.24rem #b07f43;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.gar-hills,
+.gar-trees,
+.gar-fence,
+.gar-meadow,
+.gar-bed,
+.gar-tuft,
+.gar-damp,
+.gar-grows,
+.gar-air,
+.gar-hand,
+.gar-stars,
+.gar-shade,
+.gar-glow,
+.gar-rainbow,
+.gar-flies {
+  position: absolute;
+  pointer-events: none;
+}
+
+.gar-hills,
+.gar-bed,
+.gar-fence,
+.gar-meadow {
+  left: 0;
+  width: 100%;
+}
+
+.gar-hills > svg,
+.gar-bed > svg,
+.gar-trees > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gar-trees {
+  left: 60%;
+}
+
+.gar-fence {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 50'%3E%3Cpath d='M0 19H36M0 36H36' stroke='%23e4d9c8' stroke-width='6'/%3E%3Cpath d='M0 17.6H36M0 34.6H36' stroke='%23fffaf2' stroke-width='3'/%3E%3Cpath d='M8 50V13Q18 -4 28 13V50Z' fill='%23fffdf8'/%3E%3Cpath d='M22 50V6Q26 9 28 13V50Z' fill='%23e9dfd0'/%3E%3C/svg%3E")
+    repeat-x 0 0 / auto 100%;
+}
+
+.gar-meadow {
+  bottom: 0;
+  background: linear-gradient(#93d47c, #6fbf5f);
+}
+
+.gar-tuft {
+  margin-left: calc(var(--p) * -0.05);
+}
+
+.gar-tuft > svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.gar-earth {
+  position: absolute;
+  left: 3%;
+  width: 94%;
+  cursor: inherit;
+}
+
+.gar-damp,
+.gar-grows,
+.gar-air,
+.gar-hand,
+.gar-shade,
+.gar-stars,
+.gar-glow,
+.gar-flies {
+  inset: 0;
+}
+
+/* Plants cover each other by where they stand, but nothing that is in front of the bed. */
+.gar-grows {
+  isolation: isolate;
+}
+
+/* Water makes the soil dark for a while. */
+.gar-damp > i {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(56, 30, 16, 0.55) 55%, transparent);
+}
+
+/* Where the seed will lie, or which plant the spade will take. */
+.gar-mark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--p) * 0.56);
+  height: calc(var(--p) * 0.22);
+  margin: calc(var(--p) * -0.11) calc(var(--p) * -0.28);
+  border-radius: 50%;
+  opacity: 0;
+  background: rgba(62, 34, 18, 0.45);
+  box-shadow: 0 0 0 0.16rem #fff3c9;
+  pointer-events: none;
+}
+
+.gar-mark.spade {
+  background: none;
+  box-shadow: 0 0 0 0.2rem #ff8f7a;
+}
+
+/* ------------------------------------------------------------ sky */
+
+.gar-sun {
+  position: absolute;
+  right: 2.5%;
+  top: 2%;
+  width: max(58px, calc(var(--p) * 0.74));
+  height: max(58px, calc(var(--p) * 0.74));
+}
+
+.gar-sun > span {
+  position: absolute;
+  inset: 0;
+}
+
+.gar-sun svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gar-sun .shines {
+  animation: gar-shines 1.5s ease-in-out;
+}
+
+.gar-sun .shines > svg:first-child {
+  animation: gar-rays 1.6s ease-in-out;
+}
+
+@keyframes gar-shines {
+  30% {
+    transform: scale(1.3);
+  }
+  70% {
+    transform: scale(1.22);
+  }
+}
+
+@keyframes gar-rays {
+  to {
+    transform: rotate(120deg);
+  }
+}
+
+.gar-glow {
+  background: radial-gradient(
+    circle at 92% 8%,
+    rgba(255, 236, 140, 0.85),
+    rgba(255, 240, 170, 0.25) 50%,
+    transparent 80%
+  );
+  animation: gar-glow 1.6s ease-in-out both;
+}
+
+@keyframes gar-glow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+.gar-rainbow {
+  left: 50%;
+  top: 4%;
+  width: min(88%, calc(var(--p) * 4.4));
+  translate: -50% 0;
+  animation: gar-rainbow 7s ease-in-out both;
+}
+
+.gar-rainbow > svg {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes gar-rainbow {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 0.9;
+  }
+}
+
+.gar-cloud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(84px, calc(var(--p) * 1.02), 170px);
+  aspect-ratio: 100 / 66;
+  touch-action: none;
+}
+
+.gar-cloud > svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 0.25s;
+}
+
+.gar-cloud.rains > svg {
+  transform: scale(1.07, 0.96);
+}
+
+.gar-rain {
+  position: absolute;
+  left: 8%;
+  top: 76%;
+  width: 84%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gar-rain > i {
+  position: absolute;
+  top: 0;
+  height: 12%;
+  width: 0.2rem;
+  border-radius: 0.2rem;
+  background: linear-gradient(transparent, #59b9ef);
+}
+
+.gar-cloud.rains > .gar-rain {
+  opacity: 1;
+}
+
+.gar-cloud.rains > .gar-rain > i {
+  animation: gar-rain 0.62s linear var(--late, 0s) infinite;
+}
+
+.gar-rain > i:nth-child(1) {
+  left: 4%;
+}
+.gar-rain > i:nth-child(2) {
+  left: 16%;
+  --late: -0.35s;
+}
+.gar-rain > i:nth-child(3) {
+  left: 28%;
+  --late: -0.12s;
+}
+.gar-rain > i:nth-child(4) {
+  left: 39%;
+  --late: -0.5s;
+}
+.gar-rain > i:nth-child(5) {
+  left: 50%;
+  --late: -0.24s;
+}
+.gar-rain > i:nth-child(6) {
+  left: 61%;
+  --late: -0.44s;
+}
+.gar-rain > i:nth-child(7) {
+  left: 72%;
+  --late: -0.06s;
+}
+.gar-rain > i:nth-child(8) {
+  left: 84%;
+  --late: -0.3s;
+}
+.gar-rain > i:nth-child(9) {
+  left: 95%;
+  --late: -0.55s;
+}
+
+@keyframes gar-rain {
+  from {
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(730%);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------ plants */
+
+.gar-plant {
+  position: absolute;
+  pointer-events: none;
+}
+
+.gar-plant .gar-act {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--u) * 120);
+  height: calc(var(--u) * 180);
+  margin: 0 0 calc(var(--u) * -10) calc(var(--u) * -60);
+  transform-origin: 50% 94.4%;
+}
+
+.gar-plant .gar-act > span,
+.gar-plant .gar-act > span > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gar-sways {
+  transform-origin: 50% 94.4%;
+  animation: gar-sways 4.6s ease-in-out infinite alternate;
+}
+
+@keyframes gar-sways {
+  from {
+    transform: rotate(-1.1deg) skewX(1deg);
+  }
+  to {
+    transform: rotate(1.1deg) skewX(-1deg);
+  }
+}
+
+.gar-need {
+  position: absolute;
+  z-index: 1;
+  width: max(40px, calc(var(--p) * 0.42));
+  translate: -50% -100%;
+  transform-origin: 50% 100%;
+  animation: gar-need 2.2s both;
+  pointer-events: none;
+}
+
+@keyframes gar-need {
+  0%,
+  100% {
+    transform: scale(0);
+  }
+  12%,
+  88% {
+    transform: none;
+  }
+  20% {
+    transform: scale(1.12);
+  }
+}
+
+.gar-worm {
+  position: absolute;
+  translate: -50% -86%;
+  transform-origin: 50% 90%;
+  animation: gar-worm 2s both;
+  pointer-events: none;
+}
+
+@keyframes gar-worm {
+  0%,
+  100% {
+    transform: scale(1, 0);
+  }
+  16% {
+    transform: scale(0.94, 1.12);
+  }
+  26%,
+  40% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+  62% {
+    transform: rotate(9deg);
+  }
+  74%,
+  86% {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------ who visits */
+
+.gar-guest {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transition: transform 1.8s cubic-bezier(0.45, 0.05, 0.4, 1);
+}
+
+.gar-bee {
+  transition-duration: 1.2s;
+}
+
+.gar-snail,
+.gar-hedgehog {
+  transition-duration: 3.4s;
+}
+
+.gar-guest > .gar-turn,
+.gar-guest .gar-act {
+  position: absolute;
+  inset: 0;
+}
+
+.gar-turn.left {
+  transform: scaleX(-1);
+}
+
+.gar-guest .gar-act {
+  transform-origin: 50% 80%;
+}
+
+.gar-bee .gar-act,
+.gar-ladybird .gar-act,
+.gar-hedgehog .gar-act {
+  transform-origin: 50% 60%;
+}
+
+.gar-guest svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gar-wings {
+  position: absolute;
+  inset: 0;
+  animation: gar-wings 0.34s ease-in-out infinite alternate;
+}
+
+.gar-wings.fast {
+  transform-origin: 50% 46%;
+  animation: gar-buzz 0.09s linear infinite alternate;
+}
+
+@keyframes gar-wings {
+  to {
+    transform: scaleX(0.42);
+  }
+}
+
+@keyframes gar-buzz {
+  to {
+    transform: scaleY(0.72);
+  }
+}
+
+.gar-act.eats {
+  animation: gar-eats 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes gar-eats {
+  to {
+    transform: scale(1.05, 0.95);
+  }
+}
+
+/* The snail goes into its house, and the hedgehog rolls up. */
+.gar-slug {
+  transform-origin: 40% 70%;
+  transition: transform 0.35s;
+}
+
+.hides .gar-slug {
+  transform: scale(0.2);
+}
+
+.gar-rolled,
+.hides > .gar-awake {
+  opacity: 0;
+}
+
+.hides > .gar-rolled {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------ night */
+
+.gar-stars {
+  background:
+    radial-gradient(circle at 8% 9%, #fff 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 21% 22%, #fff 0 1.1px, transparent 2px),
+    radial-gradient(circle at 29% 6%, #fff3c4 0 1.7px, transparent 2.6px),
+    radial-gradient(circle at 42% 15%, #fff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 51% 5%, #fff 0 1.5px, transparent 2.3px),
+    radial-gradient(circle at 60% 20%, #fff3c4 0 1.2px, transparent 2px),
+    radial-gradient(circle at 70% 9%, #fff 0 1.6px, transparent 2.4px),
+    radial-gradient(circle at 13% 31%, #fff 0 1px, transparent 1.8px),
+    radial-gradient(circle at 78% 27%, #fff 0 1.1px, transparent 1.9px),
+    linear-gradient(#1b2257, #3b4690 40%, #6a75b8 58%);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.gar-shade {
+  background: linear-gradient(transparent 12%, rgba(23, 27, 84, 0.5) 48%);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.night > .gar-stars,
+.night > .gar-shade {
+  opacity: 1;
+}
+
+.night > .gar-cloud > svg {
+  filter: brightness(0.74) saturate(1.1);
+}
+
+.gar-flies > i {
+  position: absolute;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fffde0 0 12%,
+    rgba(232, 255, 120, 0.75) 22%,
+    rgba(214, 255, 90, 0.22) 46%,
+    transparent 68%
+  );
+  animation: gar-fly 8s ease-in-out infinite alternate;
+}
+
+.gar-flies > i:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes gar-fly {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.9;
+  }
+  22% {
+    transform: translate(1.8rem, -1.6rem);
+    opacity: 0.25;
+  }
+  45% {
+    transform: translate(3rem, 0.6rem);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(0.6rem, 1.8rem);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate(-1.8rem, -0.6rem);
+    opacity: 1;
+  }
+}
+
+.gar-flies {
+  transition: filter 0.3s;
+}
+
+.gar-flies.bright {
+  filter: brightness(1.25) drop-shadow(0 0 0.9rem #f2ff9a);
+}
+
+/* ------------------------------------------------------------ the window sill */
+
+.gar-sill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(#f2cf9c 0 7%, #dcaa6c 9% 22%, #cf9a5b 24%, #bd8748);
+  box-shadow: 0 -0.2rem 0.5rem rgba(70, 45, 20, 0.22);
+}
+
+.gar-store {
+  position: absolute;
+  bottom: 5%;
+  height: 112%;
+  width: calc(var(--s) * 1.3);
+}
+
+.gar-store > svg {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: calc(var(--s) * 1.65);
+  translate: -50% 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.gar-store.vase {
+  left: 1.5%;
+}
+
+/* What is in it stands up out of it, and can be tapped too. */
+.gar-store.vase.holds {
+  height: 145%;
+}
+
+.gar-store.basket.holds {
+  height: 130%;
+}
+
+.gar-store.basket {
+  right: 1.5%;
+  width: calc(var(--s) * 1.5);
+}
+
+.gar-store.basket > svg {
+  height: calc(var(--s) * 1.6);
+}
+
+.gar-stands {
+  animation: gar-stands 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 0.42s both;
+}
+
+@keyframes gar-stands {
+  from {
+    transform: scale(0);
+  }
+}
+
+.gar-friend {
+  position: absolute;
+  bottom: -12%;
+  width: max(52px, calc(var(--s) * 1.06));
+  height: max(52px, calc(var(--s) * 1.06));
+  animation: gar-peeks 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.gar-friend.vase {
+  left: calc(1.5% + var(--s) * 1.36);
+}
+
+.gar-friend.basket {
+  right: calc(1.5% + var(--s) * 1.56);
+}
+
+.gar-friend > img {
+  width: 100%;
+  height: 100%;
+}
+
+.gar-friend > svg {
+  position: absolute;
+  left: -16%;
+  bottom: -2%;
+  width: 132%;
+  overflow: visible;
+}
+
+.gar-friend.glad {
+  animation: gar-glad 0.5s ease-in-out 5 alternate;
+}
+
+@keyframes gar-peeks {
+  from {
+    transform: translateY(110%);
+  }
+}
+
+@keyframes gar-glad {
+  to {
+    transform: translateY(-12%) rotate(4deg);
+  }
+}
+
+.gar-flight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  animation: gar-flight 0.55s cubic-bezier(0.4, 0, 0.7, 1) both;
+}
+
+@keyframes gar-flight {
+  from {
+    transform: translate(var(--x0), var(--y0));
+  }
+  35% {
+    transform: translate(
+        calc(var(--x0) * 0.8 + var(--x1) * 0.2),
+        calc(var(--y0) * 0.9 + var(--y1) * 0.1 - var(--p) * 0.5)
+      )
+      scale(1.3) rotate(-10deg);
+  }
+  to {
+    transform: translate(var(--x1), var(--y1)) scale(0.7) rotate(16deg);
+  }
+}
+
+/* ------------------------------------------------------------ small things in the air */
+
+.gar-air > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.gar-air > .drop {
+  width: 0.34rem;
+  height: 0.62rem;
+  margin: -0.5rem -0.17rem;
+  border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+  background: linear-gradient(#bfe8fd, #3fa9e6);
+}
+
+.gar-air > .spark,
+.gar-air > .heart {
+  --c: #ffcb3d;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: -0.45rem;
+  background: var(--c);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+.gar-air > .heart {
+  --c: #ff6f9f;
+  width: 1.25rem;
+  height: 1.15rem;
+  clip-path: path('M10 18C4 13 0 9 0 5C0 1 6 -1 10 4C14 -1 20 1 20 5C20 9 16 13 10 18Z');
+}
+
+.gar-air > .n1 {
+  --c: #ff9fc6;
+}
+
+.gar-air > .n2 {
+  --c: #fff3b8;
+}
+
+.gar-air > .crumb {
+  width: 0.5rem;
+  height: 0.42rem;
+  border-radius: 45%;
+  background: #6b4025;
+}
+
+.gar-air > .crumb.n1 {
+  background: #8d5b38;
+}
+
+/* ------------------------------------------------------------ the tray */
+
+.gar-tray {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: max(46px, min(13.4vw, 8vh));
+  gap: 0.35rem;
+}
+
+.gar-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border-radius: 0.9rem;
+  background: var(--card);
+  box-shadow: 0 0.18rem 0 var(--edge);
+  touch-action: none;
+}
+
+.gar-pick.can,
+.gar-pick.spade {
+  grid-column: 1;
+  background: #e5f5fd;
+  box-shadow: 0 0.18rem 0 #b9dcec;
+}
+
+.gar-pick.can {
+  grid-row: 1;
+}
+
+.gar-pick.spade {
+  grid-row: 2;
+}
+
+.gar-pick > span {
+  position: absolute;
+  inset: 7%;
+}
+
+.gar-pick > span > svg,
+.gar-ghost > span > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.gar-pick.on {
+  outline: 0.24rem solid var(--gold);
+  outline-offset: 0;
+  background: #fff6d8;
+}
+
+.gar-pick.on > span {
+  transform: translateY(-6%) rotate(-5deg) scale(1.08);
+}
+
+/* ------------------------------------------------------------ in her hand */
+
+.gar-hand {
+  z-index: 20;
+}
+
+.gar-ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(44px, calc(var(--p) * 0.56), 84px);
+  aspect-ratio: 60 / 70;
+  filter: drop-shadow(0 0.5rem 0.35rem rgba(40, 60, 60, 0.3));
+}
+
+.gar-ghost.can {
+  width: clamp(72px, calc(var(--p) * 0.98), 140px);
+  aspect-ratio: 100 / 80;
+}
+
+.gar-ghost.spade {
+  width: clamp(40px, calc(var(--p) * 0.5), 72px);
+  aspect-ratio: 60 / 100;
+}
+
+.gar-ghost > span {
+  position: absolute;
+  inset: 0;
+}
+
+.gar-ghost.can > span {
+  transform-origin: 60% 60%;
+  transform: rotate(-28deg);
+  animation: gar-tips 0.22s ease-out;
+}
+
+@keyframes gar-tips {
+  from {
+    transform: none;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 600px) {
+  .gar-tray {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 8.6vw;
+  }
+
+  .gar-pick.can,
+  .gar-pick.spade {
+    grid-area: auto;
+  }
+}
+
+/* Lower and wider: the tray stands beside the garden. */
+@media (orientation: landscape) {
+  .gar-place {
+    flex-direction: row;
+    gap: 0.8rem;
+  }
+
+  .gar-tray {
+    grid-template: repeat(6, minmax(0, 1fr)) / repeat(2, clamp(48px, 13vmin, 96px));
+  }
+
+  .gar-pick.can,
+  .gar-pick.spade {
+    grid-area: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gar-acts > .gar-sure,
+  .gar-sways,
+  .gar-wings,
+  .gar-wings.fast,
+  .gar-act.eats,
+  .gar-stands,
+  .gar-friend,
+  .gar-friend.glad,
+  .gar-need,
+  .gar-worm,
+  .gar-flies > i,
+  .gar-sun .shines,
+  .gar-sun .shines > svg:first-child,
+  .gar-ghost.can > span {
+    animation: none;
+  }
+
+  .gar-guest,
+  .gar-slug,
+  .gar-stars,
+  .gar-shade,
+  .gar-cloud > svg {
+    transition: none;
+  }
+}

@@ -25,6 +25,7 @@ import { seededRng } from '../lib/random'
 import { GLYPHS, HANZI_IDS } from '../tracing/glyphs'
 import { SEATS, TOGETHER_CLIPS, busAsk, busLevel, makeBusRound, partsOf } from './bus'
 import { characterKey, clearOf, setAt, wordKey } from './chinese'
+import { MARKET_CLIPS } from './market'
 import { roundWithNew } from './newthings'
 import { COMPOUND_LEVEL, DANCERS, EVERY_ONE, PAIR_LEVEL, makeDragonRound } from './dragon'
 import {
@@ -37,6 +38,8 @@ import {
   nextLantern,
 } from './lanterns'
 import { readyToGoUp } from './ready'
+import { DANCE_CLIPS } from '../toys/dancewords'
+import { DOCTOR_CLIPS } from '../toys/doctorwords'
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const levelsOf = (game: 'bus' | 'lanterns' | 'dragon') => GAMES[game].levels.map((_, i) => i + 1)
@@ -162,6 +165,8 @@ describe('recordings', () => {
   const wanted = new Set([
     ...everything.map((word) => zhClip(word.id)),
     ...TOGETHER_CLIPS,
+    ...MARKET_CLIPS,
+    ...[...DOCTOR_CLIPS, ...DANCE_CLIPS].filter(({ tongue }) => tongue === 'zh').map(({ clip }) => clip),
     ...Object.values(ZH_PHRASES).map(([id]) => zhClip(id)),
   ])
 

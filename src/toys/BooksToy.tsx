@@ -12,10 +12,10 @@ import { TopBar } from '../components/TopBar'
 import { useMount } from '../lib/hooks'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { useSay } from '../lib/talk'
-import { cleanShelf, type Shelf } from './bookmarks'
+import { BOARDS, boardOf, cleanShelf, type Shelf } from './bookmarks'
 import { keepToy, loadToy } from './keep'
 import type { ToyProps } from './types'
-import { BOOK_SAYS, ROW_NAMES } from './words'
+import { BOARD_NAMES, BOOK_SAYS } from './words'
 import '../styles/books.css'
 
 export function BooksToy({ onBack }: ToyProps) {
@@ -64,25 +64,26 @@ export function BooksToy({ onBack }: ToyProps) {
         onReplay={() => void say(BOOK_SAYS.which)}
       >
         <div className="tale-rows" role="group" aria-label="Which books?">
-          {(['stories', 'first'] as const).map((row) => (
+          {BOARDS.map((row) => (
             <button
               key={row}
-              className={row === shelf.row ? 'on' : ''}
+              className={`${row} ${row === shelf.row ? 'on' : ''}`}
               aria-pressed={row === shelf.row}
+              aria-label={BOARD_NAMES[row][1]}
               onClick={() => {
                 unlockAudio()
                 sfx.tap()
                 keep({ ...shelf, row })
-                void say(ROW_NAMES[row])
+                void say(BOARD_NAMES[row][1])
               }}
             >
-              {ROW_NAMES[row]}
+              {BOARD_NAMES[row][0]}
             </button>
           ))}
         </div>
       </TopBar>
       <main className="tale-shelf">
-        {BOOKS.filter(({ row }) => row === shelf.row).map(({ id, lang, title, colour, cover }) => (
+        {BOOKS.filter((book) => boardOf(book) === shelf.row).map(({ id, lang, title, colour, cover }) => (
           <button
             key={id}
             className="tale-cover"

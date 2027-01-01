@@ -5,6 +5,7 @@ import { pick, sample, shuffle } from '../lib/random'
 import { choose, chooseWay } from './choose'
 import { SHAPE_FACTS, circlePieces, putTogether, sameShape, shapeAround, shapesInPicture } from './moreshapes'
 import { yes } from './phrases'
+import { findSolid, solidAround } from './solids'
 import { shape, type GenContext, type Generator, type Question } from './types'
 
 /** Shapes that are easy to mix up, offered as wrong answers on the harder level. */
@@ -174,7 +175,11 @@ export const shapes: Generator = (level, ctx) => {
       return shapeAround(ctx)
     case 10:
       return shapesInPicture(ctx)
-    default:
+    case 11:
       return putTogether(ctx)
+    case 12:
+      return findSolid(ctx)
+    default:
+      return solidAround(ctx)
   }
 }

@@ -1,0 +1,366 @@
+/* Dance Party: a stage with lights, under it the dance in four pictures, and all the moves there are. */
+.dance-tongue {
+  grid-area: marks;
+  justify-self: end;
+  min-width: 4.6rem;
+  height: max(2.9rem, 44px);
+  padding: 0 1rem;
+  border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  background: #fff;
+  color: #6d35b5;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+
+.dance-tongue:active {
+  transform: translateY(0.15rem);
+}
+
+.dance-hall {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 0.6rem;
+  padding-bottom: 0.3rem;
+}
+
+/* ------------------------------------------------------------ the stage */
+
+.dance-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(to top, #b9834d 0 20%, #8a5a32 20% 21.5%, transparent 21.5%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 1.1rem, transparent 1.1rem 2.6rem),
+    linear-gradient(#5a2f9c, #8a4fd3);
+  container-type: size;
+  isolation: isolate;
+}
+
+/* The curtain at the top. */
+.dance-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.5rem;
+  background: radial-gradient(circle at 1.3rem -0.2rem, #f0555b 0 1.45rem, transparent 1.5rem) 0 0 / 2.6rem 1.5rem;
+  z-index: 2;
+}
+
+.dance-light {
+  position: absolute;
+  top: -6%;
+  left: 50%;
+  width: 46cqmin;
+  height: 112%;
+  margin-left: -23cqmin;
+  background: linear-gradient(rgba(255, 238, 170, 0.55), rgba(255, 238, 170, 0.1));
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.dance-light:nth-of-type(1) {
+  left: 20%;
+  background: linear-gradient(rgba(160, 230, 255, 0.5), rgba(160, 230, 255, 0.1));
+}
+
+.dance-light:nth-of-type(3) {
+  left: 80%;
+  background: linear-gradient(rgba(255, 170, 215, 0.5), rgba(255, 170, 215, 0.1));
+}
+
+.dance-hall:not(.rest) .dance-light {
+  opacity: 1;
+}
+
+.dance-row {
+  --one: min(74cqh, 48cqw);
+  position: absolute;
+  inset: auto 0 5cqh;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+}
+
+.dance-row .dance-one {
+  flex: none;
+  width: calc(var(--one) * 2 / 3);
+  height: var(--one);
+  background: none;
+}
+
+.dance-one:nth-child(2) {
+  margin-bottom: -3cqh;
+  z-index: 1;
+}
+
+.dancer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.dancer-part {
+  transform-box: view-box;
+}
+
+.dance-row .dancer-part {
+  transition: transform calc(var(--beat) * 0.92) cubic-bezier(0.35, 0.05, 0.35, 1);
+}
+
+.still .dance-row .dancer-part {
+  transition-duration: 0.12s;
+}
+
+.dancer-shadow {
+  fill: rgba(40, 15, 70, 0.28);
+}
+
+.dance-called {
+  position: absolute;
+  top: 1.7rem;
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  padding: 0.3rem 1.1rem 0.4rem;
+  border-radius: 1.3rem;
+  background: #fff;
+  color: #4b2391;
+  font-size: clamp(1.2rem, 5.4cqmin, 2.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: dance-called 0.25s ease-out;
+}
+
+.dance-called[lang='zh'] {
+  font-family: var(--kai);
+}
+
+.dance-called > small {
+  display: block;
+  font-family: var(--learn);
+  font-size: 0.62em;
+  font-weight: 500;
+  color: #6c6a86;
+}
+
+@keyframes dance-called {
+  from {
+    transform: translateX(-50%) scale(0.6);
+  }
+  70% {
+    transform: translateX(-50%) scale(1.08);
+  }
+}
+
+.dance-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dance-petals > i {
+  position: absolute;
+  top: -8%;
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50% 50% 50% 0;
+  background: #ff9ecb;
+  animation: dance-fall 2.6s calc(var(--i) * 0.09s) ease-in both;
+}
+
+.dance-petals > i:nth-child(3n) {
+  background: #ffd75e;
+}
+
+.dance-petals > i:nth-child(3n + 1) {
+  background: #9fe3ff;
+}
+
+@keyframes dance-fall {
+  to {
+    transform: translate(1.5rem, 92cqh) rotate(300deg);
+  }
+}
+
+/* ------------------------------------------------------------ the dance */
+
+.dance-strip {
+  display: grid;
+  grid-template-columns: auto repeat(4, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.dance-strip .dance-slot {
+  position: relative;
+  height: clamp(4.2rem, 13vh, 7rem);
+  min-width: 0;
+  padding: 0.45rem 0.1rem 0.25rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 rgba(75, 35, 145, 0.2);
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+
+.dance-strip .dance-slot.next {
+  box-shadow:
+    0 0 0 0.2rem #c9a6ff,
+    0 0.25rem 0 rgba(75, 35, 145, 0.2);
+}
+
+.dance-strip .dance-slot.now {
+  background: #ffe98f;
+  box-shadow: 0 0 0 0.22rem #ffc531;
+  transform: translateY(-0.3rem) scale(1.05);
+}
+
+.dance-strip .dance-speed,
+.dance-strip .dance-play {
+  width: max(44px, clamp(2.9rem, 12vmin, 4.2rem));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.dance-strip .dance-speed {
+  background: #8a4fd3;
+  box-shadow: 0 0.25rem 0 #6232a3;
+}
+
+.dance-strip .dance-play {
+  background: var(--go);
+  box-shadow: 0 0.3rem 0 var(--go-shade);
+}
+
+.dance-strip .dance-play.on {
+  background: #f0555b;
+  box-shadow: 0 0.3rem 0 #c13640;
+}
+
+.dance-play > i {
+  width: 36%;
+  aspect-ratio: 1;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+
+.dance-speed > svg {
+  width: 82%;
+}
+
+.dance-strip button:active,
+.dance-moves button:active {
+  transform: translateY(0.15rem);
+}
+
+/* ------------------------------------------------------------ the moves */
+
+.dance-moves {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.dance-moves button {
+  height: clamp(3.6rem, 11vh, 6rem);
+  min-width: 0;
+  padding: 0.4rem 0.1rem 0.2rem;
+  border-radius: 1.1rem;
+  background: #efe4ff;
+  box-shadow: 0 0.25rem 0 rgba(75, 35, 145, 0.18);
+}
+
+.dance-moves .dance-dice,
+.dance-moves .dance-freeze {
+  display: grid;
+  place-items: center;
+  padding: 0.3rem;
+  background: #8a4fd3;
+  box-shadow: 0 0.25rem 0 #6232a3;
+}
+
+.dance-moves .dance-freeze {
+  background: #2fa4e7;
+  box-shadow: 0 0.25rem 0 #1f7db4;
+}
+
+.dance-moves .dance-freeze.on {
+  background: #9bd8fb;
+}
+
+.dance-dice > svg,
+.dance-freeze > svg {
+  height: 86%;
+  max-width: 90%;
+}
+
+/* ------------------------------------------------------------ held sideways, and on a wide screen */
+
+@media (orientation: landscape) {
+  .dance-hall {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 0.6rem 0.8rem;
+  }
+  .dance-stage {
+    grid-row: 1 / -1;
+  }
+  .dance-strip {
+    height: 100%;
+  }
+  .dance-strip .dance-slot {
+    height: min(100%, 8rem);
+  }
+  .dance-moves {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    min-height: 0;
+  }
+  .dance-moves button {
+    height: auto;
+    min-height: 0;
+  }
+  .dance-moves .dancer {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dance-row .dancer-part {
+    transition: none;
+  }
+  .dance-petals,
+  .dance-called {
+    animation: none;
+  }
+  .dance-petals {
+    display: none;
+  }
+}

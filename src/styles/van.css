@@ -1,0 +1,657 @@
+/* ------------------------------------------------------------ ice cream van
+ *
+ * The van and the animals stand at the top, the graph lies under it, and the numbers at the bottom. On a phone that is
+ * held sideways the van stands beside the graph.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.van .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+.van-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 0.42fr) minmax(0, 1fr);
+  gap: 0.6rem;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  padding: 0.3rem calc(0.8rem + env(safe-area-inset-right)) calc(0.9rem + env(safe-area-inset-bottom))
+    calc(0.8rem + env(safe-area-inset-left));
+  /* A park in the sun. */
+  background:
+    radial-gradient(120% 30% at 20% 37%, #a8dd8a 0 60%, transparent 61%),
+    radial-gradient(130% 30% at 90% 38%, #93d079 0 60%, transparent 61%), linear-gradient(#bfe8ff 0 26%, #8ccb72 26%);
+}
+
+.van-room.with-cards {
+  grid-template-rows: minmax(0, 0.36fr) minmax(0, 1fr) auto;
+}
+
+/* ---------------------------------------------- the street */
+
+.van-street {
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 0.6rem;
+  container-type: size;
+}
+
+.van-van {
+  flex: none;
+  height: min(100cqh, 34cqw);
+  aspect-ratio: 220 / 150;
+  overflow: visible;
+}
+
+.van-van.wave .van-seller {
+  transform-origin: 46px 44px;
+  animation: van-nod 0.5s ease-in-out 4;
+}
+
+.van-queue {
+  display: flex;
+  align-items: end;
+  gap: 0.35rem;
+}
+
+.van-guest {
+  position: relative;
+  flex: none;
+  display: block;
+  height: min(62cqh, 19cqw);
+  aspect-ratio: 1;
+}
+
+.van-guest.small {
+  height: min(44cqh, 11cqw);
+  opacity: 0.9;
+}
+
+.van-guest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.van-guest.front {
+  animation: van-step 0.35s ease-out;
+}
+
+.van-guest.happy {
+  animation: van-hop 0.5s ease-in-out 3;
+}
+
+.van-guest.no {
+  animation: van-no 0.4s ease-in-out 2;
+}
+
+.van-guest .van-cone {
+  position: absolute;
+  right: -12%;
+  bottom: -6%;
+  width: 46%;
+  height: auto;
+  animation: van-pop 0.3s ease-out;
+}
+
+.van-wish {
+  position: relative;
+  flex: none;
+  align-self: start;
+  height: min(74cqh, 20cqw);
+  aspect-ratio: 0.86;
+  padding: 0.35rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgba(43, 42, 76, 0.16);
+  animation: van-pop 0.3s ease-out;
+}
+
+.van-wish::before {
+  content: '';
+  position: absolute;
+  left: -0.55rem;
+  bottom: 22%;
+  border: 0.45rem solid transparent;
+  border-right-color: #fff;
+  border-left-width: 0;
+}
+
+.van-wish .van-cone {
+  width: 100%;
+  height: 100%;
+}
+
+/* On an upright screen the queue needs more room than the van. */
+@media (orientation: portrait) {
+  .van-room.is-build .van-van {
+    height: min(100cqh, 25cqw);
+  }
+  .van-room.is-build .van-guest.front {
+    height: min(62cqh, 17cqw);
+  }
+  .van-room.is-build .van-guest.small {
+    height: min(44cqh, 10cqw);
+  }
+  .van-room.is-build .van-wish {
+    height: min(74cqh, 17cqw);
+  }
+  .van-room.is-build .van-guest.small:nth-last-child(1):nth-child(n + 5) {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------- the graph */
+
+.van-graph {
+  position: relative;
+  min-height: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: repeat(var(--rows), minmax(0, 7.4rem));
+  grid-auto-rows: auto;
+  align-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.6rem;
+  border-radius: 1.5rem;
+  background: #fffdf7;
+  box-shadow: 0 0.3rem 0 rgba(43, 42, 76, 0.15);
+}
+
+.van-graph.of-pairs {
+  grid-template-rows: auto repeat(var(--rows), minmax(0, 7.4rem));
+}
+
+.van-graph.of-bars {
+  padding-right: 1.3rem;
+}
+
+.van-graph .van-row {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: clamp(2.9rem, 15vmin, 5.4rem) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  border-radius: 1.1rem;
+  background: var(--tile);
+  text-align: left;
+  transition:
+    opacity 0.3s,
+    box-shadow 0.2s;
+}
+
+.van-row.right {
+  box-shadow: 0 0 0 0.24rem #ffc531;
+}
+
+.van-row.dim {
+  opacity: 0.5;
+}
+
+button.van-row:active {
+  transform: translateY(0.1rem);
+}
+
+.van-row .van-label {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  border-radius: 1.1rem 0 0 1.1rem;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.van-label .van-cone {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.van-track {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  /* One place for each, so that they stand exactly below each other. */
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.55) 0 2px,
+    transparent 2px calc(100% / var(--cells))
+  );
+}
+
+.van-one {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 8% 6%;
+  border-radius: 0.9rem;
+  transition: background 0.15s;
+}
+
+.van-one .van-cone {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.van-one.new {
+  animation: van-pop 0.35s ease-out;
+}
+
+.van-one.lit {
+  background: #ffe07a;
+  box-shadow: inset 0 0 0 0.16rem #ffb300;
+}
+
+/* ---------------------------------------------- tally marks */
+
+.van-track.tally {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4%;
+  padding: 0 5%;
+  background: none;
+}
+
+.van-tally {
+  flex: none;
+  height: 78%;
+  max-width: 47%;
+}
+
+.van-tally path {
+  fill: none;
+  stroke: #4a3f63;
+  stroke-width: 4.6;
+  stroke-linecap: round;
+}
+
+.van-tally path.lit {
+  stroke: #f08c00;
+  stroke-width: 6;
+}
+
+/* ---------------------------------------------- one picture for two */
+
+.van-means {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.7rem;
+  margin: 0;
+  color: var(--ink);
+}
+
+.van-means .van-cone,
+.van-means img {
+  height: 100%;
+  width: auto;
+}
+
+.van-means b {
+  font-size: 1.6rem;
+}
+
+/* ---------------------------------------------- bars */
+
+.van-track.bars {
+  display: block;
+  background: repeating-linear-gradient(90deg, rgba(43, 42, 76, 0.16) 0 1.5px, transparent 1.5px 10%);
+}
+
+.van-track.bars > i {
+  position: absolute;
+  inset: 17% auto 17% 0;
+  border-radius: 0 0.7rem 0.7rem 0;
+}
+
+.van-track.bars > b {
+  position: absolute;
+  inset: 17% auto 17% 0;
+  width: 10%;
+  background: rgba(255, 236, 153, 0.55);
+}
+
+.van-track.bars > b.one {
+  box-shadow: inset 0 0 0 0.16rem #ffb300;
+  border-radius: 0.4rem;
+}
+
+.van-graph.of-bars .van-scale {
+  position: relative;
+  height: 1.7rem;
+  margin: -0.3rem 0 0 clamp(2.9rem, 15vmin, 5.4rem);
+  font-family: var(--learn);
+  font-size: clamp(0.95rem, 3.6vmin, 1.4rem);
+  color: var(--ink);
+}
+
+.van-scale b {
+  position: absolute;
+  top: 0;
+  min-width: 1.5em;
+  border-radius: 0.6em;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.van-scale b.lit {
+  background: #ffc531;
+  transform: translateX(-50%) scale(1.25);
+}
+
+/* ---------------------------------------------- her own lines */
+
+.van-crowd {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--each), auto);
+  justify-content: center;
+  align-content: end;
+  gap: 0.3rem 0.7rem;
+  container-type: size;
+}
+
+.van-crowd .van-guest {
+  height: min(46cqh, 17cqw);
+}
+
+.van-crowd .van-guest.has {
+  animation: van-hop 0.4s ease-in-out;
+}
+
+.van-slate {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  gap: 0.8rem;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.van-slate .van-chalk {
+  position: relative;
+  grid-row: 1 / -1;
+  min-height: 0;
+  border: 0.6rem solid #b9804a;
+  border-radius: 1.4rem;
+  background: #35594f;
+}
+
+.van-lines {
+  position: absolute;
+  inset: 6%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 1rem;
+}
+
+.van-lines .van-tally {
+  width: min(46%, 15rem);
+  height: auto;
+  max-width: none;
+}
+
+.van-lines .van-tally path {
+  stroke: #fff;
+}
+
+.van-lines .van-tally path.lit {
+  stroke: #ffd43b;
+}
+
+.van-slate .van-rub,
+.van-slate .van-done {
+  position: relative;
+  grid-column: 2;
+  width: min(4.6rem, 18vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0.3rem 0 rgba(43, 42, 76, 0.2);
+  transition: opacity 0.2s;
+}
+
+.van-slate .van-rub {
+  grid-row: 2;
+}
+
+.van-slate .van-done {
+  grid-row: 3;
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.35rem 0 var(--go-shade);
+}
+
+.van-slate .empty {
+  opacity: 0.5;
+}
+
+.van-slate button:active {
+  transform: translateY(0.15rem);
+}
+
+/* ---------------------------------------------- the numbers */
+
+.van-graph.asleep .van-row,
+.van-cards.asleep .van-card {
+  opacity: 0.7;
+}
+
+.van-cards {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.van-cards .van-card {
+  position: relative;
+  transition: opacity 0.25s;
+  width: min(5.4rem, 21vw);
+  aspect-ratio: 1;
+  border-radius: 1.3rem;
+  background: #fff;
+  font-family: var(--learn);
+  font-size: min(2.9rem, 11.5vw);
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 0 0.35rem 0 rgba(43, 42, 76, 0.2);
+}
+
+.van-cards .van-card.right {
+  background: #d8f3c8;
+  box-shadow: 0 0 0 0.25rem #69db7c;
+}
+
+.van .van-pointer {
+  position: absolute;
+  left: 52%;
+  top: 46%;
+  z-index: 3;
+  width: clamp(2.8rem, 11vmin, 4.4rem);
+  height: auto;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------- ice cream for everybody */
+
+.van-room.party {
+  grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+}
+
+.van-room .van-shop {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+  container-type: size;
+}
+
+.van-shop .van-van {
+  height: min(96cqh, 64cqw);
+  animation: van-bounce 0.35s ease-out;
+}
+
+.van-friends {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.4%;
+  container-type: size;
+}
+
+.van-friends .van-guest {
+  height: min(70cqh, 17.5cqw);
+}
+
+/* ---------------------------------------------- held sideways */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .van-room {
+    grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    background: linear-gradient(#bfe8ff 0 46%, #8ccb72 46%);
+  }
+  .van-room.with-cards {
+    grid-template-columns: minmax(0, 0.45fr) minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .van-street {
+    flex-wrap: wrap;
+    align-content: center;
+  }
+  .van-van {
+    height: min(46cqh, 56cqw);
+  }
+  .van-street .van-guest {
+    height: min(34cqh, 27cqw);
+  }
+  .van-street .van-guest.small {
+    height: min(22cqh, 15cqw);
+  }
+  .van-wish {
+    height: min(36cqh, 28cqw);
+  }
+  .van-cards {
+    display: grid;
+    grid-auto-flow: row;
+    align-content: center;
+    gap: 0.5rem;
+  }
+  .van-cards .van-card {
+    width: min(4.4rem, 17vh);
+    font-size: min(2.2rem, 10vh);
+  }
+  .van-crowd {
+    align-content: center;
+  }
+  .van-crowd .van-guest {
+    height: min(30cqh, 17cqw);
+  }
+  .van-room.party {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .van-means {
+    height: 1.9rem;
+  }
+}
+
+/* ---------------------------------------------- what moves */
+
+@keyframes van-nod {
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes van-step {
+  from {
+    transform: translateX(45%) scale(0.8);
+  }
+}
+
+@keyframes van-hop {
+  50% {
+    transform: translateY(-13%);
+  }
+}
+
+@keyframes van-no {
+  25% {
+    transform: rotate(-7deg);
+  }
+  75% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes van-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes van-bounce {
+  40% {
+    transform: translateY(2%) scale(1.04, 0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .van-guest,
+  .van-guest .van-cone,
+  .van-wish,
+  .van-one.new,
+  .van-shop .van-van,
+  .van-van.wave .van-seller {
+    animation: none !important;
+  }
+}
+
+/* A screen that is wider than the game: the park ends in round corners. */
+@media (min-width: 1181px) {
+  .van-room {
+    border-radius: 1.6rem 1.6rem 0 0;
+  }
+}

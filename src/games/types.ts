@@ -1,6 +1,7 @@
 /** Shared shapes for the question-and-choices games. */
 import type { EmojiId } from '../data/emoji'
 import type { AnyShape, ColorId } from '../data/shapes'
+import type { SolidId } from '../data/solids'
 import type { Weigh } from '../lib/adapt'
 import type { Line } from '../lib/clips'
 import type { Rng } from '../lib/random'
@@ -11,6 +12,8 @@ export type Visual =
   | { kind: 'emoji'; id: EmojiId }
   /** A flat shape. It can be turned (in degrees) and made smaller, and is still the same shape. */
   | { kind: 'shape'; shape: AnyShape; color: ColorId; turn?: number; scale?: number }
+  /** A solid shape, such as a cube or a cone. */
+  | { kind: 'solid'; solid: SolidId; color: ColorId }
   /** Several of one thing in a grid. A fixed grid keeps two groups at the same scale. */
   | { kind: 'group'; item: Visual; count: number; cols?: number; rows?: number }
   /** A clock face with its two hands. */
@@ -220,6 +223,8 @@ export function visualKey(v: Visual): string {
       return `e:${v.id}`
     case 'shape':
       return `s:${v.color}-${v.shape}${v.turn ? `-${v.turn}` : ''}${v.scale ? `@${v.scale}` : ''}`
+    case 'solid':
+      return `v:${v.color}-${v.solid}`
     case 'group':
       return `n:${v.count}x${visualKey(v.item)}`
     case 'clock':

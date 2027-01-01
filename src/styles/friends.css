@@ -1,0 +1,527 @@
+/* Good Friends */
+
+/* The room is a page of a picture book: the stage, and the cards below it or beside it. */
+.friends-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
+  border-radius: 1.6rem 1.6rem 0 0;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background-color: #fdeee4;
+  background-image:
+    radial-gradient(circle at 1.2rem 1.2rem, rgba(255, 255, 255, 0.85) 0.28rem, transparent 0.32rem),
+    radial-gradient(circle at 3.4rem 3.4rem, rgba(255, 205, 190, 0.55) 0.2rem, transparent 0.24rem);
+  background-size: 4.4rem 4.4rem;
+}
+/* How wide the stage is, and how much room that leaves for the cards. A card is as big as it can be in one, two or
+   three rows. */
+.friends-room {
+  --edge-w: 0.6rem;
+  --between: 0.6rem;
+  --stage-w: min(100cqw - 2 * var(--edge-w), 57cqh * 4 / 3);
+  --stage-h: calc(var(--stage-w) * 3 / 4);
+  --cards-w: calc(100cqw - 2 * var(--edge-w));
+  --cards-h: calc(100cqh - var(--stage-h) - 2 * var(--edge-w) - var(--between));
+  --to-middle: translateY(calc((var(--cards-h) + var(--between)) / 2));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: var(--stage-h) minmax(0, 1fr) / 100%;
+  gap: var(--between);
+  padding: var(--edge-w);
+  box-sizing: border-box;
+  justify-items: center;
+}
+@container (min-aspect-ratio: 11/10) {
+  .friends-room {
+    --stage-w: min(60cqw, (100cqh - 2 * var(--edge-w)) * 4 / 3);
+    --cards-w: calc(100cqw - var(--stage-w) - 2 * var(--edge-w) - var(--between));
+    --cards-h: calc(100cqh - 2 * var(--edge-w));
+    --to-middle: translateX(calc((var(--cards-w) + var(--between)) / 2));
+    grid-template: 100% / var(--stage-w) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+.friends-show {
+  position: relative;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  /* While the story is told there are no cards yet, and the stage stands in the middle. */
+  transform: var(--to-middle);
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.friends-asks .friends-show {
+  transform: none;
+}
+
+/* The stage: everything on it is measured by the stage itself. */
+.friends-stage {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.3rem;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: #dff1fb;
+}
+.friends-show::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.3rem;
+  box-shadow:
+    inset 0 0 0 0.28rem #fff,
+    0 0.25rem 0.7rem rgba(120, 70, 50, 0.25);
+  pointer-events: none;
+}
+.friends-place,
+.friends-place > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.friends-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.9s cubic-bezier(0.45, 0.05, 0.45, 1),
+    opacity 0.3s;
+}
+.friends-actor > span:not(.friends-hand),
+.friends-actor > span > span {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 92%;
+}
+.friends-actor svg,
+.friends-actor img {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.friends-turned {
+  transform: scaleX(-1);
+}
+.friends-slow {
+  transition-duration: 2.5s, 0.3s;
+}
+.friends-fly {
+  transition-duration: 1.5s, 0.3s;
+}
+.friends-fall {
+  transition-duration: 0.45s, 0.3s;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+.friends-goes > span:not(.friends-hand) {
+  animation: friends-step 0.3s ease-in-out 3;
+}
+.friends-pops > span:not(.friends-hand) {
+  animation: friends-pop 0.42s ease-out both;
+}
+/* A face that is held in front of another one. It comes from below, where the cards are, and falls off again. */
+.friends-lands > span:not(.friends-hand) {
+  animation: friends-land 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.1) both;
+  filter: drop-shadow(0 0 0.14rem #fff) drop-shadow(0 0 0.14rem #fff);
+}
+.friends-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+.friends-lands.friends-gone {
+  transition: opacity 0.2s 0.35s;
+}
+.friends-lands.friends-gone > span:not(.friends-hand) {
+  animation: friends-drop 0.55s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
+/* A scene begins when the curtain goes up: to both sides, in this theatre. */
+.friends-curtain {
+  position: absolute;
+  z-index: 900;
+  inset: 0 50% 0 0;
+  background:
+    linear-gradient(transparent 92%, #ffc531 92%, #ffc531 96%, transparent 96%),
+    repeating-linear-gradient(90deg, #e2555f 0 4cqw, #cf4450 4cqw 7cqw, #b93843 7cqw 8.4cqw);
+  transform: translateX(-102%);
+  pointer-events: none;
+  animation: friends-curtain 0.85s 0.12s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+.friends-curtain + .friends-curtain {
+  inset: 0 0 0 50%;
+  transform: translateX(102%);
+}
+
+/* The words that somebody says. */
+.friends-words {
+  position: relative;
+  display: block;
+  padding: 0.24em 0.6em 0.3em;
+  border: 0.1em solid #cfc5ea;
+  border-radius: 1em;
+  background: #fff;
+  color: var(--ink);
+  font: 700 7.6cqh/1.15 var(--learn);
+  white-space: nowrap;
+}
+.friends-words::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  bottom: -0.34em;
+  width: 0.5em;
+  height: 0.5em;
+  border: solid #cfc5ea;
+  border-width: 0 0.1em 0.1em 0;
+  background: #fff;
+  transform: rotate(45deg) skew(12deg, 12deg);
+}
+
+/* The swing, and who sits on it. */
+.friends-swing {
+  position: absolute;
+  inset: 0;
+}
+.friends-swing > svg,
+.friends-seat > svg {
+  position: absolute;
+  inset: 0;
+}
+.friends-seat {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 5%;
+}
+.friends-rider {
+  position: absolute;
+  left: 31.4%;
+  top: 29.4%;
+  width: 37.25%;
+  height: 59.4%;
+}
+/* What somebody is thinking of. */
+.friends-inside {
+  position: absolute;
+  left: 27%;
+  top: 13%;
+  width: 54%;
+  height: 54%;
+}
+
+/* Something to tap: a glow, and after a while the hand. */
+.friends-waits {
+  cursor: pointer;
+}
+.friends-waits::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 240, 150, 0.95), rgba(255, 236, 140, 0));
+  animation: friends-glow 1s ease-in-out infinite alternate;
+}
+.friends-hand {
+  position: absolute;
+  z-index: 3;
+  /* Its finger on the corner of the card: what is on the card can still be seen. */
+  right: -7%;
+  bottom: -13%;
+  width: min(11cqh, 3.6rem);
+  min-width: 2.5rem;
+  height: auto;
+  pointer-events: none;
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+.friends-actor .friends-hand {
+  width: 17cqh;
+  height: 17cqh;
+  right: -6cqh;
+  bottom: -5cqh;
+}
+
+/* The cards */
+.friends-cards {
+  --one-row: min((var(--cards-w) - var(--between)) / 2, var(--cards-h) * 4 / 3);
+  --more-rows: min(var(--cards-w), (var(--cards-h) - var(--between)) / 2 * 4 / 3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--between);
+  justify-content: center;
+  align-content: center;
+  width: var(--cards-w);
+  height: var(--cards-h);
+}
+.friends-of-3 {
+  --one-row: min((var(--cards-w) - 2 * var(--between)) / 3, var(--cards-h) * 4 / 3);
+  --more-rows: max(
+    min((var(--cards-w) - var(--between)) / 2, (var(--cards-h) - var(--between)) / 2 * 4 / 3),
+    min(var(--cards-w), (var(--cards-h) - 2 * var(--between)) / 3 * 4 / 3)
+  );
+}
+.friends-card {
+  position: relative;
+  width: min(max(var(--one-row), var(--more-rows)) - 0.2rem, 21rem);
+  aspect-ratio: 4 / 3;
+  border-radius: 1.1rem;
+  background: linear-gradient(#eef8ff 70%, #d5efcf 70%);
+  box-shadow:
+    inset 0 0 0 0.26rem #fff,
+    0 0.26rem 0 #e6c9b8,
+    0 0.35rem 0.6rem rgba(120, 70, 50, 0.16);
+  opacity: 0;
+  transform: translateY(45%) scale(0.6);
+  transition:
+    transform 0.34s cubic-bezier(0.2, 1.3, 0.4, 1),
+    opacity 0.25s;
+}
+.friends-card.friends-feel {
+  background: linear-gradient(#fffbe9, #ffefc4);
+}
+.friends-card.friends-why {
+  background: linear-gradient(#f2fbf3, #cfeedd);
+}
+.friends-card.friends-words-card {
+  background: linear-gradient(#f6f2ff, #e9e0ff);
+}
+.friends-card.friends-dealt {
+  opacity: 1;
+  transform: none;
+}
+.friends-card.friends-dealt:active {
+  transform: scale(0.96);
+}
+.friends-card.friends-named {
+  transform: scale(1.05);
+  box-shadow:
+    inset 0 0 0 0.26rem var(--gold),
+    0 0.26rem 0 var(--gold-shade),
+    0 0.35rem 0.8rem rgba(120, 70, 50, 0.25);
+}
+.friends-card.friends-chosen,
+.friends-card.friends-kind {
+  transform: scale(1.03);
+  box-shadow:
+    inset 0 0 0 0.3rem var(--gold),
+    0 0.26rem 0 var(--gold-shade),
+    0 0.35rem 0.8rem rgba(120, 70, 50, 0.25);
+}
+.friends-card.friends-kind {
+  box-shadow:
+    inset 0 0 0 0.3rem #ff6b8b,
+    0 0.26rem 0 #d84a6c,
+    0 0.35rem 0.8rem rgba(120, 70, 50, 0.25);
+}
+.friends-card.friends-rests {
+  opacity: 0.45;
+}
+.friends-card.friends-tried .friends-mini {
+  opacity: 0.38;
+}
+.friends-cloud {
+  position: absolute;
+  right: 4%;
+  top: 2%;
+  width: 34%;
+}
+.friends-mini {
+  position: absolute;
+  inset: 0.26rem;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  container-type: size;
+  transition: opacity 0.3s;
+}
+.friends-mini .friends-actor {
+  transition: none;
+}
+.friends-mini .friends-words {
+  font-size: min(17cqh, 11.4cqw);
+}
+
+/* Hearts rise when it has ended well. */
+.friends-hearts {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 1.3rem;
+  pointer-events: none;
+}
+.friends-hearts img {
+  position: absolute;
+  left: 12%;
+  bottom: -14%;
+  width: 9%;
+  opacity: 0;
+  animation: friends-rise 2.4s ease-out both;
+}
+.friends-hearts img:nth-child(2) {
+  left: 78%;
+  width: 7%;
+  animation-delay: 0.25s;
+}
+.friends-hearts img:nth-child(3) {
+  left: 45%;
+  width: 11%;
+  animation-delay: 0.5s;
+}
+.friends-hearts img:nth-child(4) {
+  left: 28%;
+  width: 6%;
+  animation-delay: 0.8s;
+}
+.friends-hearts img:nth-child(5) {
+  left: 64%;
+  width: 8%;
+  animation-delay: 1.05s;
+}
+.friends-many img:nth-child(n + 6) {
+  left: 8%;
+  width: 8%;
+  animation-delay: 1.3s;
+}
+.friends-many img:nth-child(n + 8) {
+  left: 86%;
+  width: 10%;
+  animation-delay: 1.5s;
+}
+.friends-many img:nth-child(n + 10) {
+  left: 36%;
+  width: 7%;
+  animation-delay: 1.8s;
+}
+.friends-many img:nth-child(n + 12) {
+  left: 56%;
+  width: 9%;
+  animation-delay: 2.1s;
+}
+.friends-hugs {
+  --cards-h: 0px;
+  --cards-w: 0px;
+  --stage-w: min(100cqw - 2 * var(--edge-w), (100cqh - 2 * var(--edge-w)) * 4 / 3);
+  --to-middle: none;
+  grid-template: 100% / 100%;
+  align-items: center;
+}
+
+/* Click! The hug is a photo, and a little crooked, as photos are. */
+.friends-show.friends-photo {
+  transform: translateY(-2%) rotate(-3deg) scale(0.8);
+  transition: transform 0.5s 0.15s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.friends-photo::after {
+  border-radius: 0.3rem;
+  box-shadow:
+    0 0 0 0.8rem #fff,
+    0 1.4rem 0 0.8rem #fff,
+    0 1.9rem 1.2rem 0.9rem rgba(120, 70, 50, 0.35);
+}
+.friends-photo .friends-stage {
+  border-radius: 0.3rem;
+}
+.friends-flash {
+  position: absolute;
+  z-index: 8;
+  inset: -12%;
+  background: #fff;
+  pointer-events: none;
+  animation: friends-flash 0.5s ease-out both;
+}
+
+.friends-touch {
+  position: absolute;
+  z-index: 7;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem 0 0 -1.5rem;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 0.2rem #fff,
+    0 0 0 0.1rem rgba(160, 90, 60, 0.35);
+  pointer-events: none;
+  animation: friends-touch 0.5s ease-out both;
+}
+
+@keyframes friends-curtain {
+  from {
+    transform: none;
+  }
+}
+@keyframes friends-step {
+  25% {
+    transform: translateY(-4%) rotate(-3deg);
+  }
+  75% {
+    transform: translateY(-4%) rotate(3deg);
+  }
+}
+@keyframes friends-pop {
+  from {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+@keyframes friends-land {
+  from {
+    transform: translateY(260%) rotate(-50deg) scale(0.8);
+  }
+}
+@keyframes friends-drop {
+  to {
+    transform: translateY(230%) rotate(40deg) scale(0.8);
+  }
+}
+@keyframes friends-glow {
+  from {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+}
+@keyframes friends-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0) rotate(-12deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-900%) rotate(12deg);
+  }
+}
+@keyframes friends-flash {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes friends-touch {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friends-hearts,
+  .friends-flash {
+    display: none;
+  }
+}

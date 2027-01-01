@@ -57,10 +57,11 @@ export const isNew = (weight: number): boolean => weight === NEW_WEIGHT
 
 /**
  * True for what has to be learned one by one: each letter and its sound,
- * number and word (a number written as a word too), each word and character of Chinese, and each syllable and
+ * number and word (a number written as a word too, and writing each of them from memory), each word and character of Chinese, and each syllable and
  * word of Bahasa Indonesia. Knowing some of them says nothing about the others, as it does with sums or prices.
  */
-export const oneByOne = (key: string): boolean => /^(L|l|sound|says|n|numword|word|tricky|zh|zi|suku|kata):/.test(key)
+export const oneByOne = (key: string): boolean =>
+  /^(L|l|sound|says|n|numword|word|tricky|write|zh|zi|brush|suku|kata):/.test(key)
 
 /**
  * Chooses one thing to ask about: something shaky on a practice turn, and

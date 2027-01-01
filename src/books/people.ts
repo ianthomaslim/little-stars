@@ -65,6 +65,17 @@ export const POSES = [
   'sleep',
   'head',
   'nap',
+  // How somebody stands who is sad, cross, astonished, shy, in tears, or has something to say or to give.
+  'droop',
+  'hips',
+  'gasp',
+  'shy',
+  'cry',
+  'raise',
+  'point',
+  'give',
+  'hug',
+  'ride',
 ] as const
 export type Pose = (typeof POSES)[number]
 export const isPose = (id: string): id is Pose => (POSES as readonly string[]).includes(id)
@@ -72,3 +83,28 @@ export const isPose = (id: string): id is Pose => (POSES as readonly string[]).i
 /** The box each pose is drawn in. Standing, somebody is 150 high; the other poses keep that scale. */
 export const boxOf = (pose: Pose): readonly [width: number, height: number] =>
   pose === 'sleep' ? [150, 74] : pose === 'head' || pose === 'nap' ? [66, 66] : [100, 150]
+
+/** Each cloth, and its darker shade. */
+export const CLOTH: Record<Cloth, [plain: string, deep: string]> = {
+  red: ['#f0555b', '#cf3b45'],
+  blue: ['#4b8dff', '#2f6cd6'],
+  green: ['#43b86a', '#2f9552'],
+  yellow: ['#ffcf3f', '#e6ad14'],
+  pink: ['#ff86c0', '#e55d9d'],
+  purple: ['#a77bf0', '#8457cf'],
+  white: ['#fbfbff', '#dfe3f0'],
+  brown: ['#b98256', '#96633b'],
+}
+
+/** Legs that stick out of what is worn. */
+export const legColour = (outfit: Outfit | undefined, look: Look): string => {
+  const [kind, cloth] = (outfit ?? '').split('-')
+  if (kind === 'overalls') return CLOTH[cloth as Cloth][0]
+  if (kind === 'shirt') return '#5a6b9c'
+  return look.limb
+}
+export const sleeveColour = (outfit: Outfit | undefined, look: Look): string => {
+  const [kind, cloth] = (outfit ?? '').split('-')
+  if (kind === 'dress' || kind === 'shirt') return CLOTH[cloth as Cloth][1]
+  return kind === 'overalls' ? '#e8ebf5' : look.limb
+}

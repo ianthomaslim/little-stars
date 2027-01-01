@@ -1,0 +1,516 @@
+/* ------------------------------------------------------------ foggy window
+ *
+ * A room with a window in it. The mouse and its card stand on a shelf: above the window on a screen that is held
+ * upright, and to the left of it on a wide one, where the hand that writes does not cover them.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.fog .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+.fog-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  padding: 0.4rem calc(0.9rem + env(safe-area-inset-right)) calc(0.9rem + env(safe-area-inset-bottom))
+    calc(0.9rem + env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: minmax(0, 0.3fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  background: repeating-linear-gradient(90deg, #cfdcea 0 1.4rem, #d8e3ef 1.4rem 2.8rem);
+  transition: background-color 1s;
+}
+
+.fog-room::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 60%, #ffe9a8 0, #ffe9a800 70%);
+  opacity: 0;
+  transition: opacity 1.2s;
+  pointer-events: none;
+}
+
+.fog-room.sunny::after {
+  opacity: 0.75;
+}
+
+.fog-room.party {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* ---------------------------------------------- the mouse and its card */
+
+.fog-side {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: end;
+  gap: 0.2rem;
+  padding-bottom: 0.55rem;
+  container-type: size;
+}
+
+.fog-shelf {
+  position: absolute;
+  inset: auto 6% 0;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(#c08a57 0 45%, #9a6a3d 45%);
+  box-shadow: 0 0.3rem 0.4rem rgba(40, 60, 90, 0.18);
+}
+
+.fog-mouse {
+  height: 92cqh;
+  aspect-ratio: 100 / 150;
+  transform-origin: 50% 100%;
+}
+
+.fog-mouse svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fog-mouse.happy {
+  animation: fog-hop 0.5s ease-in-out 3;
+}
+
+.fog-mouse.no {
+  animation: fog-no 0.4s ease-in-out 2;
+}
+
+.fog-card {
+  position: relative;
+  height: 88cqh;
+  min-width: max(88cqh, 5.5rem);
+  max-width: 62cqw;
+  perspective: 40rem;
+  border-radius: 1.1rem;
+  margin-bottom: 0.1rem;
+}
+
+.fog-card.is-word {
+  min-width: min(62cqw, 190cqh);
+}
+
+.fog-front,
+.fog-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1.1rem;
+  background: #fff;
+  box-shadow: 0 0.28rem 0 rgba(50, 70, 100, 0.22);
+  backface-visibility: hidden;
+  transition: transform 0.45s;
+  overflow: hidden;
+}
+
+.fog-back {
+  background: repeating-linear-gradient(45deg, #6f8fd6 0 0.7rem, #7f9de0 0.7rem 1.4rem);
+  color: #fff;
+  transform: rotateY(180deg);
+}
+
+.fog-back .icon {
+  width: 46%;
+  height: 46%;
+}
+
+.fog-card.hidden .fog-front {
+  transform: rotateY(-180deg);
+}
+
+.fog-card.hidden .fog-back {
+  transform: none;
+}
+
+.fog-letter {
+  font-family: var(--learn);
+  font-size: 66cqh;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.fog-sound {
+  width: 52%;
+  color: var(--game);
+  display: grid;
+}
+
+.fog-sound .icon {
+  width: 100%;
+  height: auto;
+}
+
+.fog-picture {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+
+.fog-things {
+  width: 88%;
+  height: 88%;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  gap: 2%;
+}
+
+.fog-things img {
+  width: 30%;
+  height: 31%;
+  object-fit: contain;
+}
+
+.fog-word {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  align-items: center;
+  justify-items: center;
+  column-gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  box-sizing: border-box;
+}
+
+.fog-word > img {
+  width: 100%;
+  height: 70cqh;
+  object-fit: contain;
+}
+
+.fog-word > span {
+  display: flex;
+  gap: 0.18rem;
+}
+
+.fog-word b {
+  min-width: 1.02em;
+  font-family: var(--learn);
+  font-size: min(44cqh, 13cqw);
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--ink);
+  border-bottom: 0.18rem solid #0000;
+}
+
+.fog-word b.open,
+.fog-word b.next {
+  border-bottom-color: #b6c4d6;
+}
+
+.fog-word b.next {
+  border-bottom-color: var(--game);
+  background: color-mix(in srgb, var(--game) 14%, #fff);
+  border-radius: 0.4rem 0.4rem 0 0;
+}
+
+.fog-word b.new {
+  color: var(--shade, var(--game));
+}
+
+/* ---------------------------------------------- the window */
+
+.fog-window {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  border: clamp(0.5rem, 1.8vmin, 0.9rem) solid #fff;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.16rem #c3d0de,
+    0 0.5rem 1rem rgba(50, 70, 100, 0.25);
+}
+
+.fog-pane {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 0.14rem #b9c8d8;
+  background: #cfe6f2;
+  container-type: size;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.fog-sill {
+  position: absolute;
+  inset: auto -0.9rem -1.3rem;
+  height: 0.8rem;
+  border-radius: 0.35rem;
+  background: linear-gradient(#fff 0 55%, #c3d0de 55%);
+}
+
+.fog-outside,
+.fog-place,
+.fog-mist {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.fog-place svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fog-friends {
+  position: absolute;
+  inset: 20% 6% 7%;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: space-evenly center;
+}
+
+.fog-friends img {
+  --w: calc(88cqw / var(--across));
+  --h: calc(73cqh / var(--rows));
+  width: min(var(--w), var(--h));
+  height: min(var(--w), var(--h));
+  padding: 1.4%;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+
+.fog-friends.alone {
+  inset: 22% 10% 7%;
+  align-content: end;
+}
+
+.fog-friends.alone img {
+  --w: 74cqw;
+  --h: 70cqh;
+  padding: 0;
+}
+
+.fog-friends.glad img {
+  animation: fog-hop 0.55s ease-in-out calc(0.35s + var(--i) * 0.06s) 3;
+}
+
+.fog-mist {
+  display: block;
+  pointer-events: none;
+}
+
+/* The pale letter stands exactly where the writing box of the glass is. */
+.fog-pale {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(94cqw, 94cqh);
+  height: min(94cqw, 94cqh);
+  transform: translate(-50%, -50%);
+  /* The tail of a y goes a little lower than that. */
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* As one, so that a place where two lines meet is not darker. */
+.fog-pale g {
+  opacity: 0.34;
+}
+
+.fog-pale path {
+  fill: none;
+  stroke: rgb(62, 112, 145);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fog-start {
+  fill: #37b24d;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+
+.fog-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.fog-hand.on {
+  opacity: 1;
+}
+
+/* The tip of its finger is where it writes. */
+.fog-hand .hand {
+  position: absolute;
+  width: clamp(3.4rem, 15cqmin, 6rem);
+  height: auto;
+  transform: translate(-47%, -8%);
+  animation: none;
+}
+
+.fog-sponge {
+  position: absolute;
+  right: calc(1.5rem + env(safe-area-inset-right));
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  z-index: 2;
+  width: 3.9rem;
+  height: 3.3rem;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.1s;
+}
+
+.fog-sponge svg {
+  width: 100%;
+  filter: drop-shadow(0 0.2rem 0.15rem rgba(40, 60, 90, 0.35));
+}
+
+.fog-sponge.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fog-sponge.on:active {
+  transform: scale(0.92) rotate(-6deg);
+}
+
+/* ---------------------------------------------- everybody is here */
+
+.fog-rainbow {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: min(90cqw, 130cqh);
+  transform: translateX(-50%);
+  opacity: 0.75;
+}
+
+.fog-rainbow path {
+  fill: none;
+  stroke-width: 5.4;
+}
+
+.fog-party {
+  position: absolute;
+  inset: auto 2% 5%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.fog-party button {
+  width: min(30cqw, 34cqh);
+  aspect-ratio: 1;
+  padding: 0.3rem;
+  animation: fog-come 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) calc(0.15s + var(--i) * 0.14s) backwards;
+}
+
+.fog-party img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.fog-party img.hop {
+  animation: fog-hop 0.45s ease-in-out 2;
+}
+
+@keyframes fog-hop {
+  50% {
+    transform: translateY(-9%);
+  }
+}
+
+@keyframes fog-no {
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes fog-come {
+  from {
+    transform: translateY(60%) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@media (orientation: landscape) {
+  .fog-room {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+    gap: 1.2rem;
+    padding-bottom: calc(1.7rem + env(safe-area-inset-bottom));
+  }
+  .fog-room.party {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fog-side {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    justify-items: center;
+    gap: 0.4rem;
+  }
+  .fog-card {
+    order: -1;
+    height: min(44cqh, 80cqw);
+    min-width: min(44cqh, 80cqw);
+    max-width: 100cqw;
+  }
+  .fog-card.is-word {
+    min-width: min(96cqw, 90cqh);
+  }
+  .fog-letter {
+    font-size: min(33cqh, 60cqw);
+  }
+  .fog-word b {
+    font-size: min(20cqh, 17cqw);
+  }
+  .fog-word > img {
+    height: 34cqh;
+  }
+  .fog-mouse {
+    height: min(50cqh, 110cqw);
+  }
+  .fog-party button {
+    width: min(18cqw, 48cqh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fog-mouse,
+  .fog-friends img,
+  .fog-party button,
+  .fog-party img {
+    animation: none !important;
+  }
+  .fog-front,
+  .fog-back {
+    transition: none;
+  }
+}

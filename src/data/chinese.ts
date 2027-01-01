@@ -545,6 +545,7 @@ export const ZH_PHRASES = {
   this: ['zhe4shi4', '这是', 'This is'],
   find: ['zhao3yi4zhao3', '找一找', "Let's look for"],
   friend: ['xin1peng2you3', '新朋友', 'A new friend'],
+  thanks: ['xie4xie5', '谢谢', 'Thank you'],
 } as const
 
 export type ZhPhrase = keyof typeof ZH_PHRASES

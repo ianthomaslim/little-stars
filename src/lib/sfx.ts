@@ -259,6 +259,42 @@ export const sfx = {
         { freq: 340, to: 150, at, dur: 0.07, wave: 'triangle' as const, gain: 0.08 },
       ]),
     ),
+  /** One hit on a drum of skin: `deep` from 0 (a small hand drum) to 1 (the elephant's). */
+  tomtom: (deep: number) =>
+    play([
+      { freq: 300 - 150 * deep, to: 120 - 60 * deep, dur: 0.2 + 0.1 * deep, wave: 'sine', gain: 0.34 },
+      { freq: 620 - 260 * deep, to: 240 - 90 * deep, dur: 0.05, wave: 'triangle', gain: 0.09 },
+    ]),
+  /** A whole rhythm, each hit at its time in milliseconds. What it returns stops it. */
+  drumming: (hits: readonly { ms: number; deep: number; soft?: boolean }[]): (() => void) =>
+    play(
+      hits.flatMap(({ ms, deep, soft }) => [
+        {
+          freq: 300 - 150 * deep,
+          to: 120 - 60 * deep,
+          at: ms / 1000,
+          dur: 0.2 + 0.1 * deep,
+          wave: 'sine' as const,
+          gain: soft ? 0.14 : 0.32,
+        },
+        {
+          freq: 620 - 260 * deep,
+          to: 240 - 90 * deep,
+          at: ms / 1000,
+          dur: 0.05,
+          wave: 'triangle' as const,
+          gain: soft ? 0.03 : 0.08,
+        },
+      ]),
+    ),
+  /** A tune on wooden bars, each note at its time in milliseconds. What it returns stops it. */
+  marimba: (notes: readonly { ms: number; step: number }[]): (() => void) =>
+    play(
+      notes.flatMap(({ ms, step }) => [
+        { freq: stepFreq(step), at: ms / 1000, dur: 0.42, gain: 0.15 },
+        { freq: stepFreq(step) * 4, at: ms / 1000, dur: 0.09, gain: 0.035 },
+      ]),
+    ),
   /** A line of a song on the angklung: bamboo tubes, two to a note and an octave apart, shaken as long as the note lasts. */
   angklung: (notes: readonly number[], beatMs: number): (() => void) => {
     const beat = beatMs / 1000
@@ -524,6 +560,107 @@ export const sfx = {
       { freq: freq * 2.76, dur: 0.14, wave: 'sine', gain: 0.012 },
     ])
   },
+  /** A marble on a board: the harder (0 to 1), the louder. There are many of them, so each is small. */
+  tock: (hard: number) =>
+    play([
+      { freq: 430 + 130 * hard, to: 240, dur: 0.055, wave: 'triangle', gain: 0.02 + 0.075 * hard },
+      { freq: 1250, to: 760, dur: 0.02, wave: 'sine', gain: 0.008 + 0.022 * hard },
+    ]),
+  /** A bell that a marble touches: softer and shorter than `bell`, for a whole run of them. */
+  tinkle: (step: number) => {
+    const freq = stepFreq(step + 7)
+    play([
+      { freq, dur: 0.75, wave: 'sine', gain: 0.1 },
+      { freq: freq * 2.76, dur: 0.28, wave: 'sine', gain: 0.022 },
+      { freq: freq * 5.4, dur: 0.09, wave: 'sine', gain: 0.008 },
+    ])
+  },
+  /** Two marbles meet: glass on glass. */
+  clink: (hard: number) =>
+    play([
+      { freq: 2480, dur: 0.06, gain: 0.014 + 0.03 * hard },
+      { freq: 3900, dur: 0.035, gain: 0.006 + 0.012 * hard },
+    ]),
+  /** A little drum, by its step on the scale. */
+  tom: (step: number, hard = 1) => {
+    const freq = stepFreq(step - 7)
+    play([
+      { freq: freq * 1.5, to: freq * 0.72, dur: 0.22, wave: 'sine', gain: 0.08 + 0.13 * hard },
+      { freq: freq * 2.6, to: freq * 1.3, dur: 0.05, wave: 'triangle', gain: 0.045 * hard },
+    ])
+  },
+  /** Up from a trampoline. */
+  spring: () =>
+    play([
+      { freq: 190, to: 520, dur: 0.13, wave: 'triangle', gain: 0.09 },
+      { freq: 520, to: 400, at: 0.12, dur: 0.1, wave: 'sine', gain: 0.045 },
+    ]),
+  /** Something small falls into the bath. */
+  plop: () =>
+    play([
+      { freq: 300, to: 130, dur: 0.07, wave: 'sine', gain: 0.1 },
+      { freq: 260, to: 820, at: 0.06, dur: 0.09, wave: 'sine', gain: 0.085 },
+    ]),
+  /** Water from a can: a breath of it, with a few drops in it. */
+  sprinkle: () => {
+    hiss([{ freq: 5200, to: 4000, dur: 0.34, gain: 0.02, tight: 0.7 }])
+    play(
+      Array.from({ length: 4 }, (_, i) => ({
+        freq: 950 + Math.random() * 700,
+        to: 700,
+        at: i * 0.08 + Math.random() * 0.03,
+        dur: 0.04,
+        wave: 'sine' as const,
+        gain: 0.028,
+      })),
+    )
+  },
+  /** Something grows a little: up it goes, and a soft note on top, by its step on the scale. */
+  grow: (step: number) => {
+    const freq = stepFreq(step)
+    play([
+      { freq: freq / 2, to: freq, dur: 0.2, wave: 'triangle', gain: 0.07 },
+      { freq: freq * 2, at: 0.16, dur: 0.5, wave: 'sine', gain: 0.075 },
+      { freq: freq * 4, at: 0.16, dur: 0.16, wave: 'sine', gain: 0.012 },
+    ])
+  },
+  /** Into a tunnel (down) or out of it (up). */
+  whirr: (up: boolean) => play([{ freq: up ? 330 : 760, to: up ? 820 : 260, dur: 0.17, wave: 'sine', gain: 0.07 }]),
+  /** Mmm: somebody hums one tone, by its step on the scale. Two voices a little apart make it warm. In a big choir each is softer. */
+  hum: (step: number, seconds = 1, loud = 1) => {
+    const freq = stepFreq(step)
+    play([
+      { freq: freq * 0.94, to: freq, dur: seconds, wave: 'triangle', gain: 0.055 * loud },
+      { freq: freq * 1.006, at: 0.05, dur: seconds, wave: 'sine', gain: 0.06 * loud },
+      { freq: freq * 2, at: 0.05, dur: seconds * 0.8, wave: 'sine', gain: 0.012 * loud },
+    ])
+  },
+  /** A very friendly lion. */
+  roar: () =>
+    play([
+      { freq: 120, to: 190, dur: 0.14, wave: 'sawtooth', gain: 0.05 },
+      { freq: 190, to: 95, at: 0.13, dur: 0.26, wave: 'sawtooth', gain: 0.05 },
+      { freq: 240, to: 130, at: 0.1, dur: 0.24, wave: 'triangle', gain: 0.08 },
+    ]),
+  /** A frog: rib-bit. */
+  ribbit: () =>
+    play([
+      { freq: 210, to: 300, dur: 0.09, wave: 'sawtooth', gain: 0.045 },
+      { freq: 250, to: 430, at: 0.14, dur: 0.11, wave: 'sawtooth', gain: 0.05 },
+    ]),
+  /** A small pig, once. */
+  oink: () =>
+    play([
+      { freq: 190, to: 290, dur: 0.08, wave: 'sawtooth', gain: 0.05 },
+      { freq: 290, to: 160, at: 0.08, dur: 0.13, wave: 'sawtooth', gain: 0.045 },
+    ]),
+  /** A monkey: oo-oo-ah! */
+  chatter: () =>
+    play([
+      { freq: 420, to: 560, dur: 0.09, wave: 'triangle', gain: 0.1 },
+      { freq: 420, to: 560, at: 0.14, dur: 0.09, wave: 'triangle', gain: 0.1 },
+      { freq: 620, to: 840, at: 0.28, dur: 0.14, wave: 'triangle', gain: 0.1 },
+    ]),
   star: () =>
     play([
       { freq: 1319, dur: 0.1, wave: 'sine', gain: 0.12 },
@@ -568,6 +705,97 @@ export const sfx = {
     hiss([{ freq: 700, to: 260, dur: 0.15, gain: 0.035, tight: 0.8 }])
     play([{ freq: 420, to: 190, dur: 0.12, wave: 'sine', gain: 0.045 }])
   },
+  /** A finger in a hedge: leaves. */
+  rustle: () =>
+    hiss([
+      { freq: 3400, to: 2200, dur: 0.11, gain: 0.05, tight: 0.9 },
+      { freq: 2600, to: 3800, at: 0.1, dur: 0.14, gain: 0.04, tight: 0.9 },
+    ]),
+  /** Somebody asleep: in, and out with a whistle. */
+  snore: () => {
+    hiss([{ freq: 260, to: 420, dur: 0.5, gain: 0.07, tight: 2.5 }])
+    play([{ freq: 620, to: 1040, at: 0.58, dur: 0.42, wave: 'sine', gain: 0.03 }])
+  },
+  /** A bird sings. */
+  tweet: () =>
+    play(
+      [
+        [1800, 2500, 0],
+        [2500, 2100, 0.1],
+        [2200, 2900, 0.22],
+        [2900, 2300, 0.3],
+        [2300, 3000, 0.38],
+      ].map(([freq, to, at]) => ({ freq, to, at, dur: 0.08, wave: 'sine' as const, gain: 0.06 })),
+    ),
+  /** An owl, soft and far away: hoo, hoo-hoo. */
+  hoot: () =>
+    play(
+      [
+        [0, 0.3],
+        [0.5, 0.14],
+        [0.68, 0.36],
+      ].map(([at, dur]) => ({ freq: 372, to: 330, at, dur, wave: 'sine' as const, gain: 0.1 })),
+    ),
+  /** A wet brush on paper: a short breath of it, one after the other while she draws, brighter the faster (0 to 1) she goes. */
+  brushing: (fast: number) =>
+    hiss([{ freq: 800 + 1100 * fast, to: 620 + 600 * fast, dur: 0.17, gain: 0.02 + 0.022 * fast, tight: 0.9 }]),
+  /** The end of a stroke: the brush leaves the paper. */
+  swish: () => {
+    hiss([{ freq: 2100, to: 520, dur: 0.24, gain: 0.07, tight: 0.8 }])
+    play([{ freq: 620, to: 930, at: 0.05, dur: 0.12, wave: 'sine', gain: 0.045 }])
+  },
+  /** A drop of ink, or of water. */
+  drop: () => play([{ freq: 460, to: 1050, dur: 0.07, wave: 'sine', gain: 0.07 }]),
+  /** Ink turns into something alive: little bells on their way up, and a soft puff. */
+  awaken: () => {
+    play(
+      [1, 3, 5, 8, 10, 12].flatMap((step, i) => [
+        { freq: stepFreq(step + 7), at: i * 0.07, dur: 0.5, wave: 'sine' as const, gain: 0.07 },
+        { freq: stepFreq(step + 7) * 2.76, at: i * 0.07, dur: 0.16, wave: 'sine' as const, gain: 0.014 },
+      ]),
+    )
+    hiss([{ freq: 700, to: 2600, dur: 0.42, gain: 0.045, tight: 0.7 }])
+  },
+  /** Small wings, or the pages of a book. */
+  flutter: () =>
+    hiss(
+      Array.from({ length: 7 }, (_, i) => ({
+        at: i * 0.085,
+        dur: 0.06,
+        gain: 0.06 - i * 0.005,
+        freq: 1000 + (i % 2) * 500,
+        tight: 1.1,
+      })),
+    ),
+  /** Something big grows out of the ground, or a stone rolls. */
+  rumble: () => {
+    hiss([{ freq: 130, to: 300, dur: 0.6, gain: 0.13, tight: 0.8 }])
+    play([{ freq: 70, to: 150, dur: 0.55, wave: 'triangle', gain: 0.12 }])
+  },
+  /** A small fire. */
+  crackle: () =>
+    hiss([
+      { freq: 420, to: 520, dur: 0.7, gain: 0.035, tight: 0.7 },
+      ...Array.from({ length: 9 }, (_, i) => ({
+        at: i * 0.075 + Math.random() * 0.04,
+        dur: 0.03,
+        gain: 0.05,
+        freq: 2400 + Math.random() * 2400,
+        tight: 2,
+      })),
+    ]),
+  /** Drops on a roof. */
+  rain: () =>
+    play(
+      Array.from({ length: 12 }, (_, i) => ({
+        freq: 1300 + Math.random() * 900,
+        to: 900,
+        at: i * 0.07 + Math.random() * 0.03,
+        dur: 0.035,
+        wave: 'sine' as const,
+        gain: 0.05,
+      })),
+    ),
 }
 
 /** A tiny buzz on phones that support it (Android). */

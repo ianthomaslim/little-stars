@@ -1,0 +1,551 @@
+/* Teddy Doctor: a light room with somebody in the middle of it, and the bag below, or beside it on a wide screen. */
+.doctor-tongue {
+  grid-area: marks;
+  justify-self: end;
+  min-width: 4.6rem;
+  height: 2.9rem;
+  padding: 0 1rem;
+  border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  background: #fff;
+  color: #1f7468;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+
+.doctor-tongue:active {
+  transform: translateY(0.15rem);
+}
+
+.doctor-desk {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 0.4rem;
+  touch-action: none;
+}
+
+/* ------------------------------------------------------------ the room */
+
+.doctor-room {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background:
+    linear-gradient(to top, #e8c793 0 13%, #c99a5c 13% 13.8%, transparent 13.8%),
+    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.75) 0 7%, transparent 8%) 0 0 / 3.2rem 3.2rem,
+    radial-gradient(circle at 75% 75%, rgba(120, 200, 190, 0.28) 0 5%, transparent 6%) 0 0 / 3.2rem 3.2rem,
+    linear-gradient(#d3f2ec, #e9faf5);
+  container-type: size;
+  isolation: isolate;
+}
+
+.doctor-window,
+.doctor-giraffe {
+  position: absolute;
+  display: none;
+}
+
+.doctor-body {
+  --high: min(100cqh - 9.2rem, 142cqw);
+  position: absolute;
+  left: 50%;
+  bottom: 3cqh;
+  height: var(--high);
+  width: calc(var(--high) * 2 / 3);
+  margin-left: calc(var(--high) / -3);
+  cursor: pointer;
+  transition: transform 0.62s cubic-bezier(0.3, 0.1, 0.4, 1);
+}
+
+.doctor-body.coming {
+  animation: doctor-in 0.62s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+
+.doctor-body.leaving {
+  transform: translateX(110cqw);
+  transition-delay: 0.22s;
+}
+
+@keyframes doctor-in {
+  0% {
+    transform: translateX(-110cqw);
+  }
+}
+
+.doctor-figure {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 96%;
+}
+
+.doctor-figure > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.doctor-body.coming > .doctor-figure,
+.doctor-body.leaving > .doctor-figure {
+  animation: doctor-walk 0.21s ease-in-out infinite alternate;
+}
+
+@keyframes doctor-walk {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg) translateY(-2%);
+  }
+}
+
+.doctor-figure.hops {
+  animation: doctor-hop 0.44s ease-out 3;
+}
+
+@keyframes doctor-hop {
+  0%,
+  100% {
+    transform: scale(1.03, 0.97);
+  }
+  45% {
+    transform: translateY(-7%) scale(0.98, 1.03);
+  }
+}
+
+.doctor-rug {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: -2.4%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffb3c9 0 58%, #ffd9e5 59% 78%, #ff94b4 79%);
+}
+
+.doctor-heart {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.doctor-beating {
+  animation: doctor-beat 0.9s ease-in-out infinite;
+}
+
+@keyframes doctor-beat {
+  0%,
+  45%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.18);
+  }
+  30% {
+    transform: scale(1.06);
+  }
+}
+
+.doctor-lens {
+  filter: drop-shadow(0 1.5px 1.5px rgba(30, 50, 90, 0.35));
+}
+
+.doctor-new {
+  animation: doctor-stick 0.3s cubic-bezier(0.2, 1.6, 0.5, 1) both;
+}
+
+@keyframes doctor-stick {
+  from {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+.doctor-ouch {
+  animation: doctor-throb 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes doctor-throb {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+.doctor-sparkles > path {
+  animation: doctor-twinkle 1.5s ease-out both;
+}
+
+@keyframes doctor-twinkle {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.doctor-air {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.doctor-bit {
+  position: absolute;
+  aspect-ratio: 1;
+  height: auto !important;
+  border-radius: 50%;
+}
+
+.doctor-bit.foam {
+  background: radial-gradient(circle at 35% 30%, #fff 0 25%, rgba(220, 242, 255, 0.9) 60%, #a9d8f5);
+}
+
+.doctor-bit.cold {
+  background: radial-gradient(circle, #fff 0 20%, #9fdcff 60%, transparent);
+}
+
+.doctor-bit.heart {
+  border-radius: 0;
+}
+
+/* ------------------------------------------------------------ who waits, and what is said */
+
+.doctor-bench {
+  position: absolute;
+  z-index: 2;
+  top: 0.6rem;
+  left: 0.6rem;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.doctor-bench > button {
+  width: 3.1rem;
+  height: 3.1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 #a9d9d0;
+  animation: doctor-stick 0.35s ease-out both;
+}
+
+.doctor-bench > button:active,
+.doctor-next:active {
+  transform: translateY(0.15rem);
+}
+
+.doctor-bench img {
+  width: 78%;
+  height: 78%;
+}
+
+.doctor-words {
+  position: absolute;
+  z-index: 2;
+  top: 4.3rem;
+  left: 50%;
+  max-width: calc(100% - 1.2rem);
+  transform: translateX(-50%);
+  width: max-content;
+  padding: 0.5rem 1.1rem;
+  border-radius: 1.3rem;
+  background: #fff;
+  color: #35334d;
+  font-size: clamp(1.15rem, 5.4cqw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: 0 0.25rem 0.8rem rgba(40, 90, 90, 0.16);
+  pointer-events: none;
+  animation: doctor-say 0.25s ease-out both;
+}
+
+.doctor-words::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.55rem;
+  margin-left: -0.6rem;
+  border: 0.6rem solid transparent;
+  border-top-color: #fff;
+  border-bottom-width: 0;
+}
+
+.doctor-words[lang='zh'] {
+  font-family: var(--kai);
+}
+
+.doctor-words > small {
+  display: block;
+  font-size: 0.68em;
+  font-weight: 500;
+  color: #6c6a86;
+}
+
+@keyframes doctor-say {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+  }
+}
+
+.doctor-reading {
+  position: absolute;
+  z-index: 3;
+  right: 0.8rem;
+  top: 36cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.8rem 0.7rem 0.6rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  color: #2f9552;
+  font-size: 1.5rem;
+  box-shadow: 0 0.25rem 0.8rem rgba(40, 90, 90, 0.2);
+  pointer-events: none;
+  animation: doctor-stick 0.3s ease-out both;
+}
+
+.doctor-reading.hot {
+  color: #e0384e;
+}
+
+.doctor-reading > i {
+  position: relative;
+  width: 1.2rem;
+  height: min(24cqh, 9rem);
+  border-radius: 1rem;
+  background: #e6ecf7;
+  overflow: hidden;
+}
+
+.doctor-reading > i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform: translateY(calc((1 - var(--up)) * 100%));
+  animation: doctor-rise 0.9s ease-out both;
+}
+
+@keyframes doctor-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.doctor-next {
+  position: absolute;
+  z-index: 2;
+  right: 0.7rem;
+  bottom: 0.9rem;
+  width: clamp(3.4rem, 14vmin, 4.8rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #2f9e8f;
+  box-shadow: 0 0.3rem 0 #a9d9d0;
+}
+
+.doctor-next > .icon {
+  width: 52%;
+  height: 52%;
+}
+
+.doctor-next.glow {
+  background: #34b36b;
+  color: #fff;
+  box-shadow: 0 0.3rem 0 #1f8a4d;
+  animation: doctor-glow 1.1s ease-in-out 4 alternate;
+}
+
+@keyframes doctor-glow {
+  to {
+    transform: scale(1.1);
+  }
+}
+
+/* ------------------------------------------------------------ the bag */
+
+.doctor-bag {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding: 0.45rem;
+  border-radius: 1.3rem;
+  background: #c98f5a;
+  box-shadow:
+    inset 0 0.25rem 0 #dba873,
+    0 0.3rem 0 #9a683a;
+}
+
+.doctor-tool {
+  height: clamp(2.9rem, 8.2vh, 4.2rem);
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.95rem;
+  background: #fff6e8;
+  touch-action: none;
+}
+
+.doctor-tool > svg,
+.doctor-tool > img {
+  width: auto;
+  max-width: 88%;
+  height: 84%;
+  pointer-events: none;
+}
+
+.doctor-tool.on {
+  background: #fff;
+  box-shadow: 0 0 0 0.24rem #ffc42e;
+}
+
+.doctor-tool.hint {
+  animation: doctor-hint 0.5s ease-in-out 6 alternate;
+}
+
+@keyframes doctor-hint {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-0.35rem) scale(1.08);
+    box-shadow: 0 0 0 0.24rem #7fe0a8;
+  }
+}
+
+/* What she has in her hand, above the finger. */
+.doctor-held {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.doctor-held.on {
+  opacity: 1;
+}
+
+.doctor-held > * {
+  position: absolute;
+  width: clamp(3.6rem, 15vmin, 5.4rem);
+  height: clamp(3.6rem, 15vmin, 5.4rem);
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -88%);
+  filter: drop-shadow(0 0.2rem 0.2rem rgba(40, 60, 90, 0.3));
+}
+
+.doctor-held.hand,
+.doctor-held.xray {
+  display: none;
+}
+
+@container (min-width: 520px) {
+  .doctor-window {
+    display: block;
+    left: 6cqw;
+    top: 17cqh;
+    width: min(24cqw, 15rem);
+  }
+
+  .doctor-giraffe {
+    display: block;
+    right: 7cqw;
+    bottom: 12cqh;
+    height: 72cqh;
+  }
+}
+
+@media (min-width: 600px) and (orientation: portrait) {
+  .doctor-bag {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .doctor-bench > button {
+    width: 3.9rem;
+    height: 3.9rem;
+  }
+
+  .doctor-words {
+    top: 5.2rem;
+  }
+
+  .doctor-body {
+    --high: min(100cqh - 11.5rem, 118cqw);
+  }
+}
+
+@media (orientation: landscape) {
+  .doctor-desk {
+    flex-direction: row;
+  }
+
+  .doctor-bag {
+    grid-template-columns: repeat(2, minmax(2.9rem, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    width: clamp(6.6rem, 17vw, 12.5rem);
+    gap: 0.35rem;
+  }
+
+  .doctor-tool {
+    height: auto;
+    min-height: 0;
+  }
+
+  .doctor-bench {
+    flex-direction: column;
+    top: auto;
+    bottom: 0.8rem;
+  }
+
+  .doctor-words {
+    top: 0.7rem;
+  }
+
+  .doctor-body {
+    --high: min(100cqh - 4.6rem, 80cqw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doctor-figure.hops,
+  .doctor-ouch,
+  .doctor-beating,
+  .doctor-tool.hint,
+  .doctor-next.glow {
+    animation: none;
+  }
+
+  .doctor-tool.hint {
+    box-shadow: 0 0 0 0.24rem #7fe0a8;
+  }
+}

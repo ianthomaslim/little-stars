@@ -1,10 +1,12 @@
 import { KATA_BY_ID, SUKU, wordWith, written } from '../data/bahasa'
-import { BY_HANZI, COMPOUNDS, WORDS, gloss } from '../data/chinese'
+import { BY_HANZI, COMPOUNDS, PAIRS, WORDS, gloss } from '../data/chinese'
 import { CATEGORY_BY_ID, emojiName, withArticle, type CategoryId } from '../data/emoji'
 import { topicLabel } from '../data/lab'
 import { numberWord } from '../data/letters'
 import { clueLabel } from '../data/nature'
 import { RHYMES, TWO_WAYS } from '../data/sounds'
+import { PLACES, type Place } from '../games/says'
+import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
 import { SHAKY, shakiness } from './adapt'
 import type { ItemStat } from './store'
 
@@ -21,6 +23,12 @@ const CHINESE: Record<string, string> = {
   colour: 'Chinese: colours of things (红色的花, a red flower)',
   place: 'Chinese: where it is (猫在里面, the cat is inside)',
   doing: 'Chinese: who does what (猫吃鱼, the cat eats fish)',
+}
+
+const SHOPPING: Record<string, string> = {
+  two: 'Chinese: asking for two things, 我要苹果和香蕉 (apples and bananas)',
+  size: 'Chinese: big and small things, 大西瓜 and 小西瓜',
+  not: 'Chinese: not this, but that, 我不要鱼，我要鸡蛋',
 }
 
 const POSITIONS: Record<string, string> = {
@@ -54,6 +62,16 @@ const POSITIONS: Record<string, string> = {
   'tell-next': 'Saying where it is: next to',
 }
 
+const MAZES: Record<string, string> = {
+  path: 'Mazes: following a winding path with one finger',
+  forks: 'Mazes: finding the way where there is a choice',
+  collect: 'Mazes: picking things up on the way',
+  word: 'Mazes: the letters of a word in order',
+  count: 'Mazes: numbers in order',
+  plan: 'Mazes: planning a longer way',
+  night: 'Mazes: finding the way in the dark',
+}
+
 const CLUES: Record<string, string> = {
   one: 'Detective: finding the one that a clue fits',
   two: 'Detective: several clues, one after the other',
@@ -81,6 +99,17 @@ const BELONGING: Record<string, string> = {
   'lives:water': 'things that go on the water',
   'lives:road': 'things that go on the road',
   'lives:sky': 'things in the sky',
+}
+
+const FRIENDSHIP: Record<string, string> = {
+  why: 'Why somebody feels like that',
+  words: 'What to say: please, thank you, sorry',
+  help: 'Helping somebody',
+  turns: 'Sharing and taking turns',
+  school: 'What we do at school',
+  calm: 'Calming down',
+  new: 'Making friends with somebody new',
+  fair: 'What is fair to both',
 }
 
 const TWO_WORDS: Record<string, string> = {
@@ -239,6 +268,18 @@ const MASS: Record<string, string> = {
   more: 'Weight: how many blocks heavier',
 }
 
+const SQUARES: Record<string, string> = {
+  row: 'Picture squares: who is missing in a row',
+  three: 'Picture squares: three by three',
+  four: 'Picture squares: four by four',
+  column: 'Picture squares: looking up and down a column',
+  blocks: 'Picture squares: rows, columns and blocks',
+  numbers: 'Picture squares: with the numbers 1 to 4',
+  both: 'Picture squares: two things at once, who and which hat',
+  cross: 'Picture squares: row and column together',
+  six: 'Picture squares: six by six',
+}
+
 const SENTENCES: Record<string, string> = {
   who: 'Sentences: who it is about',
   one: 'Sentences: one frog',
@@ -269,6 +310,10 @@ export function itemLabel(key: string): string {
       return `The same shape turned round: ${value}`
     case 'thing':
       return `Things that are ${withArticle(value)}`
+    case 'solid':
+      return `Solid shapes: ${value}`
+    case 'like':
+      return `Things shaped like ${withArticle(value)}`
     case 'inpic':
       return `Counting the ${value}s in a picture`
     case 'join':
@@ -309,6 +354,86 @@ export function itemLabel(key: string): string {
       return value === 'size' ? 'Reading two words: big dog' : 'Reading two words: red bus'
     case 'word':
       return `Spelling: ${value}`
+    case 'sleepy': {
+      const [kind, what] = value.split('-')
+      return kind === 'sleeps' || kind === 'after'
+        ? `Counting ${what} days on`
+        : kind === 'year' || kind === 'month'
+          ? `Months: ${what}`
+          : kind === 'date'
+            ? `Finding a date (${{ small: '1 to 12', teen: '13 to 19', big: '20 to 28' }[what] ?? what})`
+            : kind === 'later'
+              ? 'One week later on a calendar'
+              : kind === 'column'
+                ? 'Which day of the week a date is'
+                : `Days: ${what}`
+    }
+    case 'topsy': {
+      const [kind, what] = value.split('-')
+      if (kind === 'day') return 'Opposites: the other one than was said'
+      const pair = OPPOSITES[what as Pair]?.words.join(' and ')
+      return { word: `Opposites, written: ${pair}`, read: `Opposites, read: ${pair}` }[kind] ?? `Opposites: ${pair}`
+    }
+    case 'listen': {
+      const [kind, what] = value.split('-')
+      const listening: Record<string, string> = {
+        one: `Listening for a colour and a thing: ${what}`,
+        size: `Listening for big and small: ${what}`,
+        two: 'Listening: two things in the right order',
+        where: `Listening for where it is: ${PLACES[what as Place]}`,
+        says: 'Waiting for the words "Twinkle says"',
+        not: 'Listening for the word not',
+        put: `Putting something ${PLACES[what as Place]}`,
+        three: 'Listening: three things in the right order',
+        before: `Listening for what comes first: ${what === 'after' ? 'after' : 'before'}`,
+        if: 'Listening to a sentence with if',
+      }
+      return listening[kind]
+    }
+    case 'van': {
+      const [kind, what] = value.split('-')
+      const graph: Record<string, string> = {
+        build: 'Putting things into a picture graph',
+        most: `Picture graph: the ${what}`,
+        count: `Picture graph: how many (${what})`,
+        find: `Picture graph: which one has ${what}`,
+        more: `Picture graph: ${what} more`,
+        total: 'Picture graph: how many altogether',
+        tally: `Reading tally marks: ${what}`,
+        mark: `Drawing tally marks: ${what}`,
+        pairs: `One picture means two: ${what}`,
+        bars: `Bar graph: ${{ count: 'how many', more: 'how many more', most: 'the most' }[what] ?? 'the fewest'}`,
+      }
+      return graph[kind]
+    }
+    case 'pizza': {
+      const [kind, what] = value.split('-')
+      const amount = { 1: 'one quarter', 2: 'one half', 3: 'three quarters', 4: 'the whole' }[what] ?? what
+      return kind === 'fair'
+        ? `Cutting into ${what} equal pieces`
+        : kind === 'share'
+          ? `${what === '2' ? 'Half' : 'A quarter'} of a number`
+          : kind === 'left'
+            ? `Reading how much is left: ${amount}`
+            : `Pizza: ${amount} of it`
+    }
+    case 'beat':
+      return (
+        {
+          copy: 'Drumming back what she hears',
+          'copy-hush': 'Drumming back a rhythm with a quiet beat',
+          hear: 'Hearing which footprints belong to a rhythm',
+          'hear-hush': 'Hearing where the quiet beat is',
+          read: 'Drumming from the footprints',
+          'read-hush': 'Drumming from the footprints, with quiet beats',
+        }[value] ?? key
+      )
+    case 'write':
+      return /\d/.test(value)
+        ? `Writing the number ${value} by herself`
+        : value.length > 1
+          ? `Writing the word ${value}`
+          : `Writing the ${/[A-Z]/.test(value) ? 'capital' : 'letter'} ${value} by herself`
     case 'tricky':
       return `The word "${value}"`
     case 'len':
@@ -319,12 +444,20 @@ export function itemLabel(key: string): string {
       return PLANNING[value] ?? `Which way: ${value}`
     case 'nature':
       return clueLabel(value) ?? key
+    case 'feel':
+      return `How somebody feels: ${value}`
+    case 'friend':
+      return FRIENDSHIP[value] ?? key
+    case 'maze':
+      return MAZES[value] ?? key
     case 'lab':
       return topicLabel(value) ?? key
     case 'bag':
       return PACKING[value] ?? key
     case 'mass':
       return MASS[value] ?? key
+    case 'squares':
+      return SQUARES[value] ?? key
     case 'level':
       return value === 'both' ? 'A balance: 5 + 3 = 6 + ?' : `A balance: the same as ${value} on the other side`
     case 'week':
@@ -338,8 +471,14 @@ export function itemLabel(key: string): string {
     case 'zi':
       if (value in BY_HANZI) return `Chinese character: ${gloss(BY_HANZI[value])}`
       return `Reading in Chinese: ${COMPOUNDS.some((w) => w.hanzi === value) ? gloss(COMPOUNDS.find((w) => w.hanzi === value)!) : value}`
+    case 'brush': {
+      const word = BY_HANZI[value] ?? [...PAIRS, ...COMPOUNDS].find((w) => w.hanzi === value)
+      return `Writing in Chinese: ${word ? gloss(word) : value}`
+    }
     case 'zhtwo':
       return CHINESE[value] ?? key
+    case 'zhbuy':
+      return SHOPPING[value] ?? key
     case 'zitwo':
       return value === 'size' ? 'Reading 大 and 小 with a second character' : 'Reading a colour with a second character'
     case 'suku': {
@@ -423,6 +562,10 @@ export function itemLabel(key: string): string {
       return `Heights: ${value} of three`
     case 'than':
       return value === 'between' ? 'Numbers to 100: between two numbers' : `Numbers to 100: ${value} than a number`
+    case 'sign':
+      return value === 'same' ? 'The sign =' : `The sign ${value === 'more' ? '>' : '<'}`
+    case 'fits':
+      return `Finding a number for the sign ${value === 'more' ? '>' : '<'}`
     case 'measure':
       return `Measuring in blocks: ${value}`
     case 'pattern':

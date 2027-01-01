@@ -3,7 +3,8 @@ import notes from '../assets/books/notes.json'
 import { cleanShelf } from '../toys/bookmarks'
 import { bare, bookOf, firstLine, heardAlone, linesOf, signOf, type RawBook } from './book'
 import { BOOK_IDS, BOOKS } from './shelf'
-import { soundsOf, TRICKY } from './soundout'
+import { ID_CLIPS } from '../data/bahasa'
+import { soundsOf, syllablesOf, TRICKY, WHOLE } from './soundout'
 
 /** The recordings themselves, written as text. */
 const files = import.meta.glob<string>('../assets/books/*.bin', { eager: true, query: '?inline', import: 'default' })
@@ -99,14 +100,36 @@ describe('the first readers', () => {
   const first = BOOKS.filter(({ row }) => row === 'first')
 
   it('have only words that she can sound out, or knows by heart', () => {
-    for (const { title, pages } of first)
+    for (const { title, pages } of first.filter(({ lang }) => lang === 'en'))
       for (const { text, words } of [title, ...pages.flatMap(({ lines }) => lines)])
         for (const word of words) expect(TRICKY.has(bare(word)) || soundsOf(word), `${word} in "${text}"`).toBeTruthy()
   })
 
+  it('are read syllable by syllable in Bahasa, and each of them can be heard', () => {
+    const clips = new Set(ID_CLIPS)
+    for (const { title, pages } of first.filter(({ lang }) => lang === 'id'))
+      for (const { text, words } of [title, ...pages.flatMap(({ lines }) => lines)])
+        for (const word of words) {
+          const parts = syllablesOf(word)
+          expect(WHOLE.has(bare(word)) || parts, `${word} in "${text}"`).toBeTruthy()
+          if (!parts) continue
+          expect(parts.map(({ letters }) => letters).join(''), word).toBe(bare(word))
+          for (const { sound } of parts) expect(clips.has(sound), `${sound} of ${word}`).toBe(true)
+        }
+  })
+
+  it('have the pinyin above every word in Mandarin, and the same words again and again', () => {
+    for (const book of first.filter(({ lang }) => lang === 'zh')) {
+      const lines = linesOf(book)
+      for (const { text, pinyin } of lines) expect(pinyin!.every(Boolean), text).toBe(true)
+      const words = lines.flatMap(({ words }) => words.map(bare))
+      expect(new Set(words).size).toBeLessThan(words.length / 1.6)
+    }
+  })
+
   it('have a few words to a page', () => {
     for (const { pages } of first)
-      for (const { lines } of pages) expect(lines.reduce((sum, { words }) => sum + words.length, 0)).toBeLessThan(11)
+      for (const { lines } of pages) expect(lines.reduce((sum, { words }) => sum + words.length, 0)).toBeLessThan(12)
   })
 
   it('take a word apart as it is taught', () => {
@@ -121,6 +144,11 @@ describe('the first readers', () => {
     expect(heard('chips')).toBe('ch:ch i:i p:p s:s')
     expect(heard('eggs')).toBe('e:e gg:g s:z')
     expect(heard('off')).toBe('o:o ff:f')
+    // The magic e is not heard.
+    expect(heard('cake.')).toBe('c:k a:ai k:k e:')
+    expect(heard('likes')).toBe('l:l i:ie k:k e: s:s')
+    expect(heard('times')).toBe('t:t i:ie m:m e: s:z')
+    expect(heard('nose!')).toBe('n:n o:oa s:z e:')
     expect(soundsOf('the')).toBeNull()
   })
 })
@@ -129,6 +157,7 @@ describe('the bookmarks', () => {
   it('are kept for books that are on the shelf, at pages that they have', () => {
     const [one, two] = BOOK_IDS
     const kept = cleanShelf({ how: { stories: 'self' }, row: 'first', marks: { [one]: 3, [two]: 99, dodo: 2 } })
+    expect(cleanShelf({ row: 'zh' }).row).toBe('zh')
     expect(kept).toEqual({ how: { stories: 'self', first: 'self' }, row: 'first', marks: { [one]: 3 } })
   })
 

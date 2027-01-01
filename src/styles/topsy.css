@@ -1,0 +1,384 @@
+/* ------------------------------------------------------------ topsy-turvy
+ *
+ * The machine stands at the top, with what goes in on its left and what comes out on its right, and the cards lie
+ * below it. On a wide screen they lie beside it.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.topsy .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+.topsy-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 0.72fr) minmax(0, 1fr);
+  gap: 0.6rem;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  padding: 0.4rem calc(0.8rem + env(safe-area-inset-right)) calc(0.9rem + env(safe-area-inset-bottom))
+    calc(0.8rem + env(safe-area-inset-left));
+  /* A workshop with a striped wall. */
+  background:
+    linear-gradient(transparent 0 40%, #f6c48f 40%),
+    repeating-linear-gradient(90deg, #fff0d9 0 2.6rem, #ffe7c4 2.6rem 5.2rem);
+}
+
+.topsy-room.is-match,
+.topsy-room.is-lever {
+  grid-template-rows: minmax(0, 0.56fr) minmax(0, 1fr);
+}
+
+/* ---------------------------------------------- the machine */
+
+.topsy-machine {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  width: min(100%, 34rem, 62vh);
+  aspect-ratio: 300 / 190;
+  max-height: 100%;
+}
+
+.topsy-machine .topsy-body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.topsy-lever {
+  transform-origin: 150px 52px;
+  transition: transform 0.25s;
+}
+
+.topsy-lever.down {
+  transform: rotate(58deg);
+}
+
+.topsy-machine.works {
+  animation: topsy-rattle 0.16s linear 6;
+}
+
+.topsy-machine.works .topsy-cog {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: topsy-turn 1s linear;
+}
+
+.topsy-machine.works .topsy-light {
+  animation: topsy-blink 0.25s steps(2) 4;
+}
+
+.topsy-slot {
+  position: absolute;
+  top: 38%;
+  width: 30%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 0.35rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 rgba(43, 42, 76, 0.22);
+}
+
+.topsy-slot.in {
+  left: 0;
+}
+
+.topsy-slot.out {
+  right: 0;
+}
+
+.topsy-slot.new {
+  animation: topsy-pop 0.4s ease-out;
+  box-shadow: 0 0 0 0.26rem #ffc531;
+}
+
+.topsy-art {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.topsy-ask {
+  font-family: var(--learn);
+  font-size: clamp(1.8rem, 9vmin, 3.6rem);
+  color: #7c6fd6;
+}
+
+.topsy-slot .topsy-again {
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background: #ece9ff;
+  color: #5a4fa3;
+}
+
+.topsy-again .icon {
+  width: 62%;
+  height: 62%;
+}
+
+.topsy-word {
+  font-family: var(--learn);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 6.4vmin, 2.8rem);
+  color: var(--ink);
+}
+
+.topsy-slot .topsy-word {
+  font-size: clamp(1rem, 4.5vmin, 2rem);
+}
+
+.topsy-calls {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.topsy-calls i {
+  width: clamp(0.7rem, 3vmin, 1.2rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e4e1f5;
+}
+
+.topsy-calls i.now {
+  background: #ffc531;
+}
+
+.topsy-calls i.had {
+  background: #43b65a;
+}
+
+/* The sentence, on a board in front of the machine. */
+.topsy-machine .topsy-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2%;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 rgba(43, 42, 76, 0.22);
+  font-family: var(--learn);
+  font-size: clamp(1.15rem, 5.4vmin, 2.1rem);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink);
+}
+
+.topsy-line b {
+  display: inline-block;
+  min-width: 3.6em;
+  border-bottom: 0.14rem solid #7c6fd6;
+  color: #7c6fd6;
+}
+
+.topsy-line b.in {
+  color: #2d8c42;
+  border-color: #2d8c42;
+  animation: topsy-pop 0.4s ease-out;
+}
+
+/* ---------------------------------------------- the cards */
+
+.topsy-table {
+  min-height: 0;
+  display: grid;
+  place-content: center;
+  container-type: size;
+}
+
+.topsy-cards {
+  display: grid;
+  grid-template-columns: repeat(3, min(14rem, 30cqw, 92cqh));
+  gap: clamp(0.5rem, 2.4vmin, 1.2rem);
+}
+
+.topsy-cards.of-4 {
+  grid-template-columns: repeat(2, min(14rem, 46cqw, 46cqh));
+}
+
+.topsy-cards.of-6 {
+  grid-template-columns: repeat(3, min(14rem, 30cqw, 46cqh));
+}
+
+.topsy-cards .topsy-card {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0.5rem;
+  border-radius: 1.4rem;
+  background: #fff;
+  box-shadow: 0 0.32rem 0 rgba(43, 42, 76, 0.2);
+  transition:
+    opacity 0.25s,
+    box-shadow 0.15s;
+}
+
+/* On an upright screen three cards are larger as two and one. */
+@media (orientation: portrait) {
+  .topsy-cards.of-3 {
+    grid-template-columns: repeat(4, min(7rem, 22cqw, 21cqh));
+  }
+  .topsy-cards.of-3 .topsy-card {
+    grid-column: span 2;
+  }
+  .topsy-cards.of-3 .topsy-card:last-child {
+    grid-column: 2 / span 2;
+  }
+}
+
+/* Written words need less height than pictures, and more width. */
+.topsy-cards.as-word .topsy-card {
+  aspect-ratio: 1.25;
+}
+
+.topsy-room.asleep .topsy-card {
+  opacity: 0.7;
+}
+
+.topsy-cards .topsy-card.held {
+  background: #fff1b8;
+  box-shadow: 0 0 0 0.26rem #ffc531;
+}
+
+.topsy-cards .topsy-card.gone {
+  opacity: 0.25;
+}
+
+.topsy .topsy-pointer {
+  position: absolute;
+  left: 46%;
+  top: 48%;
+  z-index: 2;
+  width: clamp(2.6rem, 46%, 4.4rem);
+  height: auto;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------- the lever is hers */
+
+.topsy-room .topsy-machine.pull {
+  background: none;
+}
+
+.topsy-pulled {
+  position: absolute;
+  inset: 0;
+}
+
+.topsy-pulled.works {
+  animation: topsy-rattle 0.16s linear 3;
+}
+
+.topsy-pulled.works .topsy-lever {
+  animation: topsy-pull 0.5s ease-in-out;
+}
+
+.topsy-flip {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+}
+
+.topsy-card.flips .topsy-flip {
+  animation: topsy-flip 0.35s ease-out;
+}
+
+/* ---------------------------------------------- a tablet, and a phone held sideways */
+
+@media (orientation: landscape) {
+  .topsy-room,
+  .topsy-room.is-match,
+  .topsy-room.is-lever {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    background:
+      linear-gradient(transparent 0 66%, #f6c48f 66%),
+      repeating-linear-gradient(90deg, #fff0d9 0 2.6rem, #ffe7c4 2.6rem 5.2rem);
+  }
+  .topsy-machine {
+    width: min(100%, 36rem, 108vh);
+  }
+  .topsy-room.is-line {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1181px) {
+  .topsy-room {
+    border-radius: 1.6rem 1.6rem 0 0;
+  }
+}
+
+/* ---------------------------------------------- what moves */
+
+@keyframes topsy-rattle {
+  25% {
+    transform: translate(-0.16rem, 0.08rem) rotate(-0.7deg);
+  }
+  75% {
+    transform: translate(0.16rem, -0.08rem) rotate(0.7deg);
+  }
+}
+
+@keyframes topsy-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes topsy-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes topsy-pop {
+  from {
+    transform: scale(0.3);
+  }
+  70% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes topsy-pull {
+  40% {
+    transform: rotate(58deg);
+  }
+}
+
+@keyframes topsy-flip {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topsy-machine.works,
+  .topsy-machine.works .topsy-cog,
+  .topsy-machine.works .topsy-light,
+  .topsy-pulled.works,
+  .topsy-card.flips .topsy-flip {
+    animation: none;
+  }
+}

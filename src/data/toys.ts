@@ -5,7 +5,19 @@
  */
 
 /** In the order they stand in the box. */
-export const TOY_IDS = ['books', 'house', 'fireworks', 'mirror', 'band', 'kitchen', 'tank'] as const
+export const TOY_IDS = [
+  'books',
+  'house',
+  'garden',
+  'doctor',
+  'dance',
+  'marbles',
+  'fireworks',
+  'mirror',
+  'band',
+  'kitchen',
+  'tank',
+] as const
 
 export type ToyId = (typeof TOY_IDS)[number]
 
@@ -38,6 +50,42 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#a84a33',
     about:
       'A doll’s house with a garden. She decides who lives there and what they do all day: a bath, a meal, a turn on the swing, and off to bed when the lamps go out.',
+  },
+  garden: {
+    id: 'garden',
+    title: 'My Garden',
+    say: 'My garden',
+    color: '#467f27',
+    shade: '#315c1a',
+    about:
+      'A garden bed to plant as she likes. Seeds become sprouts, leaves, buds, and then flowers, fruit or vegetables to pick: what a plant needs, and what comes after what. Nothing ever wilts while she is away.',
+  },
+  marbles: {
+    id: 'marbles',
+    title: 'Marble Run',
+    say: 'Marble run',
+    color: '#168a78',
+    shade: '#0e6456',
+    about:
+      'A wall to build on: ramps, bells, a windmill, a seesaw and tunnels. She lets marbles fall from the cloud and sees what happens: cause and effect, slopes and turns to play with.',
+  },
+  doctor: {
+    id: 'doctor',
+    title: 'Teddy Doctor',
+    say: 'Teddy doctor',
+    color: '#2f9e8f',
+    shade: '#1f7468',
+    about:
+      'Bears and rabbits with a sore knee, a splinter or a tummy full of cookies, and a bag of things to help with. They say what hurts in English, Bahasa Indonesia or Mandarin: parts of the body, and looking after somebody.',
+  },
+  dance: {
+    id: 'dance',
+    title: 'Dance Party',
+    say: 'Dance party',
+    color: '#8a4fd3',
+    shade: '#6232a3',
+    about:
+      'She makes a dance out of four moves, three animals dance it, and she dances along. Every move is called in English, Bahasa Indonesia or Mandarin: jump, turn around, to the left. A minute of moving about, and then they bow.',
   },
   fireworks: {
     id: 'fireworks',

@@ -284,6 +284,16 @@ p {
   line-clamp: 4;
 }
 
+/* The narrowest phones: Chinese, how it is read and what it means need a fourth line. */
+@media (max-width: 359px) {
+  .prompt-caption.kai:not(.long) {
+    font-size: 0.8rem;
+    line-height: 1.1;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+}
+
 /* Room to spare on a tablet or a phone held sideways. */
 @media (min-width: 600px) {
   .prompt-caption {
@@ -5326,6 +5336,13 @@ p {
   place-items: center;
 }
 
+/* A finger may also land in half of the gap around a coin. */
+.coin-btn::after {
+  content: '';
+  position: absolute;
+  inset: -0.16rem;
+}
+
 .coin-btn.on-tray {
   animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
@@ -8960,7 +8977,6 @@ p {
 
 /* Five to a row, as big as the space allows. */
 .numpad {
-  --rows: 2;
   --g: clamp(0.35rem, 1.6cqw, 0.8rem);
   --w: min((100cqw - 4 * var(--g)) / 5, 7.5rem);
   --h: min((100cqh - (var(--rows) - 1) * var(--g)) / var(--rows) - 0.3rem, 6.5rem, var(--w) * 1.15);
@@ -9037,6 +9053,17 @@ p {
   display: grid;
   grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: var(--gap);
+}
+
+/* Twenty keys in four rows: on a small phone they take what they need to be hit, and the picture gives way. */
+@media (orientation: portrait) {
+  .peek-body:has(.numpad-box) {
+    grid-template-rows: minmax(0, 1.5fr) minmax(min-content, 1fr);
+  }
+}
+
+.peek-body .numpad-box {
+  min-height: calc(var(--rows) * (46px + 0.3rem) + (var(--rows) - 1) * 0.35rem);
 }
 
 .peek-stage {

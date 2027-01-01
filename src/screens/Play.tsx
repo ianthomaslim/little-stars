@@ -14,6 +14,7 @@ import { keepPicture } from '../paint/wall'
 import { AngklungGame } from './AngklungGame'
 import { BagGame } from './BagGame'
 import { BridgeGame } from './BridgeGame'
+import { BrushGame } from './BrushGame'
 import { BusGame } from './BusGame'
 import { ClockGame } from './ClockGame'
 import { DotsGame } from './DotsGame'
@@ -21,16 +22,26 @@ import { DetectiveGame } from './DetectiveGame'
 import { DragonGame } from './DragonGame'
 import { FeedGame } from './FeedGame'
 import { FishGame } from './FishGame'
+import { FriendsGame } from './FriendsGame'
 import { HartaGame } from './HartaGame'
 import { HideGame } from './HideGame'
 import { HopGame } from './HopGame'
 import { LabGame } from './LabGame'
 import { LadybirdGame } from './LadybirdGame'
 import { LanternGame } from './LanternGame'
+import { MarketGame } from './MarketGame'
+import { MazeGame } from './MazeGame'
 import { MemoryGame } from './MemoryGame'
+import { DrumsGame } from './DrumsGame'
+import { FogGame } from './FogGame'
 import { MolesGame } from './MolesGame'
 import { PaintGame } from './PaintGame'
 import { PartyGame } from './PartyGame'
+import { PizzaGame } from './PizzaGame'
+import { SleepyGame } from './SleepyGame'
+import { SaysGame } from './SaysGame'
+import { TopsyGame } from './TopsyGame'
+import { VanGame } from './VanGame'
 import { PeekabooGame } from './PeekabooGame'
 import { PopGame } from './PopGame'
 import { PuppetGame } from './PuppetGame'
@@ -43,6 +54,7 @@ import { SeesawGame } from './SeesawGame'
 import { ShareGame } from './ShareGame'
 import { ShopGame } from './ShopGame'
 import { SpyGame } from './SpyGame'
+import { SquaresGame } from './SquaresGame'
 import { StoryGame } from './StoryGame'
 import { TownGame } from './TownGame'
 import { TracingGame } from './TracingGame'
@@ -145,6 +157,22 @@ export function Play({ game, onBreak }: Props) {
         <FishGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'wizard' ? (
         <WizardGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'topsy' ? (
+        <TopsyGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'says' ? (
+        <SaysGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'van' ? (
+        <VanGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'sleepy' ? (
+        <SleepyGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'pizza' ? (
+        <PizzaGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'drums' ? (
+        <DrumsGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'fog' ? (
+        <FogGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'maze' ? (
+        <MazeGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'moles' ? (
         <MolesGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'robot' ? (
@@ -155,12 +183,18 @@ export function Play({ game, onBreak }: Props) {
         <HideGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'lab' ? (
         <LabGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'friends' ? (
+        <FriendsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'lanterns' ? (
         <LanternGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'detective' ? (
         <DetectiveGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'market' ? (
+        <MarketGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'dragon' ? (
         <DragonGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'brush' ? (
+        <BrushGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'angklung' ? (
         <AngklungGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'satay' ? (
@@ -177,6 +211,8 @@ export function Play({ game, onBreak }: Props) {
         <PuzzleGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'town' ? (
         <TownGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'squares' ? (
+        <SquaresGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'hop' ? (
         <HopGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'words' ? (

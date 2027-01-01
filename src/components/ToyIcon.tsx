@@ -35,6 +35,36 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <circle cx={92} cy={60} r={1.8} fill="#fff" />
         </svg>
       )
+    case 'garden':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <circle cx={84} cy={14} r={9} fill="#ffd64a" />
+          <path d="M4 70C10 52 34 50 50 52C70 50 92 52 96 70Z" fill="#8a5734" />
+          <path d="M14 60C34 54 66 54 86 60" stroke="#b98558" strokeWidth={2.4} strokeLinecap="round" fill="none" />
+          <g stroke="#9fe07e" strokeWidth={3.4} strokeLinecap="round" fill="none">
+            <path d="M50 57C51 46 49 38 50 28M24 60V42M77 60V46" />
+          </g>
+          <g fill="#9fe07e">
+            <path d="M50 48C55 40 63 41 66 45C61 50 55 51 50 48ZM50 44C45 36 38 37 35 41C39 46 45 47 50 44ZM24 54C28 48 34 49 36 52C32 56 28 57 24 54ZM77 56C73 50 67 51 65 54C69 58 73 59 77 56Z" />
+          </g>
+          {Array.from({ length: 12 }, (_, i) => (
+            <ellipse
+              key={i}
+              cx={50}
+              cy={9.4}
+              rx={3.6}
+              ry={7}
+              fill={i % 2 ? '#ffb41f' : '#ffd84d'}
+              transform={`rotate(${i * 30} 50 20)`}
+            />
+          ))}
+          <circle cx={50} cy={20} r={6.6} fill="#7c4a22" />
+          <path d="M15 30C19 33 21 33 24 27C27 33 29 33 33 30C34 40 30 45 24 45C18 45 14 40 15 30Z" fill="#ff7fa6" />
+          <path d="M70 41C70 36 84 36 84 41C84 47 79 52 77 53C75 52 70 47 70 41Z" fill="#f0405a" />
+          <path d="M70 39Q77 33 84 39Q77 43 70 39Z" fill="#6fca55" />
+          <path d="M74 44h0M80 44h0M77 48h0" stroke="#ffe08a" strokeWidth={1.6} strokeLinecap="round" />
+        </svg>
+      )
     case 'mirror':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -80,6 +110,76 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <rect x={56} y={53} width={22} height={9} rx={3} fill="#9c80df" />
           <image href={emojiUrl('rabbit')} x={22} y={41} width={22} height={22} />
           <image href={emojiUrl('bear')} x={57} y={37} width={20} height={20} />
+        </svg>
+      )
+    case 'dance':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M50 -4 84 70H16z" fill="#fff" opacity={0.25} />
+          <g fill="none" stroke="#ffcf3f" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M40 40 26 32 22 18M60 40 74 32 80 20" />
+            <path d="M45 54 36 60 40 68M55 54 64 62 74 58" stroke="#ff86c0" strokeWidth={7} />
+          </g>
+          <path d="M39 38Q50 34 61 38L64 56Q50 62 36 56z" fill="#f0555b" />
+          <image href={emojiUrl('rabbit')} x={31} y={1} width={38} height={38} />
+          <g fill="#fff">
+            <ellipse cx={12} cy={50} rx={5} ry={4} />
+            <path d="M15 50V34l9 3v4l-6 -2v11z" />
+            <ellipse cx={86} cy={48} rx={4.4} ry={3.5} />
+            <path d="M88.500 48V33h3v15z" />
+          </g>
+        </svg>
+      )
+    case 'doctor':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <circle cx={50} cy={37} r={30} fill="#fff" opacity={0.22} />
+          <image href={emojiUrl('bear')} x={24} y={8} width={52} height={52} />
+          <g transform="translate(64 20) rotate(28)">
+            <rect x={-12} y={-4.4} width={24} height={9} rx={4.5} fill="#ff86c0" />
+            <rect x={-4} y={-3.4} width={8} height={7} rx={1.4} fill="#ffe0ee" />
+          </g>
+          <path
+            d="M14 10v11a8 8 0 0 0 16 0V10M22 29v12a12 12 0 0 0 12 12h2"
+            fill="none"
+            stroke="#1b4d8f"
+            strokeWidth={4}
+            strokeLinecap="round"
+          />
+          <circle cx={42} cy={54} r={7.6} fill="#dfe6f5" />
+          <circle cx={42} cy={54} r={4.4} fill="#8a97b8" />
+          <path d="M84 60C72 51 77 42 84 46.500 91 42 96 51 84 60z" fill="#ff5d7a" />
+        </svg>
+      )
+    case 'marbles':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <g fill="#fff" opacity={0.28}>
+            {[12, 31, 50, 69, 88].flatMap((x) =>
+              [9, 27, 45, 63].map((y) => <circle key={`${x} ${y}`} cx={x} cy={y} r={1.6} />),
+            )}
+          </g>
+          <g strokeLinecap="round" fill="none" strokeWidth={7}>
+            <path d="M11 20L56 33M89 40L40 54" stroke="#0b4f45" opacity={0.35} transform="translate(1 2.5)" />
+            <path d="M11 20L56 33" stroke="#ffc531" />
+            <path d="M89 40L40 54" stroke="#ff8a63" />
+            <path d="M12 18.5L55 31M88 38.5L41 52" stroke="#fff" strokeWidth={1.6} opacity={0.6} />
+          </g>
+          <path d="M76 7q-9 1 -9 11 0 5 -3 7h24q-3 -2 -3 -7 0 -10 -9 -11z" fill="#ffe066" />
+          <circle cx={76} cy={27.5} r={3} fill="#e0a100" />
+          {(
+            [
+              [26, 12.5, 8.5, '#ff5a5f', '#ffe066'],
+              [70, 34, 7.5, '#4db4ff', '#fff'],
+              [25, 58, 9, '#b98bff', '#ffd3f0'],
+            ] as const
+          ).map(([x, y, r, main, swirl]) => (
+            <g key={main} transform={`translate(${x} ${y}) scale(${r / 10})`}>
+              <circle r={10} fill={main} />
+              <path d="M-8.5 -2Q-3 -8 0 0T8.5 2Q3 8 0 0T-8.5 -2z" fill={swirl} />
+              <ellipse cx={-3.5} cy={-5} rx={3} ry={1.9} fill="#fff" opacity={0.9} transform="rotate(-30 -3.5 -5)" />
+            </g>
+          ))}
         </svg>
       )
     case 'kitchen':

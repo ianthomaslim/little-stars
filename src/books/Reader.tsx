@@ -10,11 +10,11 @@ import { sfx, unlockAudio } from '../lib/sfx'
 import { voiceOn } from '../lib/speech'
 import { useSay } from '../lib/talk'
 import { BOOK_SAYS } from '../toys/words'
-import { firstLine, splitWord, THE_END, type Book, type Item, type Line } from './book'
+import { firstLine, splitWord, THE_END, type Book, type Item, type Lang, type Line } from './book'
 import { named } from './named'
 import { PageArt } from './PageArt'
 import { SpeakerFace } from './SpeakerFace'
-import { soundsOf } from './soundout'
+import { partsOf } from './soundout'
 import { SPOKEN_IN, useReading, type Lit } from './useReading'
 
 export type How = 'listen' | 'self' | 'tell'
@@ -255,24 +255,27 @@ export function Reader({ book, page, how, onTurn, onHow, onBack }: Props) {
 }
 
 /** A word cut into its sounds, with the comma or the dot after it: "Fish!" is f, i, sh and "!". */
-function cut(text: string): { letters: string; part: number | null }[] | null {
-  const sounds = soundsOf(text)
+function cut(text: string, lang: Lang): { letters: string; part: number | null }[] | null {
+  const sounds = partsOf(text, lang)
   if (!sounds) return null
   const from = text.search(/\p{L}/u)
   const length = sounds.reduce((sum, { letters }) => sum + letters.length, 0)
   const places = sounds.map((_, i) => sounds.slice(0, i).reduce((sum, { letters }) => sum + letters.length, from))
   return [
     { letters: text.slice(0, from), part: null },
-    ...sounds.map(({ letters }, part) => ({ letters: text.slice(places[part], places[part] + letters.length), part })),
+    ...sounds.map(({ letters, magic }, part) => ({
+      letters: text.slice(places[part], places[part] + letters.length),
+      part: magic ?? part,
+    })),
     { letters: text.slice(from + length), part: null },
   ]
 }
 
-type WordProps = { text: string; pinyin?: string; lit: Lit | null; first: boolean; onTap: () => void }
+type WordProps = { text: string; lang: Lang; pinyin?: string; lit: Lit | null; first: boolean; onTap: () => void }
 
 /** A word. While it is sounded out its letters light up one after the other. */
-function Word({ text, pinyin, lit, first, onTap }: WordProps) {
-  const pieces = lit?.part !== undefined && first ? cut(text) : null
+function Word({ text, lang, pinyin, lit, first, onTap }: WordProps) {
+  const pieces = lit?.part !== undefined && first ? cut(text, lang) : null
   return (
     <span className={`tale-word ${lit ? 'lit' : ''}`} onClick={onTap}>
       {pinyin && <small>{pinyin}</small>}
@@ -296,6 +299,7 @@ const Words = ({ book, line, lit, onWord }: LineProps) =>
       {line.by && i === 0 && '“'}
       <Word
         text={named(word)}
+        lang={book.lang}
         pinyin={line.pinyin?.[i]}
         first={book.row === 'first'}
         lit={lit && (lit.word === null || lit.word === i) ? lit : null}

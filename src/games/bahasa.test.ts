@@ -51,6 +51,8 @@ import {
   type Clue,
 } from './harta'
 import { SENTENCES, STICKS, makeSateRound, pieceClip, sateLevel, spelledOut, wantLine } from './sate'
+import { DANCE_CLIPS } from '../toys/dancewords'
+import { DOCTOR_CLIPS } from '../toys/doctorwords'
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const levelsOf = (game: 'angklung' | 'satay' | 'treasure') => GAMES[game].levels.map((_, i) => i + 1)
@@ -104,8 +106,11 @@ describe('the words', () => {
 describe('the recordings', () => {
   it('are all there, and none left over', () => {
     const mine = clipNames().filter((name) => /^[kid]-/.test(name))
-    expect([...ID_CLIPS, ...KALIMAT_CLIPS].filter((name) => !hasClip(name))).toEqual([])
-    expect(mine.filter((name) => !ID_CLIPS.includes(name) && !KALIMAT_CLIPS.includes(name))).toEqual([])
+    // What the toys say has lists of its own.
+    const toys = [...DOCTOR_CLIPS, ...DANCE_CLIPS].filter(({ tongue }) => tongue === 'id').map(({ clip }) => clip)
+    const wanted = [...ID_CLIPS, ...KALIMAT_CLIPS, ...toys]
+    expect(wanted.filter((name) => !hasClip(name))).toEqual([])
+    expect(mine.filter((name) => !wanted.includes(name))).toEqual([])
   })
   it('are named apart for the two sounds of e', () => {
     expect(new Set(SPOKEN_SUKU.map(sukuClip)).size).toBe(SPOKEN_SUKU.length)

@@ -64,3 +64,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* An upright tablet: two columns would be wide tiles with small pictures in them. */
+@media (orientation: portrait) and (min-width: 600px) {
+  .toy-shelf:not(.of-1):not(.of-2):not(.of-3):not(.of-4) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

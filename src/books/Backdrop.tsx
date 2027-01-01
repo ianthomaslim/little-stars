@@ -1,9 +1,18 @@
 /** The places in the books, each a picture of 400 by 300 with its ground from about 200 down. */
 import { useId, type ReactNode } from 'react'
+import { PlaceArt } from '../friends/PlaceArt'
+import type { PlaceId } from '../friends/things'
 import type { BackdropId } from './places'
 
+/** The school is that of Good Friends. */
+const SCHOOL = { schoolgate: 'gate', schoolyard: 'yard', classroom: 'class', canteen: 'lunch' } satisfies Partial<
+  Record<BackdropId, PlaceId>
+>
+type Here = Exclude<BackdropId, keyof typeof SCHOOL>
+const atSchool = (place: BackdropId): place is keyof typeof SCHOOL => place in SCHOOL
+
 /** Top and bottom of the sky. */
-const SKY: Record<BackdropId, [string, string]> = {
+const SKY: Record<Here, [string, string]> = {
   meadow: ['#8fd6fb', '#e4f6ff'],
   savanna: ['#ffd48a', '#fff1cf'],
   wood: ['#bfe9d4', '#eefbe9'],
@@ -230,7 +239,7 @@ const Window = ({
   </g>
 )
 
-const LAND: Record<BackdropId, ReactNode> = {
+const LAND: Record<Here, ReactNode> = {
   meadow: (
     <>
       <Sun x={336} y={54} />
@@ -615,6 +624,10 @@ const LAND: Record<BackdropId, ReactNode> = {
 }
 
 export function Backdrop({ place }: { place: BackdropId }) {
+  return atSchool(place) ? <PlaceArt className="page-back" place={SCHOOL[place]} /> : <Land place={place} />
+}
+
+function Land({ place }: { place: Here }) {
   const sky = useId()
   const [top, low] = SKY[place]
   return (

@@ -1,0 +1,988 @@
+/* Magic Brush */
+.screen.brush {
+  display: grid;
+  grid-template:
+    'bar' auto
+    'view' minmax(17vh, 1fr)
+    'desk' minmax(0, calc(100vw - 2 * var(--pad)))
+    'friends' clamp(4.9rem, 13vh, 9.5rem)
+    / minmax(0, 1fr);
+}
+.screen.brush > .topbar {
+  grid-area: bar;
+}
+.screen.brush.finished {
+  grid-template:
+    'bar' auto
+    'view' minmax(0, 1fr)
+    'go' auto
+    / minmax(0, 1fr);
+}
+@media (orientation: landscape) {
+  .screen.brush {
+    grid-template:
+      'bar bar' auto
+      'view desk' minmax(0, 1fr)
+      'friends desk' clamp(4.9rem, 25vh, 11rem)
+      / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .screen.brush.finished {
+    grid-template:
+      'bar bar' auto
+      'view go' minmax(0, 1fr)
+      / minmax(0, 1fr) auto;
+  }
+}
+
+/* ---------------------------------------------------------------- the painting */
+.brush-painting {
+  grid-area: view;
+  position: relative;
+  border-radius: 0.5rem;
+  background: #b9d0c4;
+  box-shadow: 0 0.3rem 0.9rem rgba(70, 50, 30, 0.22);
+}
+/* The two rods of the scroll. */
+.brush-painting::before,
+.brush-painting::after {
+  content: '';
+  position: absolute;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  left: -0.15rem;
+  z-index: 2;
+  width: 0.8rem;
+  border-radius: 0.45rem;
+  background: linear-gradient(90deg, #7a3526, #b65a3c 45%, #6a2b1f);
+}
+.brush-painting::after {
+  left: auto;
+  right: -0.15rem;
+}
+.brush-view {
+  position: absolute;
+  inset: 0.4rem 0.85rem;
+  container-type: size;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background: linear-gradient(#f9f1dc, #f6ecd3 45%, #efe8cc);
+}
+.brush-far,
+.brush-near {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.brush-far {
+  top: 6%;
+  height: 62%;
+}
+.brush-near {
+  bottom: 0;
+  height: 60%;
+}
+.brush-branch,
+.brush-lotus,
+.brush-seal {
+  position: absolute;
+}
+.brush-branch {
+  left: 0;
+  top: 0;
+  width: min(34cqw, 48cqh);
+}
+.brush-lotus {
+  left: 4%;
+  bottom: 3%;
+  width: min(24cqw, 34cqh);
+}
+.brush-seal {
+  right: 3%;
+  bottom: 4%;
+  z-index: 3;
+  width: clamp(2.4rem, 17cqmin, 6rem);
+  transform: rotate(-6deg);
+  animation: brush-stamp 0.34s cubic-bezier(0.5, 0, 0.9, 0.5) both;
+}
+@keyframes brush-stamp {
+  from {
+    transform: translateY(-40%) rotate(8deg) scale(2.4);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  85% {
+    transform: rotate(-6deg) scale(0.92);
+  }
+}
+.brush-spot {
+  position: absolute;
+  /* In the small painting everything is a little larger, to be seen at all. */
+  width: min(calc(var(--share) * 1cqw), calc(var(--room) * var(--high, 33cqh)), calc(var(--room) * 9.5rem));
+  padding: 0;
+  background: none;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.brush-spot.land {
+  transform: translate(-50%, -96%);
+}
+.brush-spot.water {
+  transform: translate(-50%, -100%);
+}
+.brush-spot.there {
+  opacity: 1;
+}
+
+/* ------------------------------------------------- what has come to life */
+.living {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.living.many {
+  aspect-ratio: 3 / 2;
+}
+.living-body {
+  position: absolute;
+  inset: 0;
+}
+.living-body > img,
+.living-body > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.living-one {
+  position: absolute;
+  translate: -50% -50%;
+}
+.living-one img {
+  display: block;
+  width: 100%;
+}
+.living.swim {
+  --move: brush-swim;
+}
+.living.fly {
+  --move: brush-fly;
+}
+.living.hop {
+  --move: brush-hop;
+  --long: 1.5s;
+}
+.living.drive {
+  --move: brush-drive;
+}
+.living.grow {
+  --move: brush-grow;
+  --long: 1.2s;
+}
+.living.rise {
+  --move: brush-rise;
+}
+.living.fall {
+  --move: brush-fall;
+  --long: 1.3s;
+}
+.living.sway {
+  --move: brush-sway;
+  --long: 1.6s;
+}
+.living.shine {
+  --move: brush-shine;
+  --long: 1.5s;
+}
+.living.roll {
+  --move: brush-roll;
+}
+.living.grow .living-body,
+.living.sway .living-body {
+  transform-origin: 50% 96%;
+}
+.living.goes:not(.many) .living-body,
+.living.goes.many .living-one {
+  animation: var(--move) var(--long, 1.9s) calc(var(--nth, 0) * 0.07s) ease-in-out both;
+}
+/* Black as ink to begin with, and then the colours come. */
+.living-body.ink {
+  filter: brightness(0) opacity(0.88);
+}
+.living.goes.born .living-body.ink {
+  animation:
+    var(--move) var(--long, 1.9s) ease-in-out both,
+    brush-colours 0.9s 0.35s ease-in both;
+}
+.living.goes.born.many .living-body.ink {
+  animation: brush-colours 0.9s 0.5s ease-in both;
+}
+/* The doors of the gate. */
+.living-door {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transform: scaleX(0.2);
+}
+.living-door.right {
+  transform-origin: 100% 50%;
+}
+.living.goes .living-door {
+  animation: brush-door 0.7s 0.55s ease-in-out both;
+}
+.living-guest {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.living.goes .living-guest {
+  animation: brush-peep 0.6s 1.05s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes brush-swim {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-9%, -5%) rotate(-7deg);
+  }
+  45% {
+    transform: translate(-14%, 5%) rotate(7deg);
+  }
+  70% {
+    transform: translate(7%, -4%) rotate(-5deg);
+  }
+}
+@keyframes brush-fly {
+  0%,
+  100% {
+    transform: none;
+  }
+  15% {
+    transform: translate(-3%, -12%) rotate(-7deg) scaleY(0.84);
+  }
+  30% {
+    transform: translate(-7%, -18%) rotate(4deg) scaleY(1.06);
+  }
+  45% {
+    transform: translate(0, -12%) rotate(-5deg) scaleY(0.84);
+  }
+  60% {
+    transform: translate(8%, -16%) rotate(5deg) scaleY(1.06);
+  }
+  80% {
+    transform: translate(5%, -5%) scaleY(0.92);
+  }
+}
+@keyframes brush-hop {
+  0%,
+  30%,
+  60%,
+  90%,
+  100% {
+    transform: none;
+  }
+  5%,
+  35%,
+  65% {
+    transform: scale(1.07, 0.88);
+  }
+  18% {
+    transform: translate(-5%, -21%) rotate(-6deg) scale(0.97, 1.05);
+  }
+  48% {
+    transform: translate(5%, -19%) rotate(6deg) scale(0.97, 1.05);
+  }
+  76% {
+    transform: translateY(-9%);
+  }
+}
+@keyframes brush-drive {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: translateX(5%) rotate(2deg);
+  }
+  42% {
+    transform: translate(-24%, -2%) rotate(-3deg);
+  }
+  56% {
+    transform: translateX(-26%) rotate(2deg);
+  }
+  90% {
+    transform: translateX(4%);
+  }
+}
+@keyframes brush-grow {
+  0% {
+    transform: scale(0.3, 0.1);
+  }
+  45% {
+    transform: scale(0.94, 1.16);
+  }
+  65% {
+    transform: scale(1.07, 0.93);
+  }
+  82% {
+    transform: scale(0.98, 1.03);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes brush-rise {
+  0% {
+    transform: translateY(26%);
+  }
+  45% {
+    transform: translate(4%, -24%) rotate(5deg);
+  }
+  70% {
+    transform: translate(-3%, -10%) rotate(-4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes brush-fall {
+  0% {
+    transform: translateY(-62%) rotate(-16deg);
+  }
+  34% {
+    transform: none;
+  }
+  40% {
+    transform: scale(1.12, 0.84);
+  }
+  56% {
+    transform: translateY(-19%) rotate(8deg);
+  }
+  74% {
+    transform: none;
+  }
+  84% {
+    transform: translateY(-5%);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes brush-sway {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: rotate(-12deg);
+  }
+  40% {
+    transform: rotate(11deg);
+  }
+  62% {
+    transform: rotate(-8deg);
+  }
+  82% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes brush-shine {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.18) rotate(14deg);
+  }
+  55% {
+    transform: scale(0.95) rotate(-8deg);
+  }
+  78% {
+    transform: scale(1.08) rotate(5deg);
+  }
+}
+@keyframes brush-roll {
+  0% {
+    transform: translate(34%, -18%) rotate(0);
+  }
+  60% {
+    transform: translate(-14%, 0) rotate(-400deg);
+  }
+  80% {
+    transform: translate(3%, 0) rotate(-350deg);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes brush-colours {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes brush-door {
+  from {
+    transform: none;
+  }
+}
+@keyframes brush-peep {
+  from {
+    transform: translateY(40%) scale(0.5);
+  }
+}
+
+/* ------------------------------------------------------------------- the paper */
+.brush-desk {
+  grid-area: desk;
+  z-index: 2;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.brush-sheet {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+}
+.brush-paper {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.7rem;
+  background:
+    repeating-linear-gradient(93deg, rgba(190, 160, 100, 0.05) 0 2px, transparent 2px 9px),
+    radial-gradient(circle at 30% 20%, #fffdf6, #fbf3df 70%, #f5e9cd);
+  box-shadow:
+    0 0 0 0.12rem #e3cfa0,
+    0 0.4rem 1rem rgba(90, 60, 20, 0.25);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: none;
+}
+.brush-paper.closed {
+  cursor: default;
+}
+.brush-grid,
+.brush-water,
+.brush-word,
+.brush-model,
+.brush-hand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.brush-water {
+  opacity: 0.2;
+}
+.brush-grid path {
+  fill: none;
+  stroke: #e5897c;
+  stroke-width: 0.45;
+  stroke-dasharray: 2.4 2;
+  opacity: 0.6;
+}
+.brush-grid .slanting {
+  opacity: 0.32;
+}
+.brush-pale {
+  fill: #ddd0b4;
+}
+.brush-pale.now {
+  fill: #f6b98e;
+}
+.brush-ink,
+.brush-model path {
+  fill: #241f2e;
+}
+.brush-flow {
+  fill: none;
+  stroke: #241f2e;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.brush-model {
+  transition: opacity 1.1s ease-in;
+}
+.brush-model.gone {
+  opacity: 0;
+}
+
+/* Where the brush is put down: the number of the stroke, and a ring around it. */
+.brush-start {
+  position: absolute;
+  width: 11.5%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: #e0382b;
+  color: #fff;
+  font: 700 clamp(0.8rem, 5.6cqmin, 2rem) / 1 var(--learn);
+  box-shadow: 0 0 0 0.16rem #fff;
+  pointer-events: none;
+  animation: brush-dot 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+/* She goes on from here. */
+.brush-start.again {
+  width: 8%;
+}
+.brush-start::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.2rem solid #e0382b;
+  animation: brush-ring 1.5s ease-out infinite;
+}
+@keyframes brush-dot {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes brush-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* The brush. Its tip is at the corner of the hand, and that is where the ink is. */
+.brush-hand {
+  z-index: 3;
+  transition: opacity 0.25s;
+  will-change: transform;
+}
+.brush-hand.away {
+  opacity: 0;
+}
+.brush-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 52%;
+  transform-origin: 50% 100%;
+  transform: translate(-50%, -103%) rotate(32deg);
+  transition: transform 0.16s ease-out;
+  filter: drop-shadow(-0.2rem 0.35rem 0.25rem rgba(50, 30, 10, 0.25));
+}
+.brush-paper.held .brush-art {
+  transform: translate(-50%, -100%) rotate(20deg) scale(1.06, 0.98);
+}
+
+/* Small drops at the end of a stroke. */
+.brush-splash {
+  position: absolute;
+  pointer-events: none;
+}
+.brush-splash i {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #241f2e;
+  animation: brush-drop 0.55s ease-out both;
+}
+.brush-splash i:nth-child(1) {
+  --x: 1.5rem;
+  --y: 0.6rem;
+}
+.brush-splash i:nth-child(2) {
+  --x: 0.9rem;
+  --y: -1.2rem;
+  scale: 0.7;
+}
+.brush-splash i:nth-child(3) {
+  --x: -0.5rem;
+  --y: 1.5rem;
+  scale: 0.55;
+}
+@keyframes brush-drop {
+  60% {
+    opacity: 0.85;
+  }
+  to {
+    transform: translate(var(--x), var(--y)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------- the picture turns into writing */
+.brush-sheet .brush-word {
+  transition: opacity 0.45s;
+}
+.brush-sheet.turning .brush-word {
+  opacity: 0;
+}
+.brush-turning {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.brush-turning > svg,
+.brush-turning > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.brush-turning > .brush-turning-picture {
+  inset: 11%;
+  width: 78%;
+  height: 78%;
+  animation:
+    brush-dot 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both,
+    brush-fade 0.7s var(--drawn) ease-in forwards;
+}
+.brush-turning path {
+  fill: none;
+  stroke: #241f2e;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.brush-turning > svg:not(.brush-turning-picture) {
+  animation:
+    brush-show 0.5s calc(var(--drawn) - 0.2s) ease-out both,
+    brush-fade 0.4s var(--turned) ease-in forwards;
+}
+@keyframes brush-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes brush-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* -------------------------------------------------- and writing comes to life */
+.brush-paper.awake .brush-word {
+  animation: brush-tremble 0.9s ease-in-out both;
+}
+/* Every stroke wriggles by itself, like legs that are trying to walk. */
+.brush-paper.awake .brush-ink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: brush-wriggle 0.32s calc(var(--nth, 0) * 0.05s) ease-in-out 2;
+}
+@keyframes brush-wriggle {
+  30% {
+    transform: rotate(-5deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
+.brush-sheet.alive .brush-word,
+.brush-sheet.fly .brush-word {
+  animation: brush-into 0.3s ease-in both;
+}
+/* The first of two characters goes to the card below, where it is then written in ink. */
+.brush-sheet.aside .brush-word {
+  animation: brush-aside 0.6s ease-in both;
+}
+@keyframes brush-aside {
+  to {
+    transform: translateY(46%) scale(0.2);
+    opacity: 0;
+  }
+}
+/* And then both are there, side by side. */
+.brush-sheet.tremble:has(.brush-both) .brush-word {
+  animation: none;
+  opacity: 0;
+}
+.brush-both {
+  position: absolute;
+  left: 3%;
+  top: 26%;
+  width: 94%;
+  pointer-events: none;
+  animation: brush-tremble 0.8s 0.65s ease-in-out both;
+}
+.brush-both .left {
+  animation: brush-from-left 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.brush-both .right {
+  animation: brush-from-right 0.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@keyframes brush-from-left {
+  from {
+    transform: translate(-200px, 60px);
+    opacity: 0;
+  }
+}
+@keyframes brush-from-right {
+  from {
+    transform: translate(-256px, 0) scale(1.6);
+  }
+}
+@keyframes brush-tremble {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: rotate(-3deg) scale(1.02);
+  }
+  30% {
+    transform: rotate(4deg) scale(1.04);
+  }
+  45% {
+    transform: rotate(-5deg) scale(1.05, 0.98);
+  }
+  60% {
+    transform: rotate(5deg) scale(0.98, 1.06);
+  }
+  75% {
+    transform: rotate(-6deg) scale(1.08, 0.95);
+  }
+  100% {
+    transform: rotate(0) scale(1.1);
+  }
+}
+@keyframes brush-into {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(0.35) rotate(40deg);
+    opacity: 0;
+  }
+}
+.brush-burst {
+  position: absolute;
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  fill: #241f2e;
+  pointer-events: none;
+  animation: brush-puff 0.8s ease-out both;
+}
+@keyframes brush-puff {
+  from {
+    transform: scale(0.15) rotate(-20deg);
+  }
+  25% {
+    transform: scale(1.02);
+  }
+  45% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.12) rotate(4deg);
+    opacity: 0;
+  }
+}
+.brush-thing {
+  position: absolute;
+  left: 18%;
+  top: 18%;
+  z-index: 4;
+  width: 64%;
+  pointer-events: none;
+}
+.brush-thing.many {
+  left: 6%;
+  top: 20%;
+  width: 88%;
+}
+.brush-thing .living {
+  animation: brush-born 0.55s 0.05s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes brush-born {
+  from {
+    scale: 0.1;
+  }
+}
+
+/* ---------------------------------------------- the panda, and what it means */
+.brush-friends {
+  grid-area: friends;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(0.5rem, 3vw, 1.6rem);
+}
+.brush-panda {
+  height: 100%;
+  aspect-ratio: 12 / 13;
+  padding: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.brush-panda svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.brush-panda.happy svg {
+  animation: brush-cheer 0.7s ease-in-out 3;
+}
+.brush-panda .tickled {
+  animation: brush-tickle 0.6s ease-in-out;
+}
+.brush-panda .brush-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.brush-panda .brush-eyes.shut {
+  transform: scaleY(0.1);
+}
+@keyframes brush-cheer {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: scale(1.06, 0.92);
+  }
+  55% {
+    transform: translateY(-9%) rotate(-3deg) scale(0.97, 1.04);
+  }
+}
+@keyframes brush-tickle {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-7deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+.brush-card {
+  height: 92%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.3rem, 1.6vw, 0.9rem);
+  padding: 0.3rem clamp(0.6rem, 2.4vw, 1.2rem) 0.3rem 0.5rem;
+  border-radius: 1.1rem;
+  background: #fffaf0;
+  color: var(--ink);
+  box-shadow: 0 0.22rem 0 #e3cfa0;
+}
+.brush-card:active {
+  transform: translateY(0.1rem);
+}
+.brush-card-look {
+  height: 86%;
+  aspect-ratio: 1;
+  flex: none;
+}
+/* A small horse is drawn so small that it is hard to make out here. */
+.brush-card.tiny .brush-card-look {
+  transform: scale(1.7);
+  transform-origin: 50% 92%;
+}
+.brush-card-word {
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+.brush-card-word b {
+  font-size: clamp(1.7rem, 6.4vmin, 3.4rem);
+  font-weight: 500;
+}
+.brush-card-word small {
+  font-size: clamp(0.95rem, 2.8vmin, 1.5rem);
+  color: var(--ink-soft);
+}
+.brush-card-word .next {
+  opacity: 0.3;
+}
+.brush-card-word .now {
+  color: #c8372d;
+}
+
+/* -------------------------------------------------------- the whole painting */
+.brush-painting.done {
+  animation: brush-unroll 0.7s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+@keyframes brush-unroll {
+  from {
+    transform: scaleX(0.3);
+    opacity: 0.4;
+  }
+}
+.brush-painting.done .living.goes:not(.many) .living-body,
+.brush-painting.done .living.goes.many .living-one {
+  animation-delay: calc(var(--nth, 0) * 0.07s + var(--wait, 0s));
+  /* Whoever has to wait for its turn stands there as it is. */
+  animation-fill-mode: none;
+}
+/* Large enough for a finger, also on a small telephone. */
+.brush-painting.done .brush-spot {
+  --high: 25cqh;
+  min-width: 3.4rem;
+}
+.brush-painting.done .brush-spot.many {
+  min-width: 4.9rem;
+}
+.brush-end {
+  grid-area: go;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2rem;
+}
+.brush-end .brush-panda {
+  height: clamp(5rem, 12vh, 8.5rem);
+}
+@media (orientation: landscape) {
+  .brush-end {
+    flex-direction: column;
+  }
+  .brush-end .brush-panda {
+    height: clamp(5rem, 24vh, 10rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brush-splash,
+  .brush-burst {
+    display: none;
+  }
+  .brush-start::after,
+  .brush-painting.done,
+  .brush-seal,
+  .brush-panda svg,
+  .brush-paper.awake .brush-word,
+  .brush-paper.awake .brush-ink,
+  .brush-both,
+  .brush-both .left,
+  .brush-both .right,
+  .brush-thing .living,
+  .living.goes:not(.many) .living-body:not(.ink),
+  .living.goes.many .living-one {
+    animation: none;
+  }
+  .brush-sheet.aside .brush-word,
+  .brush-sheet.alive .brush-word,
+  .brush-sheet.fly .brush-word {
+    animation: none;
+    opacity: 0;
+  }
+  .living.goes.born .living-body.ink {
+    animation: brush-colours 0.9s 0.35s ease-in both;
+  }
+}

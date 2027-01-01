@@ -3,19 +3,20 @@
  * pull, cheer and sleep, drawn in the colours of the face. A figure stands in a picture 100 wide and 150 high, with
  * its feet at the bottom, and looks to the right when it moves.
  */
+import type { ReactNode } from 'react'
 import { emojiUrl } from '../data/emoji'
-import { LOOKS, boxOf, type Cloth, type Look, type Outfit, type Pose, type Who } from './people'
-
-const CLOTH: Record<Cloth, [plain: string, deep: string]> = {
-  red: ['#f0555b', '#cf3b45'],
-  blue: ['#4b8dff', '#2f6cd6'],
-  green: ['#43b86a', '#2f9552'],
-  yellow: ['#ffcf3f', '#e6ad14'],
-  pink: ['#ff86c0', '#e55d9d'],
-  purple: ['#a77bf0', '#8457cf'],
-  white: ['#fbfbff', '#dfe3f0'],
-  brown: ['#b98256', '#96633b'],
-}
+import {
+  CLOTH,
+  LOOKS,
+  boxOf,
+  legColour,
+  sleeveColour,
+  type Cloth,
+  type Look,
+  type Outfit,
+  type Pose,
+  type Who,
+} from './people'
 
 type Limb = readonly [x1: number, y1: number, x2: number, y2: number, x3?: number, y3?: number]
 type Stance = {
@@ -26,9 +27,19 @@ type Stance = {
   down?: number
   /** How the head is held. */
   nod?: number
+  /** The arms are in front of the body, or even of the face. */
+  arm?: 'front' | 'over'
 }
 
 const down: Limb = [34, 74, 22, 96]
+const STANDING: Stance['legs'] = [
+  [42, 108, 40, 140],
+  [58, 108, 60, 140],
+]
+const APART: Stance['legs'] = [
+  [42, 108, 35, 140],
+  [58, 108, 65, 140],
+]
 const STANCES: Record<Exclude<Pose, 'head' | 'sleep' | 'nap'>, Stance> = {
   stand: {
     arms: [down, [66, 74, 78, 96]],
@@ -132,6 +143,95 @@ const STANCES: Record<Exclude<Pose, 'head' | 'sleep' | 'nap'>, Stance> = {
     down: 24,
     nod: 12,
   },
+  droop: {
+    arms: [
+      [35, 76, 23, 101],
+      [65, 76, 77, 101],
+    ],
+    legs: STANDING,
+    nod: 9,
+  },
+  hips: {
+    arms: [
+      [35, 75, 14, 87, 29, 100],
+      [65, 75, 86, 87, 71, 100],
+    ],
+    legs: APART,
+    nod: -3,
+  },
+  gasp: {
+    arms: [
+      [35, 78, 15, 78, 19, 55],
+      [65, 78, 85, 78, 81, 55],
+    ],
+    legs: STANDING,
+    arm: 'over',
+  },
+  shy: {
+    arms: [
+      [35, 76, 32, 97, 46, 106],
+      [65, 76, 68, 97, 54, 106],
+    ],
+    legs: [
+      [43, 108, 42, 140],
+      [57, 108, 50, 138],
+    ],
+    nod: 11,
+    arm: 'front',
+  },
+  cry: {
+    arms: [
+      [35, 80, 19, 78, 30, 56],
+      [65, 80, 81, 78, 70, 56],
+    ],
+    legs: STANDING,
+    nod: 5,
+    arm: 'over',
+  },
+  raise: {
+    arms: [down, [64, 76, 90, 50, 90, 12]],
+    legs: STANDING,
+    nod: -4,
+  },
+  point: {
+    arms: [
+      [35, 75, 14, 87, 29, 100],
+      [64, 76, 101, 70],
+    ],
+    legs: APART,
+  },
+  give: {
+    arms: [
+      [44, 80, 66, 94, 93, 86],
+      [62, 76, 76, 88, 97, 82],
+    ],
+    legs: STANDING,
+    lean: 3,
+    arm: 'front',
+  },
+  hug: {
+    arms: [
+      [46, 76, 92, 82],
+      [64, 74, 98, 68],
+    ],
+    legs: [
+      [44, 108, 38, 139],
+      [56, 108, 60, 140],
+    ],
+    lean: 7,
+    arm: 'front',
+  },
+  ride: {
+    arms: [
+      [36, 77, 20, 72, 21, 48],
+      [64, 77, 80, 72, 79, 48],
+    ],
+    legs: [
+      [43, 110, 34, 124, 35, 138],
+      [57, 110, 66, 124, 65, 138],
+    ],
+    arm: 'front',
+  },
 }
 
 /** The shut eyes of someone asleep: a lid in the colour of the face over each, and its lashes. */
@@ -156,7 +256,7 @@ function Lids({ look: { eyes, skin, lid = skin } }: { look: Look }) {
 }
 
 /** The face, 66 wide, with its top left corner at 0, 0. */
-function Face({ who, asleep }: { who: Who; asleep: boolean }) {
+export function Face({ who, asleep }: { who: Who; asleep: boolean }) {
   return (
     <g>
       <image href={emojiUrl(who)} width={66} height={66} />
@@ -172,7 +272,7 @@ function Face({ who, asleep }: { who: Who; asleep: boolean }) {
 const limb = ([x1, y1, x2, y2, x3, y3]: Limb) => `M${x1} ${y1}L${x2} ${y2}${x3 === undefined ? '' : `L${x3} ${y3}`}`
 const end = ([, , x2, y2, x3, y3]: Limb) => ({ x: x3 ?? x2, y: y3 ?? y2 })
 
-function Tail({ kind, look }: { kind: NonNullable<Look['tail']>; look: Look }) {
+export function Tail({ kind, look }: { kind: NonNullable<Look['tail']>; look: Look }) {
   const line = { fill: 'none', stroke: look.limb, strokeWidth: 6, strokeLinecap: 'round' as const }
   switch (kind) {
     case 'puff':
@@ -199,7 +299,7 @@ function Tail({ kind, look }: { kind: NonNullable<Look['tail']>; look: Look }) {
 }
 
 /** Its clothes, over the body: a body is an egg from 56 to 116. */
-function Clothes({ outfit }: { outfit: Outfit }) {
+export function Clothes({ outfit }: { outfit: Outfit }) {
   const [kind, cloth] = outfit.split('-') as [string, Cloth]
   const [plain, deep] = CLOTH[cloth]
   switch (kind) {
@@ -243,21 +343,20 @@ function Clothes({ outfit }: { outfit: Outfit }) {
   }
 }
 
-/** Legs that stick out of what is worn. */
-const legColour = (outfit: Outfit | undefined, look: Look): string => {
-  const [kind, cloth] = (outfit ?? '').split('-')
-  if (kind === 'overalls') return CLOTH[cloth as Cloth][0]
-  if (kind === 'shirt') return '#5a6b9c'
-  return look.limb
-}
-const sleeveColour = (outfit: Outfit | undefined, look: Look): string => {
-  const [kind, cloth] = (outfit ?? '').split('-')
-  if (kind === 'dress' || kind === 'shirt') return CLOTH[cloth as Cloth][1]
-  return kind === 'overalls' ? '#e8ebf5' : look.limb
-}
-
 /** Someone asleep: the head to the left on the paws, the rest curled up behind it. */
-function Lying({ who, look, outfit, box }: { who: Who; look: Look; outfit?: Outfit; box: string }) {
+function Lying({
+  who,
+  look,
+  outfit,
+  box,
+  face,
+}: {
+  who: Who
+  look: Look
+  outfit?: Outfit
+  box: string
+  face?: ReactNode
+}) {
   const human = look.belly === look.skin
   const [kind, cloth] = (outfit ?? '').split('-') as [string, Cloth]
   const dressed = human || kind === 'shirt' || kind === 'overalls' || kind === 'dress'
@@ -281,9 +380,7 @@ function Lying({ who, look, outfit, box }: { who: Who; look: Look; outfit?: Outf
       {!human && <ellipse cx={136} cy={68} rx={9} ry={5} fill={paws} />}
       {human && <path d="M58 70q22 -20 78 -8l0 8z" fill={deep} />}
       {!dressed && <path d="M62 70q8 -20 34 -18 14 2 16 18z" fill={look.belly} />}
-      <g transform="translate(2 1) rotate(-7 33 40)">
-        <Face who={who} asleep />
-      </g>
+      <g transform="translate(2 1) rotate(-7 33 40)">{face ?? <Face who={who} asleep />}</g>
       <g fill={paws}>
         <ellipse cx={26} cy={69} rx={11} ry={5} />
         <ellipse cx={51} cy={69} rx={11} ry={5} />
@@ -293,22 +390,30 @@ function Lying({ who, look, outfit, box }: { who: Who; look: Look; outfit?: Outf
   )
 }
 
-export function Figure({ who, pose, wears }: { who: Who; pose: Pose; wears?: Outfit }) {
+type FigureProps = {
+  who: Who
+  pose: Pose
+  wears?: Outfit
+  /** Another face than the one of the picture, 66 wide with its top left corner at 0, 0. */
+  face?: ReactNode
+}
+
+export function Figure({ who, pose, wears, face }: FigureProps) {
   const look: Look = LOOKS[who]
   const outfit = wears ?? look.wears
   const box = `0 0 ${boxOf(pose).join(' ')}`
   if (pose === 'head' || pose === 'nap')
     return (
       <svg viewBox={box} aria-hidden="true">
-        <Face who={who} asleep={pose === 'nap'} />
+        {face ?? <Face who={who} asleep={pose === 'nap'} />}
       </svg>
     )
-  if (pose === 'sleep') return <Lying who={who} look={look} outfit={outfit} box={box} />
-  const { arms, legs, lean = 0, down: sunk = 0, nod = 0 } = STANCES[pose]
+  if (pose === 'sleep') return <Lying who={who} look={look} outfit={outfit} box={box} face={face} />
+  const { arms, legs, lean = 0, down: sunk = 0, nod = 0, arm } = STANCES[pose]
   const [legs1, arms1] = [legColour(outfit, look), sleeveColour(outfit, look)]
   const paws = who === 'panda' ? look.limb : look.skin
   const human = look.belly === look.skin
-  const front = pose === 'hold' || pose === 'doze' || pose === 'pull'
+  const front = arm === 'front' || pose === 'hold' || pose === 'doze' || pose === 'pull'
   const Arms = (
     <>
       {arms.map((arm, i) => (
@@ -351,7 +456,7 @@ export function Figure({ who, pose, wears }: { who: Who; pose: Pose; wears?: Out
           fill={human ? '#6b4a3a' : paws}
         />
       ))}
-      {!front && Arms}
+      {!front && arm !== 'over' && Arms}
       <ellipse cx={50} cy={87} rx={22.5} ry={30} fill={look.skin} />
       {!human && <ellipse cx={50} cy={92} rx={14.5} ry={21} fill={look.belly} />}
       {who === 'cow' && <path d="M29 78q12 -6 14 6t-13 8zM70 96q-12 -2 -10 9t9 2z" fill="#636363" />}
@@ -365,9 +470,8 @@ export function Figure({ who, pose, wears }: { who: Who; pose: Pose; wears?: Out
       )}
       {outfit && <Clothes outfit={outfit} />}
       {front && Arms}
-      <g transform={`translate(17 0) rotate(${nod} 33 60)`}>
-        <Face who={who} asleep={pose === 'doze'} />
-      </g>
+      <g transform={`translate(17 0) rotate(${nod} 33 60)`}>{face ?? <Face who={who} asleep={pose === 'doze'} />}</g>
+      {arm === 'over' && Arms}
     </g>
   )
   return (

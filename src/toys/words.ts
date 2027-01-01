@@ -1,11 +1,15 @@
 /** What is said in the toy box and by its toys, in one place: the recordings are made from it. */
-import type { Row } from '../books/book'
+import type { Board } from './bookmarks'
 import type { Who } from '../books/people'
 import { emojiName } from '../data/emoji'
 import type { Instrument } from './band'
 import type { Body, Extra, Eyes, Paint, Pattern, Tail } from './fish'
+import type { Gift, Seed } from './garden'
+import type { Animal } from './gardenguests'
 import { PIECES, type PieceId, type Wish } from './house'
 import type { Dish } from './kitchen'
+import type { Kind } from './marbles'
+import type { WallId } from './marblewall'
 import type { Brush } from './mirror'
 import type { SkyShape } from './sky'
 import type { Thing } from './tank'
@@ -154,6 +158,125 @@ export const THING_NAMES: Record<Thing, string> = {
   snail: 'A snail',
 }
 
+export const MARBLE_SAYS = {
+  how: 'Build a marble run!',
+  drop: 'Tap the cloud, and a marble falls down!',
+  turn: 'Tap it, and it turns the other way.',
+  full: 'The wall is full!',
+  walls: 'Which wall shall we play with?',
+  empty: 'An empty wall. What will you build?',
+  clear: 'All gone!',
+  back: 'Here it is again!',
+  many: 'So many marbles!',
+  cat: 'The cat is awake!',
+  basket: 'In the basket!',
+  out: 'In here, and out over there!',
+}
+
+export const GARDEN_SAYS = {
+  how: 'Plant a seed, and help it grow!',
+  soil: 'Now tap the soil!',
+  thirsty: 'It is thirsty. Give it some water!',
+  sun: 'Tap the sun!',
+  ripe: 'It is ready. You can pick it!',
+  sprout: 'A little sprout!',
+  leaves: 'Now it has leaves!',
+  bud: 'A bud! Now it needs the sun.',
+  blossom: 'A blossom! Now it needs the sun.',
+  nearly: 'Nearly ready! Now it needs the sun.',
+  full: 'The garden is full!',
+  vase: 'The vase is full. Tap it to give the flowers away!',
+  basket: 'The basket is full. Tap it to share what is in it!',
+  empty: 'There is nothing in it yet.',
+  ask: 'Is that for me?',
+  night: 'Good night, garden!',
+  day: 'Good morning, garden!',
+  asleep: 'The flowers are asleep.',
+  waits: 'It waits for the morning sun.',
+  spade: 'Tap a plant, and the spade digs it out.',
+  clear: 'Empty the whole garden? Then tap again.',
+  fresh: 'A fresh garden!',
+  rabbit: 'The rabbit says thank you!',
+  rainbow: 'A rainbow!',
+  flies: 'Fireflies!',
+  worm: 'A worm!',
+}
+
+/** Said when a seed is taken, and when something is picked. */
+export const SEED_NAMES: Record<Seed, string> = {
+  sunflower: 'A sunflower!',
+  tulip: 'A tulip!',
+  rose: 'A rose!',
+  strawberry: 'A strawberry!',
+  carrot: 'A carrot!',
+  tomato: 'A tomato!',
+  corn: 'Corn!',
+  pumpkin: 'A pumpkin!',
+  apple: 'An apple!',
+  magic: 'A magic seed!',
+}
+
+/** The sun has opened it. */
+export const READY_SAYS: Record<Exclude<Seed, 'magic'>, string> = {
+  sunflower: 'The sunflower is open!',
+  tulip: 'The tulip is open!',
+  rose: 'The roses are open!',
+  strawberry: 'The strawberries are ready!',
+  carrot: 'The carrot is ready!',
+  tomato: 'The tomatoes are ready!',
+  corn: 'The corn is ready!',
+  pumpkin: 'The pumpkin is ready!',
+  apple: 'The apples are ready!',
+}
+
+/** What the magic seed has become. */
+export const GIFT_SAYS: Record<Gift, string> = {
+  rainbow: 'Surprise! Rainbow flowers!',
+  lollipop: 'Surprise! Lollipops!',
+  star: 'Surprise! Little stars!',
+  heart: 'Surprise! Hearts!',
+  balloon: 'Surprise! Balloons!',
+}
+
+export const ANIMAL_NAMES: Record<Animal, string> = {
+  butterfly: 'A butterfly!',
+  bee: 'A bee!',
+  ladybird: 'A ladybird!',
+  snail: 'A snail!',
+  rabbit: 'A rabbit!',
+  bird: 'A bird!',
+  hedgehog: 'A hedgehog!',
+}
+
+/** For whoever cannot see how far a plant is. Not said aloud. */
+export const STAGE_NAMES = ['a seed', 'a sprout', 'leaves', 'a bud', 'ripe'] as const
+
+/** For whoever cannot see the small pictures: what is ready, and what is hers. Not said aloud. */
+export const WALL_NAMES: Record<WallId, string> = {
+  zigzag: 'Ramps',
+  bells: 'Bells',
+  tunnels: 'Tunnels',
+  fair: 'Windmill and seesaw',
+  mine: 'My wall',
+  more: 'My second wall',
+}
+
+/** Said when a part is taken for the first time. */
+export const PART_NAMES: Record<Kind, string> = {
+  long: 'A long ramp',
+  short: 'A short ramp',
+  curve: 'A curve',
+  bell: 'A bell',
+  drum: 'A drum',
+  trampoline: 'A trampoline',
+  windmill: 'A windmill',
+  funnel: 'A funnel',
+  tunnel: 'A tunnel',
+  seesaw: 'A seesaw',
+  basket: 'A basket',
+  cat: 'A sleepy cat',
+}
+
 export const BOOK_SAYS = {
   which: 'Which book shall we read?',
   listen: 'I will read to you.',
@@ -162,7 +285,13 @@ export const BOOK_SAYS = {
   end: 'The end.',
 }
 
-export const ROW_NAMES: Record<Row, string> = { stories: 'Stories', first: 'I can read' }
+/** What stands on each board of the bookshelf, and how it is said. */
+export const BOARD_NAMES: Record<Board, [written: string, said: string]> = {
+  stories: ['Stories', 'Stories'],
+  first: ['I can read', 'I can read'],
+  id: ['Bahasa', 'Books in Bahasa'],
+  zh: ['中文', 'Books in Chinese'],
+}
 
 export const HOUSE_SAYS = {
   how: 'Put your friends wherever you like!',

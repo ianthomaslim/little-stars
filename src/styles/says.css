@@ -1,0 +1,545 @@
+/* ------------------------------------------------------------ twinkle says
+ *
+ * A playroom. Mostly the toys lie on the rug, with the window and Twinkle on the wall above it; when it is about where
+ * something is, the whole room is there with its furniture. On a phone that is held sideways the wall is on the left.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.says .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+.says-play {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 0.34fr) minmax(0, 1fr);
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  padding: 0.4rem calc(0.8rem + env(safe-area-inset-right)) calc(0.9rem + env(safe-area-inset-bottom))
+    calc(0.8rem + env(safe-area-inset-left));
+  /* The wall, its edge, and the floor. */
+  background: linear-gradient(#fdebd0 0 24%, #fff 24% 24.9%, #e9b987 24.9%);
+}
+
+.says-play.in-room {
+  grid-template-rows: minmax(0, 1fr);
+  background: linear-gradient(#fdebd0 0 50%, #fff 50% 51%, #e9b987 51%);
+}
+
+.says-play.is-put {
+  grid-template-rows: minmax(0, 1fr) clamp(5rem, 17vh, 9rem);
+  gap: 0.5rem;
+}
+
+/* ---------------------------------------------- the wall */
+
+.says-wall {
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(1rem, 6vw, 4rem);
+  container-type: size;
+}
+
+.says-window {
+  position: relative;
+  flex: none;
+  height: min(88cqh, 36cqw);
+  aspect-ratio: 150 / 110;
+  display: block;
+}
+
+.says-window > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.says-window .says-cat {
+  position: absolute;
+  left: 26%;
+  bottom: 8%;
+  width: 48%;
+  height: auto;
+}
+
+.says-twinkle {
+  position: relative;
+  flex: none;
+  display: grid;
+  justify-items: center;
+  width: min(88cqh, 30cqw);
+}
+
+.says-twinkle .mascot {
+  width: 84%;
+  height: auto;
+}
+
+.says-twinkle.talks .mascot {
+  animation: says-talk 0.5s ease-in-out 3;
+}
+
+.says-calls {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.1rem;
+}
+
+.says-calls i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 0.14rem #e0b37c;
+}
+
+.says-calls i.now {
+  background: #ffe07a;
+}
+
+.says-calls i.had {
+  background: #43b65a;
+}
+
+/* ---------------------------------------------- the rug, and the toys on it */
+
+.says-rug {
+  min-height: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 0.9rem;
+  border: 0.45rem dashed #ffd9b0;
+  border-radius: 2rem;
+  background: #f58f7c;
+  background: linear-gradient(135deg, #7fc8c2, #6bb7b9);
+}
+
+.says-play.is-put .says-rug .says-toy.is-middle .says-thing {
+  width: min(94cqw, 94cqh);
+  height: min(94cqw, 94cqh);
+}
+
+.says-play.is-put .says-rug {
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  max-width: 34rem;
+  padding: 0.3rem;
+  border-width: 0.3rem;
+  border-radius: 1.5rem;
+}
+
+.says-play .says-toy {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1.4rem;
+  transition:
+    opacity 0.25s,
+    box-shadow 0.15s;
+  container-type: size;
+}
+
+.says-toy .says-thing {
+  width: min(88cqw, 88cqh);
+  height: min(88cqw, 88cqh);
+  filter: drop-shadow(0 0.18rem 0 rgba(43, 42, 76, 0.2));
+  transition: transform 0.18s;
+}
+
+.says-rug .says-toy.is-middle .says-thing {
+  width: min(80cqw, 80cqh);
+  height: min(80cqw, 80cqh);
+}
+
+.says-rug .says-toy.is-small .says-thing {
+  width: max(2.6rem, min(46cqw, 46cqh));
+  height: max(2.6rem, min(46cqw, 46cqh));
+}
+
+.says-rug .says-toy.is-big .says-thing {
+  width: min(96cqw, 96cqh);
+  height: min(96cqw, 96cqh);
+}
+
+.says-play.asleep .says-toy {
+  opacity: 0.72;
+}
+
+.says-play .says-toy.touched {
+  background: rgba(255, 245, 200, 0.92);
+  box-shadow: 0 0 0 0.24rem #ffc531;
+}
+
+.says-play .says-toy.held {
+  background: rgba(255, 245, 200, 0.92);
+  box-shadow: 0 0 0 0.24rem #ffc531;
+}
+
+.says-toy.held .says-thing {
+  transform: translateY(-7%) scale(1.08);
+}
+
+.says-toy.happy .says-thing {
+  animation: says-hop 0.5s ease-in-out 3;
+}
+
+.says-order {
+  position: absolute;
+  left: 0.3rem;
+  top: 0.3rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #43b65a;
+  color: #fff;
+  font-family: var(--learn);
+  font-size: 1.15rem;
+  animation: says-pop 0.25s ease-out;
+}
+
+.says .says-pointer {
+  position: absolute;
+  left: 46%;
+  top: 48%;
+  z-index: 3;
+  width: clamp(2.6rem, 60cqw, 4.4rem);
+  height: auto;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------- the whole room */
+
+.says-space {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container: says-space / size;
+}
+
+.says-room {
+  position: relative;
+  width: min(100cqw, 100cqh * 400 / 560);
+  aspect-ratio: 400 / 560;
+}
+
+.says-room .is-wide {
+  display: none;
+}
+
+.says-room > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.says-room .says-front {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.says-room .says-toy.there,
+.says-room .says-place,
+.says-room .says-there {
+  position: absolute;
+  left: var(--tx);
+  top: var(--ty);
+  width: 24%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.says-room .says-there {
+  z-index: 2;
+  pointer-events: none;
+  container-type: size;
+}
+
+.says-room .says-place {
+  width: 22%;
+}
+
+.says-place {
+  border-radius: 1.2rem;
+  border: 0.2rem dashed transparent;
+  background: none;
+}
+
+.says-place.open {
+  border-color: #8a63c9;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+/* ---------------------------------------------- she is the boss */
+
+.says-play.the-boss {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.8rem;
+}
+
+.says-stage {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: end center;
+  overflow: hidden;
+  container-type: size;
+}
+
+.says-star {
+  width: min(56cqw, 48cqh);
+  margin-bottom: min(32cqw, 29cqh);
+}
+
+/* A rug under it all, and the window behind. */
+.says-stage::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 1cqh;
+  width: min(92cqw, 130cqh);
+  height: min(24cqw, 22cqh);
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #7fc8c2;
+  box-shadow: inset 0 0 0 0.5rem #ffd9b0;
+}
+
+.says-stage .says-window {
+  position: absolute;
+  left: 50%;
+  top: 1cqh;
+  height: min(30cqh, 30cqw);
+  transform: translateX(-50%);
+}
+
+.says-stage .says-star {
+  position: relative;
+}
+
+.says-star .mascot {
+  width: 100%;
+  height: auto;
+}
+
+.says-star.does-jump {
+  animation: says-jump 0.6s ease-in-out 3;
+}
+
+.says-star.does-spin {
+  animation: says-spin 0.8s ease-in-out 2;
+}
+
+.says-star.does-dance {
+  animation: says-dance 0.9s ease-in-out 2;
+}
+
+.says-star.does-hide {
+  animation: says-hide 1.8s ease-in-out;
+}
+
+/* Where Twinkle hides: in the toy box. */
+.says-stage .says-chest {
+  position: absolute;
+  left: 50%;
+  bottom: 3cqh;
+  width: min(60cqw, 52cqh);
+  height: auto;
+  transform: translateX(-50%);
+}
+
+.says-orders {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 7.5rem));
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.says-orders .says-order-card {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 8%;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 rgba(43, 42, 76, 0.18);
+}
+
+.says-orders .says-order-card.now {
+  background: #fff1b8;
+}
+
+.says-order-card svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------------------------------------------- a tablet, and a phone held sideways */
+
+@container says-space (min-aspect-ratio: 1/1) {
+  .says-room {
+    width: min(100cqw, 100cqh * 640 / 420);
+    aspect-ratio: 640 / 420;
+  }
+  .says-room .is-wide {
+    display: block;
+  }
+  .says-room .is-tall {
+    display: none;
+  }
+  .says-room .says-toy.there,
+  .says-room .says-place,
+  .says-room .says-there {
+    left: var(--wx);
+    top: var(--wy);
+    width: 15%;
+  }
+}
+
+@media (max-aspect-ratio: 9/10) {
+  /* The fifth toy lies in the middle. */
+  .says-play:not(.is-put) .says-rug > :last-child:nth-child(odd) {
+    grid-column: 1 / 3;
+    justify-self: center;
+    width: 50%;
+  }
+}
+
+@media (min-aspect-ratio: 9/10) {
+  .says-play:not(.is-put) .says-rug:has(> :nth-child(5)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .says-play:not(.is-put) .says-rug:has(> :nth-child(5)) > * {
+    grid-column: span 2;
+  }
+  .says-play:not(.is-put) .says-rug > :nth-child(4):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .says-play {
+    grid-template-columns: minmax(0, 0.3fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.6rem;
+    background: linear-gradient(#fdebd0 0 40%, #fff 40% 41.5%, #e9b987 41.5%);
+  }
+  .says-wall {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .says-window {
+    height: min(44cqh, 66cqw);
+  }
+  .says-twinkle {
+    width: min(44cqh, 70cqw);
+  }
+  .says-play.in-room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .says-play.is-put {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 7rem);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .says-play.is-put .says-rug {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .says-play.the-boss {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .says-orders {
+    grid-template-columns: repeat(2, minmax(0, 6.5rem));
+    align-content: center;
+  }
+}
+
+/* ---------------------------------------------- what moves */
+
+@keyframes says-talk {
+  50% {
+    transform: scale(1.06) rotate(-3deg);
+  }
+}
+
+@keyframes says-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+@keyframes says-hop {
+  40% {
+    transform: translateY(-12%);
+  }
+}
+
+@keyframes says-jump {
+  45% {
+    transform: translateY(-34%);
+  }
+}
+
+@keyframes says-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes says-dance {
+  20% {
+    transform: translateX(-16%) rotate(-14deg);
+  }
+  60% {
+    transform: translateX(16%) rotate(14deg);
+  }
+}
+
+@keyframes says-hide {
+  25%,
+  68% {
+    transform: translateY(60%) scale(0.55);
+  }
+  85% {
+    transform: translateY(-8%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .says-star,
+  .says-toy.happy .says-thing,
+  .says-twinkle.talks .mascot {
+    animation: none;
+  }
+}
+
+/* A screen that is wider than the game: the room ends in round corners. */
+@media (min-width: 1181px) {
+  .says-play {
+    border-radius: 1.6rem 1.6rem 0 0;
+  }
+}
+
+/* Lower screens: the window moves out of the way of Twinkle. */
+@media (orientation: landscape) {
+  .says-stage .says-window {
+    left: 16%;
+  }
+}

@@ -7,7 +7,7 @@ import { prepareLines, readLine, readWord as hearWord, stopReading } from '../li
 import { speak, stopSpeaking, voiceOn } from '../lib/speech'
 import { bare, linesOf, type Book, type Lang } from './book'
 import { named, wasRead } from './named'
-import { soundsOf } from './soundout'
+import { partsOf } from './soundout'
 
 /** A breath between two lines. */
 const BREATH_MS = 320
@@ -71,17 +71,18 @@ export function useReading(book: Book) {
   const readWord = useCallback(
     async (line: number, word: number): Promise<void> => {
       const text = linesOf(book)[line].words[word]
-      const sounds = book.row === 'first' ? soundsOf(text) : null
+      const sounds = book.row === 'first' ? partsOf(text, book.lang) : null
       hush()
       if (!voiceOn()) return
       const mine = turn.current
       const current = () => alive() && turn.current === mine
       setLit({ line, word })
       if (sounds && clipsOn()) {
-        const clips: Clips = sounds.flatMap(({ sound }, i) =>
-          i === 0 ? [soundIn(sound, SOUND_GAP_MS)] : [SOUND_GAP_MS, soundIn(sound, SOUND_GAP_MS)],
-        )
-        await playLine(clips, (at) => current() && setLit({ line, word, part: at / 2 }))
+        // A syllable in Bahasa has one recording; a sound in English has a short one for being run together with others.
+        const clip = (sound: string) => (book.lang === 'id' ? sound : soundIn(sound, SOUND_GAP_MS))
+        const heard = sounds.flatMap(({ magic }, part) => (magic === undefined ? [part] : []))
+        const clips: Clips = heard.flatMap((part, i) => [...(i > 0 ? [SOUND_GAP_MS] : []), clip(sounds[part].sound)])
+        await playLine(clips, (at) => current() && setLit({ line, word, part: heard[at / 2] }))
         if (current()) await pause(BREATH_MS)
         if (!current()) return
         setLit({ line, word })

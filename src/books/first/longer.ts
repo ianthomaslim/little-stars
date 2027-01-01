@@ -1,6 +1,6 @@
 /**
  * The next books she can read by herself. Two letters now make one sound: ee and ea, oa, ai, ng, oo, ar. Each book has one
- * of them at its heart.
+ * of them at its heart. The last three are for the magic e: cake, bike, bone.
  */
 import type { RawBook } from '../book'
 
@@ -197,4 +197,82 @@ const SHARK: RawBook = {
   ],
 }
 
+const CAKE: RawBook = {
+  id: 'cake',
+  row: 'first',
+  title: 'The Cake at the Gate',
+  colour: '#e86a9a',
+  cast: {
+    jake: { called: 'Jake', art: 'snake', voice: 'twinkle' },
+    kate: { called: 'Kate', art: 'mouse', voice: 'twinkle', wears: 'apron-red' },
+  },
+  cover: ['garden', 'fence 74 82 20, cake 34 92 42, <jake 74 94 40'],
+  pages: [
+    ['lake', 'jake 50 94 52 bob', 'Jake is a snake.'],
+    ['kitchen', 'stove 76 92 46, kate:wave 34 92 58 bob', 'Kate can bake.'],
+    ['kitchen', 'kate:cheer 24 92 54 hop, cake 64 93 52', 'Kate made a big cake.'],
+    [
+      'garden',
+      'fence 72 80 22, dish 50 95 12, cake 50 90 38, kate:walk 12 94 40 walk',
+      'It is on a plate at the gate.',
+    ],
+    ['garden', 'fence 22 80 22, cake 38 92 34, <jake 78 94 38 run', 'Jake came to the gate.'],
+    [
+      'garden',
+      'fence 22 80 22, <jake 50 94 50 shake, sparkles 24 90 14 twinkle',
+      'Jake ate the cake. Jake ate the plate!',
+    ],
+    ['garden', 'kate:hips 24 93 54 shake, <jake 70 94 42', 'Is Kate mad? No, no, no!'],
+    ['garden', 'kate:cheer 26 93 54 hop, <jake 70 94 42 hop, heart 48 40 18 float', 'Kate made the cake for Jake!'],
+    ['garden', 'kate:give 26 93 54 bob, dish 48 76 9 bob, <jake 74 94 42', 'But not the plate, Jake.'],
+  ],
+}
+
+const BIKE: RawBook = {
+  id: 'bike',
+  row: 'first',
+  title: 'Mike Can Ride',
+  colour: '#3f8fd0',
+  cast: {
+    mike: { called: 'Mike', art: 'monkey', voice: 'twinkle', wears: 'shirt-red' },
+  },
+  cover: ['meadow', 'bicycle 60 93 46, mike:cheer 26 93 62'],
+  pages: [
+    ['meadow', 'mike:wave 26 92 60 bob, bicycle 66 93 44', 'Mike has a bike.'],
+    ['meadow', 'bicycle 66 93 44, mike:hug 34 93 60 bob', 'Mike likes his bike.'],
+    ['street', 'mike:hips 26 93 56, bicycle 66 93 42, question 50 38 16 float', 'But can Mike ride it?'],
+    ['lake', 'bicycle 78 82 30, mike:sit 42 95 54 shake, splatswater 42 96 30', 'Splash! Mike fell in the lake.'],
+    ['garden', 'bicycle 20 92 34, mud 58 97 20, mike:doze 58 95 54 shake', 'Splat! Mike fell in the mud.'],
+    ['field', 'bicycle 74 93 40, mike:droop 32 93 58 bob', 'Five times he fell.'],
+    ['field', 'bicycle 74 93 40, mike:raise 36 93 58 hop', 'Five times he got up.'],
+    ['meadow', 'bicycle 50 93 46 run, mike:sit 50 77 46 run, whoosh 14 80 18', 'And now? Mike can ride!'],
+    ['sunset', 'bighill 50 98 30, bicycle 62 80 34 run, mike:sit 62 68 34 run', 'He rides and rides, for five miles!'],
+    ['meadow', 'bicycle 72 93 42, mike:cheer 34 92 64 hop', 'Mike has a big, big smile.'],
+  ],
+}
+
+const MOLE: RawBook = {
+  id: 'mole',
+  row: 'first',
+  title: 'A Rose for Mole',
+  colour: '#9a6a4a',
+  cast: {
+    mole: { called: 'Mole', art: 'mole', voice: 'twinkle' },
+    dog: { called: 'dog', art: 'dog', voice: 'twinkle', wears: 'scarf-blue' },
+  },
+  cover: ['garden', 'mole 42 94 56, rose 76 92 34'],
+  pages: [
+    ['garden', 'mole 50 94 58 bob', 'This is Mole.'],
+    ['garden', 'mole 50 94 58 bob', 'The hole is his home.'],
+    ['garden', 'mole 50 96 50 shake, bone 50 46 20 fall', 'Bonk! A bone fell on his nose.'],
+    ['garden', 'mole 50 96 50 shake, rock 50 44 16 fall', 'Bonk! A stone fell on his nose.'],
+    ['garden', 'mole 38 95 48 shake, dog:pull 78 92 52 pull', 'It is the dog! He dug at the hole.'],
+    ['garden', 'mole 34 95 48 bob, dog:sit 76 93 50 bob', 'No, no, dog! This is my home.'],
+    ['garden', 'dog:gasp 50 93 60 shake', 'The dog is sad.'],
+    ['garden', 'mole 32 95 48 bob, dog:give 78 93 52 bob, rose 56 74 20 bob', 'He gave Mole a big, red rose.'],
+    ['garden', 'mole 40 95 54 hop, rose 40 42 20 hop, dog:cheer 80 93 50 hop', 'Mole has a rose on his nose!'],
+  ],
+}
+
 export const LONGER_READERS = [SHEEP, BOAT, KING, ZOOM, SHARK]
+export const MAGIC_READERS = [CAKE, BIKE, MOLE]

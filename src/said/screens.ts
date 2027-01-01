@@ -18,6 +18,14 @@ import { crossedSay, makeHopRound, nextAsk, nextTold, splashHint, togetherSay } 
 import { ownSound, type SpyPlace, type SpyTask } from '../games/ispy'
 import { buildDeck, MEMORY_SAY } from '../games/memory'
 import { namesOf } from '../games/names'
+import { DRUM_SAYS } from '../games/drums'
+import { FOG_SAYS } from '../games/fog'
+import { MARKET_TELLS } from '../games/market'
+import { PIZZA_SAYS } from '../games/pizza'
+import { SLEEPY_SAYS } from '../games/sleepy'
+import { saysEnglish } from '../games/says'
+import { TOPSY_SAYS } from '../games/topsy'
+import { VAN_SAYS } from '../games/van'
 import { FOODS, foodName, WISHES } from '../games/party'
 import { cheer, tryAgain, yes } from '../games/phrases'
 import { faceName, makePopRound, makeSumRound, nextFace, wrongSay } from '../games/pop'
@@ -28,6 +36,8 @@ import { isSentence, type Line } from '../lib/clips'
 import { pick, seededRng, shuffle, type Rng } from '../lib/random'
 import { PLAYER_NAME } from '../lib/store'
 import { PAGES } from '../paint/pages'
+import { DANCE_ENGLISH } from '../toys/dancewords'
+import { DOCTOR_ENGLISH } from '../toys/doctorwords'
 import {
   makeTask,
   PAINT_LEVELS,
@@ -44,6 +54,7 @@ import { DISHES, DRAWN, FLAVOURS, isDrawn, SAUCES, toppingsFor } from '../toys/k
 import { FOLDS } from '../toys/mirror'
 import { SKY_COLOURS } from '../toys/sky'
 import {
+  ANIMAL_NAMES,
   BAND_SAYS,
   BODY_NAMES,
   BOOK_SAYS,
@@ -53,17 +64,23 @@ import {
   EYE_NAMES,
   FIREWORK_SAYS,
   friendName,
+  GARDEN_SAYS,
+  GIFT_SAYS,
   HOUSE_SAYS,
   INSTRUMENT_NAMES,
   inTheTank,
   isThere,
   KITCHEN_SAYS,
+  MARBLE_SAYS,
   MIRROR_SAYS,
   movesIn,
   PAINT_NAMES,
+  PART_NAMES,
   PATTERN_NAMES,
   PIECE_NAMES,
-  ROW_NAMES,
+  READY_SAYS,
+  SEED_NAMES,
+  BOARD_NAMES,
   SHAPE_NAMES,
   TAIL_NAMES,
   TANK_SAYS,
@@ -172,18 +189,29 @@ const ALWAYS = [
   ...Object.values(FLAVOURS).map(({ name }) => name),
   ...Object.values(SAUCES).map(({ name }) => name),
   ...Object.values(BOOK_SAYS),
-  ...Object.values(ROW_NAMES),
+  ...Object.values(BOARD_NAMES).map(([, said]) => said),
   // In the books of other languages the voice of the book says them.
   ...BOOKS.filter(({ lang }) => lang === 'en')
     .flatMap(({ cover, pages }) => [cover, ...pages].flatMap(({ items }) => items.map(({ called }) => called)))
     .map((called) => called.replaceAll(NAME, PLAYER_NAME)),
+  ...DRUM_SAYS,
+  ...PIZZA_SAYS,
+  ...SLEEPY_SAYS,
+  ...VAN_SAYS,
+  ...TOPSY_SAYS,
+  ...saysEnglish(PLAYER_NAME),
+  ...FOG_SAYS,
+  ...Object.values(MARKET_TELLS),
   ...Object.values(TANK_SAYS),
   ...NAMES.flatMap((name) => [`${name}!`, `${TANK_SAYS.welcome}, ${name}!`, `${TANK_SAYS.bye}, ${name}!`]),
   ...Array.from({ length: MOST_FISH }, (_, i) => inTheTank(i + 1)),
   ...[BODY_NAMES, TAIL_NAMES, PATTERN_NAMES, EYE_NAMES, EXTRA_NAMES, PAINT_NAMES, THING_NAMES].flatMap((names) =>
     Object.values(names),
   ),
-  ...[HOUSE_SAYS, WISH_SAYS, PIECE_NAMES].flatMap((words) => Object.values(words)),
+  ...[HOUSE_SAYS, WISH_SAYS, PIECE_NAMES, MARBLE_SAYS, PART_NAMES].flatMap((words) => Object.values(words)),
+  ...[GARDEN_SAYS, SEED_NAMES, READY_SAYS, GIFT_SAYS, ANIMAL_NAMES].flatMap((words) => Object.values(words)),
+  ...DANCE_ENGLISH,
+  ...DOCTOR_ENGLISH,
   ...FRIENDS.flatMap((who) => [
     friendName(who),
     movesIn(who),

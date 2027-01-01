@@ -18,11 +18,8 @@ type Props = {
 
 export function NumberPad({ to, onPick, asleep, lit = null, pointed = false, shaken = null, right = null }: Props) {
   return (
-    <div className="numpad-box">
-      <div
-        className={`numpad ${asleep ? 'asleep' : ''} ${right !== null ? 'solved' : ''}`}
-        style={{ ['--rows' as string]: Math.ceil(to / 5) }}
-      >
+    <div className="numpad-box" style={{ ['--rows' as string]: Math.ceil(to / 5) }}>
+      <div className={`numpad ${asleep ? 'asleep' : ''} ${right !== null ? 'solved' : ''}`}>
         {Array.from({ length: to }, (_, i) => i + 1).map((n) => (
           <button
             key={shaken?.n === n ? `${n}-${shaken.k}` : n}

@@ -73,12 +73,20 @@ type Job = {
   say: string
   /** The first job with this mark is done together. */
   guide: string
+  /** What comes before the question: a little story, for one. */
+  before?: (say: Say) => Promise<unknown>
   /** What follows when it has been asked, unless it is done together: waking the answers, for one. */
   asked?: (say: Say) => void
+  /** It follows every time the question is heard, and not only the first time. */
+  always?: boolean
 }
 
 /** One job: `coach` sets it up to be done together. */
-export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps, coach: (say: Say) => void) {
+export function useJob(
+  { key, say: opening, guide, before, asked, always }: Job,
+  round: JobProps,
+  coach: (say: Say) => void,
+) {
   const [mood, setMood] = useState<'wait' | 'happy' | 'no'>('wait')
   /** Doing it together: a hand shows what to tap, and nothing else answers. */
   const [coaching, setCoaching] = useState(false)
@@ -125,14 +133,13 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
   /** What follows once the question has been heard to its end, also when the speaker was tapped on the way there. */
   function heardIt(current: boolean) {
     const s = now.current
-    if (!current || s.firstTime || s.coaching || s.busy || s.followed) return
+    if (!current || s.firstTime || s.coaching || s.busy || (s.followed && !always)) return
     s.followed = true
     asked?.(say)
   }
 
-  useMount(() => {
+  const begin = () => {
     const s = now.current
-    s.firstTime = needsGuide(guide)
     void say(opening).then((current) => {
       if (!alive() || s.coaching) return
       if (!s.firstTime) heardIt(current)
@@ -141,7 +148,26 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
       else wait(1, FIRST_SHOW_MS)
     })
     if (!s.firstTime) wait()
+  }
+
+  useMount(() => {
+    now.current.firstTime = needsGuide(guide)
+    if (!before) {
+      begin()
+      return
+    }
+    let gone = false
+    void before(say).then(() => gone || begin())
+    return () => {
+      gone = true
+    }
   })
+
+  /** It is right, and something is still to be seen before the cheer: no more help and no more asking from here on. */
+  const settle = () => {
+    now.current.busy = true
+    rest()
+  }
 
   /** It is right: a cheer, and the words for it. */
   const enjoy = (words: string, ms = 2600) => {
@@ -161,13 +187,13 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
   }
 
   /** It is wrong: she hears why, and after the second time they do it together. */
-  const slip = (why: string) => {
+  const slip = (why: string, sound = sfx.wrong) => {
     const s = now.current
     if (!s.firstTime) s.clean = false
     s.tries++
     round.onWrong()
     setMood('no')
-    sfx.wrong()
+    sound()
     later(() => {
       if (!now.current.busy) setMood('wait')
     }, 1600)
@@ -187,9 +213,13 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
     if (!now.current.firstTime) now.current.clean = false
   }
 
-  /** The second half of the same job: another question, with its own two tries. */
-  const goOn = (ask: string) => {
+  /** The second half of the same job: another question, with its own two tries. `alone`: what was done together is over. */
+  const goOn = (ask: string, alone = false) => {
     rest()
+    if (alone) {
+      now.current.coaching = false
+      setCoaching(false)
+    }
     now.current.tries = 0
     now.current.ask = ask
   }
@@ -211,5 +241,5 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
       together()
     },
   }
-  return { now, mood, coaching, say, wait, rest, later, alive, enjoy, slip, helped, goOn, bar }
+  return { now, mood, coaching, say, wait, rest, later, alive, settle, enjoy, slip, helped, goOn, bar }
 }

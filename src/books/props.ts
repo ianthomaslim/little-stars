@@ -81,6 +81,15 @@ export const PROPS = {
   starjar: '0 0 100 132',
   helmet: '0 0 120 120',
   branch: '0 0 320 60',
+  bridge: '0 0 320 110',
+  troll: '0 0 150 160',
+  trollsad: '0 0 150 160',
+  trollglad: '0 0 150 160',
+  ketupat: '0 0 90 120',
+  beduk: '0 0 170 150',
+  cookiejar: '0 0 80 104',
+  mole: '0 0 200 172',
+  bank: '0 0 140 112',
 } as const
 
 export type PropId = keyof typeof PROPS
@@ -169,4 +178,13 @@ export const PROP_NAMES: Record<PropId, string> = {
   starjar: 'jar',
   helmet: 'hat',
   branch: 'tree',
+  bridge: 'bridge',
+  troll: 'Troll',
+  trollsad: 'Troll',
+  trollglad: 'Troll',
+  ketupat: 'ketupat',
+  beduk: 'drum',
+  cookiejar: 'biscuits',
+  mole: 'Mole',
+  bank: 'pig',
 }

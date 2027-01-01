@@ -36,6 +36,10 @@ const NEXT_TIME = 'Look and listen first. Then choose.'
 const TOGETHER = 'We did it together!'
 /** The buttons sleep this long: a last tap in the game must not land on them. */
 const AWAKE_MS = 1100
+/** Some games end with something to drum or to throw, and she goes on for a while: the buttons wait until she has stopped. */
+const STOPPED_MS = 650
+/** But not longer than this. */
+const LATEST_MS = 3600
 
 export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext, onHome }: Props) {
   const [shown, setShown] = useState(0)
@@ -67,7 +71,6 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
       sfx.tap()
       void speak(next === game ? `Let's play again. ${NEXT_TIME}` : `Next: ${GAMES[next].say}! ${NEXT_TIME}`)
     }
-    later(() => setAwake(true), AWAKE_MS)
     // Pop the stars in one at a time.
     for (let i = 1; i <= reward.stars; i++) {
       later(
@@ -79,6 +82,22 @@ export function RoundResult({ reward, outOf, picture, game, next, fresh, onNext,
       )
     }
   }, [reward, place, later, game, next, fresh])
+
+  useEffect(() => {
+    const begun = performance.now()
+    let timer = setTimeout(() => setAwake(true), AWAKE_MS)
+    const tapped = () => {
+      const since = performance.now() - begun
+      const wait = Math.min(Math.max(AWAKE_MS - since, STOPPED_MS), LATEST_MS - since)
+      clearTimeout(timer)
+      timer = setTimeout(() => setAwake(true), Math.max(0, wait))
+    }
+    window.addEventListener('pointerdown', tapped, true)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('pointerdown', tapped, true)
+    }
+  }, [])
 
   return (
     <div className="result" role="dialog" aria-label="Round finished">

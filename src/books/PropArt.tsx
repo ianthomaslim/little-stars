@@ -29,6 +29,35 @@ const NET_ROWS = [26, 48, 70, 92, 112].map((y, i) => `M${8 - i * 2.4} ${y}Q70 ${
 
 const wave = 'q5 -7 10 0t10 0 10 0 10 0 10 0 10 0'
 
+/** The troll under the bridge: shaggy and grumpy, and quite nice when he has had something to eat. */
+const troll = (brows: string, eyes: ReactNode, mouth: ReactNode) => (
+  <>
+    <path d="M44 146v-22h22v22zM86 146v-22h22v22z" fill="#5f8f4a" />
+    <path
+      d="M36 144q14 -8 32 0 4 12 -4 14H40q-8 -2 -4 -14zM84 144q14 -8 32 0 4 12 -4 14H88q-8 -2 -4 -14z"
+      fill="#4f7a3d"
+    />
+    <path d="M18 96C6 98 2 118 12 126q10 4 14 -6zM134 96C146 98 150 118 140 126q-10 4 -14 -6z" fill="#6f9f56" />
+    <path d="M76 34C38 34 20 66 20 98c0 30 22 40 56 40s56 -10 56 -40C132 66 114 34 76 34z" fill="#7fb163" />
+    <path d="M40 128l8 -12 9 12 9 -12 10 12 10 -12 9 12 9 -12 8 12q-14 10 -36 10t-36 -10z" fill="#5f8f4a" />
+    <path d="M30 54L16 30 40 38 38 10 58 30 70 2 82 28 102 8 104 36 132 26 120 54Q100 32 76 32T30 54z" fill="#a8562f" />
+    <path d="M22 70C8 60 0 70 6 82q6 8 18 2zM130 70c14 -10 22 0 16 12q-6 8 -18 2z" fill="#7fb163" />
+    {eyes}
+    <path d={brows} stroke="#8a4424" strokeWidth={6} strokeLinecap="round" fill="none" />
+    <ellipse cx={76} cy={84} rx={17} ry={14} fill="#95c478" />
+    <path d="M68 88q2 3 4 0M80 88q2 3 4 0" stroke="#5f8f4a" strokeWidth={3} strokeLinecap="round" fill="none" />
+    {mouth}
+  </>
+)
+const TROLL_EYES = (
+  <>
+    <circle cx={54} cy={66} r={9} fill="#fff" />
+    <circle cx={98} cy={66} r={9} fill="#fff" />
+    <circle cx={56} cy={67} r={4.5} fill="#3a2a1c" />
+    <circle cx={96} cy={67} r={4.5} fill="#3a2a1c" />
+  </>
+)
+
 /** The monster of the Chinese New Year: big, blue, with a horn, and not quite as brave as he looks. */
 const nian = (eyes: ReactNode, mouth: ReactNode) => (
   <>
@@ -1187,6 +1216,169 @@ const ART: Record<PropId, ReactNode> = {
       <image href={emojiUrl('cucumber')} x={4} y={18} width={44} height={44} />
       <image href={emojiUrl('cucumber')} x={34} y={6} width={48} height={48} />
       <image href={emojiUrl('cucumber')} x={62} y={20} width={44} height={44} />
+    </>
+  ),
+  // ------------------------------------------------- the goats, and Lebaran
+  bridge: (
+    <>
+      <path d="M0 74Q160 -6 320 74V98Q160 18 0 98z" fill="#a86f45" />
+      <path d="M0 74Q160 -6 320 74V81Q160 1 0 81z" fill="#c98b56" />
+      <path
+        d="M30 62v24M62 49v25M94 40v25M126 35v25M160 33v25M194 35v25M226 40v25M258 49v25M290 62v24"
+        stroke="#8a5a3a"
+        strokeWidth={3}
+      />
+      <g stroke="#8a5a3a" strokeWidth={9} strokeLinecap="round">
+        <path d="M44 74V106M276 74V106" />
+      </g>
+      <g stroke="#b97a48" strokeWidth={6} strokeLinecap="round" fill="none">
+        <path d="M18 64V40M86 39V16M160 30V6M234 39V16M302 64V40" />
+        <path d="M18 42Q160 -28 302 42" />
+      </g>
+    </>
+  ),
+  troll: troll(
+    'M42 52L64 58M110 52L88 58',
+    TROLL_EYES,
+    <path d="M56 112Q76 100 96 112" stroke="#3a2a1c" strokeWidth={5} strokeLinecap="round" fill="none" />,
+  ),
+  trollsad: troll(
+    'M42 58L62 50M110 58L90 50',
+    <>
+      {TROLL_EYES}
+      <path d="M46 80q-8 12 0 16 8 -4 0 -16zM106 80q-8 12 0 16 8 -4 0 -16z" fill="#8fd6fb" />
+    </>,
+    <path d="M62 112Q76 104 90 112" stroke="#3a2a1c" strokeWidth={5} strokeLinecap="round" fill="none" />,
+  ),
+  trollglad: troll(
+    'M44 50Q54 44 64 50M88 50Q98 44 108 50',
+    TROLL_EYES,
+    <>
+      <path d="M52 102Q76 110 100 102 96 126 76 126T52 102z" fill="#5a2b1c" />
+      <path d="M62 105l5 7 5 -6zM82 106l5 6 5 -7z" fill="#fff" />
+    </>,
+  ),
+  ketupat: (
+    <>
+      <path d="M45 18C30 8 34 -2 45 6 56 -2 60 8 45 18z" fill="#4fa04a" />
+      <path d="M45 14L82 52 45 90 8 52z" fill="#8cc63f" />
+      <g stroke="#f7e26b" strokeWidth={8}>
+        <path d="M27 33L64 71M36 23L73 61M17 43L54 81" />
+      </g>
+      <g stroke="#5fae3c" strokeWidth={8}>
+        <path d="M63 33L54 42M45 51L36 60M54 23L45 32M36 42L27 51M73 43L64 52M54 61L45 70" />
+      </g>
+      <path d="M45 14L82 52 45 90 8 52z" fill="none" stroke="#4b8f34" strokeWidth={3} strokeLinejoin="round" />
+      <path d="M45 90Q40 104 26 116M45 90Q50 104 64 116M45 90V118" stroke="#8cc63f" strokeWidth={5} fill="none" />
+    </>
+  ),
+  beduk: (
+    <>
+      <path d="M24 148L44 92M146 148L126 92M30 130H140" stroke="#8a5a3a" strokeWidth={9} strokeLinecap="round" />
+      <path d="M42 20H132Q150 62 132 104H42Q24 62 42 20z" fill="#b5533c" />
+      <path d="M56 20Q42 62 56 104M118 20Q132 62 118 104" stroke="#8f3d2b" strokeWidth={4} fill="none" />
+      <ellipse cx={42} cy={62} rx={18} ry={44} fill="#8a5a3a" />
+      <ellipse cx={41} cy={62} rx={14} ry={38} fill="#fbeed3" />
+      <g fill="#f2c14e">
+        <circle cx={80} cy={24} r={3.4} />
+        <circle cx={100} cy={24} r={3.4} />
+        <circle cx={80} cy={100} r={3.4} />
+        <circle cx={100} cy={100} r={3.4} />
+      </g>
+      <path d="M4 34L30 56" stroke="#c98b56" strokeWidth={6} strokeLinecap="round" />
+      <circle cx={31} cy={57} r={8} fill="#e2685c" />
+    </>
+  ),
+  cookiejar: (
+    <>
+      <rect x={6} y={20} width={68} height={82} rx={14} fill="#e9f6fd" />
+      <g fill="#e8a94a" stroke="#c98532" strokeWidth={2}>
+        <circle cx={22} cy={88} r={10} />
+        <circle cx={41} cy={90} r={10} />
+        <circle cx={59} cy={87} r={10} />
+        <circle cx={31} cy={72} r={10} />
+        <circle cx={51} cy={71} r={10} />
+        <circle cx={22} cy={57} r={10} />
+        <circle cx={41} cy={55} r={10} />
+        <circle cx={60} cy={56} r={10} />
+      </g>
+      <g fill="#8f2f3c">
+        <circle cx={31} cy={72} r={3} />
+        <circle cx={51} cy={71} r={3} />
+        <circle cx={22} cy={57} r={3} />
+        <circle cx={41} cy={55} r={3} />
+        <circle cx={60} cy={56} r={3} />
+        <circle cx={41} cy={90} r={3} />
+      </g>
+      <rect x={6} y={20} width={68} height={82} rx={14} fill="none" stroke="#b9dcee" strokeWidth={4} />
+      <path d="M16 34v44" stroke="#fff" strokeWidth={5} strokeLinecap="round" />
+      <rect x={2} y={8} width={76} height={18} rx={7} fill="#e2574c" />
+      <rect x={32} y={0} width={16} height={10} rx={4} fill="#c94f4a" />
+    </>
+  ),
+  /** As in Word Moles, half out of its hill. */
+  mole: (
+    <>
+      <path d="M4 168C22 166 32 134 54 120 74 107 126 107 146 120c22 14 32 46 50 48z" fill="#8a5a38" />
+      <ellipse cx={100} cy={125} rx={62} ry={14.5} fill="#3a2114" />
+      <g transform="translate(34 2) scale(1.32)">
+        <path d="M10 88V58C10 28 27 10 50 10s40 18 40 48v40H10z" fill="#85695b" />
+        <path
+          d="M14.6 34C11.6 41 10 49 10 58v38h8C16 80 17 56 14.6 34zM85.4 34C88.4 41 90 49 90 58v38h-8C84 80 83 56 85.4 34z"
+          fill="#775c4f"
+        />
+        <path d="M23 62c0-14 11-22 27-22s27 8 27 22-12 24-27 24-27-10-27-24z" fill="#f8e2d4" />
+        <path
+          d="M27 58l-13-3M27 64l-13 2M73 58l13-3M73 64l13 2"
+          stroke="#fff"
+          strokeWidth={2}
+          strokeLinecap="round"
+          fill="none"
+        />
+        <circle cx={34.5} cy={36.5} r={5} fill="#2b211d" />
+        <circle cx={65.5} cy={36.5} r={5} fill="#2b211d" />
+        <circle cx={36.3} cy={34.6} r={1.7} fill="#fff" />
+        <circle cx={67.3} cy={34.6} r={1.7} fill="#fff" />
+        <circle cx={27} cy={50} r={4.6} fill="#ffb1a6" />
+        <circle cx={73} cy={50} r={4.6} fill="#ffb1a6" />
+        <path
+          d="M50 60v6.5M38 65.5c2.5 4.5 9 5 12 1 3 4 9.5 3.5 12-1"
+          stroke="#5b4438"
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          fill="none"
+        />
+        <ellipse cx={50} cy={52} rx={12.5} ry={9.8} fill="#ff7d95" />
+        <ellipse cx={46} cy={48.4} rx={4.4} ry={2.5} fill="#ffd3dc" />
+        <path
+          d="M50 12C48 4 43 2 39 2M50 12c0-9 3-12 7-13M50 12c4-6 9-7 13-5"
+          stroke="#775c4f"
+          strokeWidth={3}
+          strokeLinecap="round"
+          fill="none"
+        />
+      </g>
+      <path d="M38 125c8 19 116 19 124 0 10 12 18 40 34 43q-96 8-192 0c16-3 24-31 34-43z" fill="#a06c44" />
+      <path d="M38 125c8 19 116 19 124 0 2 2.4 4 5.5 6 9-16 18-120 18-136 0 2-3.5 4-6.6 6-9z" fill="#b57f54" />
+      <g fill="#ffab9f">
+        <ellipse cx={52} cy={134} rx={15} ry={9} />
+        <ellipse cx={148} cy={134} rx={15} ry={9} />
+      </g>
+    </>
+  ),
+  /** A pig for coins. */
+  bank: (
+    <>
+      <path d="M36 84h18v26H36zM88 84h18v26H88z" fill="#f2789f" />
+      <path d="M124 52q16 -2 12 -14 -4 -8 -10 0" stroke="#f2789f" strokeWidth={5} strokeLinecap="round" fill="none" />
+      <ellipse cx={72} cy={60} rx={56} ry={40} fill="#ff9dbd" />
+      <path d="M26 34L24 10 48 24z" fill="#f2789f" />
+      <ellipse cx={18} cy={62} rx={13} ry={16} fill="#ffc2d6" />
+      <path d="M14 56v9M21 56v9" stroke="#e0608b" strokeWidth={4} strokeLinecap="round" />
+      <circle cx={38} cy={48} r={4.6} fill="#3a2233" />
+      <circle cx={39.6} cy={46.4} r={1.5} fill="#fff" />
+      <path d="M62 23h28" stroke="#b9436c" strokeWidth={6} strokeLinecap="round" />
+      <path d="M92 40q16 6 20 20" stroke="#ffd0e0" strokeWidth={7} strokeLinecap="round" fill="none" />
     </>
   ),
 }

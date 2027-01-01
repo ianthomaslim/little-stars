@@ -2,6 +2,7 @@
 import { emojiUrl } from '../data/emoji'
 import type { GameId } from '../data/games'
 import { Munch } from './Munch'
+import { STAR } from './starPath'
 
 export function GameIcon({ game }: { game: GameId }) {
   switch (game) {
@@ -56,6 +57,143 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M86 16l2.2 5 5 2.2-5 2.2-2.2 5-2.2-5-5-2.2 5-2.2z" fill="#fff" />
           <circle cx={82} cy={42} r={2.4} fill="#FFD166" />
           <circle cx={22} cy={16} r={2.4} fill="#FFD166" />
+        </svg>
+      )
+    case 'topsy':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M4 12H50V58H4Q0 58 0 54V16Q0 12 4 12Z" fill="#ffd84d" />
+          <path d="M50 12H96Q100 12 100 16V54Q100 58 96 58H50Z" fill="#2b3a7d" />
+          <circle cx={26} cy={35} r={12} fill="#fff" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <rect
+              key={i}
+              x={24}
+              y={15.5}
+              width={4}
+              height={6}
+              rx={2}
+              fill="#fff"
+              transform={`rotate(${i * 45} 26 35)`}
+            />
+          ))}
+          <path d="M80 22a14 14 0 1 0 8 20A12 12 0 0 1 80 22Z" fill="#ffe79a" />
+          <circle cx={90} cy={22} r={2} fill="#fff" />
+          <circle cx={62} cy={50} r={2} fill="#fff" />
+          <circle cx={50} cy={35} r={9} fill="#f2554f" />
+          <path
+            d="M45.500 33.500q4.500 -5 9 0M54.500 36.500q-4.500 5 -9 0"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={2.4}
+            strokeLinecap="round"
+          />
+        </svg>
+      )
+    case 'says':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <g transform="translate(30 36) scale(0.56) translate(-50 -50)">
+            <path d={STAR} fill="#FFC531" stroke="#FFC531" strokeWidth={9} strokeLinejoin="round" />
+            <g fill="#2B2A4C">
+              <ellipse cx={40} cy={47} rx={4} ry={4.8} />
+              <ellipse cx={60} cy={47} rx={4} ry={4.8} />
+              <ellipse cx={50} cy={62} rx={6} ry={7} />
+            </g>
+          </g>
+          <path d="M60 8H88Q94 8 94 14V40Q94 46 88 46H71L61 55V46Q55 46 55 40V14Q55 8 60 8Z" fill="#fff" />
+          <circle cx={75} cy={27} r={13} fill="#f2554f" />
+          <path
+            d="M75 14c-7 7 -7 19 0 26M75 14c7 7 7 19 0 26M62 24q13 7 26 0"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={2.4}
+          />
+        </svg>
+      )
+    case 'van':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={5} y={5} width={90} height={60} rx={9} fill="#fff" />
+          <path d="M31 9v52M52 9v52M73 9v52M9 24h82M9 43h82" stroke="#d5ebe5" strokeWidth={1.6} />
+          {[
+            { y: 15, n: 2, scoop: '#ffb52e' },
+            { y: 33.5, n: 4, scoop: '#ff8fab' },
+            { y: 53, n: 3, scoop: '#8087ea' },
+          ].map(({ y, n, scoop }) =>
+            Array.from({ length: n }, (_, i) => (
+              <g key={`${y}-${i}`} transform={`translate(${20 + i * 21} ${y})`}>
+                <path d="M-5 0H5L0 9z" fill="#e8a951" />
+                <circle cy={-2} r={6.3} fill={scoop} />
+              </g>
+            )),
+          )}
+        </svg>
+      )
+    case 'sleepy':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <g fill="#a06a3c">
+            <circle cx={30} cy={22} r={9} />
+            <circle cx={62} cy={22} r={9} />
+            <ellipse cx={46} cy={38} rx={25} ry={22} />
+          </g>
+          <ellipse cx={46} cy={46} rx={12} ry={9} fill="#e3b587" />
+          <ellipse cx={46} cy={42} rx={4.5} ry={3.2} fill="#4a2c17" />
+          <path d="M31 35q5 5 10 0M51 35q5 5 10 0" fill="none" stroke="#4a2c17" strokeWidth={3} strokeLinecap="round" />
+          <path d="M14 58c20-7 44-7 64 0v10H14z" fill="#dbe9fb" />
+          <path d="M84 8a13 13 0 1 0 9 18 11 11 0 0 1-9-18z" fill="#ffe08a" />
+        </svg>
+      )
+    case 'pizza':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <g transform="translate(46 36)">
+            <circle r={29} fill="#ffe0b0" />
+            <circle r={24} fill="#ffd166" />
+            <path d="M0 0V-31M0 0V31M-31 0H31" stroke="#fff" strokeWidth={4} />
+            <g fill="#d9432f">
+              <circle cx={-12} cy={-12} r={5} />
+              <circle cx={-12} cy={12} r={5} />
+              <circle cx={12} cy={12} r={5} />
+            </g>
+          </g>
+          <path d="M58 26V1a25 25 0 0 1 25 25z" fill="#ffd166" stroke="#fff" strokeWidth={4} strokeLinejoin="round" />
+          <circle cx={66} cy={17} r={4.5} fill="#d9432f" />
+        </svg>
+      )
+    case 'drums':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M22 26c0 14 5 25 8 35q20 8 40 0c3-10 8-21 8-35z" fill="#fff" />
+          <path d="M23 32l10 27 7-22 8 27 8-27 8 25 8-27 4 15" stroke="#f3b48d" strokeWidth={3} fill="none" />
+          <ellipse cx={50} cy={25} rx={28} ry={9} fill="#ffd9a8" />
+          <ellipse cx={50} cy={23.5} rx={24} ry={6.6} fill="#fff6e6" />
+          <g fill="#fff">
+            <circle cx={14} cy={16} r={5.5} />
+            <circle cx={84} cy={12} r={3.4} />
+            <circle cx={92} cy={20} r={3.4} />
+          </g>
+        </svg>
+      )
+    case 'fog':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={14} y={3} width={72} height={60} rx={6} fill="#fff" />
+          <rect x={20} y={9} width={60} height={48} rx={3} fill="#c5d9e6" />
+          <path d="M20 44q16 -12 30 -4t30 -6v20a3 3 0 0 1 -3 3H23a3 3 0 0 1 -3 -3z" fill="#dbe8f0" />
+          <circle cx={29} cy={18} r={2} fill="#eef5f9" />
+          <circle cx={71} cy={23} r={2.6} fill="#eef5f9" />
+          <circle cx={66} cy={50} r={1.8} fill="#eef5f9" />
+          <path
+            d="M55 28a11 11 0 1 0 0 15M58 17v28q0 4 5 4"
+            fill="none"
+            stroke="#3fa866"
+            strokeWidth={6.4}
+            strokeLinecap="round"
+          />
+          <rect x={8} y={62} width={84} height={6} rx={3} fill="#fff" />
+          <path d="M8 65h84a3 3 0 0 1 -3 3H11a3 3 0 0 1 -3 -3z" fill="#9db4c6" />
         </svg>
       )
     case 'moles':
@@ -146,6 +284,22 @@ export function GameIcon({ game }: { game: GameId }) {
           </text>
         </svg>
       )
+    case 'market':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M14 22v44M86 22v44" stroke="#8A5A2B" strokeWidth={5} strokeLinecap="round" />
+          <image href={emojiUrl('panda')} x={33} y={17} width={34} height={34} />
+          <path d="M8 46h84v20q0 2-2 2H10q-2 0-2-2z" fill="#D9A05B" stroke="#8A5524" strokeWidth={2.5} />
+          <image href={emojiUrl('apple')} x={13} y={36} width={19} height={19} />
+          <image href={emojiUrl('banana')} x={68} y={36} width={19} height={19} />
+          <path d="M8 4h84l5 14H3z" fill="#fff" />
+          <path d="M8 4h14l-3 14H3zM36 4h14v14H35zM64 4h14l3 14H65z" fill="#FFD166" />
+          <path
+            d="M3 18a8 8 0 0 0 16 0a8 8 0 0 0 16 0a7.5 7.5 0 0 0 15 0a7.5 7.5 0 0 0 15 0a8 8 0 0 0 16 0a8 8 0 0 0 16 0z"
+            fill="#fff"
+          />
+        </svg>
+      )
     case 'dragon':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -159,6 +313,25 @@ export function GameIcon({ game }: { game: GameId }) {
           <circle cx={72} cy={28} r={6} fill="#fff" />
           <circle cx={74} cy={28.6} r={3} fill="#2b2a4c" />
           <path d="M66 15 60 4l10 6zM78 13 81 3l6 11z" fill="#FFD166" />
+        </svg>
+      )
+    case 'brush':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M8 8h62v56H8z" fill="#FFF8E6" stroke="#E3CFA0" strokeWidth={2} />
+          <path d="M39 12v48M12 36h54" stroke="#E5897C" strokeWidth={1.2} strokeDasharray="3 2.6" opacity={0.7} />
+          <path d="M17 28q20 1 43-6 4 4 0 7-20 6-42 6-4-3-1-7z" fill="#26222F" />
+          <path d="M34 13q6 1 7 5-1 14-7 25-6 9-19 15 12-13 17-25 3-9 2-20z" fill="#26222F" />
+          <path d="M38 34q7 12 17 17 5 3 11 3-4 6-11 5-11-8-17-25z" fill="#26222F" />
+          <g transform="translate(66 55) rotate(28)">
+            <rect x={-4} y={-58} width={8} height={38} rx={3.5} fill="#F0B45E" stroke="#8C5A2B" strokeWidth={1.6} />
+            <path d="M-5-21H5l1 5H-6z" fill="#C8372D" />
+            <path d="M-6-16H6Q7-6 0 2-7-6-6-16z" fill="#26222F" />
+          </g>
+          <path
+            d="m88 44 1.8 4.2 4.2 1.8-4.2 1.8L88 56l-1.8-4.2L82 50l4.2-1.8zM78 8l1.300 3 3 1.300-3 1.300-1.300 3-1.300-3-3-1.300 3-1.300z"
+            fill="#FFF3B0"
+          />
         </svg>
       )
     case 'angklung':
@@ -369,6 +542,38 @@ export function GameIcon({ game }: { game: GameId }) {
           <circle cx={88} cy={52} r={8} fill="none" stroke="#fff" strokeWidth={3} />
         </svg>
       )
+    case 'maze':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={4} y={3} width={92} height={64} rx={13} fill="#4f9d3c" />
+          <path
+            d="M17 54H43V35H19V17H62V54H83V36"
+            fill="none"
+            stroke="#fbeecb"
+            strokeWidth={13}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M31 54H43V35H19V17H62V54"
+            fill="none"
+            stroke="#c98a1b"
+            strokeWidth={3}
+            strokeDasharray="0.1 7"
+            strokeLinecap="round"
+          />
+          <circle cx={10.5} cy={46} r={4.5} fill="#8f5528" />
+          <circle cx={25.5} cy={46} r={4.5} fill="#8f5528" />
+          <circle cx={18} cy={53} r={11} fill="#b5733f" />
+          <ellipse cx={18} cy={57} rx={5} ry={3.8} fill="#f3d6ac" />
+          <circle cx={14} cy={51} r={1.7} fill="#2b211d" />
+          <circle cx={22} cy={51} r={1.7} fill="#2b211d" />
+          <circle cx={18} cy={55.5} r={1.7} fill="#2b211d" />
+          <path d="M72 20h22l2 14c0 6-5 9-13 9s-13-3-13-9z" fill="#f5b027" />
+          <rect x={70} y={14} width={26} height={8} rx={4} fill="#fff" />
+          <path d="M77 22v8a3 3 0 0 0 6 0v-8z" fill="#ffe07a" />
+        </svg>
+      )
     case 'hop':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -494,6 +699,16 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M9 55 91 27" stroke="#f2555a" strokeWidth={6} strokeLinecap="round" />
         </svg>
       )
+    case 'friends':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M50 22C43 13 32 10 32 2a9 9 0 0 1 18 -1 9 9 0 0 1 18 1c0 8 -11 11 -18 20z" fill="#fff" />
+          <circle cx={31} cy={45} r={24} fill="#fff" opacity={0.35} />
+          <circle cx={69} cy={45} r={24} fill="#fff" opacity={0.35} />
+          <image href={emojiUrl('bear')} x={9} y={22} width={45} height={45} transform="rotate(8 31 45)" />
+          <image href={emojiUrl('rabbit')} x={46} y={22} width={45} height={45} transform="rotate(-8 69 45)" />
+        </svg>
+      )
     case 'lab':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -530,6 +745,32 @@ export function GameIcon({ game }: { game: GameId }) {
             <path d="M70 46h20v16H70z" fill="#6cc76a" />
             <path d="M70 46a20 20 0 0 1 20 -20v20z" fill="#f08cc0" />
           </g>
+        </svg>
+      )
+    case 'squares':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M26 16h48l8 -12H18z" fill="#ef6f6c" stroke="#fff" strokeWidth={2.4} strokeLinejoin="round" />
+          <rect x={22} y={16} width={56} height={52} rx={4} fill="#ffe3c2" stroke="#fff" strokeWidth={2.4} />
+          {[0, 1, 2, 3].map((i) => {
+            const [x, y] = [27 + (i % 2) * 24, 20 + Math.floor(i / 2) * 24]
+            return (
+              <g key={i}>
+                <rect x={x} y={y} width={22} height={21} rx={4} fill={i === 3 ? '#ffd23f' : '#bfe3f7'} />
+                {i < 3 ? (
+                  <image href={emojiUrl(i === 1 ? 'pig' : 'frog')} x={x + 2} y={y + 1.5} width={18} height={18} />
+                ) : (
+                  <path
+                    d="M58 50.5a4.5 4.5 0 1 1 6 4.2q-2 .9 -2 3.3M62 62.2v.1"
+                    fill="none"
+                    stroke="#a8590c"
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                  />
+                )}
+              </g>
+            )
+          })}
         </svg>
       )
     case 'bridge':

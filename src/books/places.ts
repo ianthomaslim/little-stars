@@ -23,5 +23,10 @@ export const BACKDROPS = [
   'darksea',
   'space',
   'moonland',
+  // The school of Good Friends (drawn in friends/PlaceArt.tsx).
+  'schoolgate',
+  'schoolyard',
+  'classroom',
+  'canteen',
 ] as const
 export type BackdropId = (typeof BACKDROPS)[number]

@@ -1,12 +1,13 @@
 /** More or less: sizes first, then amounts, then the numbers themselves. */
 import { COUNTABLES, countPhrase, emojiName, emojiPlural } from '../data/emoji'
 import { BASIC_COLORS, type ColorId } from '../data/shapes'
+import { isShaky } from '../lib/adapt'
 import { pick, randInt, sample, shuffle } from '../lib/random'
 import { choose, chooseWay } from './choose'
-import { LONG, blockRow, lying, numberInBlocks, standing, type LongThing, type TallThing } from './drawings'
+import { LONG, blockRow, drawing, lying, numberInBlocks, standing, type LongThing, type TallThing } from './drawings'
 import { range, swapped, wrongFrom } from './numerals'
 import { yes } from './phrases'
-import { emoji, glyph, type GenContext, type Generator, type Question } from './types'
+import { emoji, glyph, type GenContext, type Generator, type Part, type Question, type Visual } from './types'
 
 const SCALES = [1, 0.72, 0.46]
 
@@ -391,6 +392,131 @@ function measuredInBlocks(ctx: GenContext): Question {
   }
 }
 
+// ------------------------------------------------------------- the crocodile
+
+type Sign = '>' | '<' | '='
+const SIGN_KEY: Record<Sign, string> = { '>': 'more', '<': 'less', '=': 'same' }
+const signOf = (a: number, b: number): Sign => (a > b ? '>' : a < b ? '<' : '=')
+const reads = (a: number, sign: Sign, b: number): string =>
+  sign === '=' ? `${a} is the same as ${b}` : `${a} is ${sign === '>' ? 'bigger' : 'smaller'} than ${b}`
+
+/** The sign as the jaws of a crocodile: the open side is where the teeth are. */
+function jaws(sign: Sign): Visual {
+  const green = '#3f9b4f'
+  if (sign === '=')
+    return drawing('=', 100, 100, [
+      { shape: 'pill', x: 16, y: 32, w: 68, h: 13, fill: green },
+      { shape: 'pill', x: 16, y: 56, w: 68, h: 13, fill: green },
+    ])
+  // Drawn with the mouth open to the left, as in 5 > 3.
+  const flip = sign === '<'
+  const at = (x: number, w: number) => (flip ? 100 - x - w : x)
+  const turn = (degrees: number) => (flip ? -degrees : degrees)
+  const tooth = (x: number, y: number, up: boolean): Part => ({
+    shape: 'triangle',
+    x: at(x, 9),
+    y,
+    w: 9,
+    h: 9,
+    fill: '#ffffff',
+    turn: turn(up ? -24 : 204),
+  })
+  return drawing(sign, 100, 100, [
+    tooth(17, 31, false),
+    tooth(30, 37, false),
+    tooth(43, 43, false),
+    tooth(17, 60, true),
+    tooth(30, 54, true),
+    tooth(43, 48, true),
+    { shape: 'pill', x: at(11, 78), y: 29, w: 78, h: 13, fill: green, turn: turn(24) },
+    { shape: 'pill', x: at(11, 78), y: 58, w: 78, h: 13, fill: green, turn: turn(-24) },
+    { shape: 'circle', x: at(40, 15), y: 18, w: 15, h: 15, fill: green },
+    { shape: 'circle', x: at(43, 9), y: 21, w: 9, h: 9, fill: '#ffffff' },
+    { shape: 'circle', x: at(44.5, 4.5), y: 23.5, w: 4.5, h: 4.5, fill: 'black' },
+  ])
+}
+
+/** Two numbers to 20, or two of two digits. */
+function twoNumbers(ctx: GenContext, sign: Sign): [number, number] {
+  const [from, to] = ctx.rng() < 0.5 ? [11, 99] : [1, 20]
+  if (sign === '=') {
+    const both = randInt(ctx.rng, from, to)
+    return [both, both]
+  }
+  const [less, more] = sample(ctx.rng, range(from, to), 2).sort((x, y) => x - y)
+  return sign === '>' ? [more, less] : [less, more]
+}
+
+/** 8 ? 5: which sign belongs in between? */
+function whichSign(ctx: GenContext): Question {
+  const all: Sign[] = ['>', '=', '<']
+  const keyOf = (sign: Sign) => `sign:${SIGN_KEY[sign]}`
+  // The same number twice comes up less often: it is the easy one, unless it is not for her.
+  const signs: Sign[] = ctx.practice && isShaky(ctx.weight(keyOf('='))) ? all : ctx.rng() < 0.2 ? ['='] : ['>', '<']
+  const sign = chooseWay(ctx, signs, keyOf)
+  const [a, b] = twoNumbers(ctx, sign)
+  return {
+    kind: 'sign',
+    text: 'Which sign fits?',
+    say: `${a}, and ${b}. Which sign fits in between? Tap it.`,
+    hint: 'The crocodile opens its mouth for the bigger number.',
+    coach: {
+      intro:
+        sign === '='
+          ? 'Both numbers are the same. There is no bigger one for the crocodile.'
+          : 'The crocodile is hungry. It wants the bigger number.',
+      reveal: `${reads(a, sign, b)}. Tap this sign.`,
+    },
+    stimulus: { kind: 'sentence', tokens: [String(a), sign, String(b)], gap: 1 },
+    choices: all.map((one) => ({
+      key: `sign-${SIGN_KEY[one]}`,
+      visual: jaws(one),
+      wrongSay: `That says: ${reads(a, one, b)}.`,
+    })),
+    answer: all.indexOf(sign),
+    correctSay: `${yes(ctx.rng)} ${reads(a, sign, b)}.`,
+    itemKey: keyOf(sign),
+    topic: `sign:${a}:${b}`,
+  }
+}
+
+/** 7 > ?: the sign is there, and one of three numbers makes it true. */
+function whichFits(ctx: GenContext): Question {
+  const sign = chooseWay(ctx, ['>', '<'] as const, (one) => `fits:${SIGN_KEY[one]}`)
+  const top = ctx.rng() < 0.5 ? 20 : 99
+  const a = randInt(ctx.rng, 4, top - 4)
+  const fits = (n: number) => signOf(a, n) === sign
+  // Near enough to have to think about it. The number itself is a good wrong one: it is not bigger than itself.
+  const near = range(Math.max(1, a - 12), Math.min(top, a + 12))
+  const right = pick(ctx.rng, near.filter(fits))
+  const wrong = sample(
+    ctx.rng,
+    near.filter((n) => !fits(n)),
+    2,
+  )
+  const all = shuffle(ctx.rng, [right, ...wrong])
+  return {
+    kind: 'sign-fits',
+    text: 'Which number fits?',
+    say: `${a} is ${sign === '>' ? 'bigger' : 'smaller'} than which number? Tap it.`,
+    hint: sign === '>' ? `Look for a number that is smaller than ${a}.` : `Look for a number that is bigger than ${a}.`,
+    coach: {
+      intro: 'The open side of the sign is next to the bigger number.',
+      reveal: `${reads(a, sign, right)}. Tap ${right}.`,
+    },
+    stimulus: { kind: 'sentence', tokens: [String(a), sign, String(right)], gap: 2 },
+    choices: all.map((n) => ({
+      key: String(n),
+      visual: glyph(String(n)),
+      wrongSay: `${reads(a, signOf(a, n), n)}.`,
+    })),
+    answer: all.indexOf(right),
+    correctSay: `${yes(ctx.rng)} ${reads(a, sign, right)}.`,
+    itemKey: `fits:${SIGN_KEY[sign]}`,
+    topic: `fits:${a}:${sign}`,
+  }
+}
+
 export const compare: Generator = (level, ctx) => {
   switch (level) {
     case 1:
@@ -419,7 +545,11 @@ export const compare: Generator = (level, ctx) => {
       return onTheLine(ctx)
     case 10:
       return bothEnds(ctx)
-    default:
+    case 11:
       return measuredInBlocks(ctx)
+    case 12:
+      return whichSign(ctx)
+    default:
+      return whichFits(ctx)
   }
 }

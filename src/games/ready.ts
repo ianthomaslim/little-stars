@@ -14,12 +14,21 @@ import { evenly, oneByOne } from '../lib/adapt'
 import { seededRng } from '../lib/random'
 import type { ItemStat } from '../lib/store'
 import { makeAngklungRound } from './angklung'
+import { makeBrushRound } from './brush'
 import { makeBusRound } from './bus'
 import { makeDragonRound } from './dragon'
+import { makeDrumRound } from './drums'
+import { makePizzaRound } from './pizza'
+import { makeSleepyRound } from './sleepy'
+import { makeSaysRound } from './says'
+import { makeTopsyRound } from './topsy'
+import { makeVanRound } from './van'
+import { makeFogRound } from './fog'
 import { makeFishRound } from './fishing'
 import { makeTreasureMap } from './harta'
 import { makeRound } from './index'
 import { makeLanternRound } from './lanterns'
+import { makeMarketRound } from './market'
 import { makeMolesRound } from './moles'
 import { makePopRound } from './pop'
 import { makeSateRound } from './sate'
@@ -75,10 +84,19 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   if (game === 'bus') return makeBusRound(level, rng).map((task) => task.key)
   if (game === 'lanterns') return makeLanternRound(level, rng).map((target) => target.key)
   if (game === 'dragon') return makeDragonRound(level, rng).map((task) => task.key)
+  if (game === 'brush') return makeBrushRound(level, rng).map((task) => task.key)
   if (game === 'angklung') return makeAngklungRound(level, rng).map((task) => task.key)
   if (game === 'satay') return makeSateRound(level, rng).map((task) => task.key)
   if (game === 'treasure') return makeTreasureMap(level, rng).clues.map((clue) => clue.key)
   if (game === 'words') return makeWordRound(level, rng).map((spelling) => spelling.key)
+  if (game === 'market') return makeMarketRound(level, rng).map((task) => task.key)
+  if (game === 'topsy') return makeTopsyRound(level, rng).map((task) => task.key)
+  if (game === 'says') return makeSaysRound(level, rng).map((task) => task.key)
+  if (game === 'van') return makeVanRound(level, rng).map((task) => task.key)
+  if (game === 'sleepy') return makeSleepyRound(level, rng).map((task) => task.key)
+  if (game === 'pizza') return makePizzaRound(level, rng).map((task) => task.key)
+  if (game === 'drums') return makeDrumRound(level, rng).map((task) => task.key)
+  if (game === 'fog') return makeFogRound(level, rng).map((task) => task.key)
   if (game === 'moles') return makeMolesRound(level, rng).map((task) => task.key)
   if (!(QUIZ_GAME_IDS as readonly string[]).includes(game)) return []
   // The first question is a warm-up from the level below.

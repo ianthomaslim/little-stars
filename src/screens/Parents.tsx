@@ -669,6 +669,11 @@ export function Parents() {
             <a href="licenses/lxgw-wenkai-OFL.txt" target="_blank" rel="noreferrer">
               Open Font License
             </a>
+            ). The strokes in Magic Brush come from the font AR PL KaitiM by Arphic Technology and from Make Me a Hanzi
+            (
+            <a href="licenses/arphic-PL.txt" target="_blank" rel="noreferrer">
+              Arphic Public License
+            </a>
             ).
           </p>
         </footer>

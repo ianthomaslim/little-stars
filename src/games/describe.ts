@@ -11,6 +11,8 @@ export function describe(visual: Visual): string {
       return emojiName(visual.id)
     case 'shape':
       return `${visual.color} ${visual.shape}`
+    case 'solid':
+      return `${visual.color} ${visual.solid}`
     case 'clock':
       return `a clock: ${timeWords(visual.minutes)}`
     case 'sized':

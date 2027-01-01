@@ -8,6 +8,7 @@ import { COLORS, SHAPE_PATHS } from '../data/shapes'
 import { describe } from '../games/describe'
 import type { Visual } from '../games/types'
 import { Piece } from './Piece'
+import { SolidArt } from './SolidArt'
 
 const CELL = 100
 
@@ -52,6 +53,12 @@ function draw(visual: Visual, x: number, y: number, size: number, key: string): 
         />
       )
     }
+    case 'solid':
+      return (
+        <g key={key} transform={`translate(${x} ${y}) scale(${size / 100})`}>
+          <SolidArt solid={visual.solid} color={visual.color} />
+        </g>
+      )
     case 'clock': {
       const mid = (at: number) => at + size / 2
       const spot = (hours: number, far: number) => ({

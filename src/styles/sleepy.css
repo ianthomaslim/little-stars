@@ -1,0 +1,606 @@
+/* ------------------------------------------------------------ sleepy bear
+ *
+ * Little Bear's room, and under it the week, the year or a page of the calendar. On a phone that is held upright the
+ * seven days stand one below the other, so that their whole names can be read; everywhere else they lie in a row.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.sleepy .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+.sleepy-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'room' 'days';
+  gap: 0.5rem;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  padding: 0 env(safe-area-inset-right) calc(0.5rem + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+}
+
+.sleepy-body.with-cards {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'room' 'days' 'cards';
+}
+
+/* ---------------------------------------------- the room */
+
+.sleepy-room {
+  grid-area: room;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+
+.sleepy-scene {
+  position: relative;
+  width: min(100cqw - 1rem, 133cqh);
+  aspect-ratio: 4 / 3;
+  border-radius: 1.4rem;
+  overflow: hidden;
+}
+
+.sleepy-scene > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sleepy-dark {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+
+.sleepy-scene.night .sleepy-dark {
+  opacity: 1;
+}
+
+.sleepy-scene.night .sleepy-shade {
+  opacity: 0.5;
+}
+
+.sleepy-glow {
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+
+.sleepy-scene.night .sleepy-glow {
+  opacity: 0;
+}
+
+.sleepy-bear {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.sleepy-bear.glad {
+  animation: sleepy-hop 0.5s ease-in-out 3;
+}
+
+.sleepy-zzz text {
+  animation: sleepy-z 1.6s ease-in-out 2 backwards;
+}
+
+.sleepy-zzz text:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.sleepy-zzz text:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+.sleepy .sleepy-switch {
+  position: absolute;
+  right: 0;
+  top: 41%;
+  /* In a small room the lamp is small, and a finger is not. */
+  width: max(21%, 3.2rem);
+  height: max(32%, 3.2rem);
+  border-radius: 1rem;
+  background: none;
+}
+
+.sleepy-dream {
+  position: absolute;
+  left: 61%;
+  top: 5%;
+  width: 21%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.sleepy-dream::before,
+.sleepy-dream::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.sleepy-dream::before {
+  left: 2%;
+  bottom: -14%;
+  width: 24%;
+  aspect-ratio: 1;
+}
+
+.sleepy-dream::after {
+  left: -10%;
+  bottom: -28%;
+  width: 14%;
+  aspect-ratio: 1;
+}
+
+.sleepy-dream img {
+  width: 68%;
+  height: 68%;
+  object-fit: contain;
+}
+
+/* ---------------------------------------------- the week */
+
+.sleepy-week {
+  grid-area: days;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+  padding: 0 0.5rem;
+}
+
+.sleepy-week .sleepy-day {
+  position: relative;
+  min-width: 0;
+  height: clamp(5.6rem, 20vh, 9.5rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-radius: 1rem;
+  overflow: visible;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 0.16rem var(--day),
+    0 0.25rem 0 rgba(60, 50, 90, 0.16);
+}
+
+.sleepy-day .sleepy-name {
+  padding: 0.3rem 0.1rem;
+  border-radius: 1rem 1rem 0 0;
+  background: var(--day);
+  /* Wednesday has to fit over a seventh of an upright tablet. */
+  font-size: clamp(0.8rem, 1.72vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #2b2350;
+}
+
+.sleepy-what {
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.25rem;
+}
+
+.sleepy-what > * {
+  min-width: 0;
+  flex: 0 1 auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.sleepy-what > svg {
+  aspect-ratio: 1;
+  max-height: 4rem;
+}
+
+.sleepy-week .sleepy-day.here {
+  background: #fff6d6;
+}
+
+.sleepy-week .sleepy-day.missing {
+  background: #f1eefb;
+  box-shadow: inset 0 0 0 0.16rem #b9aee0;
+}
+
+.sleepy-week .sleepy-day.missing .sleepy-name {
+  grid-row: 1 / -1;
+  display: grid;
+  place-items: center;
+  background: none;
+  font-size: 2.4rem;
+  color: #7a68c4;
+}
+
+.sleepy-week .sleepy-day.missing .sleepy-what {
+  display: none;
+}
+
+.sleepy-week .sleepy-day.right,
+.sleepy-year .sleepy-month.right {
+  box-shadow: 0 0 0 0.28rem #69db7c;
+  animation: sleepy-hop 0.5s ease-in-out 2;
+}
+
+/* ---------------------------------------------- the year */
+
+.sleepy-year {
+  grid-area: days;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0 0.5rem;
+}
+
+.sleepy-year .sleepy-month {
+  position: relative;
+  min-width: 0;
+  height: clamp(2.9rem, 8.4vh, 5.6rem);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.3rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgba(60, 50, 90, 0.16);
+}
+
+.sleepy-month img {
+  flex: none;
+  height: min(70%, 2.6rem);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.sleepy-month .sleepy-name {
+  font-size: clamp(0.84rem, 3.5vw, 1.3rem);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sleepy-year .sleepy-month.missing {
+  justify-content: center;
+  background: #f1eefb;
+  box-shadow: inset 0 0 0 0.16rem #b9aee0;
+}
+
+.sleepy-month.missing .sleepy-name {
+  font-size: 1.8rem;
+  color: #7a68c4;
+}
+
+/* ---------------------------------------------- a page of the calendar */
+
+.sleepy-page {
+  grid-area: days;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-self: center;
+  width: min(100%, 46rem);
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.sleepy-page .sleepy-head,
+.sleepy-page .sleepy-date {
+  position: relative;
+  min-width: 0;
+  height: clamp(2.78rem, 6.4vh, 4rem);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #2b2350;
+}
+
+.sleepy-page .sleepy-head {
+  background: var(--day);
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+}
+
+.sleepy-page .sleepy-head:first-child {
+  border-radius: 1rem 0 0;
+}
+
+.sleepy-page .sleepy-head:nth-child(7) {
+  border-radius: 0 1rem 0 0;
+}
+
+.sleepy-long {
+  display: none;
+}
+
+.sleepy-page .sleepy-date {
+  box-shadow: inset 0 0 0 0.5px #d9d4ec;
+  font-size: clamp(1.15rem, 2.6vw, 1.6rem);
+}
+
+.sleepy-date img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+.sleepy-page .sleepy-date.marked {
+  background: #fff1b8;
+  box-shadow: inset 0 0 0 0.22rem #ffc531;
+}
+
+.sleepy-page .sleepy-date.right,
+.sleepy-page .sleepy-head.right {
+  z-index: 1;
+  border-radius: 0.8rem;
+  background: #d8f3c8;
+  box-shadow: 0 0 0 0.24rem #69db7c;
+}
+
+/* ---------------------------------------------- the cards */
+
+.sleepy-cards {
+  grid-area: cards;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 0.5rem 0.2rem;
+  transition: opacity 0.25s;
+}
+
+.sleepy-cards.asleep {
+  opacity: 0.55;
+}
+
+.sleepy-cards .sleepy-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 13rem;
+  height: clamp(3.6rem, 11vh, 5.6rem);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border-radius: 1.1rem;
+  background: #fff;
+  font-size: clamp(1rem, 4.1vw, 1.6rem);
+  font-weight: 700;
+  color: #2b2350;
+  box-shadow: 0 0.3rem 0 rgba(60, 50, 90, 0.2);
+}
+
+.sleepy-cards .sleepy-card.number {
+  font-size: 2.4rem;
+}
+
+.sleepy-card img {
+  flex: none;
+  height: min(86%, 4.2rem);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.sleepy-cards .sleepy-card.read {
+  transform: translateY(-0.35rem) scale(1.05);
+  box-shadow:
+    0 0 0 0.24rem #ffc531,
+    0 0.4rem 0 rgba(60, 50, 90, 0.2);
+}
+
+.sleepy-cards .sleepy-card.right {
+  box-shadow: 0 0 0 0.28rem #69db7c;
+}
+
+.sleepy .sleepy-pointer {
+  position: absolute;
+  left: 52%;
+  top: 48%;
+  z-index: 3;
+  width: clamp(2.6rem, 10vmin, 4rem);
+  height: auto;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------- good night */
+
+.sleepy-body.good-night {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'room';
+  align-items: end;
+  transition: background 0.6s;
+}
+
+.sleepy-body.good-night.dark {
+  background: linear-gradient(#141b4d, #39468f);
+}
+
+.sleepy-body.good-night .sleepy-room {
+  height: 72%;
+}
+
+.sleepy-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sleepy-stars .sleepy-star {
+  position: absolute;
+  width: clamp(3.2rem, 13vmin, 5.4rem);
+  aspect-ratio: 1;
+  padding: 0.3rem;
+  background: none;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+
+.sleepy-star svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sleepy-star svg.rung {
+  animation: sleepy-hop 0.5s ease-in-out;
+}
+
+@keyframes sleepy-hop {
+  50% {
+    transform: translateY(-7%) scale(1.06);
+  }
+}
+
+@keyframes sleepy-nod {
+  50% {
+    transform: translateY(-9%);
+  }
+}
+
+@keyframes sleepy-z {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Upright phones: the days one below the other. */
+@media (orientation: portrait) and (max-width: 599px) {
+  .sleepy-week {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.16rem;
+  }
+  .sleepy-week .sleepy-day {
+    height: clamp(2.75rem, 6.2vh, 3.6rem);
+    grid-template-rows: none;
+    grid-template-columns: 7.6rem minmax(0, 1fr);
+    align-items: stretch;
+    border-radius: 0.8rem;
+  }
+  .sleepy-day .sleepy-name {
+    display: grid;
+    place-items: center start;
+    padding: 0 0.7rem;
+    border-radius: 0.8rem 0 0 0.8rem;
+    font-size: 1.15rem;
+  }
+  /* As wide as the screen: it must not grow past its edges. */
+  .sleepy-week .sleepy-day.right {
+    animation-name: sleepy-nod;
+  }
+  .sleepy-week .sleepy-day.missing .sleepy-name {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    place-items: center;
+    font-size: 1.7rem;
+  }
+  .sleepy-what {
+    gap: 0.6rem;
+    padding: 0.16rem 0.5rem;
+  }
+  .sleepy .sleepy-pointer {
+    top: 30%;
+  }
+  .sleepy-cards .sleepy-card {
+    height: clamp(3rem, 9vh, 5rem);
+  }
+  .is-month .sleepy-card,
+  .is-year .sleepy-card {
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: clamp(0.86rem, 3.7vw, 1.2rem);
+    line-height: 1.1;
+  }
+  .is-month .sleepy-card img,
+  .is-year .sleepy-card img {
+    height: 54%;
+  }
+}
+
+/* The whole names over a page of the calendar, where a seventh of it is wide enough for Wednesday: not beside the room. */
+@media (min-width: 700px) and (orientation: portrait) {
+  .sleepy-short {
+    display: none;
+  }
+  .sleepy-long {
+    display: inline;
+    font-size: 2.1vw;
+  }
+}
+
+/* A wide screen: the room on the left of the calendar, and over the week. */
+@media (orientation: landscape) {
+  .sleepy-body.is-year,
+  .sleepy-body.is-month,
+  .sleepy-body.is-date,
+  .sleepy-body.is-column,
+  .sleepy-body.is-later {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    grid-template-areas: 'room days';
+    align-items: center;
+    padding-right: calc(0.5rem + env(safe-area-inset-right));
+  }
+  .sleepy-body.is-year,
+  .sleepy-body.is-month {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: 'room days' 'room cards';
+  }
+  .sleepy-body:not(.good-night) .sleepy-room {
+    align-self: stretch;
+  }
+  .sleepy-page .sleepy-head,
+  .sleepy-page .sleepy-date {
+    height: clamp(2.78rem, 11.5vh, 5rem);
+  }
+  .sleepy-year .sleepy-month {
+    height: clamp(2.78rem, 13vh, 6rem);
+  }
+  .sleepy-month .sleepy-name {
+    font-size: clamp(0.9rem, 1.7vw, 1.35rem);
+  }
+  .sleepy-cards .sleepy-card {
+    height: clamp(3rem, 14vh, 5.6rem);
+    font-size: clamp(1rem, 2.1vw, 1.6rem);
+  }
+}
+
+/* A phone on its side is not high enough for a room above the week and the cards: it stands beside the cards. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .sleepy-body.is-gap,
+  .sleepy-body.is-plan.with-cards,
+  .sleepy-body.is-sleeps {
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+    grid-template-areas: 'room cards' 'days days';
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sleepy-dark,
+  .sleepy-glow {
+    transition: none;
+  }
+  .sleepy-bear.glad,
+  .sleepy-zzz text,
+  .sleepy-star svg.rung,
+  .sleepy-week .sleepy-day.right,
+  .sleepy-year .sleepy-month.right {
+    animation: none;
+  }
+}

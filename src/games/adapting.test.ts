@@ -10,6 +10,7 @@ import { makeAngklungRound } from './angklung'
 import { makeBagRound } from './bag'
 import { makeGardenRound } from './ladybird'
 import { makeBridgeRound } from './bridge'
+import { makeBrushRound } from './brush'
 import { makeBusRound } from './bus'
 import { makeTreasureMap } from './harta'
 import { makeHideRound } from './hide'
@@ -17,11 +18,21 @@ import { makeSateRound } from './sate'
 import { makeDetectiveRound } from './detective'
 import { makeDragonRound } from './dragon'
 import { makeFishRound } from './fishing'
+import { makeFriendsRound } from './friends'
 import { makeHopRound } from './hop'
 import { makeRound } from './index'
 import { makeSpyRound } from './ispy'
 import { buildDeck } from './memory'
 import { makeLabRound } from './lab'
+import { makeMarketRound } from './market'
+import { makeDrumRound } from './drums'
+import { makePizzaRound } from './pizza'
+import { makeSleepyRound } from './sleepy'
+import { makeSaysRound } from './says'
+import { makeTopsyRound } from './topsy'
+import { makeVanRound } from './van'
+import { makeFogRound } from './fog'
+import { makeMazeRound } from './maze'
 import { makeMolesRound } from './moles'
 import { makeLanternRound } from './lanterns'
 import { makeParty } from './party'
@@ -33,6 +44,7 @@ import { makeRobotRound } from './robot'
 import { makeSeesawRound } from './seesaw'
 import { makePicnics } from './share'
 import { makeSales } from './shop'
+import { makeSquaresRound } from './squares'
 import { makeWizardRound } from './wizard'
 import { makeWordRound } from './words'
 
@@ -47,13 +59,24 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   fishing: (level, rng, weigh) => makeFishRound(level, rng, true, weigh).map((t) => t.key),
   robot: (level, rng, weigh) => makeRobotRound(level, rng, true, weigh).map((t) => t.key),
   wizard: (level, rng, weigh) => makeWizardRound(level, rng, true, weigh).map((t) => t.key),
+  sleepy: (level, rng, weigh) => makeSleepyRound(level, rng, weigh).map((t) => t.key),
+  van: (level, rng, weigh) => makeVanRound(level, rng, weigh).map((t) => t.key),
+  topsy: (level, rng, weigh) => makeTopsyRound(level, rng, weigh).map((t) => t.key),
+  says: (level, rng, weigh) => makeSaysRound(level, rng, weigh).map((t) => t.key),
+  pizza: (level, rng, weigh) => makePizzaRound(level, rng, weigh).map((t) => t.key),
+  drums: (level, rng, weigh) => makeDrumRound(level, rng, weigh).map((t) => t.key),
+  fog: (level, rng, weigh) => makeFogRound(level, rng, true, weigh).map((t) => t.key),
+  maze: (level, rng, weigh) => makeMazeRound(level, rng, weigh).map((t) => t.key),
   moles: (level, rng, weigh) => makeMolesRound(level, rng, true, weigh).map((t) => t.key),
   bus: (level, rng, weigh) => makeBusRound(level, rng, weigh).map((t) => t.key),
   hide: (level, rng, weigh) => makeHideRound(level, rng, weigh).map((t) => t.key),
+  friends: (level, rng, weigh) => makeFriendsRound(level, rng, weigh).map((t) => t.key),
   lab: (level, rng, weigh) => makeLabRound(level, rng, weigh).map((t) => t.key),
   lanterns: (level, rng, weigh) => makeLanternRound(level, rng, weigh).map((t) => t.key),
   detective: (level, rng, weigh) => makeDetectiveRound(level, rng, weigh).map((t) => t.key),
+  market: (level, rng, weigh) => makeMarketRound(level, rng, weigh).map((t) => t.key),
   dragon: (level, rng, weigh) => makeDragonRound(level, rng, weigh).map((t) => t.key),
+  brush: (level, rng, weigh) => makeBrushRound(level, rng, weigh).map((t) => t.key),
   angklung: (level, rng, weigh) => makeAngklungRound(level, rng, weigh).map((t) => t.key),
   satay: (level, rng, weigh) => makeSateRound(level, rng, weigh).map((t) => t.key),
   treasure: (level, rng, weigh) => makeTreasureMap(level, rng, weigh).clues.map((c) => c.key),
@@ -65,6 +88,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   bag: (level, rng, weigh) => makeBagRound(level, rng, weigh).map((b) => b.key),
   bridge: (level, rng, weigh) => makeBridgeRound(level, rng, weigh).map((b) => b.key),
   seesaw: (level, rng, weigh) => makeSeesawRound(level, rng, weigh).map((t) => t.key),
+  squares: (level, rng, weigh) => makeSquaresRound(level, rng, weigh).map((h) => h.key),
   hop: (level, rng, weigh) => makeHopRound(level, rng, weigh).map((t) => t.key),
   puppets: (level, rng, weigh) => makePuppetRound(level, rng, true, weigh).flatMap((t) => (t.key ? [t.key] : [])),
   words: (level, rng, weigh) => makeWordRound(level, rng, true, weigh).map((t) => t.key),
