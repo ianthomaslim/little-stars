@@ -1,0 +1,920 @@
+/* ------------------------------------------------------------- juice bar
+ *
+ * A bar on the beach. Everything that holds juice is drawn to one measure, `--u`, so that a tall glass next to a
+ * wide one is right: only then can anybody see that it is the same juice.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.juice .topbar {
+  position: relative;
+  z-index: 8;
+}
+.juice-room {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(0.4rem, 1.6vh, 1rem);
+  padding: 0.35rem 0 0.4rem;
+}
+.juice-room.has-tray {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+/* How wide a guest is, and how long the shirt: the face looks over what stands on the counter. */
+.juice-room {
+  --guest: min(27cqw, 27cqh);
+  --shirt: min(18cqw, 20cqh);
+  --floor: 17cqh;
+}
+.juice-room.is-pick.of-2 {
+  --shirt: min(41cqw, 33cqh);
+}
+.juice-room.is-pick.of-3 {
+  --shirt: min(32cqw, 33cqh);
+}
+.juice-room.is-pick.of-4,
+.juice-room.is-pick.of-5 {
+  --shirt: min(24cqw, 33cqh);
+}
+.juice-room * {
+  box-sizing: border-box;
+}
+.juice-room button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------------------------------------------- the beach, the awning and the counter */
+
+.juice-stage {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  border: 0.3rem solid #fff;
+  border-radius: 1.4rem;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  background: #f6dfae;
+  user-select: none;
+}
+.juice-sky {
+  position: absolute;
+  inset: 0 0 48%;
+  background:
+    radial-gradient(circle at 20% 52%, #ffe27a 0 6cqmin, rgb(255 226 122 / 0.35) 6.2cqmin 9cqmin, transparent 9.2cqmin),
+    linear-gradient(#8fd3f7, #dff4fd);
+}
+.juice-sea {
+  position: absolute;
+  inset: 52% 0 30%;
+  background: linear-gradient(#4fb3d9, #8fd6e6 70%, #f6dfae 70% 74%, #fff 74% 80%, #f6dfae 80%);
+}
+.juice-boat {
+  position: absolute;
+  bottom: 47%;
+  left: 14%;
+  width: max(2.2rem, 12cqmin);
+  animation: juice-sails 46s linear infinite alternate;
+}
+.juice-gulls {
+  position: absolute;
+  top: 30%;
+  left: 34%;
+  width: max(3.4rem, 20cqmin);
+  animation: juice-waits 5s ease-in-out infinite alternate;
+}
+.juice-palm {
+  position: absolute;
+  right: -2%;
+  bottom: 24%;
+  height: 54%;
+  transform-origin: 50% 100%;
+  animation: juice-sways 6s ease-in-out infinite alternate;
+}
+.is-same .juice-palm,
+.is-mix .juice-gulls {
+  display: none;
+}
+.juice-awning {
+  --s: max(2.6rem, min(10cqw, 12cqh));
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: calc(7cqh + var(--s) / 2);
+  background:
+    radial-gradient(calc(var(--s) / 2) calc(var(--s) / 2) at calc(var(--s) / 2) 0, #f2545b 97%, transparent) 0 7cqh /
+      calc(2 * var(--s)) calc(var(--s) / 2) repeat-x,
+    radial-gradient(calc(var(--s) / 2) calc(var(--s) / 2) at calc(1.5 * var(--s)) 0, #fff 97%, transparent) 0 7cqh /
+      calc(2 * var(--s)) calc(var(--s) / 2) repeat-x,
+    repeating-linear-gradient(90deg, #f2545b 0 var(--s), #fff 0 calc(2 * var(--s))) 0 0 / 100% calc(7cqh + 1px)
+      no-repeat;
+  filter: drop-shadow(0 0.2rem 0.15rem rgb(40 60 90 / 0.22));
+}
+.juice-counter {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: calc(var(--floor) + 8cqh);
+  background:
+    linear-gradient(#a4652f, #a4652f) 0 11cqh / 100% 1.6cqh no-repeat,
+    linear-gradient(#e2a863, #d2924a) 0 0 / 100% 11cqh no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      #c07f3e 0 11cqw,
+      #b3733a 0 calc(11cqw + 2px),
+      #c88745 0 22cqw,
+      #b3733a 0 calc(22cqw + 2px)
+    );
+  border-top: 0.2rem solid #f0c285;
+}
+.juice-guests {
+  position: absolute;
+  inset: auto 0 calc(var(--floor) + 6cqh);
+  z-index: 1;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+}
+.juice-guest {
+  --body: #86c9a8;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: var(--guest);
+  animation: juice-waits 3.4s ease-in-out infinite alternate;
+}
+.juice-guest > img,
+.juice-guest > .mascot {
+  position: relative;
+  z-index: 1;
+  width: 86%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.juice-guest > i {
+  width: 88%;
+  height: var(--shirt);
+  margin-top: -9%;
+  border-radius: 46% 46% 0 0;
+  background: var(--body);
+}
+.guest-dog,
+.guest-frog {
+  --body: #f6a5b5;
+}
+.guest-pig,
+.guest-rabbit {
+  --body: #8fb8ee;
+}
+.guest-bear,
+.guest-koala {
+  --body: #ffd36e;
+}
+.guest-panda,
+.guest-cat {
+  --body: #b9a2e8;
+}
+.juice-guest:nth-child(2) {
+  animation-delay: -1.4s;
+}
+.juice-guest:nth-child(3) {
+  animation-delay: -2.5s;
+}
+.are-glad .juice-guest {
+  animation: juice-hops 0.5s ease-out 3;
+}
+
+/* ---------------------------------------------- what the juice is in */
+
+.juice-vessel {
+  display: block;
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+.vessel-back {
+  fill: rgb(255 255 255 / 0.72);
+}
+.vessel-front {
+  fill: none;
+  stroke: #5d7691;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.vessel-handle {
+  fill: none;
+  stroke: #5d7691;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.vessel-spout {
+  fill: #e9f1f8;
+  stroke: #5d7691;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.vessel-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.vessel-juice {
+  transition: transform 0.55s ease-in-out;
+}
+.is-live .vessel-juice {
+  transition: none;
+}
+.vessel-bubbles > circle {
+  animation: juice-rises 2.2s ease-in infinite;
+}
+.vessel-bubbles > circle:nth-child(2n) {
+  animation-delay: -1.1s;
+}
+.vessel-straw {
+  fill: none;
+  stroke: #f2545b;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.vessel-line {
+  fill: none;
+  stroke: #e0353f;
+  stroke-width: 3;
+}
+.vessel-mark {
+  fill: none;
+  stroke: #2b2a4c;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.vessel-number {
+  fill: #2b2a4c;
+  font-family: 'Andika', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: end;
+}
+.vessel-way {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.juice-clay {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---------------------------------------------- on the counter */
+
+.juice-row,
+.juice-line {
+  --u: min(0.53cqw, 0.44cqh);
+  position: absolute;
+  inset: auto 0 var(--floor);
+  z-index: 3;
+}
+.juice-row {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-end;
+}
+.juice-row.of-3 {
+  --u: min(0.41cqw, 0.44cqh);
+}
+.juice-row.of-4 {
+  --u: min(0.315cqw, 0.44cqh);
+}
+.juice-stage .juice-glass {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  transition:
+    opacity 0.3s,
+    left 0.7s ease-in-out;
+}
+.juice-glass::after {
+  content: '';
+  position: absolute;
+  inset: auto 4% -3%;
+  z-index: -1;
+  height: 8%;
+  border-radius: 50%;
+  background: rgb(90 50 15 / 0.28);
+}
+.juice-glass.is-left {
+  opacity: 0.4;
+}
+.juice-glass.is-right {
+  animation: juice-hops 0.45s ease-out 2;
+}
+.juice-stage .is-wrong {
+  animation: juice-no 0.4s;
+}
+.juice-line > .juice-glass {
+  position: absolute;
+  bottom: 0;
+  translate: -50%;
+}
+.juice-line {
+  height: calc(var(--u) * 100);
+  margin: 0 3cqw;
+}
+.juice-line.of-3 {
+  --u: min(0.4cqw, 0.43cqh);
+}
+.juice-line.of-4 {
+  --u: min(0.3cqw, 0.43cqh);
+}
+.juice-line.of-5 {
+  --u: min(0.245cqw, 0.43cqh);
+}
+.juice-plate {
+  position: absolute;
+  left: 50%;
+  bottom: 103%;
+  z-index: 2;
+  min-width: 1.7em;
+  padding: 0 0.3em;
+  translate: -50%;
+  background: #fff;
+  border: 0.13em solid #2b2a4c;
+  border-radius: 0.5em;
+  color: #2b2a4c;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(0.95rem, 5cqmin, 1.8rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  animation: juice-pops 0.3s ease-out;
+}
+.juice-hand {
+  position: absolute;
+  z-index: 5;
+  top: 52%;
+  left: 44%;
+  width: clamp(2.6rem, 12vmin, 4.6rem);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgb(20 20 50 / 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* the tap */
+.is-pour .juice-row {
+  --u: min(0.52cqw, 0.4cqh);
+}
+.is-pour .juice-guests {
+  justify-content: space-between;
+  padding: 0 2cqw;
+}
+.juice-spout {
+  position: absolute;
+  inset: -30% 0 0;
+}
+.juice-spout > b {
+  position: absolute;
+  left: 50%;
+  bottom: 88%;
+  width: 24%;
+  height: 60cqh;
+  translate: -50%;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: linear-gradient(90deg, #8d99b0, #dbe2ee 40%, #97a3ba);
+}
+.juice-spout > b::after {
+  content: '';
+  position: absolute;
+  inset: auto -18% 12cqmin;
+  height: 3cqmin;
+  border-radius: 1rem;
+  background: #7f8ba3;
+}
+.juice-spout > i {
+  position: absolute;
+  top: 11.5%;
+  left: 50%;
+  width: 11%;
+  translate: -50%;
+  border-radius: 0 0 1rem 1rem;
+}
+
+/* a jug that can be seen through */
+.is-jug .juice-row {
+  --u: min(0.44cqw, 0.39cqh);
+}
+.is-jug .juice-guests {
+  justify-content: space-between;
+  padding: 0 1cqw;
+}
+.is-jug .juice-glass::after {
+  inset: auto 24% -2% 8%;
+}
+.is-jug.is-mix .juice-row {
+  --u: min(0.38cqw, 0.33cqh);
+}
+.is-stirred .vessel-juice {
+  animation: juice-stirs 0.9s ease-in-out;
+}
+.juice-recipe {
+  --u: min(0.19cqw, 0.16cqh);
+  position: absolute;
+  top: calc(7.5cqh + max(1.3rem, min(5cqw, 6cqh)));
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 1rem;
+  padding: 0.3rem 0.9rem;
+  translate: -50%;
+  background: #fffaf0;
+  border: 0.2rem solid #d9a25c;
+  border-radius: 0.9rem;
+  rotate: -1.5deg;
+}
+.juice-recipe > span {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.juice-recipe b {
+  color: #2b2a4c;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.4rem, 7cqmin, 2.4rem);
+  line-height: 1.1;
+}
+.juice-recipe img {
+  width: clamp(1.5rem, 8cqmin, 2.8rem);
+  aspect-ratio: 1;
+}
+@container (min-aspect-ratio: 3/2) {
+  .juice-recipe {
+    left: 3%;
+    flex-direction: column;
+    gap: 0.2rem;
+    translate: none;
+  }
+  .is-mix .juice-guests {
+    justify-content: flex-end;
+    gap: 2cqw;
+  }
+}
+
+@container (max-aspect-ratio: 9/10) {
+  .juice-row,
+  .juice-line,
+  .juice-two,
+  .juice-party,
+  .juice-counter,
+  .juice-guests {
+    --floor: 25cqh;
+  }
+}
+
+/* poured over into another glass */
+.juice-two {
+  --u: min(0.3cqw, 0.35cqh);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.two-left,
+.two-right {
+  position: absolute;
+  bottom: calc(var(--floor) + 6cqh);
+  left: 20%;
+  translate: -50%;
+  clip-path: inset(-20% -20% 0);
+}
+.two-right {
+  left: 62%;
+}
+.two-left,
+.two-right {
+  transition: left 0.6s ease-in-out;
+}
+.two-glass,
+.two-other {
+  position: absolute;
+  bottom: var(--floor);
+  z-index: 3;
+  translate: -50%;
+  transition:
+    left 0.6s ease-in-out,
+    opacity 0.45s,
+    transform 0.6s ease-in-out;
+}
+.two-glass.is-first {
+  left: 20%;
+}
+.two-glass.is-second {
+  left: 56%;
+}
+.two-other {
+  left: 81%;
+  opacity: 0;
+  transform: translateY(-12%);
+}
+.is-start .two-glass.is-second {
+  left: 62%;
+}
+/* The other glass is gone, or the first one is: both step into the middle. */
+.is-there > :is(.two-left, .is-first),
+.is-back > :is(.two-left, .is-first) {
+  left: 28%;
+}
+.is-there > :is(.two-right, .two-other),
+.is-back > :is(.two-right, .is-second) {
+  left: 72%;
+}
+.is-ready .two-other,
+.is-pour .two-other,
+.is-there .two-other {
+  opacity: 1;
+  transform: none;
+}
+.is-pour .two-glass.is-second {
+  left: 60%;
+  transform: translateY(calc(var(--u) * -112)) rotate(62deg);
+}
+.is-pour .two-glass.is-second:has(~ .into-wide) {
+  transform: translateY(calc(var(--u) * -48)) rotate(62deg);
+}
+.is-there .two-glass.is-second {
+  left: 50%;
+  opacity: 0;
+}
+.is-same .juice-counter {
+  z-index: 0;
+}
+.is-same .two-left,
+.is-same .two-right {
+  z-index: 0;
+}
+
+/* ---------------------------------------------- the shelves */
+
+.is-shelves .juice-sky,
+.is-shelves .juice-sea,
+.is-shelves .juice-boat,
+.is-shelves .juice-gulls,
+.is-shelves .juice-palm {
+  display: none;
+}
+.is-shelves .juice-stage {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 13cqw, rgb(150 100 50 / 0.16) 0 calc(13cqw + 2px)), #fbe9c8;
+}
+.is-shelves .juice-counter {
+  height: 7cqh;
+  background: linear-gradient(#e2a863, #c98a47);
+}
+.juice-shelves {
+  position: absolute;
+  /* Below the awning, with room for the number over a cup. */
+  inset: calc(8cqh + max(1.3rem, min(5cqw, 6cqh)) + 1.3rem) 3cqw 11cqh;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 2cqh;
+}
+.juice-shelf {
+  --u: min(calc(61cqw / (var(--n) * 72)), 0.3cqh, 0.29cqw);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5cqw;
+  min-height: 24%;
+  padding: 0 1.5cqw 0;
+  border-bottom: max(0.5rem, 2.4cqh) solid #c98a47;
+  border-radius: 0 0 0.5rem 0.5rem;
+  transition: opacity 0.3s;
+}
+.juice-shelf:has(.is-glass) {
+  --u: min(calc(61cqw / (var(--n) * 76)), 0.23cqh, 0.24cqw);
+}
+.of-3 .juice-shelf:has(.is-glass) {
+  --u: min(calc(61cqw / (var(--n) * 76)), 0.17cqh, 0.24cqw);
+}
+.juice-shelf.is-left {
+  opacity: 0.45;
+}
+.juice-stage .juice-jug {
+  position: relative;
+  flex: none;
+  display: block;
+  width: min(28cqw, 30cqh);
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-origin: 70% 90%;
+}
+/* The spout is on the side of the cups. */
+.juice-jug > .juice-clay {
+  transform: scaleX(-1);
+}
+.of-3 .juice-stage .juice-jug {
+  width: min(25cqw, 19cqh);
+}
+.juice-jug.is-pouring {
+  animation: juice-tips 0.47s ease-in-out infinite alternate;
+}
+.juice-shelf.is-right .juice-jug {
+  animation: juice-hops 0.45s ease-out 2;
+}
+.shelf-cups {
+  display: flex;
+  align-items: flex-end;
+  gap: max(0.1rem, 0.6cqw);
+}
+.shelf-cup {
+  position: relative;
+  animation: juice-drops 0.3s ease-out;
+}
+
+/* ---------------------------------------------- what she answers with */
+
+.juice-tray {
+  display: grid;
+  justify-items: center;
+}
+.juice-choices {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.6rem, 3vw, 1.6rem);
+}
+.juice-room .juice-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(4.9rem, 24vmin, 8.5rem);
+  height: clamp(4.2rem, 17vmin, 6.6rem);
+  padding: 0;
+  background: var(--card);
+  border: 0.25rem solid #fff;
+  border-radius: 1.3rem;
+  box-shadow: 0 0.35rem 0 var(--edge);
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.9rem, 9vmin, 3.4rem);
+  transition: opacity 0.25s;
+}
+.juice-choice > img {
+  width: auto;
+  height: 76%;
+  aspect-ratio: 1;
+}
+.juice-choices.is-asleep .juice-choice {
+  opacity: 0.55;
+  cursor: default;
+}
+.juice-choice.is-right {
+  border-color: var(--go);
+  opacity: 1 !important;
+}
+.juice-choice.is-left {
+  opacity: 0.35;
+}
+.juice-choice.is-wrong {
+  animation: juice-no 0.4s;
+}
+.juice-equal {
+  font-size: clamp(1.05rem, 4.6vmin, 1.7rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.juice-room .juice-choice.is-juice {
+  --u: min(0.85px, 0.2vmin);
+  grid-auto-flow: column;
+  gap: 0.3rem;
+  width: clamp(7.4rem, 36vmin, 12rem);
+  padding: 0 0.5rem;
+}
+.juice-choice.is-juice > img {
+  height: 58%;
+}
+.juice-room .juice-cup {
+  --cup: clamp(0.95px, 0.3vmin, 1.7px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: clamp(7rem, 34vmin, 11rem);
+  min-height: clamp(5.4rem, 22vmin, 8.4rem);
+  padding: 0;
+  background: var(--card);
+  border: 0.25rem solid #fff;
+  border-radius: 1.6rem;
+  box-shadow: 0 0.35rem 0 var(--edge);
+}
+.juice-cup .has-tipped {
+  animation: juice-refills 0.5s ease-out;
+}
+.juice-room .juice-tap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(5.6rem, 25vmin, 8.6rem);
+  aspect-ratio: 1;
+  margin-bottom: 0.3rem;
+  padding: 0;
+  background: var(--juice);
+  border: 0.35rem solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0.45rem 0 var(--edge);
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.juice-tap > svg:first-child {
+  width: 62%;
+}
+.juice-room .juice-tap.is-open {
+  transform: translateY(0.3rem) scale(0.96);
+  box-shadow: 0 0.12rem 0 var(--edge);
+}
+.juice-tap.is-done {
+  opacity: 0.45;
+}
+
+/* two sentences, as pictures */
+.juice-clues {
+  display: grid;
+  gap: 0.35rem;
+}
+.juice-clue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.15rem 1rem;
+  background: #fff8e6;
+  border: 0.16rem solid #ecd3a0;
+  border-radius: 0.9rem;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.1rem, 5vmin, 1.7rem);
+}
+.juice-clue > .juice-clay {
+  width: 2.3em;
+}
+
+/* ---------------------------------------------- cheers */
+
+.juice-party {
+  --u: min(0.33cqw, 0.3cqh);
+  position: absolute;
+  inset: auto 0 var(--floor);
+  z-index: 3;
+  display: flex;
+  justify-content: space-evenly;
+}
+.party-place {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+}
+.party-place > .juice-guest {
+  --guest: min(31cqw, 32cqh);
+  --shirt: min(36cqw, 30cqh);
+  margin-bottom: 5cqh;
+  grid-area: 1 / 1;
+  animation: juice-hops 0.7s ease-in-out infinite;
+}
+.party-place > .juice-vessel {
+  grid-area: 1 / 1;
+  z-index: 2;
+}
+.party-place:nth-child(2) > .juice-guest {
+  animation-delay: -0.35s;
+}
+.is-cheers .juice-party {
+  z-index: 3;
+}
+
+/* ---------------------------------------------- held sideways: the answers stand beside the bar */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .juice-room.has-tray {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .juice-tray {
+    align-content: center;
+    min-width: 9rem;
+  }
+  .juice-choices {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .juice-room .juice-choice {
+    width: 7.5rem;
+    height: clamp(3.2rem, 20vh, 5rem);
+    font-size: 2rem;
+  }
+}
+
+/* ---------------------------------------------- how it moves */
+
+@keyframes juice-waits {
+  to {
+    transform: translateY(3%) rotate(1.5deg);
+  }
+}
+@keyframes juice-sails {
+  to {
+    transform: translateX(420%);
+  }
+}
+@keyframes juice-sways {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes juice-hops {
+  40% {
+    transform: translateY(-9%) rotate(-2deg);
+  }
+}
+@keyframes juice-rises {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  to {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+@keyframes juice-stirs {
+  25% {
+    rotate: 3deg;
+  }
+  75% {
+    rotate: -3deg;
+  }
+}
+@keyframes juice-tips {
+  from {
+    transform: rotate(4deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+@keyframes juice-drops {
+  from {
+    transform: translateY(-40%);
+    opacity: 0;
+  }
+}
+@keyframes juice-refills {
+  from {
+    transform: translate(20%, -60%) rotate(-50deg);
+    opacity: 0;
+  }
+}
+@keyframes juice-pops {
+  from {
+    scale: 0.2;
+  }
+  70% {
+    scale: 1.15;
+  }
+}
+@keyframes juice-no {
+  25% {
+    transform: translateX(-0.5rem);
+  }
+  75% {
+    transform: translateX(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juice *,
+  .juice *::before,
+  .juice *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

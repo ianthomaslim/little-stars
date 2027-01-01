@@ -494,6 +494,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Read one clue at a time. Who do you know for sure?',
     'Draw the row with your finger. Count everybody once.',
   ],
+  juice: [
+    'Look at the top of the juice. How high does it go?',
+    'Look at the middle of the glass.',
+    'Watch the juice go up, and let go a little early.',
+    'Look for the lowest juice first, or for the highest.',
+    'Count the cups next to each jug.',
+    'Was any juice added? Did anybody drink some?',
+    'Say a number for every cup that goes in.',
+    'Put your finger on the juice, and count the marks.',
+    'Look at the numbers on the recipe.',
+    'Draw it with your finger: a jug, and its glasses.',
+  ],
   tv: [
     'Listen for the last word. That is who it is.',
     'Listen for the last word. That is what the guest likes.',

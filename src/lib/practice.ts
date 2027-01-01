@@ -8,6 +8,7 @@ import { RHYMES, TWO_WAYS } from '../data/sounds'
 import { PLACES, type Place } from '../games/says'
 import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
 import { postLabel } from '../games/post'
+import { juiceLabel } from '../games/juice'
 import { raceLabel } from '../games/race'
 import { toneLabel } from '../games/tones'
 import { tvLabel } from '../games/tv'
@@ -545,6 +546,8 @@ export function itemLabel(key: string): string {
       return toneLabel(value) ?? key
     case 'race':
       return raceLabel(value) ?? key
+    case 'juice':
+      return juiceLabel(value) ?? key
     case 'zhtv':
       return tvLabel(value) ?? key
     case 'zi':

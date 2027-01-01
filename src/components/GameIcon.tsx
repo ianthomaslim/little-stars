@@ -388,6 +388,38 @@ export function GameIcon({ game }: { game: GameId }) {
           </svg>
         </svg>
       )
+    case 'juice':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M4 66H96" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.5} />
+          {(
+            [
+              [10, 24, '#FFD94A', 30],
+              [38, 24, '#F2545B', 12],
+              [66, 24, '#7CC8F5', 42],
+            ] as const
+          ).map(([x, w, colour, top]) => (
+            <g key={x}>
+              <path d={`M${x + 12} ${top + 8}L${x + 21} 2H${x + 27}`} fill="none" stroke="#fff" strokeWidth={3} />
+              <path
+                d={`M${x} 8H${x + w}V54Q${x + w} 62 ${x + w - 7} 62H${x + 7}Q${x} 62 ${x} 54Z`}
+                fill="#fff"
+                opacity={0.35}
+              />
+              <path
+                d={`M${x} ${top}H${x + w}V54Q${x + w} 62 ${x + w - 7} 62H${x + 7}Q${x} 62 ${x} 54Z`}
+                fill={colour}
+              />
+              <path
+                d={`M${x} 8V54Q${x} 62 ${x + 7} 62H${x + w - 7}Q${x + w} 62 ${x + w} 54V8`}
+                fill="none"
+                stroke="#fff"
+                strokeWidth={3}
+              />
+            </g>
+          ))}
+        </svg>
+      )
     case 'race':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
