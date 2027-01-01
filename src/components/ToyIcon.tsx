@@ -65,6 +65,31 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <path d="M74 44h0M80 44h0M77 48h0" stroke="#ffe08a" strokeWidth={1.6} strokeLinecap="round" />
         </svg>
       )
+    case 'theatre':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M0 0H100V70H0Z" fill="#9bdcfb" />
+          <path d="M0 48Q26 38 52 47T100 44V70H0Z" fill="#7ccb6b" />
+          <circle cx={71} cy={16} r={6} fill="#ffe066" />
+          <image href={emojiUrl('rabbit')} x={25} y={24} width={26} height={26} />
+          <path d="M31 48h14l4 16H27z" fill="#4b8dff" />
+          <image href={emojiUrl('bear')} x={51} y={25} width={26} height={26} />
+          <path d="M57 49h14l4 16H53z" fill="#f0555b" />
+          <path d="M0 0H22Q20 36 4 70H0Z" fill="#c22f47" />
+          <path d="M100 0H78Q80 36 96 70H100Z" fill="#c22f47" />
+          <path
+            d="M8 0Q9 34 2 62M15 0Q15 30 7 58M92 0Q91 34 98 62M85 0Q85 30 93 58"
+            stroke="#8f1a31"
+            strokeWidth={2}
+            fill="none"
+          />
+          <path
+            d="M0 0H100V7Q93.8 15 87.5 7 81.3 15 75 7 68.8 15 62.5 7 56.3 15 50 7 43.8 15 37.5 7 31.3 15 25 7 18.8 15 12.5 7 6.3 15 0 7Z"
+            fill="#a83246"
+          />
+          <path d="M0 64H100V70H0Z" fill="#b0702a" />
+        </svg>
+      )
     case 'sand':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

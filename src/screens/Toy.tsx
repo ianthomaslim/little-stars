@@ -19,6 +19,7 @@ import { MarblesToy } from '../toys/MarblesToy'
 import { MirrorToy } from '../toys/MirrorToy'
 import { SandToy } from '../toys/SandToy'
 import { TankToy } from '../toys/TankToy'
+import { TheatreToy } from '../toys/TheatreToy'
 import { TrainToy } from '../toys/TrainToy'
 
 type Props = {
@@ -36,6 +37,7 @@ const PARTS = {
   dance: DanceToy,
   dressup: DressToy,
   copycat: CopycatToy,
+  theatre: TheatreToy,
   marbles: MarblesToy,
   sand: SandToy,
   train: TrainToy,

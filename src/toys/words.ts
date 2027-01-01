@@ -423,3 +423,21 @@ export const SCENE_NAMES: Record<SceneId, string> = {
   falls: 'A waterfall',
   pots: 'The sky garden. The little plants are thirsty.',
 }
+
+// ---------------------------------------------------------------- My Theatre
+
+export const THEATRE_SAYS = {
+  how: 'Your own theatre! Put puppets on the stage, and move them with your finger. Tap one, and see what it does!',
+  record: 'Press the red button, and tell your story!',
+  ready: 'Ready? Three, two, one!',
+  watch: 'And now, your film!',
+  again: 'What a show! Bravo!',
+  films: 'These are your films. Tap one to watch it.',
+  none: 'There is no film yet. Press the red button to make one.',
+  full: 'The stage is full.',
+  places: 'Where does your story happen?',
+  own: 'You painted this! Now it is the place of your story.',
+  short: 'That was very short. Move the puppets, and tell what happens!',
+  deaf: 'I cannot hear you, but I can see the puppets. Here we go!',
+  hint: 'What happens next?',
+}

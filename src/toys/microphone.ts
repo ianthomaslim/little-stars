@@ -1,5 +1,5 @@
 /**
- * The microphone for the Copycats. It is only on while she is being listened to, what it hears stays in the memory of
+ * The microphone. It is only on while she is being listened to. For the Copycats, what it hears stays in the memory of
  * the app until the next thing she says, and nothing of it is stored or sent.
  */
 import { audio, micInUse } from '../lib/sfx'
@@ -22,19 +22,15 @@ export type Heard = {
 export const canListen = (): boolean =>
   typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && audio() !== null
 
-export class Microphone {
+/** Listens as long as it is on, and hands on every piece of what it hears. Nothing is kept here. */
+export abstract class Ear {
   private stream: MediaStream | null = null
   private source: MediaStreamAudioSourceNode | null = null
   private node: ScriptProcessorNode | null = null
-  private listener = new Listener()
-  private pieces: Float32Array[] = []
-  private open = false
   private gone = false
-  private readonly told: Heard
 
-  constructor(told: Heard) {
-    this.told = told
-  }
+  /** In samples, a piece of `PIECE`. */
+  protected abstract hear(samples: Float32Array, perSecond: number): void
 
   /** Asks for it. False when a grown-up has said no, or there is none. */
   async start(): Promise<boolean> {
@@ -66,6 +62,29 @@ export class Microphone {
     }
   }
 
+  /** Off: the little light of the device goes out. */
+  stop(): void {
+    this.gone = true
+    if (this.node) this.node.onaudioprocess = null
+    this.source?.disconnect()
+    this.node?.disconnect()
+    for (const track of this.stream?.getTracks() ?? []) track.stop()
+    this.stream = this.source = this.node = null
+    micInUse(false)
+  }
+}
+
+export class Microphone extends Ear {
+  private listener = new Listener()
+  private pieces: Float32Array[] = []
+  private open = false
+  private readonly told: Heard
+
+  constructor(told: Heard) {
+    super()
+    this.told = told
+  }
+
   /** From now on she is listened to, or not: nobody can listen while talking. */
   listen(open: boolean): void {
     this.open = open
@@ -73,7 +92,7 @@ export class Microphone {
     this.listener.speaking = false
   }
 
-  private hear(samples: Float32Array, perSecond: number): void {
+  protected hear(samples: Float32Array, perSecond: number): void {
     if (!this.open) return
     const level = loudness(samples)
     this.told.onLevel(level)
@@ -96,16 +115,9 @@ export class Microphone {
     }
   }
 
-  /** Off: the little light of the device goes out. */
-  stop(): void {
-    this.gone = true
+  override stop(): void {
     this.open = false
     this.pieces = []
-    if (this.node) this.node.onaudioprocess = null
-    this.source?.disconnect()
-    this.node?.disconnect()
-    for (const track of this.stream?.getTracks() ?? []) track.stop()
-    this.stream = this.source = this.node = null
-    micInUse(false)
+    super.stop()
   }
 }

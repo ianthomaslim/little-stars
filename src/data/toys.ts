@@ -14,6 +14,7 @@ export const TOY_IDS = [
   'dance',
   'dressup',
   'copycat',
+  'theatre',
   'marbles',
   'sand',
   'train',
@@ -136,6 +137,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#983c1c',
     about:
       'Six animals who say back whatever she says: high, low, with an echo, or backwards. With things that are fun to say in English, Bahasa Indonesia and Mandarin, it gets her to speak up. It needs the microphone; what she says stays on the device, and is never stored or sent.',
+  },
+  theatre: {
+    id: 'theatre',
+    title: 'My Theatre',
+    say: 'My theatre',
+    color: '#a83246',
+    shade: '#7c2031',
+    about:
+      'A stage with twenty puppets, twenty things and twelve places. She moves them with her fingers and tells the story herself, and then watches it as a film. Telling a story from beginning to end is what writing one grows out of. Her voice is recorded with the microphone and kept on this device only: the last six films, and nothing is ever sent.',
   },
   fireworks: {
     id: 'fireworks',

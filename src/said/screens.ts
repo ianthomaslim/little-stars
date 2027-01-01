@@ -86,6 +86,7 @@ import {
   SAND_SAYS,
   SAND_TOOLS,
   SCENE_NAMES,
+  THEATRE_SAYS,
   PATTERN_NAMES,
   PICK_NAMES,
   PIECE_NAMES,
@@ -100,6 +101,7 @@ import {
   TRAIN_SAYS,
   WISH_SAYS,
 } from '../toys/words'
+import { STARTERS } from '../toys/theatre'
 import { GLYPHS } from '../tracing/glyphs'
 import { LITTLE_WORDS, PICTURE_WORDS } from '../tracing/words'
 import { ANSWERS } from './answers'
@@ -223,9 +225,18 @@ const ALWAYS = [
   ...[BODY_NAMES, TAIL_NAMES, PATTERN_NAMES, EYE_NAMES, EXTRA_NAMES, PAINT_NAMES, THING_NAMES].flatMap((names) =>
     Object.values(names),
   ),
-  ...[HOUSE_SAYS, WISH_SAYS, PIECE_NAMES, MARBLE_SAYS, PART_NAMES, SAND_SAYS, SAND_TOOLS, SCENE_NAMES].flatMap(
-    (words) => Object.values(words),
-  ),
+  ...STARTERS.map(({ say }) => say),
+  ...[
+    HOUSE_SAYS,
+    WISH_SAYS,
+    PIECE_NAMES,
+    MARBLE_SAYS,
+    PART_NAMES,
+    SAND_SAYS,
+    SAND_TOOLS,
+    SCENE_NAMES,
+    THEATRE_SAYS,
+  ].flatMap((words) => Object.values(words)),
   ...[GARDEN_SAYS, SEED_NAMES, READY_SAYS, GIFT_SAYS, ANIMAL_NAMES].flatMap((words) => Object.values(words)),
   ...AUTHOR_ENGLISH.map((text) => text.replaceAll(NAME, PLAYER_NAME)),
   ...COPYCAT_ENGLISH,

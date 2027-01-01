@@ -3,6 +3,7 @@
  * of its own in the storage, apart from her progress, and must never crowd that out: what is too big is not kept.
  */
 import { TOY_IDS, type ToyId } from '../data/toys'
+import { clearFilms } from './films'
 
 /** A game that keeps something, too: the passport of Sail the Islands. */
 export type Keeper = ToyId | 'pulau'
@@ -32,6 +33,7 @@ export function keepToy(toy: Keeper, made: unknown): void {
 
 /** For the grown-up who starts everything afresh. */
 export function clearToys(): void {
+  clearFilms()
   for (const toy of KEEPERS) {
     try {
       localStorage.removeItem(keyOf(toy))
