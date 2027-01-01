@@ -11,8 +11,11 @@ const selectors = (css: string): string[] =>
 /** The class that is styled all by itself, wherever it turns up: ".bag-item", or ".bag-item:active". */
 const alone = (selector: string): string | undefined => /^\.([\w-]+)(::?[\w-]+(\([^)]*\))?)*$/.exec(selector)?.[1]
 
-/** Meant for both: the start dressed up for a festival, and a row of buttons that two toys have. */
-const SHARED = ['start-sky', 'fw-row']
+/**
+ * Meant for both: the start dressed up for a festival, a row of buttons that two toys have, and the pictures of the
+ * books, which the moles hold up as well.
+ */
+const SHARED = ['start-sky', 'fw-row', 'tale-art']
 
 describe('the styles of the games', () => {
   it('stay with their own game: all of them are loaded together', () => {

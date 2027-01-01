@@ -7,6 +7,7 @@ import { stopSpeaking } from '../lib/speech'
 import { BandToy } from '../toys/BandToy'
 import { BooksToy } from '../toys/BooksToy'
 import { FireworksToy } from '../toys/FireworksToy'
+import { HouseToy } from '../toys/HouseToy'
 import { KitchenToy } from '../toys/KitchenToy'
 import { MirrorToy } from '../toys/MirrorToy'
 import { TankToy } from '../toys/TankToy'
@@ -19,6 +20,7 @@ type Props = {
 
 const PARTS = {
   books: BooksToy,
+  house: HouseToy,
   fireworks: FireworksToy,
   mirror: MirrorToy,
   band: BandToy,

@@ -1,0 +1,1066 @@
+/* ------------------------------------------------------------ word moles
+ *
+ * A hill and its mole are measured in `--u`, a hundredth of the width of the
+ * hill, so that they look the same at every size. Where a hill stands is its
+ * middle (`--x`) and its foot (`--y`).
+ *
+ * This file is read before app.css: where both have something to say about an
+ * element, two class names are needed here to have the last word.
+ */
+
+.moles .topbar {
+  position: relative;
+  z-index: 2;
+}
+
+/* The garden reaches to the edges of the screen, and behind the bar as well. */
+.moles-body {
+  position: relative;
+  z-index: 0;
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(-1 * (var(--pad) + env(safe-area-inset-right))) calc(-1 * (var(--pad) + env(safe-area-inset-bottom)))
+    calc(-1 * (var(--pad) + env(safe-area-inset-left)));
+  container-type: size;
+}
+
+.moles-stage {
+  position: absolute;
+  inset: 0;
+  /* The sky and the lawn lie behind everything else in here, but not behind the stage itself: a finger has to reach them. */
+  isolation: isolate;
+  --edge-x: calc(0.7rem + env(safe-area-inset-right));
+  --edge-y: calc(0.5rem + env(safe-area-inset-bottom));
+  /* Where the lawn begins. */
+  --sky: 17cqh;
+  --fence: min(10cqh, 6rem);
+  --row: calc((100cqh - var(--sky) - var(--edge-y)) / 3);
+  --m: min(47cqw, calc(var(--row) * 1.1));
+  --u: calc(var(--m) / 100);
+  --basket: min(40cqw, calc(var(--row) * 0.68));
+}
+
+.moles-stage.fenced {
+  --sky: 31cqh;
+  --fence: 18cqh;
+  --row: calc((100cqh - var(--sky) - var(--edge-y)) / 2);
+  --m: min(47cqw, var(--row));
+  --basket: min(38cqw, calc(var(--row) * 0.5));
+}
+
+/* A picture needs more height than a word. */
+.moles-stage.read {
+  --m: min(47cqw, calc(var(--row) / 1.28));
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .moles-stage {
+    --sky: 20cqh;
+    --row: calc((100cqh - var(--sky) - var(--edge-y)) / 2);
+    --m: min(27cqw, calc(var(--row) * 1.1));
+    --basket: min(17cqw, calc(var(--row) * 0.78));
+  }
+  .moles-stage.fenced {
+    --sky: 31cqh;
+    --fence: 20cqh;
+    --row: calc(100cqh - var(--sky) - var(--edge-y));
+    --m: min(27cqw, calc(var(--row) * 0.94));
+    --tall: var(--m);
+    --basket: min(12.5cqw, calc(var(--row) * 0.5));
+  }
+  .moles-stage.read {
+    --m: min(27cqw, calc(var(--row) / 1.28));
+    --tall: calc(var(--m) * 1.28);
+  }
+}
+
+/* ---------------------------------------------- the garden */
+
+.moles-ground {
+  position: absolute;
+  z-index: -1;
+  top: -40vh;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  overflow: hidden;
+  pointer-events: none;
+  --line: calc(40vh + var(--sky));
+  /* The left edge of the stage, as seen from here. */
+  --left: calc(50vw - 50cqw);
+  background: linear-gradient(#7fcdf5, #b9e6fa calc(var(--line) * 0.75), #e9f8fd var(--line));
+}
+
+.moles-thing {
+  position: absolute;
+  padding: 0;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.moles-thing svg,
+.moles-thing img {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.moles-drift {
+  position: absolute;
+  top: calc(40vh + 1cqh);
+  left: 0;
+  width: 100%;
+  height: 0;
+  animation: moles-drift 54s ease-in-out infinite;
+}
+.moles-cloud {
+  left: calc(var(--left) + 12cqw);
+  width: clamp(5rem, 17cqmin, 8rem);
+  padding-bottom: 0.8rem;
+}
+.moles-cloud[data-played] > svg {
+  animation: moles-hop 0.6s;
+}
+
+.moles-sun {
+  top: calc(40vh + 0.4cqh);
+  right: calc(var(--left) + 3cqw);
+  /* So high that it laughs over the fence. */
+  width: clamp(3.8rem, min(17cqmin, calc((var(--sky) - var(--fence)) * 1.2)), 8.5rem);
+}
+.moles-sun > svg {
+  position: relative;
+}
+.moles-rays {
+  position: absolute;
+  inset: 0;
+  animation: moles-turn 44s linear infinite;
+}
+.moles-sun[data-played] > svg {
+  animation: moles-hop 0.6s;
+}
+
+/* Hills far away, over the fence. */
+.moles-far {
+  position: absolute;
+  top: calc(var(--line) - var(--fence) * 1.15);
+  left: -10%;
+  width: 120%;
+  height: 40cqh;
+  background:
+    radial-gradient(60% 100% at 20% 100%, #a9dd8b 99.5%, transparent) 0 0 / 60% 100% no-repeat,
+    radial-gradient(60% 100% at 70% 100%, #97d27c 99.5%, transparent) 100% 0 / 70% 100% no-repeat;
+}
+
+.moles-fence {
+  position: absolute;
+  top: calc(var(--line) - var(--fence));
+  left: 0;
+  width: 100%;
+  height: var(--fence);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 100'%3E%3Cpath d='M0 34h34v9H0zM0 70h34v9H0z' fill='%23e3d5bd'/%3E%3Cpath d='M6 100V20L17 5 28 20v80z' fill='%23fffaf0'/%3E%3Cpath d='M22 100V12l6 8v80z' fill='%23ece0ca'/%3E%3C/svg%3E")
+    50% 100% / auto 100% repeat-x;
+}
+
+.moles-lawn {
+  position: absolute;
+  top: calc(var(--line) - 1px);
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background:
+    repeating-linear-gradient(transparent 0 calc(var(--row) / 2), rgba(255, 255, 255, 0.1) 0 var(--row)),
+    linear-gradient(#a2dc68, #74bd48);
+}
+
+.moles-sunflower {
+  top: calc(var(--line) - var(--fence) * 1.62);
+  width: calc(var(--fence) * 1.05);
+}
+.fenced .moles-sunflower {
+  top: calc(var(--line) - var(--fence) * 1.42);
+  width: calc(var(--fence) * 0.62);
+}
+.fenced .moles-snail {
+  top: calc(var(--line) - var(--fence) - min(calc(var(--fence) * 0.36), 2.4rem));
+}
+.moles-sunflower.nth-0 {
+  left: calc(var(--left) + 6cqw);
+}
+.moles-sunflower.nth-1 {
+  left: calc(var(--left) + 43cqw);
+}
+.moles-sunflower.nth-2 {
+  left: calc(var(--left) + 58cqw);
+}
+.moles-sunflower > img {
+  transform-origin: 50% 100%;
+}
+.moles-sunflower[data-played] > img,
+.moles-cabbage[data-played] > svg {
+  animation: moles-nod 0.8s;
+}
+
+/* It crawls along the top of the fence. */
+.moles-snail {
+  top: calc(var(--line) - var(--fence) * 1.42);
+  left: calc(var(--left) + 30cqw);
+  width: clamp(46px, calc(var(--fence) * 0.56), 4rem);
+}
+.moles-snail[data-played] > img {
+  animation: moles-hide 1.5s;
+}
+
+.moles-cabbage {
+  z-index: 4;
+  width: clamp(2.8rem, calc(var(--m) * 0.34), 5.5rem);
+  transform: translate(-50%, -100%);
+}
+.moles-cabbage > svg {
+  transform-origin: 50% 100%;
+}
+.moles-cabbage.nth-0 {
+  top: calc(var(--sky) + var(--row) * 0.26);
+  left: 56cqw;
+}
+.moles-cabbage.nth-1 {
+  top: calc(var(--sky) + var(--row) * 0.3);
+  left: 88cqw;
+}
+.moles-cabbage.nth-2 {
+  top: calc(var(--sky) + var(--row) * 1.5);
+  left: 50cqw;
+}
+.moles-cabbage.nth-3 {
+  top: calc(var(--sky) + var(--row) * 2.95);
+  left: 54cqw;
+}
+.fenced .moles-cabbage.nth-2,
+.fenced .moles-cabbage.nth-3 {
+  display: none;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .moles-cabbage.nth-0 {
+    top: calc(var(--sky) + var(--row) * 1.4);
+    left: 14cqw;
+  }
+  .moles-cabbage.nth-1 {
+    top: calc(var(--sky) + var(--row) * 0.34);
+    left: 34cqw;
+  }
+  .moles-cabbage.nth-2 {
+    top: calc(var(--sky) + var(--row) * 1.62);
+    left: 49.5cqw;
+  }
+  .moles-cabbage.nth-3 {
+    top: calc(var(--sky) + var(--row) * 1.94);
+    left: 7cqw;
+  }
+  .fenced .moles-cabbage.nth-0 {
+    top: calc(var(--sky) + var(--row) * 0.5);
+    left: 93cqw;
+  }
+  .fenced .moles-cabbage.nth-1 {
+    top: calc(var(--sky) + var(--row) * 0.24);
+    left: 30.5cqw;
+  }
+}
+
+.moles-butterfly {
+  z-index: 4;
+  width: clamp(48px, 11cqmin, 4rem);
+  transition: none;
+}
+.moles-butterfly > span {
+  display: block;
+  animation: moles-land 0.9s ease-out;
+}
+.moles-butterfly img {
+  animation: moles-flutter 1.9s ease-in-out infinite;
+}
+.moles-butterfly.spot-0 {
+  top: calc(var(--sky) + var(--row) * 0.02);
+  left: 68cqw;
+}
+.moles-butterfly.spot-1 {
+  top: calc(var(--sky) - var(--fence) * 1.3);
+  left: 22cqw;
+}
+.moles-butterfly.spot-2 {
+  top: calc(var(--sky) - var(--fence) * 0.7);
+  left: 80cqw;
+}
+.moles-butterfly.spot-3 {
+  top: calc(var(--sky) - var(--fence) * 1.1);
+  left: 58cqw;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .moles-butterfly.spot-0 {
+    left: 63.7cqw;
+  }
+  .fenced .moles-butterfly.spot-0 {
+    left: 87.5cqw;
+  }
+}
+
+/* ---------------------------------------------- the sentence on the fence */
+
+.moles-line {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--sky) - var(--fence) * 0.52);
+  left: 50%;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 94cqw;
+  padding: 0.4em 0.9em 0.45em;
+  transform: translate(-50%, -50%);
+  border: 0.14em solid #b57a3a;
+  border-radius: 0.5em;
+  background: linear-gradient(#ffeecb, #f6d79e);
+  box-shadow:
+    0 0.16em 0 #93602a,
+    0 0.4em 0.8em rgba(40, 60, 20, 0.28);
+  color: #33200f;
+  font-family: var(--learn);
+  font-size: clamp(1.45rem, min(7.2cqw, 5.4cqh), 2.6rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+  touch-action: manipulation;
+}
+
+.moles-gap {
+  display: inline-block;
+  box-sizing: border-box;
+  min-width: 3em;
+  margin: 0 0.12em;
+  padding: 0 0.25em;
+  border-radius: 0.3em;
+  background: #7d5427;
+  box-shadow: inset 0 0.12em 0.2em rgba(30, 15, 0, 0.55);
+  line-height: 1.22;
+  text-align: center;
+}
+.moles-gap.filled {
+  background: #fff;
+  box-shadow: 0 0 0 0.1em #ffb21c;
+  animation: moles-fill 0.45s;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .moles-line {
+    font-size: clamp(1.3rem, min(4.4cqw, 9cqh), 3rem);
+  }
+}
+
+/* ---------------------------------------------- the basket */
+
+.moles-basket {
+  position: absolute;
+  z-index: 4;
+  right: var(--edge-x);
+  bottom: var(--edge-y);
+  width: var(--basket);
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  transform-origin: 50% 100%;
+  touch-action: manipulation;
+}
+.moles-basket[data-played] {
+  animation: moles-hop 0.6s;
+}
+.moles-basket > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.moles-treat {
+  position: absolute;
+  bottom: calc(var(--up) * 1%);
+  left: calc(var(--at) * 1%);
+  width: 40%;
+  aspect-ratio: 1;
+  margin-left: -20%;
+}
+.moles-treat.nth-0 {
+  --at: 27;
+  --up: 50;
+  --lean: -18deg;
+}
+.moles-treat.nth-1 {
+  --at: 73;
+  --up: 50;
+  --lean: 16deg;
+}
+.moles-treat.nth-2 {
+  --at: 50;
+  --up: 58;
+  --lean: -3deg;
+}
+.moles-treat.nth-3 {
+  --at: 37;
+  --up: 35;
+  --lean: -9deg;
+}
+.moles-treat.nth-4 {
+  --at: 65;
+  --up: 35;
+  --lean: 10deg;
+}
+.moles-treat.nth-5 {
+  --at: 51;
+  --up: 28;
+  --lean: 2deg;
+}
+.moles-landing,
+.moles-arc {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.moles-arc > img,
+.moles-arc > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Leaning this way and that in the basket. Not the whole of it: the way there is reckoned upright. */
+  rotate: var(--lean);
+}
+.moles-landing[data-flying] {
+  animation: moles-across 0.76s linear;
+}
+.moles-landing[data-flying] > .moles-arc {
+  animation: moles-over 0.76s linear;
+}
+
+/* ---------------------------------------------- a hill and its mole */
+
+.moles-hill {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--y) - var(--m));
+  left: calc(var(--x) - var(--m) / 2);
+  width: var(--m);
+  height: var(--m);
+  padding: 0;
+  touch-action: manipulation;
+}
+.moles-hill.pictured {
+  top: calc(var(--y) - var(--m) * 1.28);
+  height: calc(var(--m) * 1.28);
+}
+
+.moles-hill.at-0 {
+  --x: 25cqw;
+  --y: calc(var(--sky) + var(--row));
+}
+.moles-hill.at-1 {
+  --x: 75cqw;
+  --y: calc(var(--sky) + var(--row) * 1.34);
+}
+.moles-hill.at-2 {
+  z-index: 2;
+  --x: 25cqw;
+  --y: calc(var(--sky) + var(--row) * 2);
+}
+.moles-hill.at-3 {
+  z-index: 2;
+  --x: 75cqw;
+  --y: calc(var(--sky) + var(--row) * 2.34);
+}
+.moles-hill.at-4 {
+  z-index: 3;
+  --x: 25cqw;
+  --y: calc(var(--sky) + var(--row) * 3);
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .moles-hill.at-0 {
+    --x: 17cqw;
+    --y: calc(var(--sky) + var(--row));
+  }
+  .moles-hill.at-1 {
+    --x: 50cqw;
+    --y: calc(var(--sky) + var(--row) * 0.97);
+  }
+  .moles-hill.at-2 {
+    z-index: 1;
+    --x: 83cqw;
+    --y: calc(var(--sky) + var(--row));
+  }
+  .moles-hill.at-3 {
+    --x: 33cqw;
+    --y: calc(var(--sky) + var(--row) * 2);
+  }
+  .moles-hill.at-4 {
+    z-index: 2;
+    --x: 66cqw;
+    --y: calc(var(--sky) + var(--row) * 2);
+  }
+  /* On a wide screen there is room above them and below. */
+  .fenced .moles-hill {
+    --y: calc(var(--sky) + var(--tall) + (var(--row) - var(--tall)) * 0.7);
+  }
+  .fenced .moles-hill.at-0 {
+    --x: 15cqw;
+  }
+  .fenced .moles-hill.at-1 {
+    --x: 43.5cqw;
+  }
+  .fenced .moles-hill.at-2 {
+    --x: 72cqw;
+  }
+}
+
+.moles-mound {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(40 * var(--u));
+  filter: drop-shadow(0 calc(1.5 * var(--u)) calc(1 * var(--u)) rgba(50, 80, 20, 0.28));
+}
+.moles-mound.front {
+  z-index: 2;
+  filter: none;
+}
+
+/* Nothing is to be seen of the mole below the edge of the hole. */
+.moles-pit {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(18 * var(--u));
+  left: calc(17 * var(--u));
+  width: calc(66 * var(--u));
+  height: calc(76.6 * var(--u));
+  clip-path: inset(-100% -60% 0 -60%);
+}
+.moles-rise {
+  display: block;
+  height: 100%;
+  transform: translateY(128%);
+  visibility: hidden;
+  transition:
+    transform 0.26s cubic-bezier(0.5, 0, 0.9, 0.6),
+    visibility 0s 0.26s;
+}
+.up .moles-rise {
+  transform: translateY(9%);
+  visibility: visible;
+  transition: transform 0.42s cubic-bezier(0.2, 1.5, 0.45, 1);
+}
+.up.pictured .moles-rise {
+  transform: translateY(-36%);
+}
+/* Only the eyes look out of the hole. */
+.watching .moles-rise {
+  transform: translateY(52%);
+  visibility: visible;
+  transition: transform 0.4s cubic-bezier(0.2, 1.3, 0.45, 1) 0.3s;
+}
+.moles-jump {
+  display: block;
+  height: 100%;
+}
+.moles-mole {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.moles-hair,
+.moles-whiskers,
+.moles-mouth,
+.moles-laughing {
+  fill: none;
+  stroke: #5b4339;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.moles-whiskers {
+  stroke: #a98d80;
+  stroke-width: 2;
+}
+.moles-laughing {
+  stroke: #2b211d;
+  stroke-width: 4;
+  opacity: 0;
+}
+.moles-eyes {
+  transform-origin: 50px 36.5px;
+}
+.moles-eyes.shut {
+  transform: scaleY(0.12);
+}
+.moles-head {
+  transform-origin: 50px 90px;
+}
+.moles-nose {
+  transform-origin: 50px 52px;
+}
+.moles-mouth {
+  transform-origin: 50px 62px;
+}
+.moles-arms {
+  opacity: 0;
+}
+.moles-arms path {
+  fill: none;
+  stroke: #775c4f;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.moles-arms circle {
+  fill: #ffab9f;
+}
+
+/* The sign stands in the earth in front of the hole; the mole holds on to it. */
+.moles-sign {
+  position: absolute;
+  z-index: 3;
+  right: calc(3 * var(--u));
+  bottom: calc(3 * var(--u));
+  left: calc(3 * var(--u));
+  height: calc(37 * var(--u));
+  transform: translateY(40%) scale(0.3);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transition:
+    transform 0.16s ease-in,
+    opacity 0.1s 0.06s;
+}
+.up .moles-sign {
+  transform: none;
+  opacity: 1;
+  transition:
+    transform 0.38s cubic-bezier(0.2, 1.6, 0.5, 1) 0.15s,
+    opacity 0.08s 0.15s;
+}
+.moles-board {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: calc(2.4 * var(--u)) solid #b57a3a;
+  border-radius: calc(7 * var(--u));
+  background: linear-gradient(#fff3d8, #f8dca8);
+  box-shadow: 0 calc(1.8 * var(--u)) calc(2.5 * var(--u)) rgba(50, 30, 10, 0.35);
+}
+.moles-word {
+  color: #33200f;
+  font-family: var(--learn);
+  font-size: calc(27 * var(--u));
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  /* The letters of this font stand low in their line: this is the middle between the top of d and the foot of y. */
+  translate: 0 -0.115em;
+}
+.pictured .moles-sign {
+  height: calc(72 * var(--u));
+}
+.pictured .moles-board .tale-art {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(4 * var(--u));
+}
+
+.moles-paw {
+  position: absolute;
+  top: calc(-6 * var(--u));
+  width: calc(16 * var(--u));
+}
+.moles-paw.left {
+  left: calc(7 * var(--u));
+}
+.moles-paw.right {
+  right: calc(7 * var(--u));
+}
+
+/* ---------------------------------------------- what they do */
+
+/* It talks. */
+.no .moles-mouth {
+  animation: moles-talk 0.24s ease-in-out 5;
+}
+.glad .moles-mouth {
+  animation: moles-talk 0.24s ease-in-out 1s 6;
+}
+
+/* Now she may choose: they bob about, waiting for her. */
+.ready.up .moles-jump {
+  animation: moles-bob 1.8s ease-in-out infinite;
+}
+.ready.at-1 .moles-jump,
+.ready.at-3 .moles-jump {
+  animation-delay: -0.9s;
+}
+.ready.at-4 .moles-jump {
+  animation-delay: -0.4s;
+}
+
+.moles-hill[data-tickled] .moles-sign,
+.moles-hill[data-tickled] .moles-head {
+  animation: moles-wriggle 0.45s;
+}
+
+.no .moles-head {
+  animation: moles-shake 1.3s ease-in-out;
+}
+.no .moles-sign {
+  z-index: 4;
+  transform: translateY(-7%) scale(1.1);
+}
+
+.glad .moles-eyes,
+.glad .moles-paw,
+.moles-hill[data-rolled] .moles-paw {
+  opacity: 0;
+}
+.glad .moles-laughing,
+.glad .moles-arms,
+.free .moles-arms,
+.moles-hill[data-rolled] .moles-arms {
+  opacity: 1;
+}
+.glad .moles-nose,
+.moles-hill[data-rolled] .moles-nose {
+  animation: moles-boop 0.4s;
+}
+.glad .moles-jump,
+.moles-hill[data-rolled] .moles-jump {
+  animation: moles-somersault 0.95s 0.18s cubic-bezier(0.35, 0, 0.5, 1);
+}
+.glad .moles-sign {
+  z-index: 4;
+  animation: moles-swell 0.6s 0.15s;
+}
+
+.moles-burst {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(24 * var(--u));
+  left: calc(20 * var(--u));
+  width: calc(60 * var(--u));
+  height: calc(60 * var(--u));
+  opacity: 0;
+  pointer-events: none;
+}
+.pictured .moles-burst {
+  bottom: calc(60 * var(--u));
+}
+.moles-burst path {
+  stroke: #ffb21c;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.glad .moles-burst,
+.moles-hill[data-rolled] .moles-burst {
+  animation: moles-burst 0.5s ease-out;
+}
+
+.moles-dust {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(24 * var(--u));
+  left: 50%;
+  pointer-events: none;
+}
+.moles-dust i {
+  position: absolute;
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: #8a5a38;
+  opacity: 0;
+}
+.moles-dust .nth-0 {
+  --fly: -28;
+}
+.moles-dust .nth-1 {
+  --fly: -11;
+}
+.moles-dust .nth-2 {
+  --fly: 10;
+}
+.moles-dust .nth-3 {
+  --fly: 27;
+}
+.up .moles-dust i,
+.moles-hill[data-dusty] .moles-dust i {
+  animation: moles-dust 0.5s ease-out;
+}
+.moles-hill[data-dusty] .moles-mound {
+  animation: moles-rumble 0.35s;
+}
+
+.moles-guest {
+  position: absolute;
+  bottom: calc(-6 * var(--u));
+  left: 50%;
+  width: calc(34 * var(--u));
+  margin-left: calc(-17 * var(--u));
+  animation: moles-visit 1.5s both;
+}
+
+/* It points at the nose from the side, so that the word stays free. */
+.moles-hill > .moles-hand {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(33 * var(--u));
+  left: calc(57 * var(--u));
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgba(20, 20, 50, 0.3));
+  animation: moles-point 1.1s ease-in-out infinite;
+}
+.moles-hill.pictured > .moles-hand {
+  bottom: calc(71 * var(--u));
+}
+
+.finale .up .moles-jump {
+  animation: moles-dance 0.9s ease-in-out infinite;
+}
+.finale .up.at-1 .moles-jump,
+.finale .up.at-3 .moles-jump {
+  animation-delay: -0.45s;
+}
+.finale .moles-hill[data-rolled] .moles-jump {
+  animation: moles-somersault 0.95s 0.1s cubic-bezier(0.35, 0, 0.5, 1);
+}
+
+@keyframes moles-drift {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateX(44cqw);
+  }
+}
+@keyframes moles-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes moles-hop {
+  35% {
+    transform: scale(1.1, 0.9);
+  }
+  65% {
+    transform: translateY(-9%) scale(0.95, 1.07);
+  }
+}
+@keyframes moles-nod {
+  30% {
+    transform: rotate(-11deg);
+  }
+  65% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes moles-hide {
+  20%,
+  70% {
+    transform: translateY(12%) scale(0.8, 0.66);
+  }
+}
+@keyframes moles-land {
+  from {
+    transform: translate(-70%, 120%) rotate(-30deg);
+  }
+}
+@keyframes moles-flutter {
+  0%,
+  100% {
+    transform: rotate(-6deg) scaleX(1);
+  }
+  50% {
+    transform: translateY(-9%) rotate(6deg) scaleX(0.72);
+  }
+}
+@keyframes moles-fill {
+  from {
+    transform: translateY(160%) scale(0.5);
+  }
+  60% {
+    transform: translateY(-12%) scale(1.14);
+  }
+}
+@keyframes moles-across {
+  from {
+    transform: translateX(var(--dx));
+  }
+}
+@keyframes moles-over {
+  0% {
+    transform: translateY(var(--dy)) scale(0.7);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  45% {
+    transform: translateY(calc(var(--dy) * 0.55 - 5.5rem)) scale(1.7) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  92% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+}
+@keyframes moles-bob {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(-4%);
+  }
+}
+@keyframes moles-wriggle {
+  25% {
+    transform: rotate(-4deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes moles-shake {
+  15%,
+  55% {
+    transform: translateX(-7px) rotate(-5deg);
+  }
+  35%,
+  75% {
+    transform: translateX(7px) rotate(5deg);
+  }
+}
+@keyframes moles-talk {
+  50% {
+    transform: scaleY(1.7);
+  }
+}
+@keyframes moles-boop {
+  35% {
+    transform: scale(1.35, 0.6);
+  }
+  70% {
+    transform: scale(0.88, 1.2);
+  }
+}
+@keyframes moles-swell {
+  45% {
+    transform: scale(1.12);
+  }
+}
+@keyframes moles-somersault {
+  12% {
+    transform: translateY(8%) scale(1.06, 0.92);
+  }
+  50% {
+    transform: translateY(-58%) rotate(200deg);
+  }
+  84% {
+    transform: translateY(0) rotate(360deg);
+  }
+  92% {
+    transform: translateY(5%) rotate(360deg) scale(1.05, 0.94);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes moles-burst {
+  0% {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+@keyframes moles-dust {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--fly) * var(--u)), calc(-22 * var(--u)));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(var(--fly) * 1.4 * var(--u)), calc(4 * var(--u)));
+    opacity: 0;
+  }
+}
+@keyframes moles-rumble {
+  30% {
+    transform: scale(1.03, 0.94);
+  }
+  70% {
+    transform: scale(0.99, 1.03);
+  }
+}
+@keyframes moles-visit {
+  0%,
+  100% {
+    transform: translateY(110%);
+  }
+  18%,
+  80% {
+    transform: none;
+  }
+  34%,
+  62% {
+    transform: rotate(-9deg);
+  }
+  48% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes moles-point {
+  0%,
+  100% {
+    transform: translateX(14%) rotate(-78deg);
+  }
+  50% {
+    transform: rotate(-78deg) scale(0.93);
+  }
+}
+@keyframes moles-dance {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-9%);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moles-drift,
+  .moles-rays,
+  .moles-thing *,
+  .moles-hill *,
+  .moles-basket,
+  .moles-landing,
+  .moles-arc,
+  .moles-gap {
+    animation: none !important;
+  }
+}

@@ -67,6 +67,21 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
           <image href={emojiUrl('bird')} x={66} y={5} width={27} height={27} />
         </svg>
       )
+    case 'house':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M0 62q50 -9 100 0v8H0z" fill="#7cc46a" />
+          <path d="M66 4h9v14h-9z" fill="#8e4a45" />
+          <path d="M10 30L46 3q4 -3 8 0L90 30q3 4 -2 4H12q-5 0 -2 -4z" fill="#fff" />
+          <path d="M15 30L47 7q3 -2 6 0L85 30z" fill="#ffd95e" />
+          <rect x={17} y={33} width={32} height={32} fill="#bfe6fb" />
+          <rect x={51} y={33} width={32} height={32} fill="#ffd3e0" />
+          <path d="M50 33v32M17 33h66M17 65h66M17 33v32M83 33v32" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
+          <rect x={56} y={53} width={22} height={9} rx={3} fill="#9c80df" />
+          <image href={emojiUrl('rabbit')} x={22} y={41} width={22} height={22} />
+          <image href={emojiUrl('bear')} x={57} y={37} width={20} height={20} />
+        </svg>
+      )
     case 'kitchen':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

@@ -5,7 +5,7 @@
  */
 
 /** In the order they stand in the box. */
-export const TOY_IDS = ['books', 'fireworks', 'mirror', 'band', 'kitchen', 'tank'] as const
+export const TOY_IDS = ['books', 'house', 'fireworks', 'mirror', 'band', 'kitchen', 'tank'] as const
 
 export type ToyId = (typeof TOY_IDS)[number]
 
@@ -29,6 +29,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#573d99',
     about:
       'Picture books read aloud, with every word lighting up as it is said. She can also read by herself, and tap a word she does not know, or tell the story to the pictures.',
+  },
+  house: {
+    id: 'house',
+    title: 'Little House',
+    say: 'Little house',
+    color: '#d96a4e',
+    shade: '#a84a33',
+    about:
+      'A doll’s house with a garden. She decides who lives there and what they do all day: a bath, a meal, a turn on the swing, and off to bed when the lamps go out.',
   },
   fireworks: {
     id: 'fireworks',

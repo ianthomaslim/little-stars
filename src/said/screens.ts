@@ -39,6 +39,7 @@ import {
 import { WALL_SAY } from '../paint/wall'
 import { SONGS } from '../toys/band'
 import { MOST_FISH, NAMES } from '../toys/fish'
+import { FRIENDS, PIECE_IDS, PIECES } from '../toys/house'
 import { DISHES, DRAWN, FLAVOURS, isDrawn, SAUCES, toppingsFor } from '../toys/kitchen'
 import { FOLDS } from '../toys/mirror'
 import { SKY_COLOURS } from '../toys/sky'
@@ -51,18 +52,24 @@ import {
   EXTRA_NAMES,
   EYE_NAMES,
   FIREWORK_SAYS,
+  friendName,
+  HOUSE_SAYS,
   INSTRUMENT_NAMES,
   inTheTank,
+  isThere,
   KITCHEN_SAYS,
   MIRROR_SAYS,
+  movesIn,
   PAINT_NAMES,
   PATTERN_NAMES,
+  PIECE_NAMES,
   ROW_NAMES,
   SHAPE_NAMES,
   TAIL_NAMES,
   TANK_SAYS,
   THING_NAMES,
   TOYS_ASK,
+  WISH_SAYS,
 } from '../toys/words'
 import { GLYPHS } from '../tracing/glyphs'
 import { LITTLE_WORDS, PICTURE_WORDS } from '../tracing/words'
@@ -176,6 +183,12 @@ const ALWAYS = [
   ...[BODY_NAMES, TAIL_NAMES, PATTERN_NAMES, EYE_NAMES, EXTRA_NAMES, PAINT_NAMES, THING_NAMES].flatMap((names) =>
     Object.values(names),
   ),
+  ...[HOUSE_SAYS, WISH_SAYS, PIECE_NAMES].flatMap((words) => Object.values(words)),
+  ...FRIENDS.flatMap((who) => [
+    friendName(who),
+    movesIn(who),
+    ...PIECE_IDS.filter((id) => PIECES[id].where).map((id) => isThere(who, id)),
+  ]),
   // Special days
   ...FESTIVE.flatMap(({ title, invite }) => [
     invite,

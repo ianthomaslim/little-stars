@@ -14,6 +14,7 @@ import { makeBusRound } from './bus'
 import { makeTreasureMap } from './harta'
 import { makeHideRound } from './hide'
 import { makeSateRound } from './sate'
+import { makeDetectiveRound } from './detective'
 import { makeDragonRound } from './dragon'
 import { makeFishRound } from './fishing'
 import { makeHopRound } from './hop'
@@ -21,6 +22,7 @@ import { makeRound } from './index'
 import { makeSpyRound } from './ispy'
 import { buildDeck } from './memory'
 import { makeLabRound } from './lab'
+import { makeMolesRound } from './moles'
 import { makeLanternRound } from './lanterns'
 import { makeParty } from './party'
 import { makeStories } from './peekaboo'
@@ -45,10 +47,12 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   fishing: (level, rng, weigh) => makeFishRound(level, rng, true, weigh).map((t) => t.key),
   robot: (level, rng, weigh) => makeRobotRound(level, rng, true, weigh).map((t) => t.key),
   wizard: (level, rng, weigh) => makeWizardRound(level, rng, true, weigh).map((t) => t.key),
+  moles: (level, rng, weigh) => makeMolesRound(level, rng, true, weigh).map((t) => t.key),
   bus: (level, rng, weigh) => makeBusRound(level, rng, weigh).map((t) => t.key),
   hide: (level, rng, weigh) => makeHideRound(level, rng, weigh).map((t) => t.key),
   lab: (level, rng, weigh) => makeLabRound(level, rng, weigh).map((t) => t.key),
   lanterns: (level, rng, weigh) => makeLanternRound(level, rng, weigh).map((t) => t.key),
+  detective: (level, rng, weigh) => makeDetectiveRound(level, rng, weigh).map((t) => t.key),
   dragon: (level, rng, weigh) => makeDragonRound(level, rng, weigh).map((t) => t.key),
   angklung: (level, rng, weigh) => makeAngklungRound(level, rng, weigh).map((t) => t.key),
   satay: (level, rng, weigh) => makeSateRound(level, rng, weigh).map((t) => t.key),

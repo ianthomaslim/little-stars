@@ -54,6 +54,17 @@ const POSITIONS: Record<string, string> = {
   'tell-next': 'Saying where it is: next to',
 }
 
+const CLUES: Record<string, string> = {
+  one: 'Detective: finding the one that a clue fits',
+  two: 'Detective: several clues, one after the other',
+  not: 'Detective: clues with not (It does not have a hat)',
+  place: 'Detective: who sits next to, between, left or right',
+  or: 'Detective: clues with or and and (It is green or yellow)',
+  number: 'Detective: numbers that are bigger, smaller or just after',
+  prints: 'Detective: which foot fits the footprint',
+  ask: 'Detective: asking good questions and ruling out',
+}
+
 const BELONGING: Record<string, string> = {
   'for:draw': 'things to draw and paint with',
   'for:light': 'things that give light',
@@ -298,6 +309,8 @@ export function itemLabel(key: string): string {
       return value === 'size' ? 'Reading two words: big dog' : 'Reading two words: red bus'
     case 'word':
       return `Spelling: ${value}`
+    case 'tricky':
+      return `The word "${value}"`
     case 'len':
       return LENGTHS[value] ?? key
     case 'book':
@@ -439,6 +452,8 @@ export function itemLabel(key: string): string {
       return POSITIONS[value] ?? key
     case 'hop':
       return COUNTING[value] ?? key
+    case 'clue':
+      return CLUES[value] ?? key
     case 'pay':
       return `Paying ${value} with coins`
     case 'both':

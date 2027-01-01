@@ -58,6 +58,19 @@ export function GameIcon({ game }: { game: GameId }) {
           <circle cx={22} cy={16} r={2.4} fill="#FFD166" />
         </svg>
       )
+    case 'moles':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M4 68Q50 40 96 68z" fill="#b9825a" />
+          <path d="M28 62V34C28 17 38 8 50 8s22 9 22 26v28z" fill="#5d4336" />
+          <path d="M35 35c0-9 6-13 15-13s15 4 15 13-6 14-15 14-15-5-15-14z" fill="#f8e2d4" />
+          <circle cx={41.5} cy={22.5} r={3} fill="#2b211d" />
+          <circle cx={58.5} cy={22.5} r={3} fill="#2b211d" />
+          <ellipse cx={50} cy={31} rx={6.6} ry={5.2} fill="#ff7d95" />
+          <rect x={17} y={42} width={66} height={24} rx={5} fill="#fff3d8" stroke="#e0a95c" strokeWidth={3} />
+          <path d="M33 54h34" stroke="#33200f" strokeWidth={5} strokeLinecap="round" strokeDasharray="8 5" />
+        </svg>
+      )
     case 'robot':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -261,6 +274,24 @@ export function GameIcon({ game }: { game: GameId }) {
       )
     case 'compare':
       return <img className="game-icon" src={emojiUrl('balance')} alt="" draggable={false} />
+    case 'detective':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M65 46L84 62" stroke="#FFD166" strokeWidth={10} strokeLinecap="round" />
+          <circle cx={47} cy={32} r={27} fill="#E6F6FF" />
+          <path
+            d="M25 47C25 26 34 15 47 15S69 26 69 47A27 27 0 0 1 25 47Z"
+            fill="#7BC950"
+            stroke="#3A8120"
+            strokeWidth={2}
+          />
+          <path d="M40 16L36 7M54 16L58 7" stroke="#3A8120" strokeWidth={3} strokeLinecap="round" />
+          <circle cx={47} cy={31} r={9.5} fill="#fff" />
+          <circle cx={48.5} cy={32} r={5} fill="#2b2a4c" />
+          <path d="M39 46q8 6 16 0" fill="none" stroke="#2b2a4c" strokeWidth={2.6} strokeLinecap="round" />
+          <circle cx={47} cy={32} r={27} fill="none" stroke="#fff" strokeWidth={5.5} />
+        </svg>
+      )
     case 'oddone':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

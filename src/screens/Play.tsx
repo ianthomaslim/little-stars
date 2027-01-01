@@ -17,6 +17,7 @@ import { BridgeGame } from './BridgeGame'
 import { BusGame } from './BusGame'
 import { ClockGame } from './ClockGame'
 import { DotsGame } from './DotsGame'
+import { DetectiveGame } from './DetectiveGame'
 import { DragonGame } from './DragonGame'
 import { FeedGame } from './FeedGame'
 import { FishGame } from './FishGame'
@@ -27,6 +28,7 @@ import { LabGame } from './LabGame'
 import { LadybirdGame } from './LadybirdGame'
 import { LanternGame } from './LanternGame'
 import { MemoryGame } from './MemoryGame'
+import { MolesGame } from './MolesGame'
 import { PaintGame } from './PaintGame'
 import { PartyGame } from './PartyGame'
 import { PeekabooGame } from './PeekabooGame'
@@ -143,6 +145,8 @@ export function Play({ game, onBreak }: Props) {
         <FishGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'wizard' ? (
         <WizardGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'moles' ? (
+        <MolesGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'robot' ? (
         <RobotGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bus' ? (
@@ -153,6 +157,8 @@ export function Play({ game, onBreak }: Props) {
         <LabGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'lanterns' ? (
         <LanternGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'detective' ? (
+        <DetectiveGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'dragon' ? (
         <DragonGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'angklung' ? (

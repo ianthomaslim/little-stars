@@ -20,6 +20,7 @@ import { makeFishRound } from './fishing'
 import { makeTreasureMap } from './harta'
 import { makeRound } from './index'
 import { makeLanternRound } from './lanterns'
+import { makeMolesRound } from './moles'
 import { makePopRound } from './pop'
 import { makeSateRound } from './sate'
 import { makeWordRound } from './words'
@@ -78,6 +79,7 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   if (game === 'satay') return makeSateRound(level, rng).map((task) => task.key)
   if (game === 'treasure') return makeTreasureMap(level, rng).clues.map((clue) => clue.key)
   if (game === 'words') return makeWordRound(level, rng).map((spelling) => spelling.key)
+  if (game === 'moles') return makeMolesRound(level, rng).map((task) => task.key)
   if (!(QUIZ_GAME_IDS as readonly string[]).includes(game)) return []
   // The first question is a warm-up from the level below.
   return makeRound(game as QuizGameId, level, { rng, voice: true, weight: evenly })

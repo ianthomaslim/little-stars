@@ -23,6 +23,8 @@ import {
   type HideTask,
 } from '../games/hide'
 import { SAID } from '../data/hideThings'
+import { everythingSaid } from '../games/detective'
+import { ALL_UP, BOOP_IT, makeMolesRound, meetSay, mineSay, whySay } from '../games/moles'
 import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
 import { DONE, makeLabRound, NEWS, saidOf, SEE_NOW } from '../games/lab'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
@@ -82,6 +84,18 @@ export function bridgeSays(level: number, rng: Rng): string[] {
     )
     return [bridge.say, `${bridge.say} ${bridge.hint}`, bridgeSay(bridge, way), ...steps, ...wrong]
   })
+}
+
+export function molesSays(level: number, rng: Rng): string[] {
+  const jobs = makeMolesRound(level, rng, true, evenly).flatMap((job) => [
+    job.say,
+    job.right,
+    job.show,
+    ...job.signs.filter((_, i) => i !== job.answer).map((sign) => whySay(job, sign)),
+    // Nothing is new to this child: a word she has not met yet is shown to her first.
+    ...(job.kind === 'find' ? [meetSay(job.word), mineSay(job.word)] : []),
+  ])
+  return [...jobs, BOOP_IT, ALL_UP]
 }
 
 export function bagSays(level: number, rng: Rng): string[] {
@@ -184,6 +198,9 @@ export const labSays = fromRounds(PLENTY, (level, rng) => [
   DONE,
   ...makeLabRound(level, rng, evenly).flatMap(saidOf),
 ])
+
+/** Clues and answers are made of a few words each, so that all of them can be listed. */
+export const detectiveSays = (level: number): string[] => everythingSaid(level)
 
 export function gardenSays(level: number, rng: Rng): string[] {
   return makeGardenRound(level, rng, evenly).flatMap((garden) => [

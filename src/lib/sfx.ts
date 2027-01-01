@@ -450,6 +450,37 @@ export const sfx = {
         { freq: 1450, to: 820, at: at + 0.09, dur: 0.2, wave: 'triangle' as const, gain: 0.06 },
       ]),
     ),
+  /** A little monster says something in its own language: from deep (0) to high (1). */
+  mumble: (high: number) => {
+    const freq = 150 * 2 ** (1.6 * high)
+    play([
+      { freq, to: freq * 1.5, dur: 0.09, wave: 'triangle', gain: 0.13 },
+      { freq: freq * 1.6, to: freq * 1.1, at: 0.09, dur: 0.13, wave: 'triangle', gain: 0.11 },
+    ])
+  },
+  /** A cat that is stroked. */
+  purr: () =>
+    play(
+      Array.from({ length: 12 }, (_, i) => ({
+        freq: i % 4 < 2 ? 82 : 74,
+        at: i * 0.075,
+        dur: 0.06,
+        wave: 'sawtooth' as const,
+        gain: i < 2 || i > 9 ? 0.03 : 0.055,
+      })),
+    ),
+  /** Small feet on their way home. */
+  trot: () =>
+    play(
+      [0, 1, 2, 3, 4, 5, 6].map((i) => ({
+        freq: i % 2 ? 330 : 270,
+        to: 160,
+        at: i * 0.11,
+        dur: 0.05,
+        wave: 'triangle' as const,
+        gain: 0.11 - i * 0.012,
+      })),
+    ),
   /** One of a row popping up: each a step higher than the one before. */
   hop: (step: number) => {
     const freq = 392 * 2 ** ((Math.min(step, 14) * 2) / 12)
@@ -506,6 +537,37 @@ export const sfx = {
       { freq: 1047, at: 0.39, dur: 0.5, wave: 'triangle' },
       { freq: 784, at: 0.39, dur: 0.5, wave: 'sine', gain: 0.1 },
     ]),
+  /** A finger on a soft little nose. */
+  boop: () =>
+    play([
+      { freq: 330, to: 880, dur: 0.09, wave: 'sine', gain: 0.2 },
+      { freq: 880, to: 560, at: 0.085, dur: 0.11, wave: 'sine', gain: 0.14 },
+    ]),
+  /** A mole that has been tickled: hee hee hee. Each of them has a voice of its own, by its step on the scale. */
+  chuckle: (step: number) => {
+    const freq = stepFreq(step + 3)
+    play(
+      [0, 1, 2, 3].map((i) => ({
+        freq: freq * (i % 2 ? 1.12 : 1.26) * (1 - i * 0.03),
+        to: freq * 0.94,
+        at: i * 0.115,
+        dur: 0.085,
+        wave: 'triangle' as const,
+        gain: 0.1 - i * 0.012,
+      })),
+    )
+  },
+  /** Somebody comes up through the earth: a soft crumble and a pop. Quiet, for the voice may be talking. */
+  burrow: (step: number) => {
+    const freq = 300 * 2 ** ((step * 2) / 12)
+    hiss([{ freq: 420, to: 900, dur: 0.16, gain: 0.05, tight: 0.8 }])
+    play([{ freq, to: freq * 2, at: 0.05, dur: 0.11, wave: 'sine', gain: 0.07 }])
+  },
+  /** ...and goes down again. */
+  duck: () => {
+    hiss([{ freq: 700, to: 260, dur: 0.15, gain: 0.035, tight: 0.8 }])
+    play([{ freq: 420, to: 190, dur: 0.12, wave: 'sine', gain: 0.045 }])
+  },
 }
 
 /** A tiny buzz on phones that support it (Android). */

@@ -182,6 +182,11 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
     })
   }
 
+  /** She has asked for a hint, and goes on by herself. */
+  const helped = () => {
+    if (!now.current.firstTime) now.current.clean = false
+  }
+
   /** The second half of the same job: another question, with its own two tries. */
   const goOn = (ask: string) => {
     rest()
@@ -206,5 +211,5 @@ export function useJob({ key, say: opening, guide, asked }: Job, round: JobProps
       together()
     },
   }
-  return { now, mood, coaching, say, wait, rest, later, alive, enjoy, slip, goOn, bar }
+  return { now, mood, coaching, say, wait, rest, later, alive, enjoy, slip, helped, goOn, bar }
 }

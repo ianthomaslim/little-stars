@@ -1,7 +1,10 @@
 /** What is said in the toy box and by its toys, in one place: the recordings are made from it. */
 import type { Row } from '../books/book'
+import type { Who } from '../books/people'
+import { emojiName } from '../data/emoji'
 import type { Instrument } from './band'
 import type { Body, Extra, Eyes, Paint, Pattern, Tail } from './fish'
+import { PIECES, type PieceId, type Wish } from './house'
 import type { Dish } from './kitchen'
 import type { Brush } from './mirror'
 import type { SkyShape } from './sky'
@@ -160,3 +163,57 @@ export const BOOK_SAYS = {
 }
 
 export const ROW_NAMES: Record<Row, string> = { stories: 'Stories', first: 'I can read' }
+
+export const HOUSE_SAYS = {
+  how: 'Put your friends wherever you like!',
+  who: 'Who shall live here?',
+  full: 'The house is full!',
+  table: 'There is no more room on the table!',
+  night: 'It is night. Who is sleepy?',
+  day: 'Good morning, everybody!',
+  asleep: 'Everybody is asleep. Good night, little house!',
+  dance: 'Music! Everybody dance!',
+  clothes: 'New clothes!',
+  clean: 'All clean!',
+  yum: 'Yum, yum! Thank you!',
+  thanks: 'Thank you!',
+  bye: 'Goodbye!',
+}
+
+export const WISH_SAYS: Record<Wish, string> = {
+  bunk: 'I am sleepy!',
+  tub: 'I want a bath!',
+  swing: 'I want to swing!',
+  slide: 'I want to go down the slide!',
+  pool: 'I want to splash in the pool!',
+  table: 'I am hungry!',
+  wardrobe: 'I want new clothes!',
+  radio: 'I want to dance!',
+}
+
+/** What is in the house, said when it is tapped for the first time. */
+export const PIECE_NAMES: Record<PieceId | 'lamp' | 'clock' | 'painting' | 'sun' | 'moon', string> = {
+  bunk: 'The beds',
+  wardrobe: 'The wardrobe',
+  tub: 'The bathtub',
+  sink: 'The sink',
+  fridge: 'The fridge',
+  stove: 'The cooker',
+  table: 'The table',
+  sofa: 'The sofa',
+  radio: 'The radio',
+  swing: 'The swing',
+  slide: 'The slide',
+  pool: 'The paddling pool',
+  lamp: 'The lamp',
+  clock: 'The clock',
+  painting: 'A picture',
+  sun: 'The sun',
+  moon: 'The moon',
+}
+
+export const friendName = (who: Who): string =>
+  who === 'grandpa' || who === 'grandma' ? emojiName(who).replace('g', 'G') : `The ${emojiName(who)}`
+export const movesIn = (who: Who): string => `${friendName(who)} moves in!`
+/** "The rabbit is in bed." */
+export const isThere = (who: Who, at: PieceId): string => `${friendName(who)} is ${PIECES[at].where}.`
