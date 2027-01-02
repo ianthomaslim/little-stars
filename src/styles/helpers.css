@@ -1,0 +1,754 @@
+/* Helper Town: a street with a road in front, and cards to answer with below it. */
+.helper-town {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.helper-street {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container: helper-street / size;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+/* Sizes of its own can only be used by what is in it. */
+.helper-street > * {
+  --road: 21cqh;
+  --home: min(46cqh, 42cqw);
+}
+.helper-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.helper-cloud {
+  position: absolute;
+  top: 9cqh;
+  left: 8cqw;
+  width: 15cqmax;
+  aspect-ratio: 2.6;
+  border-radius: 99rem;
+  background: #fff;
+  opacity: 0.85;
+  box-shadow:
+    4cqmax -2cqmax 0 1cqmax #fff,
+    62cqw 5cqh 0 0 #fff;
+  animation: helper-drifts 24s ease-in-out infinite alternate;
+}
+@keyframes helper-drifts {
+  to {
+    transform: translateX(12cqw);
+  }
+}
+.helper-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--road);
+  border-top: 1.6cqh solid #e8dcc8;
+  background:
+    repeating-linear-gradient(90deg, #fff 0 7cqmax, transparent 7cqmax 12cqmax) 0 52% / 100% 1.6cqh no-repeat,
+    #6d7590;
+}
+.helper-road.is-upper {
+  display: none;
+}
+.helper-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--road);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+}
+.helper-row.has-tree-left {
+  grid-template-columns: minmax(0, 0.6fr);
+}
+.helper-row.has-tree-right {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 0.6fr);
+}
+.helper-tree.is-left {
+  order: -1;
+}
+.helper-house,
+.helper-tree {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  justify-items: center;
+}
+.helper-house > svg:first-child,
+.helper-tree > svg {
+  display: block;
+  width: min(96%, 48cqh);
+  overflow: visible;
+}
+.helper-tree > svg {
+  width: min(120%, 34cqh);
+}
+.is-line .helper-house > svg:first-child {
+  width: min(96%, 38cqh);
+}
+.helper-house.is-far > svg {
+  width: min(80%, 30cqh);
+  opacity: 0.92;
+}
+.is-call .helper-row {
+  grid-template-columns: 0.8fr 1.35fr 0.9fr;
+}
+.helper-house.is-home > svg {
+  width: var(--home);
+}
+.helper-house.is-home:not(.is-glad) > svg {
+  animation: helper-rings 0.5s ease-in-out 3 alternate;
+}
+@keyframes helper-rings {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+.helper-house.is-glad > svg {
+  transform-origin: 50% 100%;
+  animation: helper-glad 0.4s ease-out 2;
+}
+@keyframes helper-glad {
+  50% {
+    transform: scale(1.04, 0.95);
+  }
+}
+button.helper-house > svg:first-child {
+  transform-origin: 50% 100%;
+  transition: transform 0.2s;
+}
+button.helper-house:active > svg:first-child {
+  transform: scale(0.96);
+}
+.helper-row.is-asleep > button.helper-house > svg:first-child {
+  opacity: 0.86;
+}
+.helper-house.is-right > svg:first-child {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 0.5rem #ffe066) drop-shadow(0 0 0.3rem #ffe066);
+}
+.helper-house.is-left > svg:first-child {
+  opacity: 0.55;
+}
+.helper-house.is-wrong > svg:first-child {
+  animation: helper-no 0.45s ease-in-out;
+}
+@keyframes helper-no {
+  25%,
+  75% {
+    transform: translateX(-5%);
+  }
+  50% {
+    transform: translateX(5%);
+  }
+}
+.helper-number {
+  font-size: 22px;
+  font-weight: 800;
+  fill: #2b2a4c;
+  text-anchor: middle;
+}
+.helper-sign {
+  font-size: 13.5px;
+  font-weight: 800;
+  fill: #2b2a4c;
+  text-anchor: middle;
+}
+.helper-sign.is-dark {
+  fill: #fff;
+}
+
+/* Who comes. */
+/* A tap on them is meant for the house behind them. */
+.helper-car,
+.helper-person,
+.helper-bubble {
+  pointer-events: none;
+}
+.helper-car {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--at) * 1%);
+  bottom: calc(var(--road) * 0.28);
+  width: min(33cqw, 42cqh);
+  transform: translateX(-50%);
+  transition: left 1.5s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+.helper-car > img {
+  display: block;
+  width: 100%;
+  animation: helper-rolls 0.24s ease-in-out infinite alternate;
+}
+@keyframes helper-rolls {
+  to {
+    transform: translateY(-2%);
+  }
+}
+.helper-person {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--at) * 1%);
+  bottom: calc(var(--road) * 0.3);
+  width: min(23cqw, 31cqh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 0.24rem solid #fff;
+  background: #ffe9a8;
+  box-shadow: 0 0.25rem 0.5rem rgb(40 40 80 / 0.25);
+  transform: translateX(-50%);
+  animation: helper-out 0.4s ease-out;
+}
+.helper-person > img {
+  display: block;
+  width: 100%;
+  transform: translateY(6%);
+}
+@keyframes helper-out {
+  from {
+    transform: translate(10%, 20%) scale(0.2);
+  }
+  70% {
+    transform: translate(-50%, -12%) scale(1.08);
+  }
+}
+.is-need .helper-person {
+  width: min(44cqw, 62cqh);
+}
+.is-go .helper-car {
+  width: min(25cqw, 34cqh);
+}
+.is-go .helper-person {
+  width: min(13cqw, 22cqh);
+  bottom: calc(var(--road) * 0.85);
+  margin-left: calc(min(13cqw, 22cqh) * 0.42);
+}
+
+/* Who waits to hear where to go. */
+.helper-who {
+  height: clamp(74px, 15vh, 9rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+}
+.helper-who > span {
+  height: 100%;
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 0.24rem solid #fff;
+  background: #ffe9a8;
+}
+.helper-who img {
+  display: block;
+  height: 100%;
+}
+.helper-who > span > img {
+  transform: translateY(6%);
+}
+.helper-who > img {
+  height: 88%;
+}
+.helper-who > * {
+  transition:
+    transform 0.5s ease-in,
+    opacity 0.5s;
+}
+.helper-who.is-gone > * {
+  transform: translateX(-60%);
+  opacity: 0;
+}
+
+/* What is told. */
+.helper-bubble {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(var(--road) + var(--home) * 1.04 + 1.3rem);
+  height: min(24cqh, 30cqw);
+  padding: 0.5rem 0.9rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 1.8rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0.6rem rgb(40 40 80 / 0.18);
+  transform: translateX(-50%);
+  transform-origin: 50% 110%;
+  animation: helper-pops 0.4s ease-out;
+}
+.helper-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.75rem;
+  border: 0.8rem solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+  margin-left: -0.8rem;
+}
+.helper-bubble.is-good {
+  background: #e9fbe6;
+}
+.helper-bubble.is-good::after {
+  border-top-color: #e9fbe6;
+}
+.helper-bubble > img {
+  height: 100%;
+  aspect-ratio: 1;
+}
+@keyframes helper-pops {
+  from {
+    transform: translateX(-50%) scale(0.3);
+  }
+  70% {
+    transform: translateX(-50%) scale(1.07);
+  }
+}
+.is-need .helper-bubble {
+  left: 62%;
+  height: min(40cqh, 34cqw);
+  bottom: calc(var(--road) * 0.3 + min(44cqw, 62cqh) * 0.72);
+}
+.is-need .helper-bubble::after {
+  left: 20%;
+}
+
+/* The cards. */
+.helper-tray {
+  flex: none;
+}
+.helper-cards {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.helper-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 11.5rem;
+  height: clamp(86px, 21vh, 12rem);
+  padding: 0.4rem 0.3rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  border-radius: 1.4rem;
+  border: 0.22rem solid transparent;
+  background: var(--card);
+  box-shadow: 0 0.28rem 0 var(--edge);
+  color: var(--ink);
+  transition: opacity 0.3s;
+}
+.helper-card:active {
+  transform: translateY(0.15rem);
+}
+.helper-cards.is-asleep > .helper-card {
+  opacity: 0.72;
+}
+.helper-card.is-lit {
+  border-color: var(--gold);
+  opacity: 1 !important;
+  transform: scale(1.05);
+}
+.helper-card.is-right {
+  border-color: var(--go);
+}
+.helper-card.is-left,
+.helper-card.is-taken {
+  opacity: 0.3;
+}
+.helper-card.is-wrong {
+  animation: helper-no 0.45s ease-in-out;
+}
+.helper-pics {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.helper-pics > img {
+  min-width: 0;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.helper-pics.of-many-2 > img {
+  flex: 1 1 0;
+  max-width: 48%;
+}
+.helper-card > b {
+  font-size: clamp(0.82rem, 3.6vmin, 1.25rem);
+  line-height: 1.1;
+}
+.helper-card.is-word > b {
+  font-size: clamp(1rem, 5vmin, 1.9rem);
+}
+.helper-cards.is-small > .helper-card {
+  height: clamp(78px, 17vh, 10rem);
+}
+.helper-house > .helper-hand,
+.helper-card > .helper-hand,
+.helper-phone .helper-hand {
+  position: absolute;
+  z-index: 6;
+  right: 4%;
+  bottom: -0.8rem;
+  width: 3.4rem;
+  height: auto;
+  pointer-events: none;
+}
+
+/* First, then, and then. */
+.helper-steps {
+  position: absolute;
+  inset: 0 0 var(--road);
+  margin: 0;
+  padding: 0 3cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3.5cqw;
+  list-style: none;
+}
+.helper-steps > li {
+  position: relative;
+  width: min(27cqw, 56cqh);
+  aspect-ratio: 1;
+  padding: 0.6rem;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border-radius: 1.5rem;
+  border: 0.26rem dashed #7c93b8;
+  background: rgb(255 255 255 / 0.55);
+  color: #5b6f95;
+  font-size: min(13cqw, 26cqh);
+}
+.helper-steps > li + li::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 0.9cqw);
+  border: min(1.6cqw, 1.1rem) solid transparent;
+  border-left-color: #5b6f95;
+  border-right: 0;
+}
+.helper-steps > .is-next {
+  border-color: var(--gold);
+  background: #fff;
+}
+.helper-steps > .is-laid {
+  border: 0.26rem solid var(--go);
+  background: #fff;
+}
+.helper-steps img {
+  width: 100%;
+  animation: helper-lands 0.4s ease-out;
+}
+@keyframes helper-lands {
+  from {
+    transform: translateY(30cqh) scale(0.6);
+  }
+}
+
+/* The telephone. */
+.helper-phone {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(var(--road) * 0.25);
+  width: min(46cqw, 42cqh);
+  padding: 0.5rem;
+  box-sizing: border-box;
+  border-radius: 1.3rem;
+  background: #2b2a4c;
+  transform: translateX(-50%);
+  transition:
+    width 0.35s,
+    bottom 0.35s;
+}
+.helper-phone > output {
+  display: block;
+  margin-bottom: 0.4rem;
+  min-height: 1.5em;
+  border-radius: 0.7rem;
+  background: #dff5e1;
+  color: #1f5d33;
+  text-align: center;
+  font-size: clamp(1rem, 6cqmin, 2.2rem);
+  font-weight: 800;
+  line-height: 1.5;
+}
+.helper-phone > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.helper-phone > div > :is(button, b) {
+  position: relative;
+  aspect-ratio: 1.5;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(0.9rem, 5.5cqmin, 2rem);
+  font-weight: 800;
+}
+.helper-phone button:active {
+  background: #ffe9a8;
+}
+.is-ring:not(.is-dialling) .helper-phone {
+  pointer-events: none;
+}
+.is-dialling .helper-phone {
+  width: min(78cqw, 73cqh, 26rem);
+  bottom: 4cqh;
+}
+.is-called .helper-phone {
+  width: min(40cqw, 36cqh);
+  bottom: calc(var(--road) + 6cqh);
+}
+
+/* The parade. */
+.helper-line {
+  position: absolute;
+  inset: 4cqh 3cqw calc(var(--road) * 0.5);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqh 2.5cqw;
+}
+.helper-line > span {
+  width: min(28cqw, 38cqh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 0.26rem solid #fff;
+  background: #ffe9a8;
+  opacity: 0;
+}
+.helper-line > .is-up {
+  opacity: 1;
+  animation: helper-hops 0.5s ease-out;
+}
+.helper-line img {
+  display: block;
+  width: 100%;
+  transform: translateY(6%);
+}
+.helper-line > .helper-star {
+  width: min(25cqw, 34cqh);
+}
+@keyframes helper-hops {
+  from {
+    transform: translateY(30cqh) scale(0.5);
+  }
+  60% {
+    transform: translateY(-5cqh);
+  }
+}
+
+/* Upright: two streets, one above the other, and everything else a good deal bigger. */
+@container helper-street (max-aspect-ratio: 1) {
+  .helper-street > * {
+    --home: min(58cqw, 46cqh);
+  }
+  .is-call .helper-row {
+    grid-template-columns: 0.5fr 1.6fr 0.5fr;
+  }
+  .is-call .helper-house.is-far > svg {
+    width: 150%;
+  }
+  .is-call .helper-bubble,
+  .is-need .helper-bubble {
+    height: min(24cqh, 36cqw);
+  }
+  .helper-car {
+    width: min(42cqw, 30cqh);
+  }
+  .is-call .helper-person,
+  .is-call .helper-car {
+    left: calc(var(--narrow) * 1%);
+  }
+  .is-call .helper-person {
+    width: min(32cqw, 24cqh);
+  }
+  .is-need .helper-person {
+    width: min(56cqw, 46cqh);
+    left: 34%;
+  }
+  .is-need .helper-bubble {
+    bottom: calc(var(--road) * 0.3 + min(56cqw, 46cqh) * 0.95);
+  }
+  .is-line .helper-street > * {
+    --road: 32cqh;
+  }
+  .is-line .helper-house > svg:first-child {
+    width: 104%;
+  }
+
+  .is-block .helper-street > * {
+    --road: 11cqh;
+  }
+  .is-block .helper-road.is-upper {
+    display: block;
+    bottom: 50cqh;
+  }
+  .is-block .helper-road.is-upper::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 39cqh;
+    background: linear-gradient(#b7e2a4, #9dd588);
+  }
+  .is-block .helper-row {
+    bottom: 0;
+    grid-auto-flow: row;
+    grid-template: 50cqh 50cqh / 1fr 1fr;
+  }
+  .is-block .helper-house,
+  .is-block .helper-tree {
+    padding-bottom: var(--road);
+  }
+  .is-block .helper-house > svg:first-child {
+    width: min(92%, 25cqh);
+  }
+  /* The tree beside the first house, or beside the last. */
+  .is-block .has-tree-left {
+    grid-template-columns: 0.55fr 1fr 1fr;
+  }
+  .is-block .has-tree-right {
+    grid-template-columns: 1fr 1fr 0.55fr;
+  }
+  .is-block .has-tree-left > .helper-house:nth-child(3) {
+    grid-area: 2 / 2;
+  }
+  .is-block .has-tree-left > .helper-house:nth-child(4) {
+    grid-area: 2 / 3;
+  }
+  .is-block .has-tree-right > .helper-house:nth-child(3) {
+    grid-area: 2 / 1;
+  }
+  .is-block .has-tree-right > .helper-house:nth-child(4) {
+    grid-area: 2 / 2;
+  }
+  .is-block .has-tree-right > .helper-tree {
+    grid-area: 2 / 3;
+  }
+  .is-block .helper-car {
+    left: calc(var(--narrow) * 1%);
+    bottom: calc((1 - var(--row)) * 50cqh + 1cqh);
+    width: min(36cqw, 19cqh);
+  }
+  .is-block .helper-person {
+    left: calc(var(--narrow) * 1%);
+    bottom: calc((1 - var(--row)) * 50cqh + var(--road));
+    width: min(20cqw, 13cqh);
+    margin-left: calc(min(20cqw, 13cqh) * 0.48);
+  }
+  .helper-steps {
+    inset: 1.5cqh 0;
+    flex-direction: column;
+    gap: 3.5cqh;
+  }
+  .helper-steps > li {
+    width: min(29cqh, 74cqw);
+    font-size: 14cqh;
+  }
+  .helper-steps > li + li::before {
+    right: auto;
+    left: 50%;
+    bottom: calc(100% + 0.9cqh);
+    border: min(1.8cqh, 1.1rem) solid transparent;
+    border-top-color: #5b6f95;
+    border-bottom: 0;
+    transform: translateX(-50%);
+  }
+  .helper-phone {
+    width: min(62cqw, 46cqh);
+  }
+}
+@media (orientation: portrait) {
+  .helper-cards.is-pairs .helper-pics {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .helper-cards.is-pairs .helper-pics > img {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    max-width: 80%;
+  }
+}
+
+/* Lying down: the cards stand beside the street. */
+@media (orientation: landscape) {
+  .helper-town {
+    flex-direction: row;
+  }
+  .helper-tray {
+    width: min(24vw, 17rem);
+    display: grid;
+  }
+  .helper-cards {
+    flex-direction: column;
+  }
+  .helper-card,
+  .helper-cards.is-small > .helper-card {
+    flex: 1 1 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+  }
+  .helper-who {
+    height: auto;
+    flex-direction: column;
+  }
+  .helper-who > span {
+    width: min(84%, 38vh);
+    height: auto;
+  }
+  .helper-who > img {
+    width: min(92%, 42vh);
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helper * {
+    animation: none !important;
+  }
+  .helper-car,
+  .helper-who > * {
+    transition-duration: 0.2s;
+  }
+}

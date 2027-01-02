@@ -560,6 +560,12 @@ export const sfx = {
       { freq: 110, to: 340, dur: 0.36, wave: 'sawtooth', gain: 0.045 },
       { freq: 340, to: 150, at: 0.34, dur: 0.32, wave: 'sawtooth', gain: 0.03 },
     ]),
+  /** One "nee-naw", soft: somebody comes to help. */
+  siren: () =>
+    play([
+      { freq: 622, dur: 0.2, wave: 'triangle', gain: 0.09 },
+      { freq: 466, at: 0.2, dur: 0.2, wave: 'triangle', gain: 0.09 },
+    ]),
   /** Bubbles going up. */
   bubble: () =>
     play([0, 0.1, 0.19, 0.27].map((at, i) => ({ freq: 420 + i * 110, to: 980 + i * 160, at, dur: 0.07, gain: 0.1 }))),

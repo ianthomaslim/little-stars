@@ -43,7 +43,7 @@ export function between(met: number): number {
 /** After how many rounds a game should come back, by how often it has been won. */
 const COMES_BACK = [3, 3, 6, 9, 14] as const
 /** With sixty games there are always some that are due. Reading, writing and numbers go before the others, twice as often. */
-const CORE_WAITS = 0.45
+const CORE_WAITS = 0.4
 
 export const isNew = (save: Travelled, game: GameId): boolean => save.games[game].rounds === 0
 

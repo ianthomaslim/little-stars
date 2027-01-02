@@ -38,6 +38,7 @@ import { FogGame } from './FogGame'
 import { MolesGame } from './MolesGame'
 import { PostGame } from './PostGame'
 import { JuiceGame } from './JuiceGame'
+import { HelpersGame } from './HelpersGame'
 import { MixerGame } from './MixerGame'
 import { SnackGame } from './SnackGame'
 import { CampGame } from './CampGame'
@@ -224,6 +225,8 @@ export function Play({ game, onBreak }: Props) {
         <RaceGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'juice' ? (
         <JuiceGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'helpers' ? (
+        <HelpersGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'mixer' ? (
         <MixerGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'snacks' ? (

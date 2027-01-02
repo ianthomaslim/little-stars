@@ -494,6 +494,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Read one clue at a time. Who do you know for sure?',
     'Draw the row with your finger. Count everybody once.',
   ],
+  helpers: [
+    'What is wrong? Look at the picture beside the house.',
+    'Say what each of them does.',
+    'What is it for? Think of the work.',
+    'Look at the sign over the door.',
+    'Listen to the speaker again. Every word helps.',
+    'Find the first house you heard. Then look beside it.',
+    'Read the first letter of each word.',
+    'What must be there before all the rest?',
+    'Is somebody in danger? Then ring.',
+    'Say it once more to yourself: who goes where?',
+  ],
   mixer: [
     'The first word goes in first.',
     'Say the long word slowly. Where can you stop?',

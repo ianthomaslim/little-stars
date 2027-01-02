@@ -156,6 +156,8 @@ const HERE = [
   [/\bwind (on|back)\b/i, 'wˈɪnd', 'wˈInd'],
 ]
 
+const TEEN = /([θfsn]?)ˈ(ɜː|ɔː|ɪf|ɪks|ɛvən|A|In)tˌ?iːn(\s*)$/
+
 /** At the start of a sentence "A" is read as in "a cat", unless it is the letter: "A is for apple." */
 const LETTER_A = /^A(?= (is|says|starts|comes|spells|and [A-Z]\b))/
 
@@ -169,6 +171,8 @@ async function run(words, sentence) {
     if (wrong) phones = phones.replace(wrong[0], wrong[1])
   }
   for (const [where, from, to] of HERE) if (where.test(sentence)) phones = phones.replace(from, to)
+  // "13 cats", but "that is 13": at the end, all the weight is on "teen". Only so it is not taken for "thirty".
+  if (/\b1[3-9]\s*$/.test(words)) phones = phones.replace(TEEN, '$1ˌ$2tˈiːn$3')
   return phones
 }
 

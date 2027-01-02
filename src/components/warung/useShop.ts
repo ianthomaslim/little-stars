@@ -35,6 +35,8 @@ export function useShop(task: WarungTask, round: JobProps, coach: (say: Say) => 
   const [face, setFace] = useState<Mood | null>(null)
   /** Nothing can be chosen until the first question has been heard in Bahasa. */
   const [awake, setAwake] = useState(false)
+  /** It is right: what was explained before is over, and is no longer to be read either. */
+  const [settled, setSettled] = useState(false)
   const now = useRef({
     turn: 0,
     /** Lets Twinkle ask, when the shop has spoken. Gone once she has. */
@@ -161,12 +163,14 @@ export function useShop(task: WarungTask, round: JobProps, coach: (say: Say) => 
   /** It is right: no more help, and everybody is happy. What is said about it follows, and then `cheer`. */
   const settle = () => {
     now.current.over = true
+    setSettled(true)
     hush()
     job.settle()
     setFace('happy')
   }
   const cheer = (ms = 1500) => {
     hush()
+    setSettled(false)
     job.enjoy(task.right, ms)
   }
 
@@ -201,6 +205,7 @@ export function useShop(task: WarungTask, round: JobProps, coach: (say: Say) => 
     hear: again,
     bar: {
       ...job.bar,
+      caption: settled ? null : job.bar.caption,
       talking: job.bar.talking || speaking,
       onReplay: again,
     },

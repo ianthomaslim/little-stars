@@ -34,6 +34,7 @@ import { makeMolesRound } from './moles'
 import { makePopRound } from './pop'
 import { makeSateRound } from './sate'
 import { makeJuiceRound } from './juice'
+import { makeHelpersRound } from './helpers'
 import { makeMixerRound } from './mixer'
 import { makeSnackRound } from './snacks'
 import { makeCampRound } from './camp'
@@ -101,6 +102,7 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   if (game === 'tones') return makeToneRound(level, rng).map((task) => task.key)
   if (game === 'race') return makeRaceRound(level, rng).map((task) => task.key)
   if (game === 'juice') return makeJuiceRound(level, rng).map((task) => task.key)
+  if (game === 'helpers') return makeHelpersRound(level, rng).map((task) => task.key)
   if (game === 'mixer') return makeMixerRound(level, rng).map((task) => task.key)
   if (game === 'snacks') return makeSnackRound(level, rng).map((task) => task.key)
   if (game === 'camp') return makeCampRound(level, rng).map((task) => task.key)

@@ -457,6 +457,34 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M85 24V36" stroke="#9a5b04" strokeWidth={3.5} strokeLinecap="round" />
         </svg>
       )
+    case 'helpers':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M6 30L20 17L34 30V58H6Z" fill="#FFD761" />
+          <path
+            d="M3 31L20 14L37 31"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={5}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+          <rect x={15} y={40} width={11} height={18} rx={2} fill="#96640E" />
+          <path d="M66 24L80 11L94 24V58H66Z" fill="#68AEF0" />
+          <path
+            d="M63 25L80 8L97 25"
+            fill="none"
+            stroke="#fff"
+            strokeWidth={5}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+          <rect x={74} y={30} width={12} height={12} rx={2} fill="#fff" />
+          <rect x={2} y={57} width={96} height={11} rx={4} fill="#2B2A4C" opacity={0.6} />
+          <path d="M10 62.500H90" stroke="#fff" strokeWidth={2} strokeDasharray="8 6" />
+          <image href={emojiUrl('fireengine')} x={29} y={20} width={44} height={44} />
+        </svg>
+      )
     case 'mixer':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
