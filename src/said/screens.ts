@@ -72,6 +72,7 @@ import {
   ANIMAL_NAMES,
   BAND_SAYS,
   BODY_NAMES,
+  BODY_TELLS,
   BOOK_SAYS,
   BRUSH_NAMES,
   DISH_NAMES,
@@ -252,6 +253,7 @@ const ALWAYS = [
   ...Object.values(TV_TELLS),
   TV_ALOUD,
   ...Object.values(TANK_SAYS),
+  ...Object.entries(BODY_TELLS).map(([body, tells]) => `${BODY_NAMES[body as keyof typeof BODY_NAMES]}! ${tells}`),
   ...NAMES.flatMap((name) => [`${name}!`, `${TANK_SAYS.welcome}, ${name}!`, `${TANK_SAYS.bye}, ${name}!`]),
   ...Array.from({ length: MOST_FISH }, (_, i) => inTheTank(i + 1)),
   ...[BODY_NAMES, TAIL_NAMES, PATTERN_NAMES, EYE_NAMES, EXTRA_NAMES, PAINT_NAMES, THING_NAMES].flatMap((names) =>

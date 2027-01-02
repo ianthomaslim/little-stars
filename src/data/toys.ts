@@ -335,7 +335,8 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     say: 'Fish tank',
     color: '#1f82cd',
     shade: '#155f99',
-    about: 'Fish of her own making, each with a name. They swim, eat, and come to her finger.',
+    about:
+      'Fish of her own making, each with a name, and painted with her finger if she likes. They swim, eat, and come to her finger. There are a turtle, a jellyfish, a seahorse and an axolotl too, each with something to wonder at.',
   },
 }
 

@@ -8,6 +8,8 @@ import { POND } from './art/kedou'
 import { PASAR } from './art/pasar'
 import { FISHING } from './art/diaoyu'
 import { DARK } from './art/lights'
+import { SQUARE, SQUARE_LIT } from './art/soup'
+import { CLOUD_LAND, GIANT_HALL } from './art/jack'
 import { ROOFTOP, ROOFTOP_NIGHT } from './art/tooth'
 import type { BackdropId } from './places'
 
@@ -59,6 +61,10 @@ const SKY: Record<Here, [string, string]> = {
   darkroom: ['#171a4a', '#171a4a'],
   roomnight: ['#ffe6c4', '#ffeed8'],
   fishing: ['#a5ddfb', '#eefaf0'],
+  hamlet: ['#9bdcfb', '#f2f8e8'],
+  hamletnight: ['#1c2358', '#5a5796'],
+  cloudland: ['#5aa9ec', '#d9effc'],
+  gianthall: ['#a9a3c4', '#a9a3c4'],
 }
 
 const Cloud = ({ x, y, s = 1, o = 0.95 }: { x: number; y: number; s?: number; o?: number }) => (
@@ -786,6 +792,22 @@ const LAND: Record<Here, ReactNode> = {
       {FARMYARD}
     </>
   ),
+  hamlet: (
+    <>
+      <Sun x={204} y={46} r={22} />
+      <Cloud x={92} y={22} s={0.9} />
+      <Cloud x={292} y={20} s={0.75} />
+      {SQUARE}
+    </>
+  ),
+  hamletnight: (
+    <>
+      <Stars />
+      {SQUARE_LIT}
+    </>
+  ),
+  cloudland: CLOUD_LAND,
+  gianthall: GIANT_HALL,
   highsky: HIGHSKY,
   seaandhills: SEA_AND_HILLS,
   hillstream: HILLSTREAM,

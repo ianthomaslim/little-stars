@@ -5,6 +5,10 @@ import { emojiUrl } from '../data/emoji'
 import { KEDOU_ART } from './art/kedou'
 import { PASAR_ART } from './art/pasar'
 import { DIAOYU_ART } from './art/diaoyu'
+import { SOUP_ART } from './art/soup'
+import { JACK_ART } from './art/jack'
+import { DAXIANG_ART } from './art/daxiang'
+import { BAWANG_ART } from './art/bawang'
 import { LIGHTS_ART } from './art/lights'
 import { LOMBA_ART } from './art/lomba'
 import { TOOTH_ART } from './art/tooth'
@@ -1636,6 +1640,10 @@ const ART: Record<PropId, ReactNode> = {
   ...LIGHTS_ART,
   ...LOMBA_ART,
   ...DIAOYU_ART,
+  ...SOUP_ART,
+  ...JACK_ART,
+  ...DAXIANG_ART,
+  ...BAWANG_ART,
 }
 
 export function PropArt({ id }: { id: PropId }) {

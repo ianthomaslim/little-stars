@@ -3,8 +3,22 @@
  * A fish is a handful of choices, so it is drawn afresh wherever it is shown (see FishArt.tsx).
  */
 import { pick, type Rng } from '../lib/random'
+import { cleanStrokes, type Stroke } from './fishpaint'
 
-export const BODIES = ['round', 'slim', 'tall', 'puffer', 'heart', 'shark', 'whale', 'box'] as const
+export const BODIES = [
+  'round',
+  'slim',
+  'tall',
+  'puffer',
+  'heart',
+  'shark',
+  'whale',
+  'box',
+  'turtle',
+  'jelly',
+  'seahorse',
+  'axolotl',
+] as const
 export const TAILS = ['fan', 'fork', 'veil', 'paddle', 'heart'] as const
 export const PATTERNS = ['plain', 'stripes', 'spots', 'zigzag', 'scales', 'hearts', 'stars', 'half'] as const
 export const EYES = ['round', 'lashes', 'sleepy', 'big'] as const
@@ -42,6 +56,8 @@ export type Fish = {
   second: Paint
   eyes: Eyes
   extra: Extra
+  /** What she has painted on it with her finger. */
+  drawn: readonly Stroke[]
 }
 
 /** Names that are fun to say. Each has been recorded. */
@@ -91,6 +107,9 @@ export const PAINT: Record<Paint, { light: string; deep: string }> = {
 
 type Point = readonly [x: number, y: number]
 
+/** The picture around a fish: room for a tail on the left and a hat on top. */
+export const VIEW = { x: -28, y: -22, w: 152, h: 148 }
+
 /** Everything about a shape, in a picture 120 wide and 104 high. All of them look to the right. */
 export type Anatomy = {
   body: string
@@ -104,6 +123,8 @@ export type Anatomy = {
   top: readonly [x: number, y: number, lean: number]
   /** The little fin on its side. */
   side: Point
+  /** Not quite a fish: it has a tail of its own (from its joint), or something else that waves, and no fin on its side. */
+  own?: string
   /** How big it is beside the others, and how quick. */
   size: number
   quick: number
@@ -198,6 +219,56 @@ export const ANATOMY: Record<Body, Anatomy> = {
     size: 0.92,
     quick: 0.9,
   },
+  // Its body is its shell; the head and the flippers have the colour of the fins.
+  turtle: {
+    body: 'M10 62C12 28 38 15 60 21 80 27 88 44 88 62 66 73 32 73 10 62z',
+    fins: 'M80 58C80 42 90 31 102 32 115 34 119 50 110 58 101 66 88 68 80 64zM62 64C75 68 84 84 76 102 62 99 52 84 51 67zM26 64C25 76 16 86 3 87 4 76 9 67 16 61zM14 61C34 72 68 72 86 61L80 73C62 82 34 82 20 73z',
+    joint: [16, 61],
+    eye: [102, 46, 6.5],
+    mouth: [113, 56],
+    top: [98, 34, 8],
+    side: [64, 58],
+    own: 'M6 -4C-4 -5 -12 -3 -18 4 -9 6 0 7 6 4z',
+    size: 1.08,
+    quick: 0.6,
+  },
+  jelly: {
+    body: 'M18 58C16 24 42 7 66 7 90 7 116 24 114 58 106 67 98 58 90 63 82 69 76 60 66 63 56 60 50 69 42 63 34 58 26 67 18 58z',
+    fins: 'M48 56C42 72 58 82 49 102 63 94 68 80 62 58zM72 56C80 74 68 86 80 104 92 92 88 74 84 58z',
+    joint: [66, 58],
+    eye: [84, 36, 8.5],
+    mouth: [102, 49],
+    top: [66, 7, 0],
+    side: [60, 40],
+    own: 'M-38 -2C-48 14 -32 26 -44 44 -38 48 -34 44 -34 40 -24 26 -38 14 -30 0zM-20 0C-30 20 -12 32 -24 56 -18 60 -14 54 -14 50 -4 32 -20 20 -12 0zM-2 0C-10 20 8 30 -2 52 4 56 8 50 8 46 16 30 -2 20 6 0zM30 0C22 16 40 28 28 46 34 50 38 46 38 42 48 28 32 16 38 -2z',
+    size: 0.95,
+    quick: 0.5,
+  },
+  // It stands upright, and what waves is the fin on its back.
+  seahorse: {
+    body: 'M52 12C62 0 84 4 88 20L107 24C112 26 112 34 106 35L86 36C81 43 84 50 86 58 89 78 74 90 62 94 53 98 53 108 61 108 68 107 68 101 63 100 67 94 77 98 76 108 74 119 56 121 48 112 40 102 46 90 53 80 40 70 38 50 48 40 42 32 43 20 52 12z',
+    fins: 'M50 16C43 8 46 -2 52 -5 55 1 59 -3 63 -6 66 0 72 -3 75 1 73 8 66 10 60 11zM84 62C96 58 98 70 92 78 88 78 84 76 82 72z',
+    joint: [47, 56],
+    eye: [73, 20, 7.5],
+    mouth: [96, 36],
+    top: [64, 6, 8],
+    side: [64, 60],
+    own: 'M4 -13C-10 -18 -22 -8 -23 6 -17 15 -2 18 6 13z',
+    size: 0.98,
+    quick: 0.55,
+  },
+  axolotl: {
+    body: 'M14 58C34 45 58 42 80 37 104 31 117 43 117 54 117 67 104 75 84 73 58 71 34 68 14 58z',
+    fins: 'M84 46C74 35 64 31 54 32 49 36 52 42 58 43 66 44 72 48 80 52zM91 41C83 27 74 19 65 16 58 17 58 24 63 28 71 34 76 40 82 48zM99 38C96 23 90 12 82 7 75 6 73 13 76 18 81 26 84 34 90 42zM78 68C80 82 76 91 66 96 63 87 63 77 66 66zM40 62C38 75 31 82 22 85 21 76 26 66 32 60z',
+    joint: [24, 57],
+    eye: [99, 49, 5.5],
+    mouth: [112, 59],
+    top: [93, 34, 6],
+    side: [64, 58],
+    own: 'M8 5C-6 -12 -28 -19 -46 -11 -37 -3 -37 6 -46 13 -28 16 -8 13 8 7z',
+    size: 1.06,
+    quick: 0.8,
+  },
 }
 
 /** The tails, each drawn with its joint at 0, 0 and reaching to the left. */
@@ -242,6 +313,7 @@ export function surpriseFish(rng: Rng, id: number, taken: readonly string[]): Fi
     eyes: pick(rng, EYES),
     // Mostly without: something on every head would be nothing special.
     extra: rng() < 0.55 ? 'none' : pick(rng, EXTRAS),
+    drawn: [],
   }
 }
 
@@ -260,7 +332,7 @@ const isName = among(NAMES)
 /** A fish as it was stored, or null when it is none. */
 export function cleanFish(raw: unknown): Fish | null {
   if (!raw || typeof raw !== 'object') return null
-  const { id, name, body, tail, pattern, colour, second, eyes, extra } = raw as Record<string, unknown>
+  const { id, name, body, tail, pattern, colour, second, eyes, extra, drawn } = raw as Record<string, unknown>
   if (typeof id !== 'number' || !Number.isInteger(id) || id < 0) return null
   if (!isBody(body) || !isTail(tail) || !isPattern(pattern) || !isPaint(colour) || !isPaint(second)) return null
   return {
@@ -273,5 +345,6 @@ export function cleanFish(raw: unknown): Fish | null {
     second,
     eyes: isEyes(eyes) ? eyes : 'round',
     extra: isExtra(extra) ? extra : 'none',
+    drawn: cleanStrokes(drawn, isPaint),
   }
 }

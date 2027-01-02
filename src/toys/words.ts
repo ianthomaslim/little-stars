@@ -85,6 +85,8 @@ export const KITCHEN_SAYS = {
 
 export const TANK_SAYS = {
   make: 'Make your own fish!',
+  paint: 'Paint your fish with your finger!',
+  painted: 'There is no more room for paint on this fish.',
   change: 'What shall we change?',
   how: 'Tap the water to feed your fish!',
   welcome: 'Welcome',
@@ -107,6 +109,20 @@ export const BODY_NAMES: Record<Body, string> = {
   shark: 'A little shark',
   whale: 'A little whale',
   box: 'A box fish',
+  turtle: 'A turtle',
+  jelly: 'A jellyfish',
+  seahorse: 'A seahorse',
+  axolotl: 'An axolotl',
+}
+/** Something to wonder at, for those that there really are in the sea. */
+export const BODY_TELLS: Partial<Record<Body, string>> = {
+  puffer: 'When it is scared, it blows itself up like a balloon.',
+  shark: 'A shark gets new teeth all its life.',
+  whale: 'A whale is not a fish. It comes up to breathe.',
+  turtle: 'It can never climb out of its shell. The shell grows with it.',
+  jelly: 'It has no bones, and no brain.',
+  seahorse: 'The father carries the babies in his tummy.',
+  axolotl: 'If it loses a leg, a new one grows.',
 }
 export const TAIL_NAMES: Record<Tail, string> = {
   fan: 'A tail like a fan',

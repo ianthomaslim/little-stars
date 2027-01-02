@@ -9,9 +9,11 @@ import {
   NAMES,
   nextName,
   PAINTS,
+  type Paint,
   surpriseFish,
   type Fish,
 } from './fish'
+import { cleanStrokes, finished, isFullOf, MOST_POINTS, pathOf, spot, TIPS } from './fishpaint'
 import { cleanTank, FIRST_PLACE, longOf, newTank, Shoal, THINGS } from './tank'
 
 const make = (many: number, seed = 1): Fish[] => {
@@ -68,6 +70,55 @@ describe('a fish', () => {
       expect(joint[0]).toBeLessThan(eye[0])
     }
     expect(PAINTS).toContain('rainbow')
+  })
+})
+
+describe('paint on a fish', () => {
+  const isPaint = (one: unknown): one is Paint => (PAINTS as readonly unknown[]).includes(one)
+
+  it('is kept with the fish, and read again', () => {
+    const [one] = make(1)
+    const drawn = [{ c: 'rainbow' as const, w: TIPS.thick, p: [10, 20, 30.5, 40, 50, 20] }]
+    expect(cleanFish(JSON.parse(JSON.stringify({ ...one, drawn })))).toEqual({ ...one, drawn })
+    // A fish from before there was paint.
+    const { drawn: _, ...old } = one
+    expect(cleanFish(old)).toEqual(one)
+  })
+
+  it('leaves out what is no line', () => {
+    const good = { c: 'red', w: 4, p: [1, 2] }
+    const bad = [null, 3, {}, { ...good, c: 'grey' }, { ...good, w: 0 }, { ...good, w: 900 }]
+    const points = [
+      { ...good, p: [] },
+      { ...good, p: [1, 2, 3] },
+      { ...good, p: [1, null] },
+      { ...good, p: 'x' },
+    ]
+    expect(cleanStrokes([...bad, good, ...points], isPaint)).toEqual([good])
+    expect(cleanStrokes('x', isPaint)).toEqual([])
+  })
+
+  it('needs few points for a straight line, and keeps a bend', () => {
+    const along = Array.from({ length: 40 }, (_, i) => spot(i * 2, 50)).flat()
+    expect(finished({ c: 'red', w: 4, p: along }).p).toEqual([0, 50, 78, 50])
+    const bend = [0, 0, 20, 0, 40, 0, 40, 20, 40, 40]
+    expect(finished({ c: 'red', w: 4, p: bend }).p).toEqual([0, 0, 40, 0, 40, 40])
+    expect(spot(-500, 1000)).toEqual([-30, 128])
+  })
+
+  it('can be drawn, a dot too', () => {
+    expect(pathOf([5, 6])).toBe('M5 6h.01')
+    expect(pathOf([0, 0, 10, 0])).toBe('M0 0L10 0')
+    expect(pathOf([0, 0, 10, 0, 10, 10])).toBe('M0 0Q10 0 10 5L10 10')
+  })
+
+  it('comes to an end, and twelve full fish have room in the storage', () => {
+    const line = { c: 'rainbow' as const, w: 7.5, p: Array.from({ length: 60 }, (_, i) => 100.5 - (i % 7)) }
+    expect(isFullOf([])).toBe(false)
+    const many = Array.from({ length: MOST_POINTS / 30 }, () => line)
+    expect(isFullOf(many)).toBe(true)
+    const fish = make(MOST_FISH).map((one) => ({ ...one, drawn: many }))
+    expect(JSON.stringify({ ...newTank(), fish }).length).toBeLessThan(200_000)
   })
 })
 

@@ -36,6 +36,10 @@ import { DIAOYU } from './stories/diaoyu'
 import { LIGHTS } from './stories/lights'
 import { LOMBA } from './stories/lomba'
 import { TOOTH } from './stories/tooth'
+import { STONESOUP } from './stories/stonesoup'
+import { JACK } from './stories/jack'
+import { DAXIANG } from './stories/daxiang'
+import { BAWANG } from './stories/bawang'
 
 export const BOOKS: readonly Book[] = [
   FRIEND,
@@ -49,6 +53,8 @@ export const BOOKS: readonly Book[] = [
   PIGS,
   GOATS,
   GINGER,
+  STONESOUP,
+  JACK,
   DUCKLING,
   CROW,
   BUTTERFLY,
@@ -62,11 +68,13 @@ export const BOOKS: readonly Book[] = [
   KANCIL,
   SEMUT,
   TIMUN,
+  BAWANG,
   PASAR,
   LOMBA,
   LEBARAN,
   LUOBO,
   PEARS,
+  DAXIANG,
   KEDOU,
   DIAOYU,
   ...FIRST_READERS,

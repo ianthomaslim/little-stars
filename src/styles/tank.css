@@ -104,6 +104,8 @@
   left: 0;
   top: 0;
   width: 0;
+  /* The middle of the fish: about it, it turns round. */
+  transform-origin: 0 0;
   will-change: transform;
 }
 
@@ -375,13 +377,31 @@
   container-type: size;
 }
 
-.tank-model > .tank-fish {
+.tank-model > div > .tank-fish {
   width: min(88cqw, 108cqh - 4.4rem, 26rem);
   animation: tank-hover 3s ease-in-out infinite alternate;
 }
 
-.tank-model > .tank-fish > .tank-tail {
+.tank-model > div > .tank-fish > .tank-tail {
   animation: tank-wag 0.55s ease-in-out infinite alternate;
+}
+
+/* While she paints, it keeps still, and nothing on it is in the way of her finger. */
+.tank-model.still > div > .tank-fish,
+.tank-model.still > div > .tank-fish > .tank-tail {
+  animation: none;
+}
+.tank-easel {
+  position: absolute;
+  inset: 0 0 4.4rem;
+  touch-action: none;
+  cursor: crosshair;
+}
+.tank-none {
+  visibility: hidden;
+}
+.tank-pick:disabled {
+  opacity: 0.4;
 }
 
 .tank-model.jump {
@@ -484,7 +504,8 @@
   outline: 0.2rem solid #2fa4dc;
 }
 
-.tank-box > svg {
+.tank-box > svg,
+.tank-box > img {
   height: 82%;
 }
 
@@ -552,8 +573,8 @@
 @media (prefers-reduced-motion: reduce) {
   .tank-ray,
   .tank.night > .tank-dark > i,
-  .tank-model > .tank-fish,
-  .tank-model > .tank-fish > .tank-tail,
+  .tank-model > div > .tank-fish,
+  .tank-model > div > .tank-fish > .tank-tail,
   .tank-model.jump,
   .tank-tag > .round-btn.asked {
     animation: none;

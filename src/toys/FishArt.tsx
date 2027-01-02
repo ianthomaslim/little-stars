@@ -1,9 +1,11 @@
 /** The drawings for the Fish Tank: a fish as she made it, and its parts on the buttons. */
-import { useId } from 'react'
+import { memo, useId } from 'react'
+import { pathOf, type Stroke } from './fishpaint'
 import {
   ANATOMY,
   PAINT,
   TAIL_PATHS,
+  VIEW,
   type Anatomy,
   type Extra,
   type Eyes,
@@ -16,8 +18,6 @@ import {
 const INK = '#2f2b45'
 const RAINBOW = ['#ff6b63', '#ffa347', '#ffd94d', '#63d17a', '#5aa2ff', '#a883ff']
 
-/** The picture around a fish: room for a tail on the left and a hat on top. */
-const VIEW = { x: -28, y: -22, w: 152, h: 148 }
 const viewBox = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`
 
 /** A colour as a filling: across the body from its back to its belly, or the whole rainbow from front to back. */
@@ -214,6 +214,29 @@ const wornAt = (extra: Extra, { eye, mouth, top }: Anatomy): string =>
       ? `translate(${mouth[0] - 6} ${mouth[1] - 5}) scale(0.8)`
       : `translate(${top[0]} ${top[1] + 2}) rotate(${top[2]})`
 
+/** What she has painted. In the colours of the rainbow, a line changes from the tail to the head. */
+function Painted({ strokes, id }: { strokes: readonly Stroke[]; id: string }) {
+  return (
+    <>
+      {strokes.some(({ c }) => c === 'rainbow') && (
+        <linearGradient id={`${id}r`} gradientUnits="userSpaceOnUse" x1={0} y1={0} x2={116} y2={0}>
+          {[...RAINBOW, ...RAINBOW].map((colour, i, all) => (
+            <stop key={i} offset={i / (all.length - 1)} stopColor={colour} />
+          ))}
+        </linearGradient>
+      )}
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {strokes.map(({ c, w, p }, i) => (
+          <path key={i} d={pathOf(p)} strokeWidth={w} stroke={c === 'rainbow' ? `url(#${id}r)` : PAINT[c].light} />
+        ))}
+      </g>
+    </>
+  )
+}
+
+/** The plates of a turtle's shell, and the edge of it. */
+const PLATES = 'M28 60L36 42 50 34 66 40 76 58M36 42L26 30M50 34V20M66 40L76 30M42 69L50 52 62 68M50 52V34'
+
 /** The spikes of a puffer fish, all round it. */
 const SPIKES = Array.from({ length: 16 }, (_, i) => {
   const turn = (i / 16) * Math.PI * 2
@@ -225,10 +248,18 @@ const SPIKES = Array.from({ length: 16 }, (_, i) => {
  * A fish. Its tail is a layer of its own, so that it can wag without the rest being drawn again: whoever shows the
  * fish moves `.tank-tail`.
  */
-export function FishArt({ fish, className }: { fish: Omit<Fish, 'id' | 'name'>; className?: string }) {
+export const FishArt = memo(function FishArt({
+  fish,
+  className,
+}: {
+  fish: Omit<Fish, 'id' | 'name'>
+  className?: string
+}) {
   const id = useId()
   const shape = ANATOMY[fish.body]
-  const { eye, mouth, side, joint } = shape
+  const { eye, mouth, side, joint, own } = shape
+  const { drawn } = fish
+  const tailAt = `translate(${joint[0]} ${joint[1]})${own ? '' : fish.body === 'whale' ? ' rotate(38)' : ' scale(1.24)'}`
   const second = `url(#${id}s)`
   const pct = (n: number) => `${(n * 100).toFixed(2)}%`
   return (
@@ -241,9 +272,19 @@ export function FishArt({ fish, className }: { fish: Omit<Fish, 'id' | 'name'>; 
         <defs>
           <Filling id={`${id}t`} paint={fish.second} across />
         </defs>
-        <g transform={`translate(${joint[0]} ${joint[1]})${fish.body === 'whale' ? ' rotate(38)' : ' scale(1.24)'}`}>
-          <TailArt tail={fish.tail} fill={`url(#${id}t)`} />
+        <g transform={tailAt}>
+          {own ? <path d={own} fill={`url(#${id}t)`} /> : <TailArt tail={fish.tail} fill={`url(#${id}t)`} />}
         </g>
+        {drawn.length > 0 && (
+          <>
+            <clipPath id={`${id}w`}>
+              <path d={own ?? TAIL_PATHS[fish.tail]} transform={tailAt} />
+            </clipPath>
+            <g clipPath={`url(#${id}w)`}>
+              <Painted strokes={drawn} id={`${id}t`} />
+            </g>
+          </>
+        )}
       </svg>
       <svg className="tank-body" viewBox={viewBox}>
         <defs>
@@ -252,6 +293,12 @@ export function FishArt({ fish, className }: { fish: Omit<Fish, 'id' | 'name'>; 
           <clipPath id={`${id}c`}>
             <path d={shape.body} />
           </clipPath>
+          {drawn.length > 0 && (
+            <clipPath id={`${id}a`}>
+              <path d={shape.body} />
+              <path d={shape.fins} />
+            </clipPath>
+          )}
         </defs>
         {fish.body === 'puffer' && <path d={SPIKES} fill={second} />}
         <path d={shape.fins} fill={second} />
@@ -265,20 +312,30 @@ export function FishArt({ fish, className }: { fish: Omit<Fish, 'id' | 'name'>; 
               opacity={0.82}
             />
           )}
+          {fish.body === 'turtle' && (
+            <path d={PLATES} fill="none" stroke="#1b2350" strokeOpacity={0.2} strokeWidth={3} strokeLinejoin="round" />
+          )}
           <ellipse cx={68} cy={24} rx={34} ry={9} fill="#fff" opacity={0.28} />
           <ellipse cx={64} cy={92} rx={46} ry={14} fill="#1b2350" opacity={0.1} />
         </g>
+        {drawn.length > 0 && (
+          <g clipPath={`url(#${id}a)`}>
+            <Painted strokes={drawn} id={`${id}b`} />
+          </g>
+        )}
         {fish.body === 'shark' && (
           <path d="M80 44q-4 7 0 14M75 45q-4 6 0 12" fill="none" stroke={INK} strokeOpacity={0.4} strokeWidth={2} />
         )}
-        <path
-          d="M0 0C-9 -8 -22 -4 -24 8 -14 14 -4 10 0 0z"
-          transform={`translate(${side[0]} ${side[1]})`}
-          fill={second}
-          stroke="#1b2350"
-          strokeOpacity={0.14}
-          strokeWidth={1.4}
-        />
+        {!own && (
+          <path
+            d="M0 0C-9 -8 -22 -4 -24 8 -14 14 -4 10 0 0z"
+            transform={`translate(${side[0]} ${side[1]})`}
+            fill={second}
+            stroke="#1b2350"
+            strokeOpacity={0.14}
+            strokeWidth={1.4}
+          />
+        )}
         <circle cx={eye[0] - 5} cy={eye[1] + eye[2] * 2} r={4.6} fill="#ff6f91" opacity={0.42} />
         <EyeArt eyes={fish.eyes} x={eye[0]} y={eye[1]} r={eye[2]} />
         <path
@@ -298,7 +355,7 @@ export function FishArt({ fish, className }: { fish: Omit<Fish, 'id' | 'name'>; 
       </svg>
     </span>
   )
-}
+})
 
 export function TailArt({ tail, fill }: { tail: Tail; fill: string }) {
   return (

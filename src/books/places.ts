@@ -49,5 +49,10 @@ export const BACKDROPS = [
   'darkroom',
   'roomnight',
   'fishing',
+  // Stone Soup, and Jack and the Beanstalk.
+  'hamlet',
+  'hamletnight',
+  'cloudland',
+  'gianthall',
 ] as const
 export type BackdropId = (typeof BACKDROPS)[number]
