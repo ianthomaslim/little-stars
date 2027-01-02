@@ -57,6 +57,7 @@ import { GENERAL as SNACK_WORDS, makeSnackRound, wordsOf as snackWordsOf } from 
 import { GENERAL as FILM_WORDS, makeFilmRound, wordsOf as filmWordsOf } from '../games/film'
 import { makeSheetRound, THANKS as SHEET_THANKS, wordsOf as sheetWordsOf } from '../games/sheet'
 import { makeRoadRound, ROAD_THANKS, roadWordsOf } from '../games/road'
+import { BINS_THANKS, binsWordsOf, makeBinsRound } from '../games/bins'
 import { EGGS_HATCHED, EGGS_THANKS, eggsWordsOf, makeEggsRound } from '../games/eggs'
 import { makeWheelRound, WHEEL_THANKS, wheelWordsOf } from '../games/wheel'
 import { makeTourRound, TOUR_THANKS, tourWordsOf } from '../games/tour'
@@ -360,6 +361,11 @@ export const labSays = fromRounds(PLENTY, (level, rng) => [
   SEE_NOW,
   DONE,
   ...makeLabRound(level, rng, evenly).flatMap(saidOf),
+])
+
+export const binsSays = fromRounds(900, (level, rng) => [
+  BINS_THANKS,
+  ...makeBinsRound(level, rng, evenly).flatMap(binsWordsOf),
 ])
 
 export const eggsSays = fromRounds(900, (level, rng) => [

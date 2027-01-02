@@ -475,6 +475,12 @@ export const sfx = {
       { freq: 300, to: 130, dur: 0.07, wave: 'triangle', gain: 0.16 },
       { freq: 260, to: 110, at: 0.11, dur: 0.07, wave: 'triangle', gain: 0.13 },
     ]),
+  /** Somebody has eaten well: short and deep, and it goes up at the end. */
+  burp: () =>
+    play([
+      { freq: 92, to: 128, dur: 0.16, wave: 'sawtooth', gain: 0.09 },
+      { freq: 128, to: 84, at: 0.15, dur: 0.2, wave: 'sawtooth', gain: 0.08 },
+    ]),
   /** A camera: click-clack. */
   shutter: () =>
     play([

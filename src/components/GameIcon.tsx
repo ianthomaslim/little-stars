@@ -84,7 +84,7 @@ export function GameIcon({ game }: { game: GameId }) {
           <circle cx={62} cy={50} r={2} fill="#fff" />
           <circle cx={50} cy={35} r={9} fill="#f2554f" />
           <path
-            d="M45.500 33.500q4.500 -5 9 0M54.500 36.500q-4.500 5 -9 0"
+            d="M45.5 33.5q4.5 -5 9 0M54.5 36.5q-4.5 5 -9 0"
             fill="none"
             stroke="#fff"
             strokeWidth={2.4}
@@ -251,15 +251,15 @@ export function GameIcon({ game }: { game: GameId }) {
           <image href={emojiUrl('cat')} x={55} y={2} width={32} height={32} />
           <path d="M36 32h42v32q0 2-2 2H38q-2 0-2-2z" fill="#FFD166" />
           <path d="M36 32l9-9h42l-9 9z" fill="#FFE9AE" />
-          <path d="M78 32l9-9v31L78 65.500z" fill="#DDA01E" />
+          <path d="M78 32l9-9v31L78 65.5z" fill="#DDA01E" />
           <path
-            d="M57 40l2.800 5.700 6.200.900-4.500 4.400 1.100 6.200-5.600-3-5.600 3 1.100-6.200-4.500-4.400 6.200-.900z"
+            d="M57 40l2.8 5.7 6.2.900-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2-4.5-4.4 6.2-.900z"
             fill="#fff"
             stroke="#fff"
             strokeWidth={1.5}
             strokeLinejoin="round"
           />
-          <path d="M5 64Q4 44 14 38q6-3 12 0 10 6 9 26-2.500 3-5 0t-5 0t-5 0t-5 0t-5 0t-5 0z" fill="#FF9DBB" />
+          <path d="M5 64Q4 44 14 38q6-3 12 0 10 6 9 26-2.5 3-5 0t-5 0t-5 0t-5 0t-5 0t-5 0z" fill="#FF9DBB" />
           {[
             [15, 45],
             [25, 45],
@@ -331,7 +331,7 @@ export function GameIcon({ game }: { game: GameId }) {
             <path d="M-6-16H6Q7-6 0 2-7-6-6-16z" fill="#26222F" />
           </g>
           <path
-            d="m88 44 1.8 4.2 4.2 1.8-4.2 1.8L88 56l-1.8-4.2L82 50l4.2-1.8zM78 8l1.300 3 3 1.300-3 1.300-1.300 3-1.300-3-3-1.300 3-1.300z"
+            d="m88 44 1.8 4.2 4.2 1.8-4.2 1.8L88 56l-1.8-4.2L82 50l4.2-1.8zM78 8l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z"
             fill="#FFF3B0"
           />
         </svg>
@@ -448,10 +448,10 @@ export function GameIcon({ game }: { game: GameId }) {
           <circle cx={39} cy={18} r={5.5} fill="#ffd94a" />
           <circle cx={51.5} cy={18} r={5.5} fill="#7cc8f5" />
           <circle cx={39} cy={35} r={5.5} fill="#8fdc7c" />
-          <path d="M46 40L51.500 29L57 40Z" fill="#d8432f" />
+          <path d="M46 40L51.5 29L57 40Z" fill="#d8432f" />
           <path d="M31 27H59" stroke="#fff" strokeWidth={3} />
           <rect x={63} y={9} width={7} height={9} rx={1.5} fill="#9a2817" />
-          <path d="M66.500 23V33" stroke="#9a2817" strokeWidth={3} strokeLinecap="round" />
+          <path d="M66.5 23V33" stroke="#9a2817" strokeWidth={3} strokeLinecap="round" />
           <rect x={31} y={51} width={28} height={11} rx={3} fill="#9a2817" />
           <circle cx={85} cy={30} r={11} fill="#ffd94a" stroke="#fff" strokeWidth={3} />
           <path d="M85 24V36" stroke="#9a5b04" strokeWidth={3.5} strokeLinecap="round" />
@@ -462,10 +462,7 @@ export function GameIcon({ game }: { game: GameId }) {
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
           <rect x={14} y={26} width={58} height={38} rx={5} fill="#2b2a4c" />
           <path d="M14 38H72" stroke="#fff" strokeWidth={1.5} opacity={0.5} />
-          <path
-            d="M43 40l3.600 7.300 8 1.200-5.800 5.600 1.400 8L43 58.300l-7.200 3.800 1.400-8-5.800-5.600 8-1.200Z"
-            fill="#ffd54a"
-          />
+          <path d="M43 40l3.6 7.3 8 1.2-5.8 5.6 1.4 8L43 58.3l-7.2 3.8 1.4-8-5.8-5.6 8-1.2Z" fill="#ffd54a" />
           <path d="M14 18H72V27H14Z" fill="#fff" />
           <path d="M18 18H28L23 27H14V25ZM38 18H48L43 27H33ZM58 18H68L63 27H53Z" fill="#2b2a4c" />
           <g transform="rotate(-16 15 17)">
@@ -474,12 +471,7 @@ export function GameIcon({ game }: { game: GameId }) {
           </g>
           <circle cx={84} cy={48} r={13} fill="#dfe5f2" stroke="#fff" strokeWidth={2} />
           <circle cx={84} cy={48} r={3} fill="#3e5c9a" />
-          <path
-            d="M84 39.500v3M84 53.500v3M75.500 48h3M89.500 48h3"
-            stroke="#3e5c9a"
-            strokeWidth={4.5}
-            strokeLinecap="round"
-          />
+          <path d="M84 39.5v3M84 53.5v3M75.5 48h3M89.5 48h3" stroke="#3e5c9a" strokeWidth={4.5} strokeLinecap="round" />
         </svg>
       )
     case 'sheet':
@@ -512,6 +504,31 @@ export function GameIcon({ game }: { game: GameId }) {
             <path d="M74 58H78L76 62Z" fill="#33304F" />
             <path d="M70 6H82V12H70Z" fill="#FF8FA3" />
           </g>
+        </svg>
+      )
+    case 'bins':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          {[
+            { x: 6, fill: '#3F86D8', lid: '#2F72C0', open: false },
+            { x: 54, fill: '#F4B62F', lid: '#E0A01C', open: true },
+          ].map(({ x, fill, lid, open }) => (
+            <g key={x} transform={`translate(${x} 0)`}>
+              <path d="M2 32H38L36 40H4Z" fill="#4A2436" />
+              <path d="M10 40Q20 30 30 40Z" fill="#F2747F" />
+              <path d="M1 37H39L35 64Q34.5 67 32 67H8Q5.5 67 5 64Z" fill={fill} />
+              <rect x={9} y={44} width={22} height={17} rx={3} fill="#fff" />
+              <g transform={open ? 'rotate(-20 2 34)' : ''}>
+                <path d="M0 36Q0 19 20 19T40 36Z" fill={lid} />
+                <circle cx={13} cy={19} r={6.5} fill="#fff" />
+                <circle cx={27} cy={19} r={6.5} fill="#fff" />
+                <circle cx={14} cy={18.5} r={2.8} fill="#2D2A4A" />
+                <circle cx={26} cy={18.5} r={2.8} fill="#2D2A4A" />
+              </g>
+            </g>
+          ))}
+          <path d="M17 48H24V57H16V50Z" fill="#DCE6F2" stroke="#8FA4C2" strokeWidth={1} />
+          <path d="M71 47H75V50Q77 51 77 54V58H69V54Q69 51 71 50Z" fill="#9FD8F2" stroke="#4FA6E0" strokeWidth={1} />
         </svg>
       )
     case 'eggs':
@@ -631,7 +648,7 @@ export function GameIcon({ game }: { game: GameId }) {
             <path d="M52 20L60 12V32L52 40Z" fill="#C4464A" />
           </g>
           <path d="M45 15V1" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" />
-          <path d="M45 1L60 5L45 9.500Z" fill="#fff" />
+          <path d="M45 1L60 5L45 9.5Z" fill="#fff" />
         </svg>
       )
     case 'helpers':
@@ -658,7 +675,7 @@ export function GameIcon({ game }: { game: GameId }) {
           />
           <rect x={74} y={30} width={12} height={12} rx={2} fill="#fff" />
           <rect x={2} y={57} width={96} height={11} rx={4} fill="#2B2A4C" opacity={0.6} />
-          <path d="M10 62.500H90" stroke="#fff" strokeWidth={2} strokeDasharray="8 6" />
+          <path d="M10 62.5H90" stroke="#fff" strokeWidth={2} strokeDasharray="8 6" />
           <image href={emojiUrl('fireengine')} x={29} y={20} width={44} height={44} />
         </svg>
       )
@@ -671,7 +688,7 @@ export function GameIcon({ game }: { game: GameId }) {
           <rect x={8} y={29} width={64} height={33} rx={9} fill="#fff" />
           <circle cx={40} cy={46} r={12.5} fill="#FFC43D" />
           <circle cx={40} cy={46} r={9.5} fill="#8A63D2" />
-          <path d="M33 46H47M43 42l4.500 4-4.500 4" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <path d="M33 46H47M43 42l4.5 4-4.5 4" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" />
           <circle cx={17} cy={37} r={2.6} fill="#FF6B6B" />
           <circle cx={17} cy={46} r={2.6} fill="#5CD68C" />
           <circle cx={17} cy={55} r={2.6} fill="#62B5EA" />
@@ -759,12 +776,12 @@ export function GameIcon({ game }: { game: GameId }) {
           <rect x={14} y={25} width={24} height={5} rx={2.5} fill="#3a1418" />
           <rect x={5} y={61} width={42} height={7} rx={2} fill="#3a3854" />
           <rect x={17} y={38} width={18} height={14} rx={2} fill="#fff" />
-          <path d="M18 40L26 46.500L34 40" fill="none" stroke="#de3b41" strokeWidth={2} strokeLinejoin="round" />
+          <path d="M18 40L26 46.5L34 40" fill="none" stroke="#de3b41" strokeWidth={2} strokeLinejoin="round" />
           <g transform="rotate(9 72 42)">
             <rect x={50} y={27} width={45} height={31} rx={3.5} fill="#fffdf4" stroke="#e2d3ad" strokeWidth={1.6} />
             <path d="M51 29L72.5 46L94 29" fill="#fff3d0" stroke="#e2d3ad" strokeWidth={1.6} strokeLinejoin="round" />
             <path
-              d="M72.5 51.500C64 46 65 38 69.5 38C71.5 38 72.5 40 72.5 41C72.5 40 73.5 38 75.5 38C80 38 81 46 72.5 51.500Z"
+              d="M72.5 51.5C64 46 65 38 69.5 38C71.5 38 72.5 40 72.5 41C72.5 40 73.5 38 75.5 38C80 38 81 46 72.5 51.5Z"
               fill="#de3b41"
             />
           </g>
@@ -778,15 +795,11 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M14 46h72v22H14Z" fill="#a8683a" />
           <path d="M10 42h80v8H10Z" fill="#e0a466" />
           {[0, 1, 2, 3, 4].map((i) => (
-            <path
-              key={i}
-              d={`M${7.5 + i * 17} 4h17v17q0 8.500-8.500 8.500t-8.500-8.500Z`}
-              fill={i % 2 ? '#fff8ea' : '#ffc531'}
-            />
+            <path key={i} d={`M${7.5 + i * 17} 4h17v17q0 8.5-8.5 8.5t-8.5-8.5Z`} fill={i % 2 ? '#fff8ea' : '#ffc531'} />
           ))}
           <rect x={24} y={51} width={34} height={17} rx={3} fill="#bb9fe6" stroke="#fff" strokeWidth={2} />
           <circle cx={49} cy={59.5} r={5} fill="#ebe0fb" />
-          <path d="M29 59.500h11" stroke="#42246f" strokeWidth={5} strokeLinecap="round" />
+          <path d="M29 59.5h11" stroke="#42246f" strokeWidth={5} strokeLinecap="round" />
           <circle cx={71} cy={60} r={8.5} fill="#f2c14b" stroke="#fff" strokeWidth={2} />
           <path d="M28 42v-7q0-3 3-3h8q3 0 3 3v7Z" fill="#fff" />
           <circle cx={33} cy={39} r={2.5} fill="#e5483b" />

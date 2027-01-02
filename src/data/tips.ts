@@ -554,6 +554,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Count the boxes first. Where are more boxes?',
     'First the single eggs. Then open the box.',
   ],
+  bins: [
+    'Could you eat it, or could you write on it?',
+    'Paper can be torn. Plastic can be bent.',
+    'You can look through glass. Metal is hard and it shines.',
+    'Look at each thing, and ask: what is it made of?',
+    'Did the sea make it, or did people leave it there?',
+    'Look at the first letter of each word. Two of them start the same!',
+    'Three of them are made of the same. Which one is not?',
+    'Look at the colours and the shape. What do you know already?',
+    'Listen to both parts. First, what is it made of?',
+    'Say what it is made of. Then look for that word.',
+  ],
   tour: [
     'Look at the things in the rooms. They tell you what it is.',
     'What do you need for that? Look for it in the rooms.',

@@ -1,0 +1,447 @@
+/* Hungry Bins: a beach, what the sea has left on it, and bins with faces that eat one thing each. */
+.bins-main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+}
+.bins-beach {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  container-type: size;
+  display: grid;
+  grid-template-rows: 15cqh minmax(0, 1fr) auto;
+  background:
+    radial-gradient(circle at 20% 60%, rgb(255 255 255 / 0.25) 0 3%, transparent 3.5%),
+    radial-gradient(circle at 78% 44%, rgb(190 140 70 / 0.18) 0 2%, transparent 2.5%),
+    radial-gradient(circle at 62% 80%, rgb(190 140 70 / 0.16) 0 2.4%, transparent 3%), linear-gradient(#f8e3ae, #efcf8d);
+}
+.bins-sea {
+  position: relative;
+  background: linear-gradient(#bfe9fb 0 28%, #59b9e4 28%, #7fd0ee);
+}
+/* Who swims there is in front of the wave. */
+.bins-water {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 15cqh;
+}
+.bins-surf {
+  position: absolute;
+  top: 8cqh;
+  left: -2%;
+  width: 104%;
+  height: 12.6cqh;
+  transform-origin: 50% 0;
+  animation: bins-rolls 1.1s ease-in-out;
+}
+.bins-swims {
+  position: absolute;
+  height: min(8.5cqh, 15cqw);
+  translate: -50% -50%;
+  animation: bins-bobs 2.4s ease-in-out infinite alternate;
+}
+.bins-swims:nth-child(even) {
+  animation-delay: -1.3s;
+}
+.bins-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------ what lies there */
+.bins-shore {
+  min-height: 0;
+  padding: 4.5cqh 3cqw 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  place-items: center;
+}
+.bins-shore.is-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.bins-shore.is-one > .bins-thing {
+  width: min(44cqw, 24cqh);
+  animation: bins-washes 0.7s ease-out backwards;
+}
+.bins-spot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+}
+/* One that is left over lies in the middle. */
+.bins-shore > .bins-spot:last-child:nth-child(3n + 1) {
+  grid-column: 2;
+}
+.bins-spot > .bins-thing {
+  width: min(24cqw, 13cqh);
+}
+.bins-thing {
+  position: relative;
+  z-index: 2;
+  display: block;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0.2rem 0.1rem rgb(120 80 20 / 0.28));
+}
+.bins-thing.is-flying {
+  z-index: 5;
+  transform: translate(var(--x), var(--y)) scale(0.45);
+  transition: transform 0.43s cubic-bezier(0.4, -0.3, 0.7, 1);
+}
+.bins-thing.is-eaten {
+  opacity: 0;
+  transition: none;
+}
+.bins-thing.is-wrong,
+.bins-card.is-wrong {
+  animation: bins-shakes 0.5s ease-in-out;
+}
+
+/* ------------------------------------------------------------ the bins */
+.bins-row {
+  --room: 56cqh;
+  --bin: min(96cqw / var(--cols) - 1.4cqw, var(--room) / var(--rows) / 1.42, 15rem);
+  padding: 0 0 1.4cqh;
+  display: grid;
+  grid-template-columns: repeat(calc(var(--cols) * 2), calc(var(--bin) / 2 + 0.7cqw));
+  justify-content: center;
+  row-gap: 0.6cqh;
+}
+.bins-eater {
+  position: relative;
+  grid-column: span 2;
+  justify-self: center;
+  width: var(--bin);
+  padding: 0;
+  display: block;
+  background: none;
+}
+/* Two that are left over stand in the middle of the second row. */
+.of-all .bins-eater:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+.bins-bin {
+  position: relative;
+  display: block;
+  color: var(--ink);
+}
+.bins-bin > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.bins-lid {
+  transform-origin: 8% 38%;
+  transition: transform 0.16s ease-out;
+}
+.bins-mouth {
+  opacity: 0;
+}
+.is-open > svg .bins-mouth {
+  opacity: 1;
+}
+.is-open > svg .bins-lid {
+  transform: rotate(-24deg);
+}
+.is-chew > svg .bins-lid {
+  animation: bins-chews 0.2s ease-in-out 3 alternate;
+}
+.bins-bin.is-chew,
+.bins-bin.is-glad {
+  animation: bins-squash 0.3s ease-in-out 2;
+}
+.bins-bin.is-yuck {
+  animation: bins-shakes 0.5s ease-in-out;
+}
+.bins-label {
+  position: absolute;
+  inset: 50% 20% 8%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  border-radius: calc(var(--bin) * 0.08);
+  background: #fff;
+}
+.bins-label > .bins-art {
+  width: auto;
+  height: 94%;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+.bins-label > b {
+  font-family: var(--read, inherit);
+  font-size: calc(var(--bin) * 0.15);
+  line-height: 1.15;
+}
+.bins-label.is-plain {
+  inset: 52% 12% 16%;
+  grid-template-rows: minmax(0, 1fr);
+}
+.bins-label.is-plain > b {
+  font-size: calc(var(--bin) * 0.22);
+}
+.bins-star {
+  height: 78%;
+  grid-row: 1 / -1;
+}
+/* Where things are picked up there is one bin, or the sack. */
+:is(.of-find, .of-leave, .of-riddle) .bins-row {
+  --room: 33cqh;
+}
+
+/* ------------------------------------------------------------ a tummy ache */
+.bins-big {
+  grid-row: 2 / -1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  --bin: min(88cqw, 56cqh);
+}
+.bins-big > .bins-bin {
+  width: var(--bin);
+}
+.bins-belly {
+  position: absolute;
+  inset: 46% 15% 13%;
+  padding: 2%;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  border-radius: calc(var(--bin) * 0.07);
+  background: #fff8ec;
+  box-shadow: inset 0 0 0 0.25rem rgb(0 0 0 / 0.12);
+}
+.bins-belly > .bins-spot > .bins-thing {
+  width: auto;
+  height: 82%;
+  max-width: 82%;
+}
+.bins-belly .is-eaten {
+  opacity: 0;
+  transform: translateY(calc(var(--bin) * -0.9)) scale(1.2) rotate(140deg);
+  transition:
+    transform 0.6s ease-in,
+    opacity 0.1s 0.55s;
+}
+.bins-name {
+  position: absolute;
+  inset: auto 0 3.6%;
+  text-align: center;
+  color: #fff;
+  font-family: var(--read, inherit);
+  font-size: calc(var(--bin) * 0.085);
+  line-height: 1;
+}
+
+/* ------------------------------------------------------------ what was it before? */
+.bins-made {
+  min-height: 0;
+  padding-top: 5cqh;
+  display: grid;
+  place-items: center;
+}
+.bins-made > .bins-art {
+  width: min(56cqw, 42cqh);
+  height: auto;
+  filter: drop-shadow(0 0.3rem 0.3rem rgb(120 80 20 / 0.3));
+}
+.bins-cards {
+  justify-self: center;
+  width: min(96cqw, 40rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  padding-bottom: 2cqh;
+}
+.bins-card {
+  position: relative;
+  height: min(28cqw, 24cqh, 11rem);
+  padding: 0.5rem;
+  border-radius: 1.3rem;
+  background: var(--card);
+  box-shadow: 0 0.3rem 0 rgb(150 105 40 / 0.4);
+}
+.bins-card.is-right {
+  background: #d9f5d3;
+  outline: 0.25rem solid var(--go);
+}
+.bins-points {
+  position: absolute;
+  z-index: 6;
+  left: 48%;
+  top: 46%;
+  width: clamp(3rem, 12vmin, 4.6rem);
+  pointer-events: none;
+  animation: bins-nods 0.55s ease-in-out infinite alternate;
+}
+
+/* ------------------------------------------------------------ the turtles run to the sea */
+.bins-turtle {
+  position: absolute;
+  z-index: 3;
+  top: 62cqh;
+  width: min(15cqw, 13cqh);
+  translate: -50% 0;
+  opacity: 0;
+  animation: bins-runs 3.5s linear both;
+}
+.is-clean .bins-row {
+  grid-row: 3;
+  --room: 24cqh;
+}
+
+@keyframes bins-runs {
+  from {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-50cqh) scale(0.7);
+  }
+}
+/* They row over the sand, and rock from side to side. */
+.bins-turtle svg {
+  display: block;
+  width: 100%;
+  animation: bins-waddles 0.36s ease-in-out infinite alternate;
+}
+.bins-turtle g {
+  transform-origin: 32px 32px;
+  animation: bins-rows 0.36s ease-in-out infinite alternate;
+}
+
+@keyframes bins-waddles {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes bins-rows {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes bins-rolls {
+  45% {
+    transform: scaleY(1.75);
+  }
+}
+@keyframes bins-washes {
+  from {
+    opacity: 0;
+    transform: translateY(-70%) rotate(-30deg);
+  }
+}
+@keyframes bins-bobs {
+  to {
+    transform: translateY(14%) rotate(4deg);
+  }
+}
+@keyframes bins-chews {
+  from {
+    transform: rotate(-16deg);
+  }
+}
+@keyframes bins-squash {
+  50% {
+    transform: scale(1.05, 0.95);
+  }
+}
+@keyframes bins-shakes {
+  20%,
+  60% {
+    transform: translateX(-7%);
+  }
+  40%,
+  80% {
+    transform: translateX(7%);
+  }
+}
+@keyframes bins-nods {
+  to {
+    transform: translate(0.4rem, 0.5rem);
+  }
+}
+
+/* A wide beach: all the bins stand in one row. */
+@container (min-aspect-ratio: 1.2) {
+  .bins-row {
+    --cols: var(--many) !important;
+    --rows: 1 !important;
+    --room: 47cqh;
+  }
+  .of-all .bins-eater:nth-child(4) {
+    grid-column: span 2;
+  }
+  .bins-shore {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .bins-shore > .bins-spot:last-child:nth-child(3n + 1) {
+    grid-column: auto;
+  }
+  .bins-shore.is-one > .bins-thing {
+    width: 27cqh;
+  }
+  .bins-spot > .bins-thing {
+    width: 18cqh;
+  }
+  :is(.of-find, .of-leave, .of-riddle) .bins-row {
+    --room: 40cqh;
+  }
+  .bins-big {
+    --bin: 56cqh;
+  }
+  .bins-made {
+    padding-top: 3cqh;
+  }
+  .bins-made > .bins-art {
+    width: 36cqh;
+  }
+  .bins-cards {
+    width: min(70cqw, 44rem);
+  }
+  .bins-card {
+    height: min(34cqh, 11rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bins-surf,
+  .bins-swims,
+  .bins-shore.is-one > .bins-thing,
+  .is-chew > svg .bins-lid,
+  .bins-bin.is-chew,
+  .bins-bin.is-glad,
+  .bins-bin.is-yuck,
+  .bins-thing.is-wrong,
+  .bins-card.is-wrong,
+  .bins-points,
+  .bins-turtle svg,
+  .bins-turtle g {
+    animation: none;
+  }
+  .bins-thing.is-flying {
+    transition-duration: 0.01s;
+  }
+  /* They are in the water already. */
+  .bins-turtle {
+    animation: none;
+    opacity: 1;
+    top: 30cqh;
+  }
+}
