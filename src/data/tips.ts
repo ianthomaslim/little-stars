@@ -494,6 +494,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Read one clue at a time. Who do you know for sure?',
     'Draw the row with your finger. Count everybody once.',
   ],
+  mixer: [
+    'The first word goes in first.',
+    'Say the long word slowly. Where can you stop?',
+    'Say the two words quickly, one after the other.',
+    'Say the long word, and listen for the other half.',
+    'Read the first letter of each card.',
+    'There are three now. Listen to the end of the word.',
+    'Clap the word. Does it get longer?',
+    'Say it with three: does the word change?',
+    'It happens now. Listen for the end of the word.',
+    'It was yesterday. How do we say it then?',
+  ],
   juice: [
     'Look at the top of the juice. How high does it go?',
     'Look at the middle of the glass.',

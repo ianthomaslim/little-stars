@@ -457,6 +457,23 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M85 24V36" stroke="#9a5b04" strokeWidth={3.5} strokeLinecap="round" />
         </svg>
       )
+    case 'mixer':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <image href={emojiUrl('sun')} x={15} y={0} width={21} height={21} />
+          <image href={emojiUrl('tulip')} x={44} y={-1} width={21} height={21} />
+          <path d="M12 17H40L32 31H20ZM41 17H69L61 31H49Z" fill="#FFC43D" />
+          <rect x={8} y={29} width={64} height={33} rx={9} fill="#fff" />
+          <circle cx={40} cy={46} r={12.5} fill="#FFC43D" />
+          <circle cx={40} cy={46} r={9.5} fill="#8A63D2" />
+          <path d="M33 46H47M43 42l4.500 4-4.500 4" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" />
+          <circle cx={17} cy={37} r={2.6} fill="#FF6B6B" />
+          <circle cx={17} cy={46} r={2.6} fill="#5CD68C" />
+          <circle cx={17} cy={55} r={2.6} fill="#62B5EA" />
+          <rect x={4} y={62} width={93} height={6} rx={3} fill="#2B2A4C" opacity={0.55} />
+          <image href={emojiUrl('sunflower')} x={70} y={33} width={28} height={28} />
+        </svg>
+      )
     case 'juice':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

@@ -1,0 +1,5 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M9.500 28C5.500 23.500 4 19 4 14.500 4 7.500 9.300 2.500 16 2.500s12 5 12 12c0 4.500-1.500 9-5.500 13.500" stroke="#7E8AA0" stroke-width="6.500" stroke-linecap="square" transform="translate(1.900 2) scale(.88)"/>
+<path d="M9.500 28C5.500 23.500 4 19 4 14.500 4 7.500 9.300 2.500 16 2.500s12 5 12 12c0 4.500-1.500 9-5.500 13.500" stroke="#A9B4C6" stroke-width="3.600" transform="translate(1.900 1.600) scale(.88)"/>
+<g fill="#4A5568"><circle cx="16" cy="4" r="1"/><circle cx="10" cy="6.100" r="1"/><circle cx="22" cy="6.100" r="1"/><circle cx="6.200" cy="11" r="1"/><circle cx="25.800" cy="11" r="1"/><circle cx="5.900" cy="17.400" r="1"/><circle cx="26.100" cy="17.400" r="1"/><circle cx="8.300" cy="23.300" r="1"/><circle cx="23.700" cy="23.300" r="1"/></g>
+</svg>

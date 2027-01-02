@@ -1,0 +1,430 @@
+/* Word Mixer: a machine in a workshop, and the cards it is fed with. Read before app.css: see juice.css. */
+.mixer .topbar {
+  position: relative;
+  z-index: 8;
+}
+.mixer-room {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  gap: clamp(0.4rem, 1.6vh, 1rem);
+  padding: 0.35rem 0 0.4rem;
+}
+.mixer-room.has-tray {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.mixer-room * {
+  box-sizing: border-box;
+}
+.mixer-stage {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border: 0.3rem solid #fff;
+  border-radius: 1.4rem;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  background: #ffe9c4;
+  user-select: none;
+}
+/* A wall with boards, a shelf with jars, and the floor. */
+.mixer-wall {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#e8b877, #d79f5c) 0 100% / 100% 15cqh no-repeat,
+    linear-gradient(#c98d48, #c98d48) 0 calc(100% - 15cqh) / 100% 0.35rem no-repeat,
+    repeating-linear-gradient(90deg, #ffe9c4 0 4.6rem, #fbdcab 4.6rem 4.8rem);
+}
+/* What was made before stands on the wall: above the machine, or beside it where the room is wide. */
+.mixer-kept {
+  position: absolute;
+  inset: 5cqh 4cqw auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-bottom: 0.55rem solid #c98d48;
+  border-radius: 0.3rem;
+  filter: drop-shadow(0 0.3rem 0.2rem rgb(120 80 30 / 0.25));
+}
+.mixer-kept > span {
+  height: min(15cqw, 16cqh);
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+.mixer-kept img {
+  width: 88%;
+  height: 92%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.mixer-kept > .is-new > img {
+  animation: mixer-pops 0.5s ease-out;
+}
+.mixer-window {
+  display: none;
+}
+@container (aspect-ratio > 1.85) {
+  .mixer-kept {
+    inset: 10cqh auto auto 2cqw;
+    width: calc(50cqw - 59cqh - 3cqw);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 0;
+  }
+  .mixer-kept > span {
+    height: 21cqh;
+    margin-bottom: 2cqh;
+    border-bottom: 0.45rem solid #c98d48;
+  }
+  .mixer-kept > span:last-child {
+    grid-column: 1 / -1;
+  }
+  .mixer-window {
+    display: block;
+    position: absolute;
+    top: 10cqh;
+    right: 2.5cqw;
+    width: min(calc(50cqw - 59cqh - 4cqw), 42cqh);
+  }
+}
+.mixer-machine {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: min(100cqw, 118cqh);
+  max-height: 97cqh;
+  overflow: visible;
+}
+/* Where the shelf hangs above it, the funnels end below the shelf. */
+@container (aspect-ratio <= 1.85) {
+  .mixer-machine {
+    max-height: 76cqh;
+  }
+  .is-label .mixer-machine {
+    max-height: 62cqh;
+  }
+}
+.mixer-word {
+  font-family: inherit;
+  font-weight: 800;
+  fill: #3d2f66;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.mixer-word.is-small {
+  fill: #6b4300;
+}
+.mixer-word.is-question {
+  fill: #b3a0ec;
+}
+.mixer-put {
+  animation: mixer-drops 0.34s ease-in;
+}
+@keyframes mixer-drops {
+  from {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+}
+.mixer-puffs {
+  opacity: 0;
+}
+.mixer-shows.is-before {
+  filter: sepia(0.75) saturate(0.8);
+}
+
+/* While it works: it shakes, the wheels turn, the lamps run and there is steam. */
+.is-running > .mixer-body {
+  animation: mixer-shakes 0.16s linear infinite alternate;
+}
+.is-running .mixer-put {
+  transform: translateY(66px);
+  transition: transform 0.7s ease-in;
+  animation: none;
+}
+.is-running .mixer-cog {
+  animation: mixer-turns 0.9s linear infinite;
+}
+.is-running .mixer-lamp {
+  animation: mixer-blinks 0.3s ease-in-out infinite alternate;
+}
+.is-running .mixer-puffs {
+  animation: mixer-steams 1.1s ease-out infinite;
+}
+.is-running > .mixer-rollers > circle {
+  animation: mixer-blinks 0.25s linear infinite alternate;
+}
+.is-coughing > .mixer-body {
+  animation: mixer-coughs 0.5s ease-out;
+}
+.is-coughing .mixer-puffs {
+  fill: #b9b2c9;
+  animation: mixer-steams 0.9s ease-out;
+}
+.is-coughing .mixer-lamp {
+  fill: #ff6b6b;
+}
+@keyframes mixer-shakes {
+  from {
+    transform: translate(-1.2px, 0.6px) rotate(-0.4deg);
+  }
+  to {
+    transform: translate(1.2px, -0.6px) rotate(0.4deg);
+  }
+}
+@keyframes mixer-turns {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes mixer-blinks {
+  to {
+    opacity: 0.45;
+  }
+}
+@keyframes mixer-steams {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+@keyframes mixer-coughs {
+  25% {
+    transform: translateY(5px) scale(1.03, 0.95);
+    transform-origin: 50% 80%;
+  }
+  60% {
+    transform: translateY(-9px) scale(0.98, 1.03);
+  }
+}
+.mixer-out {
+  animation: mixer-rolls 0.6s ease-out;
+}
+@keyframes mixer-rolls {
+  from {
+    transform: translateX(-70px) scale(0.6);
+    transform-origin: 300px 270px;
+    opacity: 0;
+  }
+}
+.mixer-now {
+  animation: mixer-blinks 1s ease-in-out infinite alternate;
+}
+
+/* The sign with the gap. */
+.mixer-sign {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin: 0 0 1.6cqh;
+  padding: 0.35rem 1.1rem;
+  max-width: 98cqw;
+  border-radius: 1rem;
+  background: #fff;
+  border: 0.2rem solid #ffc43d;
+  color: #3d2f66;
+  font-size: clamp(1.15rem, 6.4cqmin, 2.1rem);
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.mixer-sign > span {
+  margin-left: 0.2em;
+}
+.mixer-sign > span > b {
+  display: inline-block;
+  min-width: 3.2em;
+  border-bottom: 0.2rem dashed #b3a0ec;
+  text-align: center;
+}
+.is-label .mixer-sign > span > b.is-full {
+  min-width: 0;
+  border-bottom-color: transparent;
+  color: var(--go);
+  animation: mixer-pops 0.4s ease-out;
+}
+@keyframes mixer-pops {
+  from {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+}
+
+/* The cards. */
+.mixer-tray {
+  display: grid;
+}
+.mixer-cards {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.4rem, 2vw, 1rem);
+}
+.mixer-card {
+  position: relative;
+  flex: 0 1 8.4rem;
+  min-width: 0;
+  height: clamp(4.9rem, 15vh, 7.6rem);
+  padding: 0.35rem;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0 #d9cdef;
+  color: #3d2f66;
+  transition:
+    opacity 0.25s,
+    transform 0.15s;
+}
+.mixer-card > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.mixer-card.is-word {
+  flex-basis: 9.4rem;
+  container-type: inline-size;
+}
+/* The longest word of three cards has eight letters, and that of four cards six. */
+.mixer-card.is-word > b {
+  font-size: min(20cqi, 2.1rem);
+}
+.of-4 > .mixer-card.is-word > b {
+  font-size: min(25cqi, 2.1rem);
+}
+.of-2 > .mixer-card.is-word > b {
+  font-size: min(27cqi, 2.6rem);
+}
+.mixer-card:active {
+  transform: translateY(0.2rem);
+}
+.is-asleep > .mixer-card:not(.is-lit, .is-used, .is-right) {
+  opacity: 0.6;
+}
+.mixer-card.is-used {
+  opacity: 0.35;
+  transform: scale(0.88);
+}
+.mixer-card.is-left {
+  opacity: 0.3;
+}
+.mixer-card.is-lit,
+.mixer-card.is-right {
+  outline: 0.28rem solid var(--gold);
+  transform: translateY(-0.3rem);
+}
+.mixer-card.is-right {
+  outline-color: var(--go);
+}
+.mixer-card.is-wrong {
+  animation: mixer-no 0.4s ease-in-out;
+}
+@keyframes mixer-no {
+  25% {
+    transform: translateX(-0.5rem);
+  }
+  75% {
+    transform: translateX(0.5rem);
+  }
+}
+.mixer-card > .mixer-hand {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -1.2rem;
+  z-index: 3;
+  width: 3.4rem;
+  pointer-events: none;
+}
+
+/* Everything she made. */
+.mixer-shelf {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-content: center;
+  gap: 4cqh 1.5cqw;
+  padding: 2cqh 3cqw 4cqh;
+}
+.mixer-shelf > * {
+  grid-column: span 2;
+}
+.mixer-shelf > figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  opacity: 0;
+  transform: translateY(2rem) scale(0.6);
+  transition:
+    opacity 0.25s,
+    transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.mixer-shelf > figure.is-up {
+  opacity: 1;
+  transform: none;
+}
+.mixer-shelf > figure > img {
+  width: min(24cqw, 27cqh);
+  height: min(24cqw, 27cqh);
+  object-fit: contain;
+}
+.mixer-shelf > figure > figcaption {
+  max-width: 100%;
+  padding: 0.15rem 0.7rem;
+  border-radius: 99rem;
+  background: #fff;
+  color: #3d2f66;
+  font-size: clamp(0.95rem, 4.6cqmin, 1.6rem);
+  font-weight: 800;
+}
+.mixer-shelf > .mixer-star {
+  align-self: end;
+  justify-self: center;
+  width: min(25cqw, 29cqh);
+}
+
+/* Held sideways the cards stand beside the machine. */
+@media (orientation: landscape) {
+  .mixer-room.has-tray {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .mixer-tray {
+    align-items: center;
+  }
+  .mixer-cards {
+    display: grid;
+    grid-template-columns: clamp(6.6rem, 17vw, 11rem);
+    align-content: center;
+  }
+  .mixer-cards.of-4 {
+    grid-template-columns: repeat(2, clamp(5.6rem, 13.5vw, 9.4rem));
+  }
+  .mixer-card {
+    height: clamp(3.8rem, 21vh, 8.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mixer-machine *,
+  .mixer-card,
+  .mixer-sign * {
+    animation: none;
+  }
+}

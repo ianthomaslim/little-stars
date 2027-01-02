@@ -1,0 +1,8 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 13h22v15.500c0 .8-.7 1.500-1.500 1.500h-19c-.8 0-1.500-.7-1.500-1.500V13Z" fill="#D88B4A"/><path d="M5 18h22M5 23h22" stroke="#BF7436" stroke-width="1"/>
+<path d="M16 2 30.200 13.800c.9.700.4 2.200-.8 2.200H2.600c-1.200 0-1.700-1.500-.8-2.200L16 2Z" fill="#4F8FE0"/>
+<path d="M9.500 30v-6.500a6.500 6.500 0 0 1 13 0V30h-13Z" fill="#4A2F22"/>
+<path d="M11.300 30v-4.800c0-2.800 1.900-4.700 4.700-4.700s4.700 1.900 4.700 4.700V30h-9.400Z" fill="#F3D9B5"/><path d="M11.800 21.300c-1.600.3-2 2.300-1.700 4.300.9.300 2-.3 2.300-1.400l.9-2.800c-.4-.2-1-.2-1.500-.1ZM20.200 21.300c1.600.3 2 2.300 1.700 4.300-.9.300-2-.3-2.300-1.400l-.9-2.800c.4-.2 1-.2 1.500-.1Z" fill="#9A6338"/>
+<circle cx="14" cy="24.600" r=".9" fill="#3B2A2A"/><circle cx="18" cy="24.600" r=".9" fill="#3B2A2A"/><ellipse cx="16" cy="26.700" rx="1.200" ry=".9" fill="#3B2A2A"/><path d="M14.600 28.200c.9.700 1.900.7 2.800 0" stroke="#3B2A2A" stroke-width=".8" stroke-linecap="round"/>
+<path d="M12.500 9.500h7" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/><circle cx="12.300" cy="8.700" r="1.200" fill="#fff"/><circle cx="12.300" cy="10.300" r="1.200" fill="#fff"/><circle cx="19.700" cy="8.700" r="1.200" fill="#fff"/><circle cx="19.700" cy="10.300" r="1.200" fill="#fff"/>
+</svg>

@@ -1,5 +1,5 @@
 // Downloads the picture set used by the games into src/assets/emoji/, and the pictures of the short words
-// of Word Wizard into src/assets/words/.
+// of Word Wizard into src/assets/words/, and those of Word Mixer into src/assets/mix/.
 // Art: Microsoft Fluent Emoji (MIT licence) — https://github.com/microsoft/fluentui-emoji
 // Usage: node scripts/fetch-emoji.mjs [--force]
 import { execFileSync } from 'node:child_process'
@@ -11,6 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const sets = [
   ['scripts/emoji-sources.json', 'src/assets/emoji'],
   ['scripts/word-sources.json', 'src/assets/words'],
+  ['scripts/mix-sources.json', 'src/assets/mix'],
 ]
 const force = process.argv.includes('--force')
 const base = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets'

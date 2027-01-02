@@ -34,6 +34,7 @@ import { makeTwinsRound } from './twins'
 import { makePulauRound } from './pulau'
 import { makePostRound } from './post'
 import { makeJuiceRound } from './juice'
+import { makeMixerRound } from './mixer'
 import { makeSnackRound } from './snacks'
 import { makeCampRound } from './camp'
 import { makeParadeRound } from './parade'
@@ -96,6 +97,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   tones: (level, rng, weigh) => makeToneRound(level, rng, weigh).map((t) => t.key),
   race: (level, rng, weigh) => makeRaceRound(level, rng, weigh).map((t) => t.key),
   juice: (level, rng, weigh) => makeJuiceRound(level, rng, weigh).map((t) => t.key),
+  mixer: (level, rng, weigh) => makeMixerRound(level, rng, weigh).map((t) => t.key),
   snacks: (level, rng, weigh) => makeSnackRound(level, rng, weigh).map((t) => t.key),
   camp: (level, rng, weigh) => makeCampRound(level, rng, weigh).map((t) => t.key),
   parade: (level, rng, weigh) => makeParadeRound(level, rng, weigh).map((t) => t.key),

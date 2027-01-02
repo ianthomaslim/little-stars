@@ -24,7 +24,7 @@ export const DANCE_CLIPS = clipsOf([...Object.values(CALLS), COUNT, FREEZE, AGAI
 
 export const DANCE_SAYS = {
   how: 'Make a dance, and dance along!',
-  bow: 'What a lovely dance! Take a bow.',
+  bow: 'What a lovely dance! Bravo, everybody!',
 }
 /** Everything in English, for the recordings. */
 export const DANCE_ENGLISH: readonly string[] = [
