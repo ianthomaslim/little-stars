@@ -40,6 +40,7 @@ import { makeRoadRound } from './road'
 import { makeTourRound } from './tour'
 import { makeWheelRound } from './wheel'
 import { makeEggsRound } from './eggs'
+import { makeFireflyRound } from './fireflies'
 import { makeBinsRound } from './bins'
 import { makePhotoRound } from './photos'
 import { makeSheetRound } from './sheet'
@@ -116,6 +117,7 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   if (game === 'bins') return makeBinsRound(level, rng).map((task) => task.key)
   if (game === 'photos') return makePhotoRound(level, rng, evenly).map((task) => task.key)
   if (game === 'eggs') return makeEggsRound(level, rng).map((task) => task.key)
+  if (game === 'fireflies') return makeFireflyRound(level, rng).map((task) => task.key)
   if (game === 'wheel') return makeWheelRound(level, rng).map((task) => task.key)
   if (game === 'tour') return makeTourRound(level, rng).map((task) => task.key)
   if (game === 'crossing') return makeRoadRound(level, rng).map((task) => task.key)

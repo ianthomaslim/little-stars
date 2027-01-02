@@ -60,6 +60,7 @@ import { makeRoadRound, ROAD_THANKS, roadWordsOf } from '../games/road'
 import { BINS_THANKS, binsWordsOf, makeBinsRound } from '../games/bins'
 import { makePhotoRound, PHOTO_THANKS, photoWordsOf } from '../games/photos'
 import { EGGS_HATCHED, EGGS_THANKS, eggsWordsOf, makeEggsRound } from '../games/eggs'
+import { FIREFLY_HOME, fireflyWordsOf, makeFireflyRound } from '../games/fireflies'
 import { makeWheelRound, WHEEL_THANKS, wheelWordsOf } from '../games/wheel'
 import { makeTourRound, TOUR_THANKS, tourWordsOf } from '../games/tour'
 import { makeCastleRound, THANKS as CASTLE_THANKS, wordsOf as castleWordsOf } from '../games/castle'
@@ -378,6 +379,11 @@ export const eggsSays = fromRounds(900, (level, rng) => [
   EGGS_THANKS,
   EGGS_HATCHED,
   ...makeEggsRound(level, rng, evenly).flatMap(eggsWordsOf),
+])
+
+export const firefliesSay = fromRounds(900, (level, rng) => [
+  FIREFLY_HOME,
+  ...makeFireflyRound(level, rng, evenly).flatMap(fireflyWordsOf),
 ])
 
 export const wheelSays = fromRounds(900, (level, rng) => [

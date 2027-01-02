@@ -1,0 +1,381 @@
+/* Firefly Night: a dark blue sky in which fireflies light up, and the path home with its lamps. */
+.fly-main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 0.7rem;
+}
+.fly-night {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  container-type: size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 25cqh;
+  background: linear-gradient(#121743, #24306f 62%, #35488f);
+}
+.fly-stars {
+  position: absolute;
+  inset: auto 0 20cqh;
+  width: 100%;
+  height: 26cqh;
+}
+.fly-star {
+  position: absolute;
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: #dfe6ff;
+  opacity: 0.75;
+}
+.fly-moon {
+  position: absolute;
+  top: 3.5cqh;
+  right: 4cqw;
+  width: min(11cqw, 11cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset -0.28em 0.1em 0 0.1em #ffeeb0;
+  font-size: min(8cqw, 8cqh);
+  rotate: 24deg;
+}
+
+/* ------------------------------------------------------------ the sky, and who lights up in it */
+.fly-sky {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5cqh 2cqw 0;
+}
+.fly-swarm {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.fly-group {
+  opacity: 0;
+  transition: opacity 0.35s ease-in;
+}
+.fly-group.is-lit {
+  opacity: 1;
+  transition: opacity 0.2s ease-out;
+}
+.fly-one {
+  animation: fly-hovers 2.4s ease-in-out infinite alternate;
+}
+.fly-ring {
+  animation: fly-comes 0.3s ease-out;
+}
+
+/* ------------------------------------------------------------ two skies to compare */
+.fly-two {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr);
+  gap: 1.5cqh;
+}
+.fly-side {
+  position: relative;
+  min-height: 0;
+  padding: 0.2rem;
+  border-radius: 1.3rem;
+  background: #ffffff12;
+  box-shadow: inset 0 0 0 0.15rem #ffffff40;
+}
+.fly-side.is-right {
+  background: #ffffff24;
+  box-shadow: inset 0 0 0 0.25rem var(--go);
+}
+.fly-count {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.5rem;
+  min-width: 1.5em;
+  padding: 0.05em 0.25em;
+  border-radius: 0.4em;
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 9cqmin, 2.8rem);
+  line-height: 1.25;
+}
+
+/* ------------------------------------------------------------ jars of ten */
+.fly-jar {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.fly-jars {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+  gap: 2cqh 3cqw;
+}
+.fly-jars > span {
+  width: min(29cqw, 36cqh);
+  opacity: 0;
+}
+.fly-jars > .is-in {
+  opacity: 1;
+  animation: fly-lands 0.35s ease-out;
+}
+/* A jar of ten to measure with. It stands in the grass, where it hides nobody. */
+.fly-measure {
+  position: absolute;
+  left: 50%;
+  bottom: -24.2cqh;
+  translate: -50% 0;
+  width: min(25cqw, 25cqh);
+  padding: 0.2rem;
+  border-radius: 0.8rem;
+  background: #1a2156d9;
+}
+
+/* ------------------------------------------------------------ looking once more */
+.fly-again {
+  position: absolute;
+  right: 2cqw;
+  bottom: 5cqh;
+  width: clamp(3.3rem, 15cqmin, 5rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffcf3f;
+  box-shadow: 0 0.28rem 0 #c88f12;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.fly-again.is-there {
+  opacity: 1;
+  pointer-events: auto;
+}
+.fly-again > svg {
+  width: 72%;
+}
+.of-more .fly-again {
+  bottom: auto;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+/* ------------------------------------------------------------ the path home */
+.fly-ground {
+  position: relative;
+  background: linear-gradient(#2f5a4c, #234538);
+  border-radius: 50% 50% 0 0 / 8% 8% 0 0;
+}
+.fly-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.fly-post {
+  position: absolute;
+  bottom: 42%;
+  width: min(8.5cqw, 10cqh);
+  translate: -50% 0;
+}
+.fly-lamp {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.fly-lamp-light {
+  fill: #ffdf7e;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.fly-lamp-glass {
+  fill: #39437f;
+  transition: fill 0.4s;
+}
+.fly-lamp.is-on > .fly-lamp-light {
+  opacity: 0.4;
+}
+.fly-lamp.is-on > .fly-lamp-glass {
+  fill: #ffe27a;
+}
+.fly-post.is-house {
+  width: min(18cqw, 19cqh);
+  bottom: 40%;
+}
+.fly-home {
+  display: block;
+  width: 100%;
+}
+.fly-who {
+  position: absolute;
+  bottom: 12%;
+  height: min(15cqh, 23cqw);
+  aspect-ratio: 2 / 3;
+  translate: -50% 0;
+  transition: left 1.3s ease-in-out;
+}
+.fly-who > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fly-who.is-glad {
+  animation: fly-hops 0.42s ease-out 3;
+}
+.fly-who.is-mother {
+  height: min(18cqh, 27cqw);
+}
+
+/* ------------------------------------------------------------ what she taps */
+.fly-cards {
+  justify-self: center;
+  width: 100%;
+  max-width: 40rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  padding-bottom: 0.3rem;
+}
+.fly-card {
+  position: relative;
+  min-width: 0;
+  height: clamp(5rem, 15vh, 8.5rem);
+  display: grid;
+  place-items: center;
+  border-radius: 1.3rem;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 0.3rem 0 var(--edge);
+  transition: opacity 0.3s;
+}
+.fly-card > b {
+  font-size: clamp(3rem, 12vmin, 5rem);
+  line-height: 1;
+}
+.fly-card:active {
+  transform: translateY(0.18rem);
+}
+.fly-cards.are-asleep > .fly-card {
+  opacity: 0.38;
+}
+.fly-card.is-right {
+  background: #d9f5d3;
+  outline: 0.25rem solid var(--go);
+}
+:is(.fly-card, .fly-side).is-wrong {
+  animation: fly-shakes 0.5s ease-in-out;
+}
+.fly-points {
+  position: absolute;
+  z-index: 3;
+  left: 46%;
+  top: 40%;
+  width: clamp(3rem, 12vmin, 4.6rem);
+  pointer-events: none;
+  animation: fly-nods 0.55s ease-in-out infinite alternate;
+}
+
+/* ------------------------------------------------------------ home at last */
+.fly-dancer {
+  transition: transform 1.6s ease-in-out;
+}
+.fly-guest {
+  animation: fly-comes 0.3s ease-out;
+}
+
+@keyframes fly-hovers {
+  from {
+    transform: translate(-0.7px, 0.6px);
+  }
+  to {
+    transform: translate(0.7px, -0.6px);
+  }
+}
+@keyframes fly-comes {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fly-lands {
+  from {
+    opacity: 0;
+    transform: translateY(-12%) scale(0.85);
+  }
+}
+@keyframes fly-hops {
+  40% {
+    transform: translateY(-14%);
+  }
+}
+@keyframes fly-shakes {
+  20%,
+  60% {
+    transform: translateX(-5%);
+  }
+  40%,
+  80% {
+    transform: translateX(5%);
+  }
+}
+@keyframes fly-nods {
+  to {
+    transform: translate(0.4rem, 0.5rem);
+  }
+}
+
+@container (min-aspect-ratio: 1.35) {
+  .fly-two {
+    grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    gap: 2cqw;
+  }
+  .of-more .fly-again {
+    right: 50%;
+    top: auto;
+    bottom: 0;
+    translate: 50% 0;
+  }
+  .fly-jars > span {
+    width: min(20cqw, 38cqh);
+  }
+}
+@media (orientation: landscape) {
+  .fly-main {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .of-more > .fly-main,
+  .is-ending > .fly-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fly-cards {
+    align-self: center;
+    width: clamp(8rem, 22vw, 15rem);
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fly-card {
+    height: clamp(4.4rem, 24vh, 9rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly-one,
+  .fly-who.is-glad,
+  .fly-points {
+    animation: none;
+  }
+  .fly-who,
+  .fly-dancer {
+    transition: none;
+  }
+}

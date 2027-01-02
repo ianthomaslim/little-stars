@@ -560,6 +560,33 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M71 47H75V50Q77 51 77 54V58H69V54Q69 51 71 50Z" fill="#9FD8F2" stroke="#4FA6E0" strokeWidth={1} />
         </svg>
       )
+    case 'fireflies':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={33} y={6} width={34} height={8} rx={3} fill="#D9A877" />
+          <path
+            d="M36 14H64V18Q78 21 78 33V54Q78 65 67 65H33Q22 65 22 54V33Q22 21 36 18Z"
+            fill="#ffffff2e"
+            stroke="#fff"
+            strokeWidth={3}
+          />
+          {[
+            [37, 32],
+            [62, 30],
+            [50, 43],
+            [36, 54],
+            [64, 54],
+          ].map(([x, y]) => (
+            <g key={`${x}`} transform={`translate(${x} ${y})`}>
+              <circle r={8.5} fill="#FFE45C" opacity={0.38} />
+              <ellipse cx={-2.6} cy={-2.4} rx={3.6} ry={1.8} fill="#E8EEFF" transform="rotate(38 -2.6 -2.4)" />
+              <ellipse cx={2.6} cy={-2.4} rx={3.6} ry={1.8} fill="#E8EEFF" transform="rotate(-38 2.6 -2.4)" />
+              <ellipse cy={-1.4} rx={1.8} ry={2.6} fill="#4A3A52" />
+              <ellipse cy={2.6} rx={2.6} ry={3.2} fill="#FFF3A0" />
+            </g>
+          ))}
+        </svg>
+      )
     case 'eggs':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

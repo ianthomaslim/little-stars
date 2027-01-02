@@ -44,6 +44,7 @@ import { RoadGame } from './RoadGame'
 import { TourGame } from './TourGame'
 import { BinsGame } from './BinsGame'
 import { EggsGame } from './EggsGame'
+import { FirefliesGame } from './FirefliesGame'
 import { WheelGame } from './WheelGame'
 import { SheetGame } from './SheetGame'
 import { HelpersGame } from './HelpersGame'
@@ -244,6 +245,8 @@ export function Play({ game, onBreak }: Props) {
         <BinsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'eggs' ? (
         <EggsGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'fireflies' ? (
+        <FirefliesGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'wheel' ? (
         <WheelGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'tour' ? (

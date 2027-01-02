@@ -542,6 +542,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Two that are alone can sit together!',
     'Say the numbers in a row, and leave out every second one.',
   ],
+  fireflies: [
+    'Do not count. Just look, and say the first number that you see.',
+    'You know these from a dice!',
+    'See one group, and then the other one. Now put them together.',
+    'A full row is always five. How many more are there?',
+    'How many more would make ten?',
+    'Where is it fuller? Trust your eyes.',
+    'Keep the first number in your head.',
+    'Look at the jar with ten. Are here just as many, or many more?',
+    'Count the groups: ten, twenty, thirty.',
+    'Is the last jar nearly empty, or nearly full?',
+  ],
   eggs: [
     'When the box is full, there are ten. Then count on.',
     'Start with ten in your head: eleven, twelve, thirteen.',
