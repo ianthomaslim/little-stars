@@ -39,6 +39,7 @@ import { MolesGame } from './MolesGame'
 import { PostGame } from './PostGame'
 import { JuiceGame } from './JuiceGame'
 import { FilmGame } from './FilmGame'
+import { CastleGame } from './CastleGame'
 import { HelpersGame } from './HelpersGame'
 import { MixerGame } from './MixerGame'
 import { SnackGame } from './SnackGame'
@@ -228,6 +229,8 @@ export function Play({ game, onBreak }: Props) {
         <JuiceGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'film' ? (
         <FilmGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'castle' ? (
+        <CastleGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'helpers' ? (
         <HelpersGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'mixer' ? (

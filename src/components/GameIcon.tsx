@@ -482,6 +482,26 @@ export function GameIcon({ game }: { game: GameId }) {
           />
         </svg>
       )
+    case 'castle':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <g stroke="rgba(20,20,50,0.25)" strokeWidth={1.2} strokeLinejoin="round">
+            <path d="M30 40H52V60H30Z" fill="#FFD84A" />
+            <path d="M30 40L38 32H60L52 40Z" fill="#FFEFA6" />
+            <path d="M52 40L60 32V52L52 60Z" fill="#DBAE1E" />
+            <path d="M52 40H74V60H52Z" fill="#5FC26B" />
+            <path d="M52 40L60 32H82L74 40Z" fill="#B3E8B6" />
+            <path d="M74 40L82 32V52L74 60Z" fill="#3E9C4C" />
+            <path d="M8 40H30V60H8Z" fill="#F2686B" />
+            <path d="M8 40L16 32H38L30 40Z" fill="#FBB8B6" />
+            <path d="M30 20H52V40H30Z" fill="#F2686B" />
+            <path d="M30 20L38 12H60L52 20Z" fill="#FBB8B6" />
+            <path d="M52 20L60 12V32L52 40Z" fill="#C4464A" />
+          </g>
+          <path d="M45 15V1" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" />
+          <path d="M45 1L60 5L45 9.500Z" fill="#fff" />
+        </svg>
+      )
     case 'helpers':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

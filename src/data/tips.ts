@@ -518,6 +518,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Is somebody in danger? Then ring.',
     'Say it once more to yourself: who goes where?',
   ],
+  castle: [
+    'Start at the bottom, and go up one by one.',
+    'Listen for the first word. That one goes at the bottom.',
+    'Turn the block over in your head. What is at the bottom?',
+    'Blue is downstairs, and yellow is upstairs.',
+    'Count the blue ones first. Then the yellow ones.',
+    'Look at the mirror. What is close to it?',
+    'From above you see only the tops.',
+    'Under every block there is another one, down to the ground.',
+    'The bottom row of the map is the row in front of you.',
+    'Where is it high, and where is it low?',
+  ],
   mixer: [
     'The first word goes in first.',
     'Say the long word slowly. Where can you stop?',

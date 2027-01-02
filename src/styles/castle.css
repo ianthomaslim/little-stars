@@ -1,0 +1,610 @@
+/* Block Castle: a meadow with a castle that grows, and blocks in front of it. */
+.castle-yard {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.castle-scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container: castle-scene / size;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.castle-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.castle-art {
+  display: block;
+  overflow: visible;
+  stroke: rgb(20 20 50 / 0.16);
+  stroke-width: 0.8;
+}
+.castle-art .is-planned {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+.castle-art .is-built {
+  transform-origin: 50% 100%;
+  animation: castle-rises 0.7s ease-out;
+}
+@keyframes castle-rises {
+  from {
+    opacity: 0.2;
+    transform: translateY(8%);
+  }
+  60% {
+    transform: translateY(-2%);
+  }
+}
+.castle-flag {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: castle-waves 1.6s ease-in-out infinite alternate;
+}
+@keyframes castle-waves {
+  to {
+    transform: scaleX(0.8) skewY(6deg);
+  }
+}
+.castle-far {
+  position: absolute;
+  top: 3cqh;
+  right: 3cqw;
+  width: var(--castle);
+}
+.castle-scene > * {
+  --castle: min(42cqw, 36cqh);
+  --dragon: min(20cqw, 21cqh);
+}
+.castle-dragon {
+  position: absolute;
+  right: 7cqw;
+  top: calc(3cqh + var(--castle) * 0.68);
+  width: var(--dragon);
+  overflow: visible;
+  pointer-events: none;
+}
+/* Where the tower stands on the right, it waits on the left. */
+.is-tower .castle-dragon {
+  right: auto;
+  left: 3cqw;
+  top: auto;
+  bottom: 2cqh;
+}
+.castle-dragon.is-happy {
+  animation: castle-jumps 0.45s ease-out 4 alternate;
+}
+@keyframes castle-jumps {
+  to {
+    transform: translateY(-26%) rotate(-5deg);
+  }
+}
+
+.castle-wing {
+  transform-box: fill-box;
+  transform-origin: 100% 80%;
+}
+.castle-wing.is-right {
+  transform-origin: 0 80%;
+}
+.castle-dragon.is-happy .castle-wing,
+.castle-owner.is-home .castle-wing {
+  animation: castle-flaps 0.18s ease-in-out 12 alternate;
+}
+@keyframes castle-flaps {
+  to {
+    transform: rotate(-16deg) scaleY(0.82);
+  }
+}
+
+/* The picture, and the place where she builds. */
+.castle-site {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.castle-picture {
+  --wide: 46cqw;
+  --high: 30cqh;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  margin: 2.5cqh 0 auto 3cqw;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgb(43 42 76 / 0.16);
+}
+.castle-place {
+  --wide: 90cqw;
+  --high: 52cqh;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 3cqh;
+}
+.castle-blocks {
+  position: relative;
+  width: min(var(--wide), calc(var(--high) * var(--ratio)));
+}
+.castle-blocks > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.castle-place.is-done {
+  transform-origin: 50% 100%;
+  animation: castle-glad 0.4s ease-out 2;
+}
+@keyframes castle-glad {
+  50% {
+    transform: scale(1.03, 0.96);
+  }
+}
+.castle-plate {
+  fill: #b98b55;
+  stroke: #8f6738;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.castle-plate.is-edge {
+  fill: #9a7040;
+}
+.castle-square {
+  fill: #e5d3b0;
+  stroke: #b98b55;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.castle-square.is-pointed {
+  fill: #fff3b0;
+  stroke: #e9a400;
+  stroke-width: 4;
+}
+.castle-air,
+.castle-hit {
+  fill: transparent;
+}
+.castle-column {
+  stroke: rgb(20 20 50 / 0.34);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.castle-column.is-open,
+.castle-air {
+  cursor: pointer;
+  outline: none;
+}
+.castle-hit {
+  stroke: none;
+}
+.castle-place .castle-block {
+  animation: castle-falls 0.42s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+@keyframes castle-falls {
+  from {
+    transform: translateY(-170px);
+    opacity: 0;
+  }
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+  85% {
+    transform: translateY(-7px);
+  }
+}
+.is-count .castle-block,
+.is-look .castle-block {
+  animation: none;
+}
+.castle-place .castle-block.is-wrong {
+  pointer-events: none;
+  animation: castle-slips 0.9s ease-in forwards;
+}
+@keyframes castle-slips {
+  0% {
+    transform: translateY(-120px);
+    opacity: 0;
+  }
+  35%,
+  55% {
+    transform: none;
+    opacity: 1;
+  }
+  45% {
+    transform: translateX(-6px) rotate(-4deg);
+  }
+  65% {
+    transform: translateX(7px) rotate(5deg);
+  }
+  100% {
+    transform: translate(90px, 130px) rotate(70deg);
+    opacity: 0;
+  }
+}
+.castle-number circle {
+  fill: #fff;
+  stroke: #2b2a4c;
+  stroke-width: 2;
+}
+.castle-number text {
+  font-size: 18px;
+  font-weight: 800;
+  fill: #2b2a4c;
+  stroke: none;
+  text-anchor: middle;
+}
+.castle-number {
+  animation: castle-pops 0.25s ease-out;
+}
+@keyframes castle-pops {
+  from {
+    opacity: 0;
+  }
+}
+.castle-mirror {
+  fill: rgb(196 233 255 / 0.5);
+  stroke: #6fb7e6;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.castle-points {
+  position: absolute;
+  width: clamp(3rem, 17cqmin, 5rem);
+  pointer-events: none;
+  animation: castle-taps 0.9s ease-in-out infinite;
+}
+.castle-points > .hand {
+  width: 100%;
+  height: auto;
+  transform: translateX(-46%);
+}
+@keyframes castle-taps {
+  50% {
+    transform: translateY(-0.5rem);
+  }
+}
+
+/* Towers: the picture on the left, and the place beside it. */
+.castle-tower {
+  display: block;
+  width: min(var(--wide), calc(var(--high) * var(--ratio)));
+  overflow: visible;
+}
+.is-tower .castle-site {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: center;
+}
+.is-tower .castle-picture {
+  --wide: 30cqw;
+  --high: 54cqh;
+  align-self: flex-start;
+  margin: 2.5cqh auto 0 3cqw;
+}
+.is-tower .castle-place {
+  --wide: 46cqw;
+  --high: 74cqh;
+  margin-right: 5cqw;
+}
+.is-ear .castle-place {
+  --wide: 60cqw;
+  --high: 84cqh;
+  margin-right: 0;
+}
+
+/* The map. */
+.castle-map {
+  display: block;
+  width: min(var(--wide), calc(var(--high) * 1.4));
+  font-weight: 800;
+}
+.castle-map text {
+  font-size: 38px;
+  fill: #2b2a4c;
+  text-anchor: middle;
+}
+
+/* The sand. */
+.castle-sandbox {
+  position: absolute;
+  left: 50%;
+  bottom: 7cqh;
+  width: min(66cqw, 62cqh);
+  aspect-ratio: 1.25;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  border: 0.7rem solid #c58f55;
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(circle at 20% 30%, rgb(190 140 70 / 0.35) 0 2px, transparent 3px) 0 0 / 26px 22px,
+    radial-gradient(circle at 70% 80%, rgb(255 250 230 / 0.8) 0 2px, transparent 3px) 0 0 / 31px 27px,
+    #f4dca6;
+}
+.castle-sandbox > * {
+  grid-area: 1 / 1;
+}
+.castle-print {
+  display: block;
+  fill: #cda25c;
+  stroke: #a57c3a;
+  stroke-width: 3;
+}
+.castle-sandbox > .castle-print {
+  width: 62%;
+}
+.castle-sandbox > .castle-print.is-new {
+  animation: castle-shows 1s step-end;
+}
+.is-print .castle-sandbox > .castle-print.is-new {
+  justify-self: start;
+  width: 47%;
+}
+@keyframes castle-shows {
+  from {
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+.castle-stamp {
+  position: relative;
+  width: 52%;
+}
+.castle-stamp.is-up {
+  animation: castle-hangs 1.4s ease-in-out infinite alternate;
+}
+.castle-stamp.is-down {
+  justify-self: end;
+  width: 44%;
+  animation: castle-presses 1s ease-in;
+}
+.castle-stamp > svg:first-child {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+@keyframes castle-hangs {
+  to {
+    transform: translateY(-8%);
+  }
+}
+@keyframes castle-presses {
+  from {
+    transform: translate(-48%, -60%);
+  }
+  50%,
+  65% {
+    transform: translate(-96%, 0);
+  }
+}
+.castle-print.is-hint {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 42%;
+  border-radius: 0.6rem;
+  background: #f4dca6;
+  animation: castle-pops 0.4s ease-out;
+}
+
+/* Who looks at it. */
+.castle-watcher {
+  position: absolute;
+  width: 21%;
+  transition: opacity 0.5s;
+}
+.castle-watcher.is-gone {
+  opacity: 0;
+}
+.castle-watcher.is-top {
+  left: 40%;
+  bottom: 92%;
+  animation: castle-hovers 1.2s ease-in-out infinite alternate;
+}
+@keyframes castle-hovers {
+  to {
+    transform: translateY(-12%);
+  }
+}
+.castle-watcher.is-front {
+  left: 26%;
+  top: 93%;
+}
+.castle-watcher.is-side {
+  left: 90%;
+  bottom: 2%;
+}
+.is-from-top .castle-place,
+.is-from-front .castle-place,
+.is-from-side .castle-place {
+  --wide: 66cqw;
+  --high: 62cqh;
+}
+.is-from-front .castle-place {
+  padding-bottom: 14cqh;
+}
+.is-from-side .castle-place {
+  padding-right: 8cqw;
+}
+.is-count .castle-place {
+  --wide: 78cqw;
+  --high: 80cqh;
+}
+
+/* What she answers with, or builds with. */
+.castle-cards {
+  display: flex;
+  justify-content: center;
+  gap: var(--gap);
+}
+.castle-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 11rem;
+  height: clamp(5.6rem, 17vh, 9.5rem);
+  display: grid;
+  place-items: center;
+  padding: 0.45rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  box-shadow: 0 0.28rem 0 rgb(43 42 76 / 0.16);
+  transition:
+    transform 0.15s,
+    opacity 0.3s;
+}
+.castle-card:active {
+  transform: translateY(0.2rem);
+}
+.castle-cards.is-asleep > .castle-card {
+  opacity: 0.72;
+}
+.castle-card > svg:not(.hand, .is-hint) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: clamp(4.6rem, 15vh, 8.6rem);
+  overflow: visible;
+}
+.castle-card > b {
+  font-size: clamp(2.4rem, 7vh, 4rem);
+  line-height: 1;
+}
+.castle-cards.is-sand > .castle-card {
+  background: #f4dca6;
+}
+.castle-card.is-right {
+  transform: scale(1.05);
+  box-shadow: 0 0 0 0.3rem var(--go);
+}
+.castle-card.is-left {
+  opacity: 0.5;
+}
+.castle-card.is-no {
+  animation: castle-no 0.45s ease-in-out;
+}
+@keyframes castle-no {
+  25%,
+  75% {
+    transform: translateX(-5%);
+  }
+  50% {
+    transform: translateX(5%);
+  }
+}
+.castle-ground {
+  fill: none;
+  stroke: #8f6738;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.castle-hand {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 3.6rem;
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  animation: castle-taps 0.9s ease-in-out infinite;
+}
+
+/* The end. */
+.is-finish .castle-far,
+.is-finish .castle-dragon {
+  display: none;
+}
+.castle-big {
+  position: absolute;
+  left: 50%;
+  bottom: 9cqh;
+  width: min(92cqw, 108cqh);
+  transform: translateX(-50%);
+}
+/* It comes up behind the wall. */
+.castle-owner {
+  transform: translateY(70px);
+  transition: transform 0.8s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.castle-owner.is-home {
+  transform: none;
+}
+.castle-big > svg {
+  position: relative;
+}
+
+@media (orientation: landscape) {
+  .castle-yard {
+    flex-direction: row;
+  }
+  .castle-tray {
+    width: min(24vw, 17rem);
+    display: grid;
+  }
+  .castle-cards {
+    flex-direction: column;
+    min-height: 0;
+  }
+  .castle-cards.is-four {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .castle-card {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+  }
+  .castle-card > svg:not(.hand, .is-hint) {
+    max-height: 22vh;
+  }
+  .castle-site {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .castle-picture {
+    --wide: 30cqw;
+    --high: 46cqh;
+    margin: 4cqh auto 0 3cqw;
+  }
+  .castle-place {
+    --wide: 54cqw;
+    --high: 76cqh;
+  }
+  .is-build .castle-place {
+    margin-right: 6cqw;
+  }
+  .is-mirror .castle-place {
+    margin-right: 0;
+  }
+  .castle-scene > * {
+    --castle: min(24cqw, 40cqh);
+    --dragon: min(12cqw, 24cqh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .castle * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .castle-place .castle-block.is-wrong {
+    opacity: 0.6;
+  }
+}

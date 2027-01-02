@@ -35,6 +35,7 @@ import { makePulauRound } from './pulau'
 import { makePostRound } from './post'
 import { makeJuiceRound } from './juice'
 import { makeFilmRound } from './film'
+import { makeCastleRound } from './castle'
 import { makeHelpersRound } from './helpers'
 import { makeMixerRound } from './mixer'
 import { makeSnackRound } from './snacks'
@@ -100,6 +101,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   race: (level, rng, weigh) => makeRaceRound(level, rng, weigh).map((t) => t.key),
   juice: (level, rng, weigh) => makeJuiceRound(level, rng, weigh).map((t) => t.key),
   film: (level, rng, weigh) => makeFilmRound(level, rng, weigh).map((t) => t.key),
+  castle: (level, rng, weigh) => makeCastleRound(level, rng, weigh).map((t) => t.key),
   helpers: (level, rng, weigh) => makeHelpersRound(level, rng, weigh).map((t) => t.key),
   mixer: (level, rng, weigh) => makeMixerRound(level, rng, weigh).map((t) => t.key),
   snacks: (level, rng, weigh) => makeSnackRound(level, rng, weigh).map((t) => t.key),
