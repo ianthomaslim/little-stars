@@ -542,6 +542,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Two that are alone can sit together!',
     'Say the numbers in a row, and leave out every second one.',
   ],
+  eggs: [
+    'When the box is full, there are ten. Then count on.',
+    'Start with ten in your head: eleven, twelve, thirteen.',
+    'One box first. Then count the single eggs.',
+    'Every box is ten. Say ten, twenty, thirty.',
+    'The boxes come first, and the single eggs come last.',
+    'The first number is for the boxes. The last one is for the single eggs.',
+    'How many more does the box need? Take them from the other eggs.',
+    'Is it a whole box, or only one egg?',
+    'Count the boxes first. Where are more boxes?',
+    'First the single eggs. Then open the box.',
+  ],
   tour: [
     'Look at the things in the rooms. They tell you what it is.',
     'What do you need for that? Look for it in the rooms.',

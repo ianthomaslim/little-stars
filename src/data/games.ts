@@ -47,6 +47,7 @@ export const GAME_IDS = [
   'squares',
   'satay',
   'oddone',
+  'eggs',
   'helpers',
   'film',
   'fog',
@@ -1227,6 +1228,30 @@ export const GAMES: Record<GameId, GameInfo> = {
       'Counts on in twos, along the even numbers or the odd ones, up to 21',
     ],
   },
+  eggs: {
+    id: 'eggs',
+    title: 'Egg Farm',
+    say: 'Egg farm',
+    stage: 1,
+    color: '#C0613B',
+    shade: '#8E4123',
+    skill:
+      'Tens and ones, which everything in the maths of the first year at school is built on. Ten eggs fill a box, and from then on a box is ten: she counts on from it, packs 32 eggs as three boxes and two, fills a box first to add 8 and 5, and opens one to take 5 from 13.',
+    primary: 'Tens and ones; adding and taking away by making and opening a ten',
+    start: 1,
+    levels: [
+      'Fills a box of ten, and counts on from it: ten and three are thirteen',
+      'A full box and some eggs beside it: the numbers from 11 to 19',
+      'Packs what somebody wants: 15 eggs are a box and five eggs',
+      'Counts full boxes in tens, up to 60',
+      'Boxes and single eggs: is that 34 or 43?',
+      'Packs bigger orders, up to 49 eggs',
+      'Adds past ten by filling the box first: 8 and 5',
+      'Ten more, ten less, one more, one less: which digit changes?',
+      'Where are more eggs? First the boxes, and then the single eggs',
+      'Takes away by opening a box: 13 take away 5',
+    ],
+  },
   tour: {
     id: 'tour',
     title: 'School Tour',
@@ -1946,7 +1971,7 @@ export const PATH: GameId[] = GAME_IDS.filter((id) => !ALWAYS_THERE.includes(id)
 /** What reading, writing and numbers at school stand on: these come back about twice as often as the other games. */
 export const CORE: ReadonlySet<GameId> = new Set<GameId>([
   ...(['ispy', 'fishing', 'letters', 'robot', 'moles', 'wizard', 'tracing', 'words'] as const),
-  ...(['numbers', 'bonds', 'sums', 'peekaboo', 'hop'] as const),
+  ...(['numbers', 'bonds', 'sums', 'peekaboo', 'eggs', 'hop'] as const),
 ])
 
 export type Subject = 'maths' | 'music' | 'thinking' | 'world' | 'english' | 'chinese' | 'writing' | 'bahasa'
@@ -1988,6 +2013,7 @@ export const SUBJECT: Record<GameId, Subject> = {
   sheet: 'english',
   tour: 'world',
   wheel: 'maths',
+  eggs: 'maths',
   crossing: 'world',
   castle: 'maths',
   film: 'english',

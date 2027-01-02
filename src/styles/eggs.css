@@ -1,0 +1,534 @@
+/* Egg Farm: boxes of ten and single eggs on a table in the hen house. */
+.egg-main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 0.7rem;
+}
+.egg-barn {
+  --top: 31cqh;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  container-type: size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* ------------------------------------------------------------ the wall, and who is there */
+.egg-wall {
+  height: 31cqh;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 3cqw;
+  background:
+    linear-gradient(transparent 78%, rgb(90 40 20 / 0.2)),
+    repeating-linear-gradient(
+      90deg,
+      #d98a5c 0 2.9rem,
+      #c47648 2.9rem 3.05rem,
+      #df9466 3.05rem 6rem,
+      #c47648 6rem 6.15rem
+    );
+}
+.egg-window {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: min(20cqw, 13cqh);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border: 0.35rem solid #fff3dc;
+  border-radius: 0.6rem;
+  background:
+    linear-gradient(90deg, transparent 46%, #fff3dc 46% 54%, transparent 54%),
+    linear-gradient(transparent 46%, #fff3dc 46% 54%, transparent 54%), linear-gradient(#8fd3f7 60%, #a9dd8b 60%);
+  opacity: 0.9;
+}
+.egg-perch {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 2.2cqh;
+}
+.egg-perch::before {
+  content: '';
+  position: absolute;
+  inset: auto -8cqw 1.1cqh -6cqw;
+  height: 1.5cqh;
+  border-radius: 1cqh;
+  background: #8a5230;
+}
+.egg-hen {
+  position: relative;
+  width: min(19cqw, 19cqh);
+  display: block;
+}
+.egg-perch > .egg-hen:nth-child(2) {
+  scale: -1 1;
+}
+.egg-perch > .egg-hen:nth-child(3) {
+  width: min(16cqw, 16cqh);
+}
+.egg-hen.is-glad {
+  animation: egg-hops 0.4s ease-out 3;
+}
+.egg-hen.is-glad:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.egg-nest {
+  position: relative;
+  width: min(25cqw, 26cqh);
+  display: block;
+  margin-bottom: -0.6cqh;
+}
+.egg-buyer {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.4cqw;
+  padding-left: 1cqw;
+}
+.egg-buyer > svg:first-child {
+  height: 27cqh;
+  width: 18cqh;
+  flex: none;
+}
+.egg-want {
+  position: relative;
+  align-self: center;
+  min-width: 1.5em;
+  padding: 0.04em 0.3em;
+  border-radius: 0.36em;
+  background: #fff;
+  color: var(--ink);
+  font-size: min(13cqh, 17cqw, 5rem);
+  line-height: 1.2;
+  text-align: center;
+}
+.egg-want::before {
+  content: '';
+  position: absolute;
+  left: -0.14em;
+  bottom: 0.3em;
+  border: 0.14em solid transparent;
+  border-left: 0;
+  border-right: 0.18em solid #fff;
+}
+/* Somebody with a basket needs more room. */
+.of-sell .egg-want {
+  font-size: min(10cqh, 12cqw, 4rem);
+}
+.of-sell .egg-nest {
+  width: min(20cqw, 22cqh);
+}
+.egg-basket {
+  align-self: flex-end;
+  margin-bottom: 2cqh;
+  width: min(22cqw, 22cqh);
+  min-height: 11cqh;
+  padding: 0.3rem 0.4rem 1.6cqh;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  justify-content: center;
+  border-radius: 0.5rem 0.5rem 1.6rem 1.6rem;
+  background: repeating-linear-gradient(90deg, #e0aa5c 0 0.5rem, #cf9646 0.5rem 1rem);
+  box-sizing: border-box;
+}
+.egg-basket > .egg-one {
+  width: 24%;
+  animation: egg-drops 0.3s ease-out backwards;
+}
+
+/* ------------------------------------------------------------ the table */
+.egg-table {
+  min-height: 0;
+  padding: 2.4cqh 2cqw 1.4cqh;
+  background: linear-gradient(#b06f3c 0 1.2cqh, transparent 1.2cqh), linear-gradient(#f0c68c, #e4b271);
+}
+.egg-stock {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  border-radius: 1.2rem;
+  background: rgb(255 249 232 / 0.6);
+  --cols: var(--up-cols);
+  --rows: var(--up-rows);
+}
+.egg-shelf > .egg-stock {
+  background: none;
+}
+.egg-lot {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  gap: 1.5cqh 4.5cqw;
+  --tall: 92cqh;
+  --box: min((90cqw * var(--share)) / var(--cols) - 3cqw, var(--tall) / var(--rows) / 0.49, 19rem);
+  --egg: min(
+    (90cqw * (1 - var(--share) * 0.94)) / var(--egg-cols) - 1cqw,
+    var(--tall) / var(--egg-rows) / 1.34,
+    5.4rem
+  );
+  /* So much room each of them has: enough for a finger. */
+  --place: var(--egg);
+}
+.can-tap > .egg-lot {
+  --place: max(44px, var(--egg));
+}
+.egg-lot.has-digits {
+  --tall: 68cqh;
+}
+/* Boxes and eggs in one row, and the digits in the next. */
+.egg-part {
+  display: contents;
+}
+.egg-tens {
+  grid-area: 1 / 1;
+}
+.egg-ones {
+  grid-area: 1 / 2;
+}
+.egg-digit.is-tens {
+  grid-area: 2 / 1;
+}
+.egg-digit.is-ones {
+  grid-area: 2 / 2;
+}
+/* Nothing but boxes: the nought stands beside the other digit. */
+.is-round .egg-ones {
+  display: none;
+}
+.is-round .egg-digit.is-tens {
+  translate: -58%;
+}
+.is-round .egg-digit.is-ones {
+  grid-area: 2 / 1;
+  translate: 58%;
+}
+.egg-tens {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--box));
+  gap: 1.6cqh 3cqw;
+}
+.egg-ones {
+  display: grid;
+  grid-template-columns: repeat(var(--egg-cols), var(--place));
+  gap: 1.2cqh 1cqw;
+}
+.egg-box {
+  position: relative;
+  display: block;
+  padding: 0;
+  background: none;
+  animation: egg-lands 0.3s ease-out backwards;
+}
+.egg-carton,
+.egg-one {
+  display: block;
+  width: 100%;
+}
+.egg-in {
+  animation: egg-drops 0.28s ease-out backwards;
+}
+.egg-ten {
+  position: absolute;
+  /* Between the two rows, where it hides no egg. */
+  right: -0.7em;
+  top: calc(50% - 0.85em);
+  min-width: 1.7em;
+  height: 1.7em;
+  display: grid;
+  place-items: center;
+  border-radius: 1em;
+  background: #ffcf3f;
+  color: var(--ink);
+  font-size: clamp(0.85rem, calc(var(--box) * 0.13), 1.9rem);
+  line-height: 1;
+}
+.egg-loose {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  animation: egg-drops 0.28s ease-out backwards;
+  transition: opacity 0.12s;
+}
+button.egg-loose {
+  min-height: 44px;
+}
+.egg-loose > .egg-one {
+  width: var(--egg);
+}
+.egg-loose.is-taken {
+  opacity: 0;
+}
+.egg-digit {
+  font-size: min(25cqh, 20cqw, 5rem);
+  line-height: 1;
+  color: var(--ink);
+  animation: egg-drops 0.3s ease-out backwards;
+}
+.egg-digit.is-tens {
+  color: #a4381f;
+}
+
+/* ------------------------------------------------------------ two lots to compare */
+.egg-choice {
+  height: 100%;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2cqh;
+}
+.egg-shelf {
+  position: relative;
+  min-height: 0;
+  padding: 0.4rem;
+  border-radius: 1.2rem;
+  background: #fff4dd;
+  box-shadow: 0 0.25rem 0 #b98a50;
+}
+
+/* ------------------------------------------------------------ what she taps */
+.egg-cards,
+.egg-supply {
+  justify-self: center;
+  width: 100%;
+  max-width: 40rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  padding-bottom: 0.3rem;
+}
+.egg-supply {
+  grid-auto-flow: initial;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.egg-card,
+.egg-more,
+.egg-ready {
+  position: relative;
+  min-width: 0;
+  height: clamp(5rem, 15vh, 8.5rem);
+  padding: 0.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1.3rem;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 0.3rem 0 var(--edge);
+  transition: opacity 0.3s;
+}
+.egg-card > b {
+  font-size: clamp(3rem, 12vmin, 5rem);
+  line-height: 1;
+}
+:is(.egg-card, .egg-more, .egg-ready):active {
+  transform: translateY(0.18rem);
+}
+.are-asleep > .egg-card {
+  opacity: 0.38;
+}
+.egg-card.is-right,
+.egg-shelf.is-right {
+  background: #d9f5d3;
+  outline: 0.25rem solid var(--go);
+}
+:is(.egg-card, .egg-shelf, .egg-ready).is-wrong {
+  animation: egg-shakes 0.5s ease-in-out;
+}
+.egg-more > .egg-box {
+  --box: min(100%, 9rem);
+  width: min(100%, 10rem);
+}
+.egg-more .egg-ten {
+  font-size: 1.15rem;
+}
+.egg-more > .egg-one {
+  width: auto;
+  height: clamp(3.4rem, 10vh, 5.6rem);
+}
+.egg-ready {
+  background: var(--go);
+  box-shadow: 0 0.3rem 0 rgb(0 0 0 / 0.22);
+}
+.egg-ready > svg:first-child {
+  width: min(64%, 4rem);
+}
+.egg-points {
+  position: absolute;
+  z-index: 3;
+  left: 46%;
+  top: 40%;
+  width: clamp(3rem, 12vmin, 4.6rem);
+  pointer-events: none;
+  animation: egg-nods 0.55s ease-in-out infinite alternate;
+}
+
+/* ------------------------------------------------------------ an egg hatches */
+.is-hatching .egg-table {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+}
+.egg-birth {
+  position: relative;
+  width: min(54cqw, 56cqh);
+  aspect-ratio: 1.08;
+}
+.egg-birth > .egg-nest {
+  width: 100%;
+  margin: 0;
+}
+.egg-birth .egg-wobbles {
+  animation: egg-rocks 1.2s ease-in-out infinite;
+}
+.egg-birth > .egg-shells {
+  position: absolute;
+  inset: auto 0 2%;
+  width: 100%;
+  animation: egg-drops 0.3s ease-out backwards;
+}
+.egg-chick {
+  position: absolute;
+  left: 22%;
+  bottom: 14%;
+  width: 56%;
+  animation:
+    egg-hatches 0.5s ease-out backwards,
+    egg-hops 0.5s ease-in-out 0.7s 5;
+}
+/* Those that hatched in the rounds before. */
+.egg-sibling {
+  position: absolute;
+  width: calc(min(13cqw, 15cqh) * var(--size));
+  translate: -50% -100%;
+  animation: egg-hops 0.5s ease-in-out 4;
+}
+.egg-table > .egg-hen {
+  width: min(32cqw, 34cqh);
+  scale: -1 1;
+}
+
+@keyframes egg-drops {
+  from {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+@keyframes egg-lands {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+@keyframes egg-hops {
+  40% {
+    transform: translateY(-12%);
+  }
+}
+@keyframes egg-hatches {
+  from {
+    transform: translateY(30%) scale(0.3);
+  }
+}
+@keyframes egg-rocks {
+  0%,
+  40%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(-9deg);
+  }
+  20% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes egg-shakes {
+  20%,
+  60% {
+    transform: translateX(-7%);
+  }
+  40%,
+  80% {
+    transform: translateX(7%);
+  }
+}
+@keyframes egg-nods {
+  to {
+    transform: translate(0.4rem, 0.5rem);
+  }
+}
+
+/* One box, and the eggs under it. */
+@container (max-aspect-ratio: 1.9) {
+  .is-stacked > .egg-lot {
+    --box: min(78cqw, 98cqh, 24rem);
+    --egg: min(16cqw, 40cqh / var(--five-rows) / 1.3, 5.4rem);
+    gap: 4cqh 0;
+  }
+  .is-stacked .egg-ones {
+    grid-area: 2 / 1;
+    grid-template-columns: repeat(5, var(--place));
+  }
+}
+/* A wide table: the boxes stand side by side, and the two lots, too. */
+@container (min-aspect-ratio: 1.9) {
+  .egg-lot {
+    --cols: var(--wide-cols);
+    --rows: var(--wide-rows);
+  }
+}
+@media (orientation: landscape) {
+  .egg-main {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .of-more > .egg-main,
+  .is-hatching > .egg-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .egg-choice {
+    grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  }
+  .egg-cards,
+  .egg-supply {
+    align-self: center;
+    width: clamp(8rem, 22vw, 15rem);
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .egg-card,
+  .egg-more,
+  .egg-ready {
+    height: clamp(4.4rem, 24vh, 9rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .egg-hen.is-glad,
+  .egg-birth .egg-wobbles,
+  .egg-chick,
+  .egg-sibling,
+  .egg-points,
+  .egg-in,
+  .egg-loose,
+  .egg-box,
+  .egg-digit,
+  .egg-birth > .egg-shells,
+  .egg-basket > .egg-one,
+  :is(.egg-card, .egg-shelf, .egg-ready).is-wrong {
+    animation: none;
+  }
+}

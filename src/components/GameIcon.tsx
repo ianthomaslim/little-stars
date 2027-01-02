@@ -514,6 +514,28 @@ export function GameIcon({ game }: { game: GameId }) {
           </g>
         </svg>
       )
+    case 'eggs':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={10} y={23} width={80} height={38} rx={7} fill="#A9B7CC" stroke="#7E8FAB" strokeWidth={2} />
+          {Array.from({ length: 10 }, (_, i) => (
+            <ellipse key={i} cx={20 + 15 * (i % 5)} cy={i < 5 ? 34 : 51} rx={6.3} ry={7} fill="#8294B3" />
+          ))}
+          {Array.from({ length: 9 }, (_, i) => (
+            <path
+              key={i}
+              d="M0-7.4C3.4-7.4 5.6-2 5.6 1.6A5.6 5.6 0 0 1-5.6 1.6C-5.6-2-3.4-7.4 0-7.4Z"
+              transform={`translate(${20 + 15 * (i % 5)} ${i < 5 ? 33 : 50})`}
+              fill={['#FFF8EA', '#F6D9B6', '#FFF1DB', '#EEC197'][(i * 3) % 4]}
+            />
+          ))}
+          <path
+            d="M0-8.6C4-8.6 6.6-2.4 6.6 1.8A6.6 6.6 0 0 1-6.6 1.8C-6.6-2.4-4-8.6 0-8.6Z"
+            transform="translate(80 15) rotate(14)"
+            fill="#FFF8EA"
+          />
+        </svg>
+      )
     case 'wheel':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

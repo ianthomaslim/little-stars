@@ -39,6 +39,7 @@ import { makeCastleRound } from './castle'
 import { makeRoadRound } from './road'
 import { makeTourRound } from './tour'
 import { makeWheelRound } from './wheel'
+import { makeEggsRound } from './eggs'
 import { makeSheetRound } from './sheet'
 import { makeHelpersRound } from './helpers'
 import { makeMixerRound } from './mixer'
@@ -106,6 +107,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   juice: (level, rng, weigh) => makeJuiceRound(level, rng, weigh).map((t) => t.key),
   film: (level, rng, weigh) => makeFilmRound(level, rng, weigh).map((t) => t.key),
   sheet: (level, rng, weigh) => makeSheetRound(level, rng, weigh).map((t) => t.key),
+  eggs: (level, rng, weigh) => makeEggsRound(level, rng, weigh).map((t) => t.key),
   wheel: (level, rng, weigh) => makeWheelRound(level, rng, weigh).map((t) => t.key),
   tour: (level, rng, weigh) => makeTourRound(level, rng, weigh).map((t) => t.key),
   crossing: (level, rng, weigh) => makeRoadRound(level, rng, weigh).map((t) => t.key),

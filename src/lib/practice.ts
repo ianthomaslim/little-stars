@@ -14,6 +14,7 @@ import { cubeLabel } from '../games/castle'
 import { roadLabel } from '../games/road'
 import { tourLabel } from '../games/tour'
 import { wheelLabel } from '../games/wheel'
+import { eggsLabel } from '../games/eggs'
 import { sheetLabel } from '../games/sheet'
 import { helpLabel } from '../games/helpers'
 import { mixLabel } from '../games/mixer'
@@ -565,6 +566,8 @@ export function itemLabel(key: string): string {
       return helpLabel(value) ?? key
     case 'mark':
       return sheetLabel(value) ?? key
+    case 'eggs':
+      return eggsLabel(value) ?? key
     case 'wheel':
       return wheelLabel(value) ?? key
     case 'tour':
