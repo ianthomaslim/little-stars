@@ -514,6 +514,39 @@ export function GameIcon({ game }: { game: GameId }) {
           </g>
         </svg>
       )
+    case 'tour':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M8 20L24 3H76L92 20Z" fill="#E4684F" />
+          <path d="M12 20H88V66H12Z" fill="#FFF6E2" />
+          <path d="M12 20H26V66H12Z" fill="#C9D3E6" />
+          <rect x={14} y={45} width={10} height={19} rx={2} fill="#6F8FD6" />
+          <path d="M28 22H56V42H28Z" fill="#E4D5F5" />
+          <path d="M58 22H86V42H58Z" fill="#FFD9E4" />
+          <path d="M28 45H56V64H28Z" fill="#FFDCC4" />
+          <path d="M58 45H86V64H58Z" fill="#BFE8FB" />
+          <path d="M33 40V27H38V40ZM39 40V29H43V40ZM44 40V26H49V40Z" fill="#E5484D" />
+          <path d="M39 29H43V40H39Z" fill="#3F8FE8" />
+          <path d="M67 37V27L78 25V35" fill="none" stroke="#8457CF" strokeWidth={2.4} />
+          <circle cx={65} cy={37} r={2.8} fill="#8457CF" />
+          <circle cx={76} cy={35} r={2.8} fill="#8457CF" />
+          <path d="M34 54H50Q49 61 42 61T34 54Z" fill="#E5484D" />
+          <path
+            d="M38 51q-2-2 0-4M44 51q-2-2 0-4"
+            fill="none"
+            stroke="#B98A5E"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+          />
+          <path
+            d="M62 63L65 50L68 63M66 50Q73 52 75 58T84 63"
+            fill="none"
+            stroke="#E5484D"
+            strokeWidth={3}
+            strokeLinecap="round"
+          />
+        </svg>
+      )
     case 'crossing':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

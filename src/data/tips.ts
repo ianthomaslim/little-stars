@@ -530,6 +530,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Put your finger on the first one, and count along.',
     'Read the first word. It tells you what to draw.',
   ],
+  tour: [
+    'Look at the things in the rooms. They tell you what it is.',
+    'What do you need for that? Look for it in the rooms.',
+    'Where have you seen one of those in the school?',
+    'Say it again quietly. First, then, and last.',
+    'Put your finger on the plan, and go along it.',
+    'First find the room you know. Then look around it.',
+    'Hold up the hand that you write with. Is it left or right?',
+    'Look at the first letter. What sound does it make?',
+    'The short hand tells you the hour.',
+    'Read the first word, and go there. Then read the next one.',
+  ],
   crossing: [
     'Red man: stand still. Green man: walk.',
     'The numbers go down. After one, the man turns green.',

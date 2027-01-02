@@ -1,0 +1,515 @@
+/* School Tour: a school that is cut open, with a lift at its side and nine rooms. */
+.tour-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.tour-school {
+  position: relative;
+  container: tour-school / size;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 62rem;
+  margin: 0 auto;
+}
+/* On a tall screen the school is only as high as its rooms need, and the rest is sky. */
+.tour-top {
+  position: relative;
+  container: tour-top / size;
+  flex: 1 1 0;
+  min-height: clamp(1.1rem, 5cqh, 2.6rem);
+}
+.tour-roof {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: min(100%, 15cqw);
+}
+.tour-tower {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: min(100%, 44cqw);
+  transform: translateX(-50%);
+}
+@container tour-top (min-height: 6.5rem) {
+  .tour-tower {
+    display: block;
+  }
+}
+.tour-ground {
+  flex: none;
+  height: 0.55rem;
+  margin: 0 -0.6rem;
+  border-radius: 0.3rem;
+  background: #8fce73;
+}
+.tour-house {
+  position: relative;
+  flex: 1000 1 0;
+  min-height: 0;
+  max-height: 122cqw;
+  container: tour-house / size;
+  display: grid;
+  grid-template-columns: 13fr repeat(3, 29fr);
+  grid-template-rows: repeat(3, 1fr);
+  background: #b06a4e;
+}
+.tour-shaft {
+  grid-row: 1 / 4;
+  grid-column: 1;
+  background:
+    linear-gradient(90deg, transparent 46%, rgb(60 70 110 / 0.35) 46% 54%, transparent 54%),
+    linear-gradient(#dbe4f3, #b9c6de);
+}
+.tour-lift {
+  position: absolute;
+  z-index: 1;
+  left: 1.2cqw;
+  top: 0;
+  width: 10.6cqw;
+  height: 31cqh;
+  border: 0.16rem solid #4a5f9e;
+  border-radius: 0.5rem 0.5rem 0.2rem 0.2rem;
+  background:
+    linear-gradient(90deg, transparent 47%, #4a5f9e 47% 53%, transparent 53%) 0 0 / 100% 0 no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.85), rgb(190 210 245 / 0.85));
+  transform: translateY(calc(var(--y) - 100% - 0.4cqh));
+  transition: transform var(--ms, 0ms) ease-in-out;
+}
+
+/* A room: its picture stands on the floor, and the wall goes on behind it. */
+.tour-room {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  margin: 0.14rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.2rem;
+  background: var(--wall);
+}
+.tour-room::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(12cqh, 10cqw);
+  background: var(--floor);
+}
+.tour-room-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tour-plate {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 0.16rem;
+  transform: translateX(-50%);
+  max-width: 96%;
+  padding: 0.04rem 0.4rem 0.1rem;
+  border-radius: 0.4rem;
+  background: rgb(255 255 255 / 0.88);
+  color: var(--ink);
+  font-size: clamp(0.62rem, 13cqw, 1.05rem);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.tour-room.is-lit {
+  box-shadow: 0 0 0 0.22rem #ffd23f;
+  z-index: 2;
+}
+.tour-room.is-wrong {
+  animation: tour-no 0.1s ease-in-out 5 alternate;
+}
+@keyframes tour-no {
+  from {
+    transform: translateX(-3%);
+  }
+  to {
+    transform: translateX(3%);
+  }
+}
+
+@container (min-aspect-ratio: 1.5) {
+  .tour-room:not(.is-shut) .tour-plate {
+    left: 0.2rem;
+    transform: none;
+  }
+}
+
+/* Shut doors, with a word on them. They slide open. */
+.tour-doors {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+}
+.tour-doors i {
+  flex: 1;
+  background: linear-gradient(#7fa6e6, #5f86cf);
+  box-shadow: inset 0 0 0 0.12rem #4a6cb0;
+  transition: transform 0.6s ease-in-out;
+}
+.tour-doors i:first-child {
+  transform: translateX(-88%);
+}
+.tour-doors i:last-child {
+  transform: translateX(88%);
+}
+.is-shut .tour-doors i {
+  transform: none;
+}
+.is-shut .tour-plate {
+  top: 50%;
+  transform: translate(-50%, -62%);
+  padding: 0.3rem 0.36rem 0.4rem;
+  font-family: var(--read, inherit);
+  font-size: clamp(0.8rem, min(15cqw, 26cqh), 2.2rem);
+  background: #fff;
+  box-shadow: 0 0.16rem 0 rgb(20 20 50 / 0.2);
+}
+
+.tour-joy img {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 30%;
+  width: min(24cqw, 26cqh);
+  margin-left: calc(min(24cqw, 26cqh) / -2);
+  opacity: 0;
+  animation: tour-rises 1.4s ease-out both;
+}
+.tour-joy img:nth-child(2) {
+  left: 24%;
+  animation-delay: 0.22s;
+}
+.tour-joy img:nth-child(3) {
+  left: 78%;
+  animation-delay: 0.4s;
+}
+@keyframes tour-rises {
+  0% {
+    opacity: 0;
+    transform: translateY(40%) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-130%) scale(1.1);
+  }
+}
+
+/* The pupils. */
+.tour-pupil {
+  --tall: min(23cqh, 31cqw);
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: calc(var(--tall) / 1.5);
+  height: var(--tall);
+  pointer-events: none;
+  transform: translate(calc(var(--x) - 50%), calc(var(--y) - 100% - 0.9cqh));
+  transition: transform var(--ms, 0ms) linear;
+}
+.tour-pupil svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tour-pupil.is-left svg {
+  transform: scaleX(-1);
+}
+.tour-pupil.is-walking {
+  animation: tour-steps 0.23s ease-in-out infinite alternate;
+}
+@keyframes tour-steps {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}
+.tour-pupil.is-settled {
+  --tall: min(18cqh, 24cqw);
+  z-index: 5;
+}
+.tour-points {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  top: 46%;
+  width: clamp(2.4rem, 34cqw, 3.6rem);
+  pointer-events: none;
+}
+
+/* Above the school: the plan. */
+.tour-strip {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.6rem;
+}
+.tour-card {
+  position: relative;
+  flex: 0 1 6rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.2rem 0.35rem;
+  border-radius: 0.9rem;
+  background: var(--card);
+  box-shadow: 0 0.2rem 0 rgb(20 20 50 / 0.12);
+  color: var(--ink);
+  font-size: clamp(0.8rem, 3.6vmin, 1.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.tour-card + .tour-card::before {
+  content: '';
+  position: absolute;
+  left: -0.5rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.2rem;
+  background: rgb(20 20 50 / 0.2);
+}
+.tour-card img {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+.tour-card.is-now {
+  box-shadow: 0 0 0 0.24rem #ffd23f;
+}
+.tour-card.is-done {
+  background: #d9f5df;
+}
+.as-words .tour-card {
+  flex-basis: 9rem;
+  flex-direction: row;
+  gap: 0.35rem;
+}
+.as-words b {
+  flex: none;
+  width: 1.45em;
+  border-radius: 50%;
+  background: #e4684f;
+  color: #fff;
+  line-height: 1.45em;
+  text-align: center;
+}
+.as-words .is-done b {
+  background: #2fb663;
+}
+.tour-word {
+  font-family: var(--read, inherit);
+  font-size: clamp(0.84rem, 4vmin, 1.5rem);
+  text-align: center;
+}
+.tour-clock {
+  flex: none;
+  width: 4.9rem;
+}
+.tour-clock svg {
+  display: block;
+  width: 100%;
+}
+.tour-lost {
+  display: grid;
+  place-items: center;
+  width: 4.4rem;
+  height: 4.2rem;
+  border-radius: 1.1rem;
+  background: var(--card);
+  box-shadow: 0 0.2rem 0 rgb(20 20 50 / 0.12);
+  animation: tour-wonders 2.4s ease-in-out infinite;
+}
+.tour-lost img {
+  width: 3.3rem;
+  height: 3.3rem;
+}
+@keyframes tour-wonders {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78% {
+    transform: rotate(-7deg);
+  }
+  86% {
+    transform: rotate(7deg);
+  }
+}
+.tour-stop {
+  align-self: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 0.18rem 0 rgb(20 20 50 / 0.14);
+  color: var(--ink);
+  font-size: 1.35rem;
+  line-height: 2.7rem;
+  text-align: center;
+}
+.tour-stop.is-next {
+  box-shadow: 0 0 0 0.2rem #ffd23f;
+}
+.tour-stop.is-done {
+  background: #2fb663;
+  color: #fff;
+}
+
+/* The picture of them all. */
+.tour-main.is-photo {
+  align-items: center;
+  justify-content: center;
+}
+.tour-photo {
+  position: relative;
+  width: min(100%, 78vh);
+  max-width: 46rem;
+  padding: 0.8rem 0.8rem 2.6rem;
+  background: #fff;
+  box-shadow: 0 0.6rem 1.6rem rgb(20 20 50 / 0.22);
+}
+.tour-photo.is-taken {
+  animation: tour-prints 0.5s ease-out both;
+}
+@keyframes tour-prints {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: rotate(-2.5deg);
+  }
+}
+.tour-view {
+  position: relative;
+  aspect-ratio: 3 / 2.4;
+  overflow: hidden;
+}
+.tour-view > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tour-posing {
+  position: absolute;
+  bottom: 3%;
+  left: 12%;
+  width: 21%;
+  margin-left: -10.5%;
+  animation: tour-hops 0.36s ease-out 7 alternate;
+}
+.tour-posing svg {
+  display: block;
+  width: 100%;
+}
+.tour-posing:nth-of-type(2) {
+  left: 31%;
+  bottom: 7%;
+}
+.tour-posing:nth-of-type(3) {
+  left: 50%;
+  bottom: 2%;
+}
+.tour-posing:nth-of-type(4) {
+  left: 69%;
+  bottom: 7%;
+}
+.tour-posing:nth-of-type(5) {
+  left: 88%;
+  bottom: 3%;
+}
+.is-taken .tour-posing {
+  animation: none;
+}
+@keyframes tour-hops {
+  to {
+    transform: translateY(-9%);
+  }
+}
+.tour-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: tour-flashes 0.9s ease-out both;
+}
+@keyframes tour-flashes {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Low and wide: the plan stands beside the school. */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  .tour-main:not(.is-photo) {
+    flex-direction: row;
+  }
+  .tour-strip {
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 0;
+  }
+  .tour-card {
+    flex: 1 1 0;
+    min-width: 5rem;
+    min-height: 0;
+  }
+  .tour-card + .tour-card::before {
+    display: none;
+  }
+  .tour-card img {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+  .as-times .tour-card,
+  .as-pictures .tour-card {
+    flex-direction: row;
+    gap: 0.4rem;
+    padding: 0 0.6rem;
+  }
+  .tour-clock {
+    align-self: center;
+    width: 4.2rem;
+  }
+  .as-words .tour-card {
+    padding: 0 0.6rem;
+  }
+  .tour-photo {
+    width: min(70%, 86vh);
+    padding-bottom: 1.4rem;
+  }
+}
