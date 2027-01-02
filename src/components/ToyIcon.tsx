@@ -51,6 +51,10 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <FlipIcon />
     case 'snow':
       return <SnowIcon />
+    case 'hunt':
+      return <HuntIcon />
+    case 'mixups':
+      return <MixupsIcon />
     case 'congklak':
       return <CongklakIcon />
     case 'garden':
@@ -639,6 +643,63 @@ const BatikIcon = () => (
     <path d="M62 49L90 27" stroke="#e3b27c" strokeWidth={5} strokeLinecap="round" />
     <path d="M47 50Q56 42 63 49 64 58 55 58 47 58 47 50Z" fill="#d9743b" />
     <path d="M49 55Q43 56 42 60" stroke="#d9743b" strokeWidth={2.8} strokeLinecap="round" fill="none" />
+  </svg>
+)
+
+/** A page cut in three: a green head, a butterfly's wings and long brown feet. */
+const MixupsIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <rect x={17} y={3} width={68} height={21} rx={4} fill="#FFE9EF" />
+    <rect x={17} y={26} width={68} height={20} rx={4} fill="#E3F2FF" />
+    <rect x={17} y={48} width={68} height={19} rx={4} fill="#E6F7E3" />
+    <g fill="#57A845">
+      <circle cx={43} cy={9} r={4.6} />
+      <circle cx={57} cy={9} r={4.6} />
+      <rect x={34} y={10} width={32} height={12} rx={5.5} />
+      <rect x={43} y={18} width={14} height={6} />
+    </g>
+    <circle cx={43} cy={8.5} r={2.6} fill="#fff" />
+    <circle cx={57} cy={8.5} r={2.6} fill="#fff" />
+    <circle cx={43} cy={8.8} r={1.4} fill="#3A3654" />
+    <circle cx={57} cy={8.8} r={1.4} fill="#3A3654" />
+    <path d="M38 17.500Q50 22 62 17.500" fill="none" stroke="#2C6B23" strokeWidth={1.6} strokeLinecap="round" />
+    <path d="M47 33Q34 24 25 29 21 36 47 37ZM53 33Q66 24 75 29 79 36 53 37Z" fill="#FF8A5B" />
+    <path d="M47 37Q30 38 32 44 42 47 47 41ZM53 37Q70 38 68 44 58 47 53 41Z" fill="#4FB3F6" />
+    <path d="M43 26H57V46H43Z" fill="#6B4FA0" />
+    <path d="M43 31.500H57M43 39.500H57" stroke="#FFD34E" strokeWidth={3.2} />
+    <path d="M42 48H58Q61 55 56 60H44Q39 55 42 48Z" fill="#C98A52" />
+    <path
+      d="M28 64.500Q28 60.500 34 60.500H46Q49 61 49 64 48 66.500 45 66.500H31Q28 66.500 28 64.500ZM72 64.500Q72 60.500 66 60.500H54Q51 61 51 64 52 66.500 55 66.500H69Q72 66.500 72 64.500Z"
+      fill="#B97A43"
+    />
+    <g fill="none" stroke="#fff" strokeWidth={3}>
+      <circle cx={17} cy={13} r={4} />
+      <circle cx={17} cy={36} r={4} />
+      <circle cx={17} cy={57.5} r={4} />
+    </g>
+  </svg>
+)
+
+/** Twinkle behind a magnifying glass, and a bag for what is found. */
+const HuntIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <path d="M58 32Q70 6 82 32" fill="none" stroke="#FFE3C4" strokeWidth={4.5} strokeLinecap="round" />
+    <path d="M50 35Q70 27 90 35Q99 53 93 62Q89 67 70 67T47 62Q41 53 50 35Z" fill="#fff" />
+    <path d="M50 35Q70 27 90 35L91.500 41Q70 33 48.500 41Z" fill="#FFD166" />
+    <circle cx={70} cy={53} r={6.5} fill="#EF5350" />
+    <path d="M37 45L48 59" stroke="#FFE3C4" strokeWidth={7} strokeLinecap="round" />
+    <circle cx={27} cy={29} r={21} fill="#FFE3C4" />
+    <circle cx={27} cy={29} r={16.5} fill="#BFE6FA" />
+    <path
+      d="M27 16.500l3.700 7.600 8.400 1.200-6.100 5.900 1.500 8.300-7.500-3.900-7.500 3.900 1.500-8.300-6.100-5.900 8.400-1.200Z"
+      fill="#FFC531"
+      stroke="#FFC531"
+      strokeWidth={3}
+      strokeLinejoin="round"
+    />
+    <circle cx={24} cy={28} r={1.5} fill="#2B2A4C" />
+    <circle cx={30} cy={28} r={1.5} fill="#2B2A4C" />
+    <path d="M24.500 31.500q2.500 2.500 5 0" fill="none" stroke="#2B2A4C" strokeWidth={1.4} strokeLinecap="round" />
   </svg>
 )
 

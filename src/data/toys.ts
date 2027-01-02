@@ -12,7 +12,7 @@ export const DRAWERS = [
     say: 'Stories',
     picture: 'books',
     color: '#7a5bc7',
-    toys: ['books', 'author', 'theatre', 'copycat'],
+    toys: ['books', 'author', 'mixups', 'theatre', 'copycat'],
   },
   {
     id: 'friends',
@@ -41,7 +41,7 @@ export const DRAWERS = [
     say: 'Together',
     picture: 'dice',
     color: '#c23f6b',
-    toys: ['snakes', 'rows', 'congklak'],
+    toys: ['hunt', 'snakes', 'rows', 'congklak'],
   },
 ] as const
 
@@ -80,6 +80,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#8a2e4c',
     about:
       'She makes picture books of her own: who it is about, where they are, what happens, and what they say. Every choice changes the sentence and the picture together, and then the book is read aloud to her. First steps in writing a story: who, where, what, and then?',
+  },
+  mixups: {
+    id: 'mixups',
+    title: 'Mix-Up Book',
+    say: 'Mix-up book',
+    color: '#8a55cc',
+    shade: '#62369c',
+    about:
+      'A book whose pages are cut in three: the head of a crocodile, the middle of a butterfly and the legs of a kangaroo make a croterroo. Every page brings one beat of the name, so she hears how a word is made of parts and reads names nobody has read before. Twinkle can wish for one. Eight of them can live in her zoo.',
   },
   house: {
     id: 'house',
@@ -170,6 +179,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#7b3d12',
     about:
       'She brushes the sand away with a finger, finds bone after bone, and puts the skeleton together. Then the animal comes alive, calls, shows what it likes to eat and how big it was beside a girl, a car or a bus, and moves into her park. Eight animals from the time of the dinosaurs, each with a few true things about it.',
+  },
+  hunt: {
+    id: 'hunt',
+    title: 'Go and Find',
+    say: 'Go and find',
+    color: '#d9622b',
+    shade: '#a04317',
+    about:
+      'A toy that is played away from the screen. Twinkle sends her off to find something red, something soft or something that starts with B, and tells her how to go there: hop like a frog. She brings it, shows it and talks about it, which is the best practice for speaking there is. After five treasures everything goes back to its place. It uses no camera and no microphone.',
   },
   snakes: {
     id: 'snakes',

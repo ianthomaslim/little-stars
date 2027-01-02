@@ -1,0 +1,366 @@
+/* Go and Find: Twinkle waits in a room with a rug, and the cards come out of a bag. */
+.hunt-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--radius);
+  background: #fde7d3;
+}
+.hunt-wall {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(46cqw 9cqh at 50% calc(100% - 11cqh), #f4a7b9 0 70%, #e98ba2 70.5% 82%, transparent 82.5%),
+    linear-gradient(#e7b98a, #d9a26c) 0 100% / 100% 24cqh no-repeat,
+    linear-gradient(#fff, #fff) 0 calc(100% - 24cqh) / 100% 0.6rem no-repeat,
+    repeating-linear-gradient(90deg, #fde7d3 0 3rem, #fbdcc0 3rem 6rem);
+}
+.hunt-home {
+  position: absolute;
+  inset: 0 0 24cqh;
+}
+.hunt-home > svg {
+  position: absolute;
+  display: block;
+}
+.hunt-home > :nth-child(1) {
+  left: 3cqw;
+  bottom: 0;
+  height: min(78%, 62cqw);
+}
+.hunt-home > :nth-child(2) {
+  left: 50%;
+  top: 34%;
+  width: min(17cqw, 22cqh);
+}
+.hunt-home > :nth-child(3) {
+  right: 4cqw;
+  top: 32%;
+  width: min(25cqw, 50cqh);
+}
+.hunt-found {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  margin: 2cqh 0 0;
+  padding: 0.35rem 0.6rem;
+  display: flex;
+  gap: 0.4rem;
+  list-style: none;
+  border-radius: 1.2rem;
+  background: rgb(255 255 255 / 0.75);
+}
+.hunt-found > li {
+  width: clamp(2.4rem, 12cqmin, 4.4rem);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template: 100% / 100%;
+  border: 0.2rem dashed #e3b48e;
+  border-radius: 0.9rem;
+  padding: 0.15rem;
+  box-sizing: border-box;
+}
+.hunt-found > .is-full {
+  border: 0.2rem solid var(--gold);
+  background: #fff;
+  animation: hunt-lands 0.45s ease-out;
+}
+@keyframes hunt-lands {
+  from {
+    transform: translateY(40cqh) scale(2);
+  }
+}
+.hunt-art {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hunt-art > * {
+  flex: 0 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hunt-letter {
+  font-family: inherit;
+  font-size: 96px;
+  font-weight: 800;
+  fill: #e0457b;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* The card: what to find, and how to go there. */
+.hunt-card {
+  position: relative;
+  z-index: 3;
+  flex: 0 1 50cqh;
+  min-height: 0;
+  margin-top: 2.5cqh;
+  width: min(74cqw, 56cqh);
+  padding: 1.2rem 1rem 0.9rem;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  border-radius: 1.8rem;
+  background: #fff;
+  box-shadow: 0 0.4rem 0 #ecc9a8;
+  text-align: center;
+  color: var(--ink);
+  font-size: clamp(1.05rem, 5.4cqmin, 1.9rem);
+  line-height: 1.2;
+  animation: hunt-card 0.5s ease-out;
+}
+@keyframes hunt-card {
+  from {
+    transform: translateY(34cqh) rotate(-14deg) scale(0.3);
+  }
+}
+.hunt-way {
+  position: absolute;
+  right: -1.5rem;
+  top: -1rem;
+  width: clamp(4.2rem, 21cqmin, 7.5rem);
+  aspect-ratio: 1;
+  padding: 0.7rem;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0.25rem 0 #e9bb4b;
+}
+.hunt-way > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: hunt-hops 0.8s ease-in-out infinite alternate;
+}
+@keyframes hunt-hops {
+  from {
+    transform: translateY(6%) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-9%) rotate(5deg);
+  }
+}
+
+.hunt-floor {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-bottom: 5cqh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4cqw;
+}
+.hunt-star {
+  position: relative;
+  width: min(46cqw, 42cqh);
+  transition: width 0.3s;
+}
+.at-card .hunt-star {
+  width: min(32cqw, 25cqh);
+}
+.hunt-star > .mascot {
+  display: block;
+  width: 100%;
+}
+.hunt-star > img {
+  position: absolute;
+  width: 46%;
+  left: 27%;
+  bottom: -6%;
+}
+.hunt-star.is-sleeps > img {
+  width: 40%;
+  left: 78%;
+  bottom: 74%;
+  animation: hunt-hops 1.6s ease-in-out infinite alternate;
+}
+.hunt-notes {
+  position: absolute;
+  width: 34%;
+  left: 84%;
+  bottom: 66%;
+  animation: hunt-hops 0.9s ease-in-out infinite alternate;
+}
+.at-show .hunt-star,
+.at-tell .hunt-star {
+  width: min(66cqw, 58cqh);
+}
+.hunt-ear {
+  position: absolute;
+  width: 26%;
+  left: 96%;
+  top: 30%;
+  transform: scaleX(-1);
+}
+.hunt-ear path {
+  animation: hunt-hears 1.2s ease-in-out infinite;
+}
+.hunt-ear path:nth-child(2) {
+  animation-delay: -0.2s;
+}
+.hunt-ear path:nth-child(3) {
+  animation-delay: -0.4s;
+}
+@keyframes hunt-hears {
+  50% {
+    opacity: 0.2;
+  }
+}
+.hunt-bag {
+  position: relative;
+  width: min(40cqw, 40cqh);
+  padding: 0;
+}
+.hunt-bag > svg:first-child {
+  display: block;
+  width: 100%;
+  animation: hunt-tempts 2.6s ease-in-out infinite;
+}
+.hunt-bag:active > svg:first-child {
+  transform: scale(0.94);
+}
+@keyframes hunt-tempts {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  78%,
+  90% {
+    transform: rotate(-5deg);
+  }
+  84%,
+  96% {
+    transform: rotate(5deg);
+  }
+}
+.hunt-bag > .hunt-hand {
+  position: absolute;
+  right: 4%;
+  bottom: -6%;
+  width: 40%;
+  pointer-events: none;
+}
+.hunt-five {
+  width: min(42cqw, 42cqh);
+  padding: 0;
+  animation: hunt-hops 0.5s ease-in-out infinite alternate;
+}
+.hunt-five > img {
+  display: block;
+  width: 100%;
+}
+.at-end .hunt-star {
+  animation: hunt-hops 0.35s ease-in-out infinite alternate;
+}
+
+.hunt-tools {
+  flex: none;
+  min-height: max(4.6rem, 60px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.hunt-btn {
+  position: relative;
+  min-width: max(5.4rem, 74px);
+  height: max(4.2rem, 56px);
+  padding: 0 1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 99rem;
+  background: var(--card);
+  box-shadow: 0 0.26rem 0 var(--edge);
+}
+.hunt-btn > .hunt-told {
+  position: absolute;
+  right: -0.4rem;
+  bottom: -1.1rem;
+  width: 3.4rem;
+  height: auto;
+  pointer-events: none;
+}
+.hunt-btn > svg {
+  width: 3rem;
+  height: 3rem;
+}
+.hunt-btn:active {
+  transform: translateY(0.15rem);
+}
+.hunt-btn.is-go {
+  min-width: max(9rem, 120px);
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.26rem 0 var(--go-shade);
+}
+
+/* Where the room is wide, the card stands beside Twinkle. */
+@container (aspect-ratio > 1.1) {
+  .hunt-home > :nth-child(2) {
+    left: 30cqw;
+  }
+  .hunt-home > :nth-child(3) {
+    width: min(22cqw, 46cqh);
+  }
+  .hunt-found {
+    margin-top: 1cqh;
+  }
+  .hunt-star,
+  .hunt-bag {
+    width: min(40cqw, 52cqh);
+  }
+  .hunt-card {
+    position: absolute;
+    left: 9cqw;
+    bottom: 7cqh;
+    width: min(42cqw, 72cqh);
+    height: 76cqh;
+    margin: 0;
+  }
+  .at-card .hunt-star {
+    width: min(30cqw, 52cqh);
+    margin-left: 46cqw;
+  }
+}
+
+/* Held sideways, the buttons stand beside the room. */
+@media (orientation: landscape) {
+  .screen.hunt {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .hunt > .topbar {
+    grid-column: 1 / -1;
+  }
+  .hunt-tools {
+    min-width: max(6.6rem, 90px);
+    flex-direction: column-reverse;
+  }
+  .hunt-btn,
+  .hunt-btn.is-go {
+    min-width: max(5.6rem, 78px);
+  }
+  .hunt-btn.is-go {
+    height: max(6rem, 78px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hunt-room *,
+  .hunt-room svg * {
+    animation: none;
+  }
+}

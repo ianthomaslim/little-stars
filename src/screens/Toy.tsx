@@ -19,9 +19,11 @@ import { DressToy } from '../toys/DressToy'
 import { FireworksToy } from '../toys/FireworksToy'
 import { GardenToy } from '../toys/GardenToy'
 import { HouseToy } from '../toys/HouseToy'
+import { HuntToy } from '../toys/HuntToy'
 import { KitchenToy } from '../toys/KitchenToy'
 import { MarblesToy } from '../toys/MarblesToy'
 import { MirrorToy } from '../toys/MirrorToy'
+import { MixupsToy } from '../toys/MixupsToy'
 import { BlocksToy } from '../toys/BlocksToy'
 import { PotsToy } from '../toys/PotsToy'
 import { BatikToy } from '../toys/BatikToy'
@@ -59,6 +61,8 @@ const PARTS = {
   batik: BatikToy,
   flip: FlipToy,
   snow: SnowToy,
+  hunt: HuntToy,
+  mixups: MixupsToy,
   blocks: BlocksToy,
   sand: SandToy,
   train: TrainToy,

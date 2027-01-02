@@ -1,0 +1,337 @@
+/* The Mix-Up Book: a page cut in three on a spiral, the name in the colours of the three, and the zoo. */
+.flap-desk {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.flap-book {
+  position: relative;
+  height: min(100cqh, 142cqw);
+  width: min(100cqw, 92cqh, 34rem);
+  padding-left: 1.5rem;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: 120fr 105fr 105fr;
+  gap: 0.28rem;
+}
+.flap-rings {
+  position: absolute;
+  z-index: 4;
+  left: 0.35rem;
+  top: 2%;
+  bottom: 2%;
+  width: 2.4rem;
+  background: radial-gradient(closest-side, transparent 0 58%, #8b93a8 60% 84%, transparent 86%) 0 0 / 100% 10% repeat-y;
+}
+.flap-strip {
+  position: relative;
+  min-height: 0;
+  perspective: 60rem;
+}
+.flap-strip.flap-of-0 {
+  --paper: #ffe9ef;
+  --beat: #e0457b;
+}
+.flap-strip.flap-of-1 {
+  --paper: #e3f2ff;
+  --beat: #2f7fd6;
+}
+.flap-strip.flap-of-2 {
+  --paper: #e6f7e3;
+  --beat: #2e9150;
+}
+.flap-page,
+.flap-leaf {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  border-radius: 0.4rem 1.3rem 1.3rem 0.4rem;
+  background: linear-gradient(90deg, rgb(60 50 90 / 0.14), transparent 2.6rem) var(--paper);
+  border-right: 0.45rem solid var(--beat);
+  box-sizing: border-box;
+  box-shadow: 0 0.2rem 0 rgb(60 50 90 / 0.13);
+  touch-action: none;
+}
+.flap-page > svg,
+.flap-leaf > svg {
+  width: 100%;
+  height: 100%;
+}
+.flap-leaf {
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+}
+.flap-leaf.is-on {
+  animation: flap-over 0.42s ease-in forwards;
+}
+.flap-leaf.is-back {
+  transform-origin: 100% 50%;
+  animation: flap-away 0.32s ease-in forwards;
+}
+.flap-strip.flap-of-1 > .flap-leaf {
+  animation-delay: 0.05s;
+}
+.flap-strip.flap-of-2 > .flap-leaf {
+  animation-delay: 0.1s;
+}
+@keyframes flap-over {
+  to {
+    transform: rotateY(-100deg);
+  }
+}
+@keyframes flap-away {
+  to {
+    transform: rotateY(100deg);
+  }
+}
+.flap-arrow {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: max(2.9rem, 44px);
+  height: max(2.9rem, 44px);
+  margin-top: calc(max(2.9rem, 44px) / -2);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.86);
+  color: var(--beat);
+}
+.flap-arrow > svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.flap-arrow.is-back {
+  left: 1.3rem;
+}
+.flap-arrow.is-on {
+  right: 0.9rem;
+}
+.flap-arrow:active {
+  transform: scale(0.9);
+}
+.flap-strip > .flap-hand {
+  position: absolute;
+  z-index: 5;
+  right: 0.2rem;
+  bottom: -1.2rem;
+  width: 3.6rem;
+  pointer-events: none;
+}
+.flap-book.is-dancing .flap-page > svg {
+  animation: flap-dances 0.3s ease-in-out 4 alternate;
+}
+.flap-book.is-dancing .flap-of-1 > .flap-page > svg {
+  animation-direction: alternate-reverse;
+}
+@keyframes flap-dances {
+  from {
+    transform: translateX(-4%) rotate(-2.5deg);
+  }
+  to {
+    transform: translateX(4%) rotate(2.5deg);
+  }
+}
+
+/* The name, and what Twinkle would like to see. */
+.flap-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.flap-name,
+.flap-wish {
+  min-height: max(3rem, 44px);
+  padding: 0.1rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 99rem;
+  background: var(--card);
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+.flap-beats {
+  display: flex;
+  font-size: clamp(1.7rem, 8vmin, 2.9rem);
+  line-height: 1.15;
+}
+.flap-beats > .flap-of-0 {
+  color: #d23a6f;
+}
+.flap-beats > .flap-of-1 {
+  color: #2673c8;
+}
+.flap-beats > .flap-of-2 {
+  color: #24804a;
+}
+.flap-wish {
+  border: 0.18rem dashed #b9a5ec;
+  background: #f5f0ff;
+  box-shadow: none;
+}
+.flap-wish > .mascot {
+  flex: none;
+  width: 2.5rem;
+}
+.flap-wish .flap-beats {
+  font-size: clamp(1.5rem, 7vmin, 2.5rem);
+  gap: 0.15rem;
+}
+.flap-wish b {
+  padding: 0 0.14rem;
+  border-bottom: 0.25rem solid transparent;
+}
+.flap-wish .is-right {
+  border-color: currentColor;
+}
+.flap-tools {
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.flap-btn {
+  width: max(4.5rem, 58px);
+  height: max(4rem, 54px);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1.5rem;
+  background: var(--card);
+  box-shadow: 0 0.24rem 0 var(--edge);
+}
+.flap-btn > svg {
+  width: 2.7rem;
+  height: 2.7rem;
+}
+.flap-btn:active {
+  transform: translateY(0.14rem);
+}
+.flap-btn.is-go {
+  background: var(--go);
+  box-shadow: 0 0.24rem 0 var(--go-shade);
+}
+
+@media (orientation: landscape) {
+  .screen.flap:not(.in-zoo) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .flap:not(.in-zoo) > .topbar {
+    grid-column: 1 / -1;
+  }
+  .flap-side {
+    justify-content: center;
+    gap: 1rem;
+  }
+  .flap-beats {
+    font-size: clamp(1.7rem, 9vmin, 3.4rem);
+  }
+  .flap-tools {
+    flex-wrap: wrap;
+    max-width: 21rem;
+  }
+}
+
+/* The zoo. */
+.flap-zoo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.flap-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.flap-herd {
+  position: absolute;
+  inset: 8% 2% 3%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.5cqh 2cqw;
+}
+.flap-pet {
+  --wide: min(29cqw, 21cqh);
+  width: var(--wide);
+  padding: 0;
+  transform-origin: 50% 100%;
+  animation: flap-sways 2.8s ease-in-out infinite alternate;
+}
+.flap-pet > span,
+.flap-pet svg {
+  display: block;
+  width: 100%;
+}
+.flap-herd.flap-of-1 > .flap-pet,
+.flap-herd.flap-of-2 > .flap-pet {
+  --wide: min(44cqw, 48cqh);
+}
+.flap-herd.flap-of-3 > .flap-pet,
+.flap-herd.flap-of-4 > .flap-pet {
+  --wide: min(42cqw, 32cqh);
+}
+.flap-pet > .is-hopping {
+  animation: flap-hops 0.9s ease-out;
+}
+@keyframes flap-sways {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes flap-hops {
+  0%,
+  44%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-18%) rotate(-4deg);
+  }
+  66% {
+    transform: translateY(-11%) rotate(4deg);
+  }
+}
+@container (aspect-ratio > 1.1) {
+  .flap-herd {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    align-content: end;
+    justify-content: space-evenly;
+  }
+  .flap-pet {
+    --wide: min(21cqw, 31cqh);
+  }
+  .flap-herd:is(.flap-of-1, .flap-of-2, .flap-of-3, .flap-of-4) > .flap-pet {
+    --wide: min(23cqw, 56cqh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap * {
+    animation: none !important;
+  }
+  .flap-leaf {
+    display: none;
+  }
+}

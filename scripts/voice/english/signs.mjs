@@ -58,6 +58,16 @@ const OWN = {
   bow: 'bˈQ',
 }
 
+/** The animals of the Mix-Up Book: a crocofly is said like a crocodile at the front and a butterfly at the end. */
+const BEATS = JSON.parse(fs.readFileSync(new URL('../../../src/data/mixups.json', import.meta.url)))
+for (const a of BEATS)
+  for (const b of BEATS)
+    for (const c of BEATS)
+      if (a !== b || b !== c)
+        OWN[a.parts[0] + b.parts[1] + c.parts[2]] = (a.said[0] + b.said[1] + c.said[2])
+          .replace('nɡ', 'ŋɡ')
+          .replace(/([tkn])\1/, '$1')
+
 /** Small words are said differently from place to place ("a", "the", "to"), and the phonemizer looks at the place. */
 const SMALL = new Set(
   (

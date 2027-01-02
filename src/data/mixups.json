@@ -1,0 +1,10 @@
+[
+  { "id": "crocodile", "parts": ["cro", "co", "dile"], "said": ["kɹˈɒ", "kə", "dˌIl"] },
+  { "id": "elephant", "parts": ["e", "le", "phant"], "said": ["ˈɛ", "lɪ", "fənt"] },
+  { "id": "kangaroo", "parts": ["kan", "ga", "roo"], "said": ["kˈan", "ɡə", "ɹˌuː"] },
+  { "id": "octopus", "parts": ["oc", "to", "pus"], "said": ["ˈɒk", "tə", "pəs"] },
+  { "id": "dinosaur", "parts": ["di", "no", "saur"], "said": ["dˈI", "nə", "sˌɔː"] },
+  { "id": "butterfly", "parts": ["but", "ter", "fly"], "said": ["bˈʌt", "tə", "flˌI"] },
+  { "id": "unicorn", "parts": ["u", "ni", "corn"], "said": ["jˈuː", "ni", "kˌɔːn"] },
+  { "id": "ladybird", "parts": ["la", "dy", "bird"], "said": ["lˈA", "di", "bˌɜːd"] }
+]
