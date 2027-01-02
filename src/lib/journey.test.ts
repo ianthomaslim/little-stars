@@ -90,15 +90,23 @@ describe('the way through the games', () => {
   })
 
   it('comes back to reading, writing and numbers about twice as often as to the others', () => {
-    resetProgress()
-    play(200, usual)
-    const played = play(250, usual, 2)
-    const often = (ids: readonly GameId[]) => played.filter((id) => ids.includes(id)).length / ids.length
     const core = PATH.filter((id) => CORE.has(id))
     const others = PATH.filter((id) => !CORE.has(id))
-    expect(often(core) / often(others)).toBeGreaterThan(1.4)
-    expect(Math.min(...others.map((id) => often([id])))).toBeGreaterThan(0)
-    expect(often(['tracing'])).toBeGreaterThanOrEqual(5)
+    const rounds = 250
+    // One child has handwriting four times and the next one eight times, so it takes a few of them to tell.
+    const children = Array.from({ length: 8 }, (_, seed) => {
+      resetProgress()
+      play(200, usual, seed + 1)
+      const played = play(rounds, usual, seed + 101)
+      return (ids: readonly GameId[]) => played.filter((id) => ids.includes(id)).length / ids.length
+    })
+    for (const often of children) {
+      expect(often(core) / often(others)).toBeGreaterThan(1.4)
+      expect(Math.min(...others.map((id) => often([id])))).toBeGreaterThan(0)
+      expect(often(['tracing'])).toBeGreaterThanOrEqual(3)
+    }
+    const writing = children.reduce((sum, often) => sum + often(['tracing']), 0) / children.length
+    expect(writing).toBeGreaterThan((rounds / PATH.length) * 1.3)
   })
 
   it('plays a round that was not won again, then something else, then that game once more', () => {
@@ -145,7 +153,9 @@ describe('the way through the games', () => {
         games: { ...s.games, [game]: { ...s.games[game], went: right } },
         journey: { ...s.journey, recent: [game, ...s.journey.recent.filter((id) => id !== game)] },
       }))
-      return play(80, good).indexOf(game)
+      const back = play(160, good).indexOf(game)
+      expect(back).toBeGreaterThan(0)
+      return back
     }
     expect(gap(0.5)).toBeLessThan(gap(1))
   })

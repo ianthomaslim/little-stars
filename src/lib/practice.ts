@@ -9,6 +9,7 @@ import { PLACES, type Place } from '../games/says'
 import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
 import { postLabel } from '../games/post'
 import { juiceLabel } from '../games/juice'
+import { filmLabel } from '../games/film'
 import { helpLabel } from '../games/helpers'
 import { mixLabel } from '../games/mixer'
 import { snackLabel } from '../games/snacks'
@@ -553,6 +554,8 @@ export function itemLabel(key: string): string {
       return raceLabel(value) ?? key
     case 'juice':
       return juiceLabel(value) ?? key
+    case 'film':
+      return filmLabel(value) ?? key
     case 'help':
       return helpLabel(value) ?? key
     case 'mix':

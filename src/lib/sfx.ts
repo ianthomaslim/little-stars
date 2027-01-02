@@ -751,6 +751,12 @@ export const sfx = {
       { freq: freq * 4, dur: 0.05, gain: 0.018 },
     ])
   },
+  /** The board is clapped before a scene is filmed: one dry crack of wood on wood. */
+  slate: () =>
+    play([
+      { freq: 1500, to: 520, dur: 0.035, wave: 'square', gain: 0.05 },
+      { freq: 420, to: 170, dur: 0.09, wave: 'triangle', gain: 0.2 },
+    ]),
   /** Into a tunnel (down) or out of it (up). */
   whirr: (up: boolean) => play([{ freq: up ? 330 : 760, to: up ? 820 : 260, dur: 0.17, wave: 'sine', gain: 0.07 }]),
   /** Mmm: somebody hums one tone, by its step on the scale. Two voices a little apart make it warm. In a big choir each is softer. */

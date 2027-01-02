@@ -152,6 +152,10 @@ const itemsOf = (text: string, book: RawBook): Item[] =>
     .filter((one) => one.trim())
     .map((one) => itemOf(one, book))
 
+/** Things in a picture that belongs to no book. */
+export const itemsFrom = (text: string): Item[] =>
+  itemsOf(text, { id: '', title: '', colour: '', cast: {}, cover: ['meadow', ''], pages: [] })
+
 function lineOf(text: string, { cast, lang }: RawBook): Line {
   const [, by, said] = text.match(/^([a-z]+): (.+)$/) ?? []
   if (by && !cast[by]) throw Error(`who is that? ${text}`)

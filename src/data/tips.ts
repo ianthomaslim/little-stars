@@ -494,6 +494,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Read one clue at a time. Who do you know for sure?',
     'Draw the row with your finger. Count everybody once.',
   ],
+  film: [
+    'Listen to the end of the word: cat, or cats?',
+    'She is a girl. He is a boy. They are two.',
+    'Did you hear a small "not", or a "no"?',
+    'Her is for the girl. His is for the boy.',
+    'Who did you hear first? That is who does it.',
+    'Look at all three. Which one is bigger than the others?',
+    'Is it still to come, is it now, or is it over?',
+    'Count them: all of them, none of them, or just one?',
+    'Look at the first one, and then at the other.',
+    'Say the whole sentence with each of the words.',
+  ],
   helpers: [
     'What is wrong? Look at the picture beside the house.',
     'Say what each of them does.',

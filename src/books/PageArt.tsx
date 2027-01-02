@@ -25,6 +25,22 @@ function Art({ item: { art, pose, wears } }: { item: Item }) {
   return isEmoji(art) ? <img src={emojiUrl(art)} alt="" draggable={false} /> : null
 }
 
+/** One thing in a picture that is no page of a book. */
+export function PageThing({ item, still }: { item: Item; still: boolean }) {
+  const { height, aspectRatio } = shapeOf(item)
+  return (
+    <span className="tale-one" style={{ left: `${item.x}%`, top: `${item.y}%`, height: `${height}%`, aspectRatio }}>
+      <span className={`tale-act ${still ? '' : (item.act ?? '')}`}>
+        <span className="tale-self">
+          <span>
+            <Art item={item} />
+          </span>
+        </span>
+      </span>
+    </span>
+  )
+}
+
 type PageArtProps = {
   place: BackdropId
   items: readonly Item[]

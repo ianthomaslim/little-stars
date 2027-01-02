@@ -457,6 +457,31 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M85 24V36" stroke="#9a5b04" strokeWidth={3.5} strokeLinecap="round" />
         </svg>
       )
+    case 'film':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={14} y={26} width={58} height={38} rx={5} fill="#2b2a4c" />
+          <path d="M14 38H72" stroke="#fff" strokeWidth={1.5} opacity={0.5} />
+          <path
+            d="M43 40l3.600 7.300 8 1.200-5.800 5.600 1.400 8L43 58.300l-7.200 3.800 1.400-8-5.800-5.600 8-1.200Z"
+            fill="#ffd54a"
+          />
+          <path d="M14 18H72V27H14Z" fill="#fff" />
+          <path d="M18 18H28L23 27H14V25ZM38 18H48L43 27H33ZM58 18H68L63 27H53Z" fill="#2b2a4c" />
+          <g transform="rotate(-16 15 17)">
+            <rect x={14} y={8} width={58} height={9} rx={2} fill="#fff" />
+            <path d="M18 8H28L23 17H14V15ZM38 8H48L43 17H33ZM58 8H68L63 17H53Z" fill="#f0464d" />
+          </g>
+          <circle cx={84} cy={48} r={13} fill="#dfe5f2" stroke="#fff" strokeWidth={2} />
+          <circle cx={84} cy={48} r={3} fill="#3e5c9a" />
+          <path
+            d="M84 39.500v3M84 53.500v3M75.500 48h3M89.500 48h3"
+            stroke="#3e5c9a"
+            strokeWidth={4.5}
+            strokeLinecap="round"
+          />
+        </svg>
+      )
     case 'helpers':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

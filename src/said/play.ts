@@ -54,6 +54,7 @@ import { ALBUM_SAY, makeSafari, ONE_MORE } from '../games/safari'
 import { GENERAL as CAMP_WORDS, makeCampRound, wordsOf as campWordsOf } from '../games/camp'
 import { GENERAL as PARADE_WORDS, makeParadeRound, wordsOf as paradeWordsOf } from '../games/parade'
 import { GENERAL as SNACK_WORDS, makeSnackRound, wordsOf as snackWordsOf } from '../games/snacks'
+import { GENERAL as FILM_WORDS, makeFilmRound, wordsOf as filmWordsOf } from '../games/film'
 import { GENERAL as HELPER_WORDS, makeHelpersRound, wordsOf as helperWordsOf } from '../games/helpers'
 import { GENERAL as MIXER_WORDS, makeMixerRound, wordsOf as mixerWordsOf } from '../games/mixer'
 import { GENERAL as JUICE_WORDS, makeJuiceRound, wordsOf as juiceWordsOf } from '../games/juice'
@@ -254,6 +255,10 @@ export function paradeSays(level: number, rng: Rng): string[] {
 
 export function snackSays(level: number, rng: Rng): string[] {
   return [...SNACK_WORDS, ...makeSnackRound(level, rng, evenly).flatMap(snackWordsOf)]
+}
+
+export function filmSays(level: number, rng: Rng): string[] {
+  return [...FILM_WORDS, ...makeFilmRound(level, rng, evenly).flatMap(filmWordsOf)]
 }
 
 export function helpersSay(level: number, rng: Rng): string[] {

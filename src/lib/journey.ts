@@ -35,9 +35,12 @@ export const LEAVE_AFTER = 4
 /** And how many rounds it is then left for. */
 const LEFT_FOR = 12
 
-/** How many games she knows are played between two new ones, by how many she has met. */
+/**
+ * How many games she knows are played between two new ones, by how many she has met. Three of them only from the
+ * fiftieth game on: from the thirtieth, she met the last game twenty rounds later and had learned no more by then.
+ */
 export function between(met: number): number {
-  return met < 3 ? 0 : met < 10 ? 1 : met < 30 ? 2 : 3
+  return met < 3 ? 0 : met < 10 ? 1 : met < 50 ? 2 : 3
 }
 
 /** After how many rounds a game should come back, by how often it has been won. */
