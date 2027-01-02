@@ -39,6 +39,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <DinoIcon />
     case 'space':
       return <SpaceIcon />
+    case 'globe':
+      return <TripIcon />
     case 'snakes':
       return <SnakesIcon />
     case 'rows':
@@ -798,5 +800,23 @@ const PotsIcon = () => (
       strokeLinejoin="round"
       fill="none"
     />
+  </svg>
+)
+
+/** A globe, and a red plane that flies round it. */
+const TripIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <circle cx={48} cy={36} r={31} fill="#7CC8F5" />
+    <path
+      d="M26 18Q36 6 48 9Q58 14 52 23Q42 26 42 34Q34 40 28 34Q20 26 26 18ZM54 36Q66 26 76 34Q78 48 66 58Q56 60 58 50Q50 44 54 36ZM34 44Q44 42 46 52Q43 64 36 62Q28 54 34 44Z"
+      fill="#93D06F"
+    />
+    <path d="M28 14Q36 7 46 7" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" opacity={0.7} />
+    <path d="M6 54Q34 74 74 44" stroke="#fff" strokeWidth={3} strokeDasharray="1 7" strokeLinecap="round" fill="none" />
+    <g transform="translate(82 30) rotate(38)">
+      <path d="M0 -5L18 8V13L0 8L-18 13V8Z" fill="#EF5350" />
+      <path d="M0 14L8 20V23L0 21L-8 23V20Z" fill="#EF5350" />
+      <path d="M0 -18Q5 -14 4.500 -2L3 18Q0 24 -3 18L-4.500 -2Q-5 -14 0 -18Z" fill="#fff" />
+    </g>
   </svg>
 )

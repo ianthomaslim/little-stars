@@ -14,6 +14,7 @@ const sets = [
   ['scripts/word-sources.json', 'src/assets/words'],
   ['scripts/mix-sources.json', 'src/assets/mix'],
   ['scripts/help-sources.json', 'src/assets/help'],
+  ['scripts/trip-sources.json', 'src/assets/trip'],
 ]
 const force = process.argv.includes('--force')
 const base = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets'

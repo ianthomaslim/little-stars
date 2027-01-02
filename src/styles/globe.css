@@ -1,0 +1,483 @@
+/* Round the World: a globe to turn, places to look around in, and an album. */
+.globe-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #cdeafc;
+}
+.globe-ball {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #eaf7ff, #a9d6f3);
+  touch-action: none;
+  cursor: grab;
+  animation: globe-fades 0.4s ease-out;
+}
+.globe-ball:active {
+  cursor: grabbing;
+}
+.globe-ball > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.globe-flag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3.4rem;
+  height: 3.4rem;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  border-radius: 50%;
+  background: none;
+  transition: opacity 0.25s;
+}
+.globe-flag > i {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 0.22rem solid #fff;
+  background: #fff;
+  box-shadow: 0 0.2rem 0.45rem rgb(30 40 90 / 0.35);
+}
+.globe-flag.is-seen > i {
+  border-color: var(--gold);
+}
+.globe-flag > i > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.globe-ball.is-flying > .globe-flag {
+  opacity: 0;
+  pointer-events: none;
+}
+.globe-flag.is-wished > i {
+  animation: globe-hops 0.7s ease-in-out infinite;
+}
+@keyframes globe-hops {
+  50% {
+    transform: translateY(-45%) scale(1.12);
+  }
+}
+.globe-plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5rem;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.35rem 0.3rem rgb(20 30 80 / 0.35));
+}
+.globe-plane > svg {
+  display: block;
+  width: 100%;
+}
+.globe-ball > .globe-hand {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 4.4rem;
+  pointer-events: none;
+  animation: globe-swipe 2.2s ease-in-out infinite;
+}
+@keyframes globe-swipe {
+  0%,
+  100% {
+    transform: translateX(60%);
+  }
+  50% {
+    transform: translateX(-160%);
+  }
+}
+
+/* A place. */
+.globe-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--haze) 72%);
+  animation: globe-lands 0.5s ease-out;
+  --floor: 30cqh;
+}
+@keyframes globe-lands {
+  from {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes globe-fades {
+  from {
+    opacity: 0;
+  }
+}
+.globe-cloud {
+  position: absolute;
+  left: 8cqw;
+  top: 6cqh;
+  width: 17cqmax;
+  aspect-ratio: 2.8;
+  border-radius: 99rem;
+  background: #fff;
+  opacity: 0.8;
+  box-shadow:
+    4cqmax -1.8cqmax 0 1cqmax #fff,
+    58cqw 7cqh 0 0 #fff;
+  animation: globe-drifts 26s ease-in-out infinite alternate;
+}
+@keyframes globe-drifts {
+  to {
+    transform: translateX(14cqw);
+  }
+}
+.globe-ground {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: calc(var(--floor) + 2cqh);
+  border-radius: 50% 50% 0 0 / 14% 14% 0 0;
+  background: linear-gradient(var(--land), var(--soil));
+}
+.globe-snow {
+  position: absolute;
+  inset: -30% 0 0;
+  background:
+    radial-gradient(circle, #fff 0.18rem, transparent 0.22rem) 0 0 / 4.5rem 5rem,
+    radial-gradient(circle, #fff 0.13rem, transparent 0.17rem) 2rem 1.5rem / 3.4rem 3.9rem;
+  opacity: 0.8;
+  animation: globe-falls 7s linear infinite;
+  pointer-events: none;
+}
+@keyframes globe-falls {
+  to {
+    transform: translateY(20%);
+  }
+}
+.globe-thing {
+  position: absolute;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 100%;
+  background: none;
+  transform-origin: 50% 100%;
+}
+.globe-thing > img,
+.globe-thing > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.globe-thing.is-sight {
+  left: 50%;
+  bottom: calc(var(--floor) - 1cqh);
+  width: min(94cqw, 72cqh);
+  translate: -50% 0;
+}
+.globe-thing.is-hello {
+  left: max(3cqw, 50cqw - 84cqh);
+  bottom: 5cqh;
+  width: min(27cqw, 34cqh);
+}
+.globe-thing.is-animal {
+  right: max(3cqw, 50cqw - 84cqh);
+  bottom: 7cqh;
+  width: min(30cqw, 34cqh);
+}
+.globe-thing > .globe-bush {
+  position: absolute;
+  left: -7%;
+  bottom: -12%;
+  width: 114%;
+}
+.globe-thing.is-food {
+  left: 50%;
+  bottom: 3cqh;
+  width: min(21cqw, 22cqh);
+  padding: 1cqmin;
+  box-sizing: border-box;
+  translate: -52% 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 rgb(60 60 90 / 0.2);
+}
+.globe-thing.is-hello > svg {
+  overflow: visible;
+}
+.globe-wave {
+  transform-origin: 84px 96px;
+  animation: globe-waves 1.1s ease-in-out infinite alternate;
+}
+@keyframes globe-waves {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.globe-thing.is-on {
+  animation: globe-glad 0.5s ease-out 2;
+}
+.globe-thing.is-sight.is-on {
+  animation: globe-grows 0.6s ease-out;
+}
+@keyframes globe-glad {
+  40% {
+    transform: translateY(-12%) scale(0.96, 1.05);
+  }
+}
+@keyframes globe-grows {
+  40% {
+    transform: scale(1.05);
+  }
+}
+.globe-lights {
+  opacity: 0;
+}
+.globe-thing.is-on .globe-lights {
+  animation: globe-glitters 0.35s steps(2) 12 alternate;
+}
+@keyframes globe-glitters {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.globe-cabin {
+  animation: globe-rides 7s ease-in-out infinite alternate;
+}
+@keyframes globe-rides {
+  from {
+    transform: translate(-52px, 19px);
+  }
+  to {
+    transform: translate(52px, -24px);
+  }
+}
+.globe-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: globe-burns 0.5s ease-in-out infinite alternate;
+}
+@keyframes globe-burns {
+  to {
+    transform: scale(0.88, 1.12);
+  }
+}
+
+/* Upright there is more ground to stand on, and everything on it is bigger. */
+@container (max-aspect-ratio: 9/10) {
+  .globe-scene {
+    --floor: 37cqh;
+  }
+  .globe-thing.is-hello {
+    width: min(38cqw, 30cqh);
+  }
+  .globe-thing.is-animal {
+    bottom: 9cqh;
+    width: min(36cqw, 30cqh);
+  }
+  .globe-thing.is-food {
+    width: min(24cqw, 18cqh);
+    translate: -40% 0;
+  }
+}
+
+/* A photo. */
+.globe-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: globe-flashes 0.4s ease-out both;
+}
+@keyframes globe-flashes {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.globe-photo {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5% 5% 3%;
+  display: block;
+  border-radius: 0.35rem;
+  background: #fff;
+  box-shadow: 0 0.3rem 0.7rem rgb(40 40 80 / 0.3);
+}
+.globe-photo > span {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.12;
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--haze) 76%, var(--land) 76.5%);
+}
+.globe-photo svg.globe-sight-art {
+  position: absolute;
+  left: 6%;
+  bottom: 20%;
+  width: 82%;
+}
+.globe-photo > span > img {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  width: 34%;
+}
+.globe-photo .globe-me {
+  position: absolute;
+  left: 3%;
+  bottom: 3%;
+  width: 36%;
+  height: auto;
+}
+.globe-photo > b {
+  display: block;
+  padding-top: 3%;
+  color: #33325a;
+  font-size: 1rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.globe-fresh {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(66cqw, 72cqh);
+  font-size: 1.2em;
+  transform: translate(-50%, -52%) rotate(-4deg);
+  animation: globe-shown 2.2s ease-in-out both;
+}
+@keyframes globe-shown {
+  from {
+    transform: translate(-50%, -52%) rotate(3deg) scale(1.3);
+    opacity: 0;
+  }
+  14%,
+  76% {
+    transform: translate(-50%, -52%) rotate(-4deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, 60%) rotate(8deg) scale(0.12);
+    opacity: 0.4;
+  }
+}
+.globe-album {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(8.6rem, 20cqw), 1fr));
+  align-content: start;
+  gap: 1rem;
+  overflow-y: auto;
+  background: linear-gradient(90deg, rgb(90 40 10 / 0.16), transparent 1.4rem), #e9cfa6;
+}
+.globe-album > button {
+  padding: 0;
+  background: none;
+  transition: transform 0.2s;
+}
+.globe-album > button:nth-child(odd) {
+  transform: rotate(-2.5deg);
+}
+.globe-album > button:nth-child(even) {
+  transform: rotate(2deg);
+}
+.globe-album > button.is-open {
+  z-index: 1;
+  transform: scale(1.08);
+}
+.globe-none {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(50cqw, 50cqh);
+  margin-top: 14cqh;
+  opacity: 0.55;
+}
+
+/* What to do next. */
+.globe-tools {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  padding-top: var(--gap);
+}
+.globe-btn {
+  position: relative;
+  width: 4.6rem;
+  height: 4.6rem;
+  padding: 0.7rem;
+  box-sizing: border-box;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  border-radius: 1.5rem;
+  background: var(--card);
+  box-shadow: 0 0.28rem 0 var(--edge);
+}
+.globe-btn:active {
+  transform: translateY(0.15rem);
+}
+.globe-btn:disabled {
+  opacity: 0.5;
+}
+.globe-btn > img,
+.globe-btn > svg:not(.hand) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.globe-btn > .globe-point {
+  position: absolute;
+  right: -0.9rem;
+  bottom: -0.9rem;
+  width: 3rem;
+  pointer-events: none;
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen.globe {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .screen.globe > :first-child {
+    grid-column: 1 / -1;
+  }
+  .screen.globe > .globe-tools {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 0 0 var(--gap);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .globe-thing.is-on .globe-lights {
+    opacity: 1;
+  }
+}

@@ -34,7 +34,7 @@ export const DRAWERS = [
     say: 'Exploring',
     picture: 'dinosaur',
     color: '#467f27',
-    toys: ['dinos', 'space', 'garden', 'sand', 'tank', 'snow'],
+    toys: ['dinos', 'space', 'globe', 'garden', 'sand', 'tank', 'snow'],
   },
   {
     id: 'together',
@@ -215,6 +215,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#7a4519',
     about:
       'The game with shells and two rows of holes that is played all over Indonesia, with the rules as they are on Java. A small board to learn it, and the whole one with seven holes. For two at one tablet, or for her and Twinkle. Counting, and working out where the last shell will fall.',
+  },
+  globe: {
+    id: 'globe',
+    title: 'Round the World',
+    say: 'Round the world',
+    color: '#2f7fc9',
+    shade: '#1f5c98',
+    about:
+      'A globe that she turns with her finger, and a small plane that takes her to fourteen places, from Borobudur to the penguins. Everywhere somebody says hello in their own language, and there is a famous sight, an animal and something to eat, with a true sentence or two about each. A photo of it goes into her album.',
   },
   space: {
     id: 'space',

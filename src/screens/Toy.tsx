@@ -10,6 +10,7 @@ import { BooksToy } from '../toys/BooksToy'
 import { CopycatToy } from '../toys/CopycatToy'
 import { DanceToy } from '../toys/DanceToy'
 import { DinoToy } from '../toys/DinoToy'
+import { GlobeToy } from '../toys/GlobeToy'
 import { SpaceToy } from '../toys/SpaceToy'
 import { CongklakToy } from '../toys/CongklakToy'
 import { RowsToy } from '../toys/RowsToy'
@@ -48,6 +49,7 @@ const PARTS = {
   garden: GardenToy,
   dinos: DinoToy,
   space: SpaceToy,
+  globe: GlobeToy,
   snakes: SnakesToy,
   rows: RowsToy,
   congklak: CongklakToy,

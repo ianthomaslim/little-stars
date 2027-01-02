@@ -54,6 +54,23 @@ const OWN = {
   uranus: 'jˈʊəɹənəs',
   congklak: 'ʧˈɒŋklak',
   batik: 'bˈatɪk',
+  // Hello, all round the world.
+  halo: 'hˈɑːlQ',
+  ni: 'nˈiː',
+  hao: 'hˈW',
+  konnichiwa: 'kˌɒnɪʧˈiːwɑː',
+  namaste: 'nˈaməstˌA',
+  "g'day": 'ɡədˈA',
+  salam: 'səlˈɑːm',
+  jambo: 'ʤˈambQ',
+  ciao: 'ʧˈW',
+  bonjour: 'bˌɒnʒˈʊə',
+  oi: 'ˈY',
+  hola: 'ˈQlə',
+  borobudur: 'bˌɒɹQbʊdˈʊə',
+  nasi: 'nˈɑːsi',
+  goreng: 'ɡˈɒɹɛŋ',
+  croissant: 'kwˈasɒn',
   // The one in her hair, and at the end of a rainbow.
   bow: 'bˈQ',
 }
