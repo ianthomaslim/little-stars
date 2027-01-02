@@ -506,6 +506,35 @@ export function GameIcon({ game }: { game: GameId }) {
           </g>
         </svg>
       )
+    case 'photos':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <g transform="rotate(-9 30 34)">
+            <rect x={5} y={7} width={46} height={54} rx={3} fill="#fff" stroke="#E3D8E6" strokeWidth={1.5} />
+            <rect x={9} y={11} width={38} height={38} rx={2} fill="#2E3765" />
+            <circle cx={40} cy={17} r={2.2} fill="#FFE58A" />
+            <circle cx={14} cy={21} r={1.5} fill="#fff" />
+            <path d="M9 42Q28 33 47 42V49H9Z" fill="#CFCBE2" />
+            <path d="M18 24L21 15L27 21H30L36 15L39 24Z" fill="#FB8A3C" />
+            <path d="M17 30Q17 20 28.5 20T40 30Q40 41 28.5 42Q17 41 17 30Z" fill="#FB8A3C" />
+            <path d="M19 33Q28.5 26 38 33Q36 41 28.5 42Q21 41 19 33Z" fill="#FFF3E2" />
+            <circle cx={23.5} cy={29} r={2.2} fill="#2D2A4A" />
+            <circle cx={33.5} cy={29} r={2.2} fill="#2D2A4A" />
+            <circle cx={28.5} cy={34} r={1.8} fill="#2D2A4A" />
+            <path d="M25 37Q28.5 40 32 37" fill="none" stroke="#2D2A4A" strokeWidth={1.4} strokeLinecap="round" />
+            <path d="M19 20Q28.5 14 38 20L40 22Q28.5 17 17 22Z" fill="#FF6FA8" />
+            <path d="M21 19Q21 9 28.5 9T36 19Q28.5 15 21 19Z" fill="#FF8FBE" />
+          </g>
+          <path
+            d="M57 31H65L68 25H80L83 31H91Q95 31 95 35V58Q95 62 91 62H57Q53 62 53 58V35Q53 31 57 31Z"
+            fill="#C24F8E"
+          />
+          <circle cx={74} cy={46.5} r={11} fill="#fff" />
+          <circle cx={74} cy={46.5} r={7.5} fill="#4D96FF" />
+          <circle cx={71.5} cy={44} r={2.3} fill="#fff" />
+          <circle cx={59.5} cy={37} r={2} fill="#FFE27A" />
+        </svg>
+      )
     case 'bins':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

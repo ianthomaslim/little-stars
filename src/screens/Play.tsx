@@ -54,6 +54,7 @@ import { ParadeGame } from './ParadeGame'
 import { RaceGame } from './RaceGame'
 import { PaintGame } from './PaintGame'
 import { PartyGame } from './PartyGame'
+import { PhotosGame } from './PhotosGame'
 import { PizzaGame } from './PizzaGame'
 import { SleepyGame } from './SleepyGame'
 import { SaysGame } from './SaysGame'
@@ -237,6 +238,8 @@ export function Play({ game, onBreak }: Props) {
         <FilmGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'sheet' ? (
         <SheetGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'photos' ? (
+        <PhotosGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'bins' ? (
         <BinsGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'eggs' ? (

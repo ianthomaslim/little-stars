@@ -106,7 +106,7 @@ describe('the way through the games', () => {
       expect(often(['tracing'])).toBeGreaterThanOrEqual(3)
     }
     const writing = children.reduce((sum, often) => sum + often(['tracing']), 0) / children.length
-    expect(writing).toBeGreaterThan((rounds / PATH.length) * 1.3)
+    expect(writing).toBeGreaterThan((rounds / PATH.length) * 1.2)
   })
 
   it('plays a round that was not won again, then something else, then that game once more', () => {

@@ -29,6 +29,7 @@ const server = await createServer({
 })
 const load = (path) => server.ssrLoadModule(path)
 const { said } = await load('/src/said/rounds.ts')
+const { HEARD_WHOLE } = await load('/src/said/whole.ts')
 const { aloud, clausesOf, pieceName, piecesFor } = await load('/src/lib/pieces.ts')
 const { EMOJI_IDS, emojiName, emojiPlural } = await load('/src/data/emoji.ts')
 const { PAGES } = await load('/src/paint/pages.ts')
@@ -59,10 +60,13 @@ for (const [text, times] of heardIn)
       if (known) known.times += times
       else now.set(key, { times, pieces: piecesFor(`${words.join(' ')}${MARK[end]}`, has)?.length ?? 0 })
     }
-/** Joined, and heard in every round or so; or in many pieces, and heard now and then. */
+const unbroken = new Set(HEARD_WHOLE.flatMap((text) => sentencesOf(text).flatMap(clausesIn)).map(({ key }) => key))
+/** Joined, and heard in every round or so; or in many pieces, and heard now and then; or never to be joined. */
 const choppy = new Set(
   [...now]
-    .filter(([, { times, pieces }]) => pieces > 1 && times >= (pieces > 3 ? ROUNDS / 25 : ROUNDS))
+    .filter(
+      ([key, { times, pieces }]) => pieces > 1 && (unbroken.has(key) || times >= (pieces > 3 ? ROUNDS / 25 : ROUNDS)),
+    )
     .map(([key]) => key),
 )
 const isChoppy = (text) => sentencesOf(text).some((sentence) => clausesIn(sentence).some(({ key }) => choppy.has(key)))

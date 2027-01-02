@@ -566,6 +566,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Listen to both parts. First, what is it made of?',
     'Say what it is made of. Then look for that word.',
   ],
+  photos: [
+    'Tap a word, and you hear its sounds.',
+    'There are two words to read about the clothes. Read the colour, too.',
+    'Two things are in the note. Look for the word in the middle: and.',
+    'The last word tells you where it is.',
+    'First who, then what, and then where. Do one after the other.',
+    'After the word no comes what has to come off.',
+    'Look at the photo first. Then read each note to the end.',
+    'Read up to the dot, and do that. Then read on.',
+    'She is the girl, and he is the boy. Her hat is the hat of the girl.',
+    'The first part tells you who it is. Who can do that?',
+  ],
   tour: [
     'Look at the things in the rooms. They tell you what it is.',
     'What do you need for that? Look for it in the rooms.',

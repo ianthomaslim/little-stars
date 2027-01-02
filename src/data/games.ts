@@ -44,6 +44,7 @@ export const GAME_IDS = [
   'drums',
   'wheel',
   'mixer',
+  'photos',
   'squares',
   'satay',
   'oddone',
@@ -1277,6 +1278,30 @@ export const GAMES: Record<GameId, GameInfo> = {
       'All five bins, with words only, and four things each time',
     ],
   },
+  photos: {
+    id: 'photos',
+    title: 'Silly Photos',
+    say: 'Silly photos',
+    stage: 1,
+    color: '#C24F8E',
+    shade: '#8F3466',
+    skill:
+      'Reading a whole sentence alone, and understanding it. Nobody reads the note to her. She does what it says, so she cannot get it right by guessing, and the word that she has to read again turns yellow. The sentences are made of words that are written as they sound, and of the small ones that are not: the, has, is, no, but, she, his.',
+    primary: 'Reading sentences and short texts alone; describing words; he, she, his and her',
+    start: 1,
+    levels: [
+      'Reads who it is, and what they have on: a dog in socks',
+      'Reads a colour, too: a frog in a red hat',
+      'Two things at once: the fox has a bag and a hat',
+      'Reads where somebody is: on the moon, in the rain',
+      'Two sentences: who, what, and where',
+      'A hat and boots, but no scarf: takes off what should not be there',
+      'The other way round: which of three notes belongs to the photo?',
+      'Two friends on one photo: who has what?',
+      'He and she, his and her',
+      'Notes that are riddles: I can hop, and I am green',
+    ],
+  },
   tour: {
     id: 'tour',
     title: 'School Tour',
@@ -1995,7 +2020,7 @@ export const PATH: GameId[] = GAME_IDS.filter((id) => !ALWAYS_THERE.includes(id)
 
 /** What reading, writing and numbers at school stand on: these come back about twice as often as the other games. */
 export const CORE: ReadonlySet<GameId> = new Set<GameId>([
-  ...(['ispy', 'fishing', 'letters', 'robot', 'moles', 'wizard', 'tracing', 'words'] as const),
+  ...(['ispy', 'fishing', 'letters', 'robot', 'moles', 'wizard', 'photos', 'tracing', 'words'] as const),
   ...(['numbers', 'bonds', 'sums', 'peekaboo', 'eggs', 'hop'] as const),
 ])
 
@@ -2040,6 +2065,7 @@ export const SUBJECT: Record<GameId, Subject> = {
   wheel: 'maths',
   eggs: 'maths',
   bins: 'world',
+  photos: 'english',
   crossing: 'world',
   castle: 'maths',
   film: 'english',
