@@ -1,0 +1,611 @@
+/* Lunch Box: a kitchen in the morning, a box with a green half and two corners, and what lies on the table. */
+.lunch-main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.lunch-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  container-type: size;
+  background: linear-gradient(#fdf0d8 0 64%, #e9b878 64%);
+}
+.lunch-wall {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 0.12rem, transparent 0.12rem) 0 0 / 2.6rem 100%,
+    linear-gradient(rgb(255 255 255 / 0.5) 0 0.12rem, transparent 0.12rem) 0 0 / 100% 2.6rem,
+    linear-gradient(#d8efe4, #c4e6d8 64%);
+}
+.lunch-window {
+  position: absolute;
+  top: 7%;
+  right: 5%;
+  width: min(34cqw, 40cqh);
+}
+.lunch-counter {
+  position: absolute;
+  inset: 64% 0 0;
+  background: linear-gradient(#f3cd97 0 8%, #dfa965 8% 11%, #eabb7e 11%);
+}
+.lunch-kid {
+  position: absolute;
+  top: 3cqh;
+  left: 4%;
+  width: max(min(44cqw, 52cqh), 45cqh);
+}
+.lunch-kid > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lunch-aside {
+  position: absolute;
+  z-index: 1;
+  top: 4%;
+  left: min(44cqw, 58cqh);
+  right: 3%;
+  height: 34cqh;
+  display: grid;
+  place-items: center start;
+}
+
+/* ------------------------------------------------------------ the box */
+.lunch-box {
+  --wide: min(88cqw, 84cqh);
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 3.5cqh;
+  translate: -50% 0;
+  width: var(--wide);
+  aspect-ratio: 1.56;
+  padding: calc(var(--wide) * 0.03);
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: calc(var(--wide) * 0.022);
+  border-radius: calc(var(--wide) * 0.08);
+  background: var(--box);
+  box-shadow:
+    0 calc(var(--wide) * 0.028) 0 var(--deep),
+    0 calc(var(--wide) * 0.045) calc(var(--wide) * 0.03) rgb(110 70 20 / 0.3);
+}
+.lunch-spot {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--wide) * 0.045);
+  color: #7fb765;
+  background: #d3efbf;
+  box-shadow: inset 0 calc(var(--wide) * 0.012) 0 rgb(60 90 40 / 0.16);
+}
+/* The green half is one place for two things. */
+.lunch-box:not(.is-rainbow) > .lunch-spot.at-0 {
+  grid-area: 1 / 1;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  margin-bottom: calc(var(--wide) * -0.012);
+}
+.lunch-box:not(.is-rainbow) > .lunch-spot.at-1 {
+  grid-area: 2 / 1;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  margin-top: calc(var(--wide) * -0.012);
+  box-shadow: none;
+}
+.lunch-spot.is-grain {
+  grid-area: 1 / 2;
+  color: #dba41c;
+  background: #ffeaa3;
+}
+.lunch-spot.is-grow {
+  grid-area: 2 / 2;
+  color: #e07f6c;
+  background: #ffcfc2;
+}
+.lunch-spot.is-shut {
+  opacity: 0.38;
+}
+.lunch-spot > .lunch-art {
+  height: 88%;
+  animation: lunch-lands 0.3s ease-out;
+}
+.lunch-sign {
+  height: 46%;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.lunch-art {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  aspect-ratio: 1;
+}
+.lunch-art > img,
+.lunch-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.lunch-smile {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  height: 32%;
+  translate: -50% 0;
+  animation: lunch-lands 0.25s ease-out;
+}
+.is-happy .lunch-spot > .lunch-art {
+  animation: lunch-hops 0.5s ease-in-out 3 alternate;
+}
+.lunch-spot:nth-child(even) > .lunch-art {
+  animation-delay: 0.12s;
+}
+.lunch-lid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--box);
+  box-shadow: inset 0 0 0 calc(var(--wide) * 0.02) var(--deep);
+  transform-origin: 50% 0;
+  transform: perspective(60rem) rotateX(96deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.is-closed > .lunch-lid {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform 0.45s cubic-bezier(0.5, 0, 0.8, 0.6),
+    opacity 0.05s;
+}
+.lunch-lid > span {
+  width: 42%;
+  padding: 3%;
+  border-radius: 50%;
+  background: #fffaf0;
+}
+.lunch-lid svg {
+  display: block;
+  width: 100%;
+}
+
+/* Two boxes, one beside the other. */
+.lunch-pair {
+  position: absolute;
+  inset: 0;
+}
+.lunch-pair > .lunch-box {
+  --wide: min(46cqw, 84cqh);
+  left: 26.5%;
+}
+.lunch-pair > .is-second {
+  left: 73.5%;
+}
+.has-two .lunch-kid {
+  left: auto;
+  right: 4%;
+}
+.has-two .lunch-aside {
+  left: 4%;
+  right: min(50cqw, 64cqh);
+  place-items: center end;
+}
+
+/* ------------------------------------------------------------ what somebody wishes for */
+.lunch-crossed {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 rgb(90 130 110 / 0.35);
+}
+.lunch-crossed > span {
+  position: relative;
+  width: min(22cqw, 24cqh, 6.5rem);
+  aspect-ratio: 1;
+}
+.lunch-crossed .lunch-art {
+  padding: 16%;
+}
+.lunch-crossed > span > svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: #e0444f;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.lunch-note {
+  align-self: start;
+  margin-top: -2cqh;
+  min-width: min(40cqw, 12rem);
+  padding: 0.3rem 0.9rem 0.35rem;
+  background: #fffdf0;
+  box-shadow: 0 0.2rem 0.3rem rgb(90 70 30 / 0.3);
+  rotate: 1.5deg;
+}
+.lunch-note > p {
+  margin: 0;
+  font-family: var(--learn);
+  font-size: clamp(0.95rem, min(6.4cqw, 6.8cqh), 2rem);
+  line-height: 1.14;
+}
+.lunch-note > .is-done {
+  color: #4f9d57;
+  text-decoration: line-through;
+  text-decoration-thickness: 0.1em;
+}
+
+/* ------------------------------------------------------------ what lies on the table */
+.lunch-table {
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(calc(var(--many) / 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.lunch-plate {
+  --plate: min(200cqw / var(--many) - 0.5rem, 50cqh - 0.4rem);
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1.3rem;
+  background:
+    radial-gradient(circle closest-side, #fff 0 62%, #e3ebf4 63% 72%, #fff 73% 97%, transparent 98%) center /
+      var(--plate) var(--plate) no-repeat,
+    rgb(255 255 255 / 0.4);
+}
+.lunch-food {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: calc(var(--plate) * 0.76);
+}
+.lunch-food.is-flying {
+  z-index: 9;
+  transform: translate(var(--x), var(--y));
+  transition: transform 0.38s cubic-bezier(0.3, 0, 0.6, 1);
+}
+.lunch-plate:has(.is-flying),
+.lunch-spot:has(.is-flying) {
+  z-index: 8;
+}
+.lunch-plate.is-gone > .lunch-food,
+.lunch-food.is-away {
+  visibility: hidden;
+}
+.lunch-stage:has(.is-flying) {
+  overflow: visible;
+  z-index: 3;
+}
+.lunch :is(.lunch-plate, .lunch-card, .lunch-spot).is-wrong {
+  animation: lunch-shakes 0.5s ease-in-out;
+}
+.lunch-points {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 48%;
+  width: clamp(3rem, 12vmin, 4.6rem);
+  pointer-events: none;
+  animation: lunch-nods 0.55s ease-in-out infinite alternate;
+}
+
+/* ------------------------------------------------------------ out of the box, into the jar */
+.lunch-box.is-open {
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+}
+.lunch-spot.is-plain {
+  background: #fff4dd;
+}
+.lunch-spot > .lunch-food {
+  width: auto;
+  height: 84%;
+}
+.lunch-food > .lunch-art {
+  height: 100%;
+}
+.lunch-table.is-jar {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+.lunch-jar {
+  position: relative;
+  height: min(92cqh, 90cqw);
+  aspect-ratio: 120 / 130;
+}
+.lunch-jar > svg:first-child {
+  display: block;
+  height: 100%;
+}
+.lunch-kept {
+  position: absolute;
+  inset: 34% 14% 8%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 2%;
+}
+.lunch-kept > .lunch-art {
+  width: 46%;
+  animation: lunch-lands 0.3s ease-out;
+}
+.lunch-jar > .lunch-star {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  height: 28%;
+  translate: -50% 0;
+}
+
+/* ------------------------------------------------------------ cards to choose from */
+@media (max-aspect-ratio: 1.15) {
+  :is(.of-from, .of-grows) > .lunch-main {
+    grid-template-rows: minmax(0, 1fr) min(33vw, 30vh);
+  }
+}
+.lunch-table.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+}
+.lunch-table.is-four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+}
+.lunch-card {
+  position: relative;
+  min-width: 0;
+  padding: 0.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1.3rem;
+  background: var(--card);
+  box-shadow: 0 0.3rem 0 rgb(150 105 40 / 0.35);
+}
+.is-three > .lunch-card {
+  width: 100%;
+  height: min(100%, 34cqw);
+}
+.is-four > .lunch-card {
+  height: 96%;
+  aspect-ratio: 1;
+}
+.lunch-card > .lunch-art {
+  height: 92%;
+}
+.lunch-place-art,
+.lunch-step-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.lunch-card.is-right {
+  outline: 0.28rem solid var(--go);
+}
+.lunch-card.is-placed {
+  opacity: 0.25;
+}
+.lunch-grown {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: lunch-lands 0.35s ease-out backwards;
+}
+.lunch-what {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 6cqh;
+  translate: -50% 0;
+  height: min(52cqh, 56cqw);
+  aspect-ratio: 1;
+  padding: 3cqh;
+  display: grid;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff 0 66%, #e3ebf4 67% 76%, #fff 77% 97%, #d5dfea 98%);
+  box-shadow: 0 1.4cqh 1.4cqh rgb(110 70 20 / 0.28);
+}
+.lunch-what.is-happy > .lunch-art {
+  animation: lunch-hops 0.5s ease-in-out 3 alternate;
+}
+.lunch-what > .lunch-art {
+  padding: 15%;
+}
+.lunch-strip {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 4cqh;
+  translate: -50% 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, min(22.5cqw, 42cqh));
+  gap: 1.4cqw;
+  list-style: none;
+}
+.lunch-strip > li {
+  aspect-ratio: 1;
+  padding: 4%;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  border: 0.2rem dashed #b98a50;
+  background: rgb(255 250 238 / 0.75);
+}
+.lunch-strip > .is-in {
+  border: 0.2rem solid #fff;
+  background: #fff;
+  animation: lunch-lands 0.3s ease-out;
+}
+.lunch-strip > .is-next {
+  border-color: #e07b1f;
+  background: #fff7df;
+}
+.lunch-strip b {
+  font-family: var(--learn);
+  font-size: min(11cqw, 20cqh);
+  line-height: 1;
+  color: #b98a50;
+}
+
+/* ------------------------------------------------------------ the picnic */
+.is-picnic > .lunch-main {
+  grid-template-rows: minmax(0, 1fr);
+}
+.lunch-meadow {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  container-type: size;
+  background: linear-gradient(#bfe8fb, #e4f6ff 40%, #8fd07a 40%);
+}
+.lunch-hills {
+  position: absolute;
+  top: 18%;
+  width: 100%;
+  height: 32%;
+}
+.lunch-blanket {
+  position: absolute;
+  inset: 50% 4% 5%;
+  border-radius: 1.6rem;
+  background:
+    repeating-linear-gradient(90deg, rgb(240 85 91 / 0.55) 0 2rem, transparent 2rem 4rem),
+    repeating-linear-gradient(rgb(240 85 91 / 0.55) 0 2rem, transparent 2rem 4rem), #fff;
+  box-shadow: 0 0.4rem 0 rgb(70 120 60 / 0.35);
+}
+.lunch-friends {
+  position: absolute;
+  inset: 24% 2% 7%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: space-evenly;
+  gap: 0 2cqw;
+}
+.lunch-friend {
+  position: relative;
+  width: min(30cqw, 25cqh);
+}
+.lunch-friend > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  animation: lunch-hops 0.6s ease-in-out infinite alternate;
+}
+.lunch-friend:nth-child(even) > svg {
+  animation-delay: -0.35s;
+}
+.lunch-small {
+  position: absolute;
+  left: 50%;
+  bottom: -3%;
+  translate: -50% 0;
+  width: 92%;
+  padding: 3% 4%;
+  display: flex;
+  border-radius: 0.8rem;
+  background: var(--box);
+  box-shadow:
+    inset 0 0 0 0.14rem rgb(255 255 255 / 0.7),
+    0 0.25rem 0 var(--deep);
+}
+.lunch-small > .lunch-art {
+  flex: 1;
+}
+
+@keyframes lunch-lands {
+  from {
+    transform: scale(0.5);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+}
+@keyframes lunch-hops {
+  to {
+    transform: translateY(-7%) rotate(3deg);
+  }
+}
+@keyframes lunch-shakes {
+  20%,
+  60% {
+    transform: translateX(-7%);
+  }
+  40%,
+  80% {
+    transform: translateX(7%);
+  }
+}
+@keyframes lunch-nods {
+  to {
+    transform: translate(0.4rem, 0.5rem);
+  }
+}
+
+/* Where it is wide, the table stands beside the box. */
+@media (min-aspect-ratio: 1.15) {
+  .lunch-main {
+    grid-template: minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  .is-picnic > .lunch-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lunch-table {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lunch-plate {
+    --plate: min(50cqw - 0.5rem, 200cqh / var(--many) - 0.4rem);
+  }
+  .lunch-table.is-three {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .is-three > .lunch-card {
+    width: auto;
+    height: 96%;
+    aspect-ratio: 1.3;
+  }
+  .lunch-friend {
+    width: min(17cqw, 48cqh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lunch-spot > .lunch-art,
+  .lunch-smile,
+  .is-happy .lunch-spot > .lunch-art,
+  .lunch :is(.lunch-plate, .lunch-card, .lunch-spot).is-wrong,
+  .lunch-points,
+  .lunch-kept > .lunch-art,
+  .lunch-grown,
+  .lunch-what.is-happy > .lunch-art,
+  .lunch-strip > .is-in,
+  .lunch-friend > svg {
+    animation: none;
+  }
+  .lunch-food.is-flying,
+  .is-closed > .lunch-lid {
+    transition-duration: 0.01s;
+  }
+}

@@ -101,7 +101,7 @@ describe('the way through the games', () => {
       return (ids: readonly GameId[]) => played.filter((id) => ids.includes(id)).length / ids.length
     })
     for (const often of children) {
-      expect(often(core) / often(others)).toBeGreaterThan(1.4)
+      expect(often(core) / often(others)).toBeGreaterThan(1.6)
       expect(Math.min(...others.map((id) => often([id])))).toBeGreaterThan(0)
       expect(often(['tracing'])).toBeGreaterThanOrEqual(3)
     }

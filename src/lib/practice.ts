@@ -16,6 +16,7 @@ import { tourLabel } from '../games/tour'
 import { wheelLabel } from '../games/wheel'
 import { eggsLabel } from '../games/eggs'
 import { firefliesLabel } from '../games/fireflies'
+import { lunchLabel } from '../games/lunch'
 import { binsLabel } from '../games/bins'
 import { photosLabel } from '../games/photos'
 import { sheetLabel } from '../games/sheet'
@@ -575,6 +576,8 @@ export function itemLabel(key: string): string {
       return photosLabel(value) ?? key
     case 'eggs':
       return eggsLabel(value) ?? key
+    case 'lunch':
+      return lunchLabel(value) ?? key
     case 'fireflies':
       return firefliesLabel(value) ?? key
     case 'wheel':

@@ -41,6 +41,7 @@ import { makeTourRound } from './tour'
 import { makeWheelRound } from './wheel'
 import { makeEggsRound } from './eggs'
 import { makeFireflyRound } from './fireflies'
+import { makeLunchRound } from './lunch'
 import { makeBinsRound } from './bins'
 import { makePhotoRound } from './photos'
 import { makeSheetRound } from './sheet'
@@ -113,6 +114,7 @@ const ROUNDS: Partial<Record<GameId, (level: number, rng: Rng, weigh: Weigh) => 
   bins: (level, rng, weigh) => makeBinsRound(level, rng, weigh).map((t) => t.key),
   photos: (level, rng, weigh) => makePhotoRound(level, rng, weigh).map((t) => t.key),
   eggs: (level, rng, weigh) => makeEggsRound(level, rng, weigh).map((t) => t.key),
+  lunch: (level, rng, weigh) => makeLunchRound(level, rng, weigh).map((t) => t.key),
   fireflies: (level, rng, weigh) => makeFireflyRound(level, rng, weigh).map((t) => t.key),
   wheel: (level, rng, weigh) => makeWheelRound(level, rng, weigh).map((t) => t.key),
   tour: (level, rng, weigh) => makeTourRound(level, rng, weigh).map((t) => t.key),

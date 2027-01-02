@@ -560,6 +560,26 @@ export function GameIcon({ game }: { game: GameId }) {
           <path d="M71 47H75V50Q77 51 77 54V58H69V54Q69 51 71 50Z" fill="#9FD8F2" stroke="#4FA6E0" strokeWidth={1} />
         </svg>
       )
+    case 'lunch':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <rect x={9} y={9} width={82} height={54} rx={10} fill="#fff" />
+          <rect x={9} y={55} width={82} height={8} rx={4} fill="#FFD9BF" />
+          <rect x={14} y={14} width={35} height={42} rx={6} fill="#CDEDB6" />
+          <rect x={52} y={14} width={34} height={20} rx={5} fill="#FFE79A" />
+          <rect x={52} y={37} width={34} height={19} rx={5} fill="#FFC9BA" />
+          <path d="M22 24Q29 18 36 24Q34 37 29 44Q24 37 22 24Z" fill="#FF8A2B" />
+          <path d="M29 23V16M29 23L24 17M29 23L34 17" stroke="#45A255" strokeWidth={2.6} strokeLinecap="round" />
+          <circle cx={39} cy={45} r={7} fill="#F2545B" />
+          <path d="M36 39Q39 42 42 39" stroke="#45A255" strokeWidth={2.4} strokeLinecap="round" fill="none" />
+          <path d="M60 31Q58 18 69 17Q80 18 78 31Z" fill="#fff" stroke="#E4D9B8" strokeWidth={1.2} />
+          <circle cx={66} cy={24.5} r={1.5} fill="#2B2A4C" />
+          <circle cx={72} cy={24.5} r={1.5} fill="#2B2A4C" />
+          <path d="M67 27.500q2 2 4 0" stroke="#2B2A4C" strokeWidth={1.3} fill="none" strokeLinecap="round" />
+          <ellipse cx={69} cy={46.5} rx={12} ry={7} fill="#fff" />
+          <circle cx={69} cy={46} r={4.3} fill="#FFC83D" />
+        </svg>
+      )
     case 'fireflies':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

@@ -86,7 +86,8 @@ describe.skipIf(packs.length === 0)('the recordings', () => {
   it('have everything the games can say', () => {
     const missing = [...said(2, 900).keys()].filter((text) => !piecesFor(text, (id) => pieces.has(id)))
     expect(missing).toEqual([])
-  })
+    // Two rounds of every level of every game: that takes a while on a slow computer.
+  }, 120_000)
 
   it('do not have the name of the child in their list', () => {
     expect(JSON.stringify(contents)).not.toContain(PLAYER_NAME)
