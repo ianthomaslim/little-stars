@@ -47,6 +47,7 @@ import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { stopSpeaking, voiceOn } from '../lib/speech'
 import { getState, markGuided, needsGuide, setScene, useStore } from '../lib/store'
 import { useSay } from '../lib/talk'
+import { holdOn } from '../lib/hold'
 
 /** Further than this from where it was touched (px), a sticker is being moved, not tapped. */
 const DRAGGED = 9
@@ -340,7 +341,7 @@ export function StickerScene({ place, onBreak }: { place: PlaceId; onBreak: () =
     if (from === 'tray' && isThere(id)) return
     unlockAudio()
     // Without this a mouse that leaves the sticker would drop it. A finger is followed anyway.
-    if (e.pointerType === 'mouse') e.currentTarget.setPointerCapture?.(e.pointerId)
+    if (e.pointerType === 'mouse') holdOn(e.currentTarget, e.pointerId)
     const box = e.currentTarget.getBoundingClientRect()
     const lift = e.pointerType === 'mouse' ? 0 : LIFT
     s.drag = {

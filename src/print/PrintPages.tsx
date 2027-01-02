@@ -7,7 +7,7 @@ import { getState, itemWeight, playerName } from '../lib/store'
 import { SHEET_NAMES } from './says'
 import { SheetArt } from './SheetArt'
 import {
-  CHOICES,
+  choicesFor,
   makeSheet,
   pagesForToday,
   papersOf,
@@ -17,10 +17,12 @@ import {
   type SheetKind,
 } from './sheets'
 import { asName } from './writing'
+import { keptCards } from '../toys/cards'
+import { loadToy } from '../toys/keep'
 import '../styles/print.css'
 
 /** These are always the same, or there is a list to choose from: nothing to shuffle. */
-const FIXED: readonly SheetKind[] = ['name', 'doll', 'book']
+const FIXED: readonly SheetKind[] = ['name', 'doll', 'book', 'greeting']
 
 const aSeed = () => Math.floor(Math.random() * 2 ** 31)
 
@@ -31,6 +33,7 @@ function theChild(): Child {
     weigh: itemWeight,
     traced: tracing.traced,
     levels: { dots: games.dots.level, maze: games.maze.level, sums: games.sums.level },
+    greetings: keptCards(loadToy('cards')).cards,
   }
 }
 
@@ -51,13 +54,16 @@ type Setting = { choice: string | undefined; seed: number }
 
 export function PrintPages({ onClose }: { onClose: () => void }) {
   const [child] = useState(theChild)
-  const kinds: readonly SheetKind[] = child.name ? SHEET_KINDS : SHEET_KINDS.filter((kind) => kind !== 'name')
+  const [kinds] = useState<readonly SheetKind[]>(() =>
+    SHEET_KINDS.filter((kind) =>
+      kind === 'name' ? child.name !== '' : kind !== 'greeting' || child.greetings.length > 0,
+    ),
+  )
   const [settings, setSettings] = useState(
     () =>
-      Object.fromEntries(SHEET_KINDS.map((kind) => [kind, { choice: CHOICES[kind][0]?.id, seed: aSeed() }])) as Record<
-        SheetKind,
-        Setting
-      >,
+      Object.fromEntries(
+        SHEET_KINDS.map((kind) => [kind, { choice: choicesFor(kind, child)[0]?.id, seed: aSeed() }]),
+      ) as Record<SheetKind, Setting>,
   )
   const today = () => pagesForToday(Math.random).filter((kind) => kinds.includes(kind))
   const [chosen, setChosen] = useState<readonly SheetKind[]>(today)
@@ -67,12 +73,9 @@ export function PrintPages({ onClose }: { onClose: () => void }) {
   const sheets = useMemo(
     () =>
       Object.fromEntries(
-        SHEET_KINDS.map((kind) => [
-          kind,
-          makeSheet(kind, settings[kind].choice, seededRng(settings[kind].seed), child),
-        ]),
+        kinds.map((kind) => [kind, makeSheet(kind, settings[kind].choice, seededRng(settings[kind].seed), child)]),
       ) as Record<SheetKind, Sheet>,
-    [settings, child],
+    [kinds, settings, child],
   )
 
   useEffect(() => {
@@ -145,13 +148,13 @@ export function PrintPages({ onClose }: { onClose: () => void }) {
                 <strong>{name}</strong>
                 <small>{about}</small>
                 <div className="print-set">
-                  {CHOICES[kind].length > 1 && (
+                  {choicesFor(kind, child).length > 1 && (
                     <select
                       value={settings[kind].choice}
                       onChange={(e) => change(kind, { choice: e.target.value })}
                       aria-label={`${name}: which`}
                     >
-                      {CHOICES[kind].map(({ id, label }) => (
+                      {choicesFor(kind, child).map(({ id, label }) => (
                         <option key={id} value={id}>
                           {label}
                         </option>

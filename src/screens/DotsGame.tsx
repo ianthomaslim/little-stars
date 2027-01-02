@@ -15,6 +15,7 @@ import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
+import { holdOn } from '../lib/hold'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -256,7 +257,7 @@ export function DotsGame({ onFinish, onHome }: Props) {
     const found = far(p, round[s.index].picture.points[s.joined]) <= REACH
     // The side of her hand may rest on the picture as well: while a line is drawn, another touch only counts if it is right.
     if (s.pen !== null && !e.isPrimary && !found) return
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     s.pen = e.pointerId
     if (found) {
       join()

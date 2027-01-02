@@ -1,3 +1,4 @@
+import { newCard } from '../toys/cards'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { STROKES } from '../data/strokes'
@@ -24,6 +25,7 @@ import {
 import { asName, patternPath, RULES, turnsIn, write } from './writing'
 
 const child: Child = {
+  greetings: [newCard('birthday', 'mama', 'en'), newCard('imlek', 'grandpa', 'zh')],
   name: 'Mia',
   weigh: () => 1,
   traced: {},

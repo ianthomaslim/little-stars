@@ -11,6 +11,7 @@ import { Bar } from './Bar'
 import { NAP_MS } from './jobs'
 import { PAINT } from './shapes'
 import { Vessel } from './Vessel'
+import { holdOn } from '../../lib/hold'
 
 /** How often a little more runs in, and how much. A full glass takes about four seconds. */
 const TICK_MS = 50
@@ -108,7 +109,7 @@ export function PourJob({ task, ...round }: JobProps & { task: Pour }) {
           style={{ '--juice': PAINT[task.juice][0] } as CSSProperties}
           aria-label="Pour"
           onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture?.(e.pointerId)
+            holdOn(e.currentTarget, e.pointerId)
             open()
           }}
           onPointerUp={letGo}

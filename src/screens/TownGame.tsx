@@ -31,6 +31,7 @@ import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '../lib/store'
 import { useIdle, useSay } from '../lib/talk'
 import '../styles/town.css'
+import { holdOn } from '../lib/hold'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -295,7 +296,7 @@ export function TownGame({ onFinish, onHome }: Props) {
     // A first finger on the screen means that nothing is being carried any more, whatever became of the last one.
     if (piece === null || s.busy || (s.drag && !e.isPrimary) || !matrix) return
     unlockAudio()
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     const lift = e.pointerType === 'mouse' ? 0 : LIFT
     s.drag = {
       pointer: e.pointerId,

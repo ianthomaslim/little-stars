@@ -44,6 +44,7 @@ import { BATIK_SAYS, DYE_NAMES, THING_SAYS, WAX_NAMES, WAY_SAYS } from './batikw
 import { keepToy, loadToy } from './keep'
 import type { ToyProps } from './types'
 import '../styles/batik.css'
+import { holdOn } from '../lib/hold'
 
 /** At work; what has become of the new cloth; the line; or one from the line. */
 type Stage = 'work' | 'made' | 'line' | 'look'
@@ -203,7 +204,7 @@ export function BatikToy({ onBack }: ToyProps) {
       markGuided('toy-batik')
       setGuide(null)
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const from = spotOf(event)
     const wax: Wax = { t: holding, p: inPiece(own.way, from.u, from.v, from) }
     at.finger = { pointer: event.pointerId, wax, from, last: [from.u, from.v], felt: 0 }

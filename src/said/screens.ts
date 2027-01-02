@@ -63,6 +63,7 @@ import { FOLDS } from '../toys/mirror'
 import { POT_LINES } from '../toys/potwords'
 import { BATIK_LINES } from '../toys/batikwords'
 import { PAPER_LINES } from '../toys/paperwords'
+import { CARD_ENGLISH } from '../toys/cardwords'
 import { FLIP_LINES } from '../toys/flipwords'
 import { globeLines } from '../toys/globewords'
 import { WEATHER_ENGLISH } from '../toys/weatherwords'
@@ -217,6 +218,7 @@ const ALWAYS = [
   ...POT_LINES,
   ...BATIK_LINES,
   ...PAPER_LINES,
+  ...CARD_ENGLISH,
   ...FLIP_LINES,
   ...SNOW_LINES,
   ...globeLines(),

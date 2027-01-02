@@ -58,6 +58,7 @@ import { GIFT_SAYS, GLAZE_NAMES, KIND_SAYS, LOOK_SAYS, POT_SAYS, TOOL_NAMES } fr
 import type { ToyProps } from './types'
 import { usePictures } from './usePictures'
 import '../styles/pots.css'
+import { holdOn } from '../lib/hold'
 
 type Stage = 'shape' | 'paint' | 'bake' | 'done' | 'shelf' | 'look' | 'gift'
 const AT_THE_WHEEL: readonly Stage[] = ['shape', 'paint', 'bake', 'done', 'look', 'gift']
@@ -230,7 +231,7 @@ export function PotsToy({ onBack }: ToyProps) {
       markGuided(on === 'shape' ? 'toy-pots' : 'toy-pots-paint')
       setGuide(null)
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     remember()
     if (on === 'paint' && holding === 'dip') {
       at.dip = { c, at: performance.now() }

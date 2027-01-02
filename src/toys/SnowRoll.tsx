@@ -5,6 +5,7 @@ import { calm, useLater } from '../lib/hooks'
 import { hiss, sfx, unlockAudio } from '../lib/sfx'
 import { BALLS, FAR, grown } from './snow'
 import { Ball } from './SnowArt'
+import { holdOn } from '../lib/hold'
 
 /** In the picture of the snowman: where its balls are. See SnowmanArt. */
 const AT = [
@@ -98,7 +99,7 @@ export function SnowRoll({ guided, onBall, onDone }: Props) {
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if (now.current.hopping || finger.current || (event.pointerType === 'mouse' && event.button !== 0)) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     finger.current = { id: event.pointerId, x: place(event), felt: 0 }
     // A tap pushes it a little, too.
     go(now.current.roll.at + (now.current.roll.at > 0.5 ? -0.05 : 0.05), 0.1)

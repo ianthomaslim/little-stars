@@ -18,6 +18,7 @@ import {
   type Spot,
   type Vec,
 } from './globe'
+import { holdOn } from '../lib/hold'
 
 const DEG = 180 / Math.PI
 /** Lighter land, where it is dry. It lies well inside the coasts. */
@@ -343,7 +344,7 @@ export function GlobeBall({ here, to, photos, wish, guide, onPick, onThere, onTu
         if (!finger.moved) {
           if (Math.hypot(e.clientX - finger.from[0], e.clientY - finger.from[1]) < SLOP) return
           finger.moved = true
-          e.currentTarget.setPointerCapture(e.pointerId)
+          holdOn(e.currentTarget, e.pointerId)
           onTurn()
         }
         turnBy(e.clientX - finger.x, e.clientY - finger.y)

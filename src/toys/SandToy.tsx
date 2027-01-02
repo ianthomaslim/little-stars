@@ -35,6 +35,7 @@ import { EVERY, sounds } from './sandsounds'
 import type { ToyProps } from './types'
 import { SAND_SAYS, SAND_TOOLS, SCENE_NAMES } from './words'
 import '../styles/sand.css'
+import { holdOn } from '../lib/hold'
 
 /** One step of the sand, in milliseconds, and how many at most are made up for in one picture. */
 const STEP_MS = 1000 / 75
@@ -318,7 +319,7 @@ export function SandToy({ onBack }: ToyProps) {
     const { world } = at
     if (!world || at.busy || shelf || (event.pointerType === 'mouse' && event.button !== 0)) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     if (guide) {
       setGuide(false)
       markGuided('toy-sand')

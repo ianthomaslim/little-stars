@@ -38,6 +38,7 @@ import { keepToy, loadToy } from './keep'
 import { GREETINGS, lineOf, nextTongue, pinyinFor, TONGUE_NAMES, type Said } from './tongues'
 import type { ToyProps } from './types'
 import '../styles/doctor.css'
+import { holdOn } from '../lib/hold'
 
 /** The finger stays down: so often something more is done. */
 const MOMENT_MS = 140
@@ -449,7 +450,7 @@ export function DoctorToy({ onBack }: ToyProps) {
     const picked = target.closest<HTMLElement>('[data-tool]')?.dataset.tool as Tool | undefined
     if (!picked && target.closest('button:not(.doctor-body)')) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     if (picked) choose(picked)
     const [x, y] = placeOf(event)
     s.current.press = {

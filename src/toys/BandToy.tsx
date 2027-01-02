@@ -29,6 +29,7 @@ import { keepToy, loadToy } from './keep'
 import type { ToyProps } from './types'
 import { BAND_SAYS, INSTRUMENT_NAMES } from './words'
 import '../styles/band.css'
+import { holdOn } from '../lib/hold'
 
 /** The bars and the notes on the sheet have the colours of the bells that schools use. */
 const COLOURS = ['#e8394a', '#f58220', '#f2c500', '#7fb928', '#12a37f', '#3b7de0', '#8b55c8', '#e8394a']
@@ -278,7 +279,7 @@ export function BandToy({ onBack }: ToyProps) {
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     press(event.pointerId, barAt(event))
   }
   const move = (event: PointerEvent<HTMLDivElement>) => {

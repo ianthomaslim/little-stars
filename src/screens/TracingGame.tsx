@@ -42,6 +42,7 @@ import {
   type Glyph,
 } from '../tracing/glyphs'
 import { pickWords, placeIn, wordKey, type TraceWord } from '../tracing/words'
+import { holdOn } from '../lib/hold'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -427,7 +428,7 @@ function TraceBoard({ glyph, first, opening, praise, shows, onDone }: BoardProps
     if (away.current) clearTimeout(away.current)
     setShowing(false)
     remindLater()
-    svg.current?.setPointerCapture?.(event.pointerId)
+    holdOn(svg.current, event.pointerId)
     follow(event)
   }
 

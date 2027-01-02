@@ -55,6 +55,7 @@ import type { ToyProps } from './types'
 import { THEATRE_SAYS } from './words'
 import '../styles/books.css'
 import '../styles/theatre.css'
+import { holdOn } from '../lib/hold'
 
 /** A finger that moves less than this has only tapped, in pixels. */
 const MOVED = 8
@@ -426,7 +427,7 @@ export function TheatreToy({ onBack }: ToyProps) {
     const held = target.closest<HTMLElement>('[data-puppet]')?.dataset.puppet
     if (!who && !held) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     if (guide) {
       setGuide(false)
       markGuided('toy-theatre')

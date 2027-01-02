@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, type PointerEvent, type RefObject } from 'reac
 import { calm } from '../../lib/hooks'
 import { unlockAudio } from '../../lib/sfx'
 import { spotOf, type Spot } from '../warung/spot'
+import { holdOn } from '../../lib/hold'
 
 export { spotOf, type Spot }
 
@@ -37,7 +38,7 @@ export function useCarry(onDrop: (x: number, y: number) => void) {
     unlockAudio()
     settled.current = false
     if (!e.isPrimary) return
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     held.current = { pointer: e.pointerId, x: e.clientX, y: e.clientY, moved: false, far: false }
   }
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {

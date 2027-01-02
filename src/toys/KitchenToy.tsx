@@ -35,6 +35,7 @@ import {
 import type { ToyProps } from './types'
 import { DISH_NAMES, KITCHEN_SAYS } from './words'
 import '../styles/kitchen.css'
+import { holdOn } from '../lib/hold'
 
 type Hold = { kind: 'top'; id: Topping } | { kind: 'base'; id: string }
 
@@ -136,7 +137,7 @@ export function KitchenToy({ onBack }: ToyProps) {
       }
       return
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const there = topAt(made, x, y)
     if (there >= 0) {
       drag.current = { pointer: event.pointerId, top: there, x, y, moved: false, fresh: false }

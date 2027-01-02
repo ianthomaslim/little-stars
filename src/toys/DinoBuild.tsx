@@ -13,6 +13,7 @@ import { boxAt, piecesOf } from './dinobones'
 import type { DinoId } from './dinos'
 import { VIEW, type PieceId } from './dinoshape'
 import { BONE_NAMES, DINO_SAYS } from './words'
+import { holdOn } from '../lib/hold'
 
 const HINT_MS = 9000
 /** So near to its place, as a part of the width of the whole animal, and it slips in. */
@@ -75,7 +76,7 @@ export function DinoBuild({ id, guide, say, onBuilt }: Props) {
     unlockAudio()
     setTouched(true)
     pulled.current = false
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     grip.current = { id: event.pointerId, piece, x: event.clientX, y: event.clientY, moved: false }
   }
   const move = (event: PointerEvent) => {

@@ -22,6 +22,7 @@ import {
   type PunchId,
 } from './paper'
 import { Scissors } from './PaperArt'
+import { holdOn } from '../lib/hold'
 
 export type Cutter = {
   /** The scissors go around a shape by themselves. */
@@ -163,7 +164,7 @@ export function CutTable({ paper, folded, guide, ref, onBegin, onMis, onOut, onP
       onMis('fold')
       return
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     here.pointer = event.pointerId
     onBegin()
     // She let go for a moment: the cut goes on from where it ended.

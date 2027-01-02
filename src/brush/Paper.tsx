@@ -23,6 +23,7 @@ import { sfx, unlockAudio } from '../lib/sfx'
 import { useIdle } from '../lib/talk'
 import { dist, pathData, type Pt } from '../tracing/geometry'
 import { MagicBrush } from './MagicBrush'
+import { holdOn } from '../lib/hold'
 
 type Props = {
   hanzi: string
@@ -292,7 +293,7 @@ export function Paper({ hanzi, help, coaching, closed, awake, onPress, onStroke,
     const finger = placeOf(event)
     if (!finger) return
     unlockAudio()
-    sheet.current?.setPointerCapture?.(event.pointerId)
+    holdOn(sheet.current, event.pointerId)
     rest()
     showing.current?.cancel()
     const press = putDown(s.written[s.next], finger)

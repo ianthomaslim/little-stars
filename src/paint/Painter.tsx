@@ -38,6 +38,7 @@ import { PageFills, PageLines } from './PageArt'
 import { DRAW_SAY } from './lessons'
 import type { Page } from './pages'
 import { useSheet, type Box } from './useSheet'
+import { holdOn } from '../lib/hold'
 
 /** Brush widths, in page units (the short side of the page is 100). */
 const WIDTHS = [1.8, 4, 8.5]
@@ -245,7 +246,7 @@ export function Painter({ page, drawing, onFinish, onHome }: Props) {
       commit(op)
       return
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const op: Stroke | Rub =
       tool === 'eraser'
         ? { t: 'e', w: WIDTHS[size] * 1.7, p: [x, y] }

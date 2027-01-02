@@ -49,6 +49,7 @@ import { keepToy, loadToy } from './keep'
 import { GREETINGS, nextTongue, pinyinFor, TONGUE_NAMES, type Said } from './tongues'
 import type { ToyProps } from './types'
 import '../styles/dressup.css'
+import { holdOn } from '../lib/hold'
 
 /** A finger that moves less than this has only tapped: in pixels. */
 const MOVED = 9
@@ -429,7 +430,7 @@ export function DressToy({ onBack }: ToyProps) {
     const worn = button ? null : wornAt(target)
     if (!button && !figure.current?.contains(target)) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(finger)
+    holdOn(event.currentTarget, finger)
     const one = worn && side !== 'paint' && current().worn.find(({ id }) => id === worn.id)
     presses.current.set(finger, {
       x,

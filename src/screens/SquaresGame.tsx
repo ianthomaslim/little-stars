@@ -54,6 +54,7 @@ import { getState, itemWeight, type RoundResult } from '../lib/store'
 import { useNap, useSay } from '../lib/talk'
 import { useJob, useJobs, type JobProps, type Say } from '../lib/task'
 import '../styles/squares.css'
+import { holdOn } from '../lib/hold'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -589,7 +590,7 @@ function HouseJob({ house, houses, ...round }: HouseProps) {
   const grab = (e: PointerEvent<HTMLElement>, place: number) => {
     if (now.current.busy || at.current.tried || (at.current.carried && !e.isPrimary)) return
     unlockAudio()
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     const lift = e.pointerType === 'mouse' ? 0 : LIFT
     at.current.carried = {
       pointer: e.pointerId,

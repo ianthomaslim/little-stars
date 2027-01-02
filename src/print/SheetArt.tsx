@@ -3,13 +3,14 @@ import { memo } from 'react'
 import { STAR } from '../components/starPath'
 import { BookletArt } from './BookArt'
 import { INK, MARGIN, PAPER, TEXT, TITLE } from './ink'
+import { GreetingArt } from './GreetingArt'
 import { CardsArt, ColourArt, DollArt, DotsArt, MazeArtPage } from './PlayArt'
 import { saysOf } from './says'
 import type { Sheet } from './sheets'
 import { SumsArt } from './WorkArt'
 import { HanziArt, KataArt, LettersArt, LinesArt, NameArt, NumbersArt, WordsArt } from './WritingArt'
 
-function Inside({ sheet }: { sheet: Exclude<Sheet, { kind: 'book' }> }) {
+function Inside({ sheet }: { sheet: Exclude<Sheet, { kind: 'book' | 'greeting' }> }) {
   switch (sheet.kind) {
     case 'lines':
       return <LinesArt {...sheet} />
@@ -62,6 +63,7 @@ const Stars = () => (
 
 export const SheetArt = memo(function SheetArt({ sheet }: { sheet: Sheet }) {
   if (sheet.kind === 'book') return <BookletArt id={sheet.id} sheet={sheet.sheet} />
+  if (sheet.kind === 'greeting') return <GreetingArt card={sheet.card} name={sheet.name} />
   const { title, text, stars } = saysOf(sheet)
   return (
     <svg viewBox={`0 0 ${PAPER.width} ${PAPER.height}`} className="sheet-page" role="img" aria-label={title}>

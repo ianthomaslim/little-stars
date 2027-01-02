@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import { sfx, unlockAudio } from '../lib/sfx'
 import { CloudArt } from './GardenArt'
 import type { Ground } from './gardenground'
+import { holdOn } from '../lib/hold'
 
 /** A tap lets it rain for so long, and after she has let go it rains a little longer: in milliseconds. */
 const RAIN_MS = 1700
@@ -58,7 +59,7 @@ export function RainCloud({ ground, onRain }: Props) {
   }
   const down = (event: PointerEvent<HTMLElement>) => {
     if (held.current || (event.pointerType === 'mouse' && event.button !== 0)) return
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const { left, top } = event.currentTarget.getBoundingClientRect()
     held.current = { finger: event.pointerId, offX: event.clientX - left, offY: event.clientY - top }
     start()

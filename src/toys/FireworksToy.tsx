@@ -20,6 +20,7 @@ import { makeShow, SKY_COLOURS, SKY_SHAPES, type SkyPaint, type SkyShape } from 
 import type { ToyProps } from './types'
 import { FIREWORK_SAYS, SHAPE_NAMES } from './words'
 import '../styles/fireworks.css'
+import { holdOn } from '../lib/hold'
 
 const SHAPE_ORDER = ['surprise', 'ball', 'heart', 'star', 'flower', 'smile', 'willow', 'ring', 'spiral'] as const
 const PAINT_ORDER: SkyPaint[] = ['rainbow', 'red', 'yellow', 'green', 'blue', 'purple', 'pink', 'orange', 'white']
@@ -187,7 +188,7 @@ export function FireworksToy({ onBack }: ToyProps) {
   const down = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const { fingers } = now.current
     const at = place(event)
     send(at.x, at.y)

@@ -4,6 +4,7 @@ import { Hand } from '../components/Hand'
 import { sfx, unlockAudio } from '../lib/sfx'
 import type { Trying } from './useTrial'
 import { useWiggle } from './useWiggle'
+import { holdOn } from '../lib/hold'
 
 /** Moved this far it is being carried, and no longer a tap. */
 const DRAGGED = 10
@@ -67,7 +68,7 @@ export function Tray({ choices, trying, gone, onSend, className = '' }: Props) {
       lift: e.pointerType === 'mouse' ? 0 : LIFT,
       moved: false,
     }
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
   }
   const carry = (e: PointerEvent<HTMLButtonElement>) => {
     const h = hold.current

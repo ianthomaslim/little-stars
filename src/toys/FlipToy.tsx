@@ -50,6 +50,7 @@ import { ACTOR_SAYS, FLIP_SAYS, INK_SAYS, MOVE_SAYS, PEN_SAYS, SCENE_SAYS } from
 import { keepToy, loadToy } from './keep'
 import type { ToyProps } from './types'
 import '../styles/flip.css'
+import { holdOn } from '../lib/hold'
 
 type Stage = 'draw' | 'film' | 'shelf'
 type Tool = Pen | 'rubber' | 'hand'
@@ -284,7 +285,7 @@ export function FlipToy({ onBack }: ToyProps) {
       markGuided('toy-flip')
       setGuide(null)
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const finger: Finger = { pointer: event.pointerId, x, y, line: null, held: [], felt: 0, did: false }
     here.finger = finger
     if (who) {

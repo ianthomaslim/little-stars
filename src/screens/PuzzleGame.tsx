@@ -35,6 +35,7 @@ import { getState, markGuided, needsGuide, outcomeFor, type RoundResult } from '
 import { LINE, LINE_WIDTH, regionAt } from '../paint/ink'
 import type { Page } from '../paint/pages'
 import { measurePieces, measureTiles } from '../paint/pieces'
+import { holdOn } from '../lib/hold'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -394,7 +395,7 @@ export function PuzzleGame({ onFinish, onHome }: Props) {
     // A first finger on the screen means that nothing is being carried any more, whatever became of the last one.
     if (piece === null || s.done || (s.drag && !e.isPrimary) || !box) return
     unlockAudio()
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     const lift = e.pointerType === 'mouse' ? 0 : LIFT
     s.drag = {
       pointer: e.pointerId,

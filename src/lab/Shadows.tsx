@@ -17,6 +17,7 @@ import { Room } from './Room'
 import { Tray } from './Tray'
 import { FLIGHT_MS, useFlights } from './useFlights'
 import { useTrial } from './useTrial'
+import { holdOn } from '../lib/hold'
 
 /** How wide the shadow is with the torch at each of its places, from far away to close by. */
 const SHADOW = [80, 102, 126, 150, 174]
@@ -340,7 +341,7 @@ export function Fit({ task, ...round }: { task: FitTask } & JobProps) {
         place: now.current.place,
         step: ((LENS[1] - LENS[0]) / 460) * width,
       }
-      e.currentTarget.setPointerCapture?.(e.pointerId)
+      holdOn(e.currentTarget, e.pointerId)
       now.current.turn++
     },
     onPointerMove: (e: PointerEvent<HTMLElement>) => {

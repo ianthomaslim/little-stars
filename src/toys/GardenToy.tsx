@@ -60,6 +60,7 @@ import { useGarden } from './useGarden'
 import { useGuests } from './useGuests'
 import { GARDEN_SAYS, GIFT_SAYS, HOUSE_SAYS, PIECE_NAMES, READY_SAYS, SEED_NAMES } from './words'
 import '../styles/garden.css'
+import { holdOn } from '../lib/hold'
 
 /** A finger that moves less than this has only tapped: in pixels. */
 const MOVED = 7
@@ -615,7 +616,7 @@ export function GardenToy({ onBack }: ToyProps) {
     // Sun, cloud, vase, basket and a friend look after themselves.
     if (!packet && (!target.closest('.gar-scene') || target.closest('.gar-own, .gar-sill'))) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(finger)
+    holdOn(event.currentTarget, finger)
     const press: Press = {
       x,
       y,

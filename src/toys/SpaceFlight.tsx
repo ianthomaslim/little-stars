@@ -6,6 +6,7 @@ import { sfx, unlockAudio } from '../lib/sfx'
 import { PlanetArt, RocketArt, RockArt, StarArt } from './SpaceArt'
 import { DRIFT_MS, WAY_MS, wayThere, type Rocket, type WorldId } from './space'
 import { arrive, bump } from './spacesounds'
+import { holdOn } from '../lib/hold'
 
 /** The place grows ahead of her, and the rocket flies into it. */
 const ARRIVE_MS = 1500
@@ -96,7 +97,7 @@ export function SpaceFlight({ to, rocket, guide, onThere }: Props) {
   const steer = (event: PointerEvent<HTMLDivElement>) => {
     if (event.type === 'pointerdown') {
       unlockAudio()
-      event.currentTarget.setPointerCapture(event.pointerId)
+      holdOn(event.currentTarget, event.pointerId)
       setHeld(true)
     } else if (event.pointerType === 'mouse' && event.buttons === 0) return
     const box = event.currentTarget.getBoundingClientRect()

@@ -50,6 +50,7 @@ import { keepToy, loadToy } from './keep'
 import type { ToyProps } from './types'
 import '../styles/books.css'
 import '../styles/author.css'
+import { holdOn } from '../lib/hold'
 
 const PAGE_TABS = ['where', 'who', 'what', 'friend', 'says', 'things'] as const satisfies readonly Tab[]
 const COVER_TABS = ['who', 'mood', 'colour'] as const satisfies readonly Tab[]
@@ -345,7 +346,7 @@ export function AuthorToy({ onBack }: ToyProps) {
       void chosen(...(leaf ? piecesOn(own.leaves, at).map(({ said }) => said) : [titleOf(own)]))
       return
     }
-    event.currentTarget.setPointerCapture(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     drag.current = { pointer: event.pointerId, dx: things[index].x - x, dy: things[index].y - y }
     sfx.tap()
     setHeld({ index, x: things[index].x, y: things[index].y, out: false })

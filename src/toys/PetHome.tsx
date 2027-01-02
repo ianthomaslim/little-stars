@@ -48,6 +48,7 @@ import type { Face, Pose } from './petlook'
 import { gladOf, lullaby, LULLABY_MS, voiceOf } from './petsounds'
 import { COUNTS, FOOD_SAYS, noThanks, PET_FACTS, PET_SAYS, PET_TOY_SAYS, TRICK_SAYS, WISH_SAYS } from './petwords'
 import type { Said } from './tongues'
+import { holdOn } from '../lib/hold'
 
 /** The lawn in the picture: its far end and its near end, as parts of the height. */
 const FAR = 0.56
@@ -402,7 +403,7 @@ export function PetHome({ kept, wash, wish, speak, say, onPlace, onWish, onChoos
       trail: [[x, y, event.timeStamp]],
       rubbed: 0,
     }
-    stage.current?.setPointerCapture?.(event.pointerId)
+    holdOn(stage.current, event.pointerId)
     if (what === 'care') {
       lead(event)
       if (!careful && care) rub(event, care)

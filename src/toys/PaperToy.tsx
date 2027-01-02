@@ -46,6 +46,7 @@ import { BackArt, BitIcon, PaperPrints, PaperSign, PictureArt, PieceArt, PunchIc
 import { BACK_SAYS, BIT_SAYS, PAPER_SAYS, PUNCH_SAYS, SHAPE_SAYS, SHEET_SAYS } from './paperwords'
 import type { ToyProps } from './types'
 import '../styles/paper.css'
+import { holdOn } from '../lib/hold'
 
 type Stage = 'picture' | 'cut' | 'wall'
 const UNDOS = 40
@@ -242,7 +243,7 @@ export function PaperToy({ onBack }: ToyProps) {
     rest()
     sleep()
     const at = spotOf(event)
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     here.fingers.set(event.pointerId, at)
     setLook([at.x, at.y])
     const { pieces } = now.current.picture

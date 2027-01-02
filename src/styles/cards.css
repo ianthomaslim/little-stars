@@ -1,0 +1,605 @@
+/* Greeting Cards: a table with a card on it, what it is made with, and the steps from paper to the open card. */
+.topbar > .greet-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.greet-acts > .round-btn:disabled {
+  opacity: 0.4;
+}
+.greet-acts > .round-btn > svg:not(.icon) {
+  width: 66%;
+  height: 66%;
+}
+.greet-tongue {
+  min-width: 3.9rem;
+  height: 3.1rem;
+  padding: 0 0.7rem;
+  border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  background: #fff;
+  color: #a02e60;
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+.greet-tongue:active {
+  transform: translateY(0.15rem);
+}
+.greet-prints {
+  position: absolute;
+}
+
+/* ------------------------------------------------------------ what for, and for whom */
+.greet-choose {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.7rem;
+  padding-bottom: 0.5rem;
+}
+.greet-choose > button {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 0.3rem 0 var(--edge);
+}
+.greet-choose > button:active {
+  transform: translateY(0.2rem);
+  box-shadow: 0 0.1rem 0 var(--edge);
+}
+.greet-sample {
+  display: block;
+  width: min(88cqw, 63cqh);
+  aspect-ratio: 100 / 141;
+  filter: drop-shadow(0 0.15rem 0.2rem rgb(60 30 70 / 0.25));
+}
+.greet-choose > button:nth-child(odd) > .greet-sample {
+  rotate: -2deg;
+}
+.greet-choose > button:nth-child(even) > .greet-sample {
+  rotate: 2deg;
+}
+.greet-sample > svg,
+.greet-card > svg:not(.hand),
+.greet-stands > button:first-child > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.greet-choose.is-faces > button {
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: 0.5rem 0.3rem 0.45rem;
+  container-type: normal;
+}
+.greet-choose.is-faces img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.greet-choose.is-faces span {
+  font-size: clamp(0.95rem, 3.6vmin, 1.5rem);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------ the table */
+.greet-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: 'table' minmax(0, 1fr) 'tray' auto 'steps' auto / minmax(0, 1fr);
+  gap: 0.6rem;
+}
+.greet-table {
+  grid-area: table;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 50% 40%, rgb(255 255 255 / 0.55), transparent 70%), linear-gradient(#f7d3e2, #efb9d0);
+  overflow: hidden;
+}
+.greet-card {
+  position: relative;
+  width: min(100cqw - 1.6rem, (100cqh - 1.4rem) / 1.41);
+  aspect-ratio: 100 / 141;
+  filter: drop-shadow(0 0.25rem 0.5rem rgb(90 20 60 / 0.3));
+}
+.greet-card > svg:not(.hand) {
+  touch-action: none;
+}
+.greet-card.is-idle > svg {
+  pointer-events: none;
+}
+.greet-read {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.16em;
+}
+
+/* ------------------------------------------------------------ paper, pictures, crayons, words */
+.greet-tray {
+  grid-area: tray;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.greet-tray > button {
+  display: grid;
+  place-items: center;
+  height: 3.3rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+.greet-tray > button:active {
+  transform: translateY(0.12rem);
+}
+.greet-tray > button.on {
+  outline: 0.22rem solid var(--ink-of);
+  outline-offset: -0.05rem;
+}
+.greet-tray img,
+.greet-tray svg {
+  height: 2.5rem;
+  width: auto;
+  border-radius: 0.5rem;
+}
+.greet-tray i {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--wax);
+  box-shadow: inset 0 0 0 0.1rem rgb(40 30 70 / 0.18);
+}
+.greet-wishes {
+  grid-area: tray;
+  display: grid;
+  gap: 0.4rem;
+}
+.greet-wishes > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 3.1rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 0.2rem 0 var(--edge);
+  font-family: var(--learn);
+  font-size: 1.15rem;
+  line-height: 1.15;
+  text-align: start;
+}
+.greet-wishes > button:lang(zh) {
+  font-family: var(--kai);
+  font-size: 1.35rem;
+}
+.greet-wishes > button.on {
+  background: #ffe9f1;
+  outline: 0.2rem solid var(--ink-of);
+  outline-offset: -0.05rem;
+}
+.greet-wishes .icon {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--ink-of);
+}
+.greet-writes {
+  grid-area: tray;
+  position: relative;
+  justify-self: center;
+  width: min(100%, 34rem);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0 var(--edge);
+}
+.greet-writes > svg:not(.hand) {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.greet-scribbles {
+  position: absolute;
+  left: 42%;
+  top: 46%;
+  width: 3.4rem;
+  pointer-events: none;
+  animation: greet-scribbles 2.2s ease-in-out infinite;
+}
+@keyframes greet-scribbles {
+  0%,
+  100% {
+    transform: translate(-3.4rem, 0.4rem);
+  }
+  25% {
+    transform: translate(-1.2rem, -1.1rem);
+  }
+  50% {
+    transform: translate(0.6rem, 0.9rem);
+  }
+  75% {
+    transform: translate(2.6rem, -0.7rem);
+  }
+}
+.greet-plays {
+  grid-area: tray;
+  justify-self: center;
+}
+.greet-letter {
+  display: none;
+}
+.greet-plays > button {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.2rem;
+  border-radius: 1.2rem;
+  background: #fff;
+  color: #a02e60;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+.greet-plays .icon {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+
+/* ------------------------------------------------------------ the steps */
+.greet-steps {
+  grid-area: steps;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+.greet-steps > button {
+  display: grid;
+  place-items: center;
+  height: 3.4rem;
+  border-radius: 1rem;
+  background: #fbe3ec;
+  box-shadow: 0 0.22rem 0 #e6b5ca;
+}
+.greet-steps > button > svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+.greet-steps > button.on {
+  background: #cf4a80;
+  box-shadow: 0 0.22rem 0 #9c2f5c;
+}
+.greet-steps > button.next {
+  animation: greet-next 1.1s ease-in-out infinite alternate;
+}
+@keyframes greet-next {
+  to {
+    transform: translateY(-0.28rem);
+    background: #fff;
+  }
+}
+
+/* ------------------------------------------------------------ the open card */
+.greet-opens {
+  --w: min(84cqw, 48cqh);
+  position: absolute;
+  inset: 0;
+  perspective: calc(var(--w) * 4.6);
+  perspective-origin: 50% 40%;
+}
+.at-open .greet-table {
+  position: relative;
+}
+.greet-world {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc(50% - var(--w) * 0.705);
+  width: var(--w);
+  transform-style: preserve-3d;
+  transform: translateY(0) rotateX(-90deg);
+  transition: transform 1s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.is-open > .greet-world {
+  transform: translateY(calc(var(--w) * 1.08)) rotateX(-23deg);
+}
+.greet-floor,
+.greet-wall {
+  position: absolute;
+  left: 0;
+  width: var(--w);
+  height: calc(var(--w) * 1.41);
+}
+.greet-floor {
+  top: 0;
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+}
+.greet-wall {
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-88.4deg);
+  transition: transform 1s cubic-bezier(0.35, 0, 0.3, 1.12);
+}
+.is-open .greet-wall {
+  transform: rotateX(0deg);
+}
+.greet-floor svg,
+.greet-wall svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.greet-inside,
+.greet-outside {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.greet-outside {
+  transform: rotateX(180deg);
+}
+.greet-layer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--w);
+  height: calc(var(--w) * var(--high) / 100);
+  transform-origin: 50% 100%;
+  transform: translateZ(calc(var(--w) * var(--out) / 100)) rotateX(-89.9deg);
+  transition: transform 1s cubic-bezier(0.35, 0, 0.3, 1.25);
+  pointer-events: none;
+}
+.is-open .greet-layer {
+  transform: translateZ(calc(var(--w) * var(--out) / 100)) rotateX(0deg);
+  pointer-events: auto;
+}
+.greet-layer > span {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
+}
+.greet-layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.greet-layer > .hops {
+  animation: greet-hops 0.6s ease-out;
+}
+.dances .greet-layer > span {
+  animation: greet-sways 0.9s ease-in-out infinite alternate;
+  animation-delay: calc(var(--n) * -0.45s);
+}
+@keyframes greet-hops {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: scale(1.05, 0.9);
+  }
+  55% {
+    transform: scale(0.97, 1.1);
+  }
+  80% {
+    transform: scale(1.02, 0.97);
+  }
+}
+@keyframes greet-sways {
+  from {
+    transform: skewX(-3.5deg) scaleY(0.98);
+  }
+  to {
+    transform: skewX(3.5deg) scaleY(1.03);
+  }
+}
+.greet-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: greet-flickers 0.5s ease-in-out infinite alternate;
+}
+@keyframes greet-flickers {
+  to {
+    transform: scale(0.85, 1.15);
+  }
+}
+
+/* ------------------------------------------------------------ the shelf */
+.greet-shelf {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.7rem;
+  padding-bottom: 0.5rem;
+}
+.greet-place {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: end center;
+  border-bottom: 0.55rem solid #c98d56;
+  border-radius: 0 0 0.3rem 0.3rem;
+}
+.greet-stands {
+  position: relative;
+  height: 96cqh;
+  aspect-ratio: 100 / 141;
+  max-width: 92cqw;
+}
+.greet-stands > button:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0.15rem 0 0.15rem rgb(70 30 60 / 0.35));
+}
+.greet-throw,
+.greet-sure > button {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.16rem 0 var(--edge);
+}
+.greet-throw {
+  position: absolute;
+  left: calc(100% - 0.5rem);
+  bottom: 0.2rem;
+}
+.greet-throw > svg,
+.greet-sure svg {
+  width: 62%;
+  height: 62%;
+}
+.greet-sure {
+  position: absolute;
+  inset: 0 -2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.greet-sure > .is-yes {
+  background: #ffd5d5;
+}
+.greet-fresh {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: min(5rem, 80cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #cf4a80;
+  color: #fff;
+  box-shadow: 0 0.3rem 0 #9c2f5c;
+}
+.greet-fresh > .icon {
+  width: 60%;
+  height: 60%;
+}
+
+/* Where there is little room, only the upper half of the letter is seen while she chooses what is in it. */
+@media (max-height: 640px) and (max-aspect-ratio: 1 / 1) {
+  .at-words .greet-card {
+    width: min(100cqw - 1.6rem, (100cqh - 1.4rem) / 0.87);
+    aspect-ratio: 100 / 87;
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+}
+
+/* On a wide screen everything to make it with is beside the card. */
+@media (min-aspect-ratio: 1 / 1) {
+  .greet-choose {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .greet-body {
+    grid-template: 'table tray' minmax(0, 1fr) 'table steps' auto / minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 0.8rem;
+  }
+  .greet-tray {
+    align-content: center;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .greet-wishes,
+  .greet-writes {
+    align-self: center;
+  }
+  .greet-plays {
+    align-self: stretch;
+    justify-self: stretch;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 0.6rem;
+    min-height: 0;
+  }
+  .greet-letter {
+    align-self: center;
+    display: grid;
+    gap: 0.5em;
+    width: 100%;
+    font-family: var(--learn);
+    font-size: clamp(0.95rem, min(2.1vw, 4.4vh), 1.9rem);
+    line-height: 1.2;
+  }
+  .greet-letter:lang(zh) {
+    font-family: var(--kai);
+  }
+  .greet-letter > p {
+    margin: 0;
+    text-wrap: balance;
+  }
+  .greet-letter > .is-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.35em;
+    font-weight: 600;
+    text-align: center;
+    color: var(--ink-of);
+  }
+  .greet-letter:lang(zh) > .is-title {
+    font-family: var(--kai);
+  }
+  .greet-letter > .is-last {
+    text-align: end;
+  }
+  .greet-letter > .lit {
+    color: var(--ink-of);
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.18em;
+  }
+  .greet-shelf {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .greet-tray > button {
+    height: 4.6rem;
+  }
+  .greet-tray img,
+  .greet-tray svg {
+    height: 3.6rem;
+  }
+  .greet-tray i {
+    width: 3rem;
+    height: 3rem;
+  }
+  .greet-steps > button {
+    height: 4.2rem;
+  }
+  .greet-steps > button > svg {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .greet-world,
+  .greet-wall,
+  .greet-layer {
+    transition: none;
+  }
+  .greet-scribbles,
+  .greet-flame,
+  .greet-steps > button.next,
+  .dances .greet-layer > span,
+  .greet-layer > .hops {
+    animation: none;
+  }
+}

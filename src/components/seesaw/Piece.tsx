@@ -5,6 +5,7 @@
 import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { unlockAudio } from '../../lib/sfx'
 import { flyFrom, spotOf, type Spot } from './flight'
+import { holdOn } from '../../lib/hold'
 
 /** A finger that has gone this far is carrying the thing and not tapping it. */
 const DRAGGED = 10
@@ -78,7 +79,7 @@ export function Piece({
     settled.current = false
     // A first finger on the screen means that nothing is being carried any more, whatever became of the last one.
     if (carrying !== null && !e.isPrimary) return
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     if (onDrop) carrying = e.pointerId
     const lift = e.pointerType === 'mouse' ? 0 : e.currentTarget.offsetHeight * 0.4
     held.current = { pointer: e.pointerId, x: e.clientX, y: e.clientY, lift, moved: false, far: false }

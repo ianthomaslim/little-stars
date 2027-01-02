@@ -19,6 +19,7 @@ import {
   TAIL_NAMES,
   TANK_SAYS,
 } from './words'
+import { holdOn } from '../lib/hold'
 
 const BOXES = ['shape', 'colours', 'pattern', 'face', 'paint'] as const
 type Box = (typeof BOXES)[number]
@@ -71,7 +72,7 @@ export function Workshop({ fish, known, onChange, onRename, onSurprise, onBack, 
       void say(TANK_SAYS.painted, true)
       return
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const first: Stroke = { c: ink, w: TIPS[tip], p: under(event) }
     finger.current = { pointer: event.pointerId, line: first }
     setLine(first)

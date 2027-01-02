@@ -2,6 +2,8 @@
  * Pages to print: what stands on each of them. A page is made from what the games have already, for real pencils,
  * crayons and scissors. Nothing in here knows about a screen or a printer; `SheetArt.tsx` draws the pages.
  */
+import { type Card } from '../toys/cards'
+import { FOR_WHOM, TITLES } from '../toys/cardwords'
 import type { Lang } from '../books/book'
 import { CHARACTER_SETS, type Chinese, type Look } from '../data/chinese'
 import { KATA_SETS, type Kata } from '../data/bahasa'
@@ -39,6 +41,7 @@ export type Sheet =
   | { kind: 'colour'; page: Page; labels: string[] | null }
   | { kind: 'doll'; who: Friend; clothes: ThingId[] }
   | { kind: 'book'; id: string; sheet: number }
+  | { kind: 'greeting'; card: Card; name: string }
   | { kind: 'cards'; cards: { picture: EmojiId; word: string; above?: string }[]; chinese: boolean }
 
 export type SheetKind = Sheet['kind']
@@ -57,6 +60,7 @@ export const SHEET_KINDS = [
   'doll',
   'book',
   'cards',
+  'greeting',
 ] as const satisfies readonly SheetKind[]
 
 /** What a page needs to know about the child. */
@@ -67,6 +71,8 @@ export type Child = {
   traced: Record<string, number>
   /** The level of the games that a page follows. */
   levels: Record<'dots' | 'maze' | 'sums', number>
+  /** The greeting cards on her shelf, as they were made. */
+  greetings: readonly Card[]
 }
 
 export type Choice = { id: string; label: string }
@@ -116,6 +122,7 @@ const IN_WHICH: Record<Lang, string> = { en: '', id: ' (Bahasa)', zh: ' (Chinese
 
 /** What can be chosen for a page. The first one is taken unless a grown-up picks another. */
 export const CHOICES: Record<SheetKind, Choice[]> = {
+  greeting: [],
   lines: [],
   name: [],
   letters: [
@@ -182,6 +189,14 @@ const TRIPS: readonly [from: EmojiId, to: EmojiId][] = [
   ['penguin', 'fish'],
 ]
 /** From the easiest to the hardest. */
+/** What can be chosen on a page: of her own cards, the newest first. */
+export const choicesFor = (kind: SheetKind, { greetings }: Child): readonly Choice[] =>
+  kind === 'greeting'
+    ? greetings
+        .map((card, i) => ({ id: `${i}`, label: `${TITLES[card.kind][card.tongue]} ${FOR_WHOM[card.who]}` }))
+        .toReversed()
+    : CHOICES[kind]
+
 export const PATTERNS: readonly PatternId[] = ['straight', 'wave', 'zigzag', 'hills', 'towers', 'loops']
 
 /** What is shaky first, then what has been written least, in the order it is taught. */
@@ -366,6 +381,8 @@ export function makeSheet(kind: SheetKind, choice: string | undefined, rng: Rng,
     }
     case 'book':
       return { kind, id: chosen, sheet: 0 }
+    case 'greeting':
+      return { kind, card: child.greetings[Number(choice ?? child.greetings.length - 1)], name: child.name }
     case 'cards':
       if (chosen === 'english') {
         const cards = sample(rng, [...wordsIn('short'), ...wordsIn('pairs')], 6)

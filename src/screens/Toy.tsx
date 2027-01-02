@@ -31,6 +31,7 @@ import { PetToy } from '../toys/PetToy'
 import { PotsToy } from '../toys/PotsToy'
 import { BatikToy } from '../toys/BatikToy'
 import { PaperToy } from '../toys/PaperToy'
+import { CardsToy } from '../toys/CardsToy'
 import { FlipToy } from '../toys/FlipToy'
 import { SnowToy } from '../toys/SnowToy'
 import { SandToy } from '../toys/SandToy'
@@ -67,6 +68,7 @@ const PARTS = {
   pots: PotsToy,
   batik: BatikToy,
   paper: PaperToy,
+  cards: CardsToy,
   flip: FlipToy,
   snow: SnowToy,
   hunt: HuntToy,

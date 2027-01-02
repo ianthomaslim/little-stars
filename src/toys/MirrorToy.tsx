@@ -33,6 +33,7 @@ import { SKY_COLOURS } from './sky'
 import type { ToyProps } from './types'
 import { BRUSH_NAMES, MIRROR_SAYS } from './words'
 import '../styles/mirror.css'
+import { holdOn } from '../lib/hold'
 
 const COLOURS: MirrorColour[] = ['rainbow', 'pink', 'yellow', 'green', 'blue', 'purple', 'red', 'orange', 'white']
 /** A finger that moves less than this (thousandths of half the paper) adds nothing. */
@@ -225,7 +226,7 @@ export function MirrorToy({ onBack }: ToyProps) {
       setGuide(false)
       markGuided('toy-mirror')
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const [x, y] = place(event)
     const stroke: Stroke = { f: fold, c: colour, b: brush, w: WIDTHS[thick], p: [x, y] }
     s.live = { pointer: event.pointerId, stroke, pen: newPen() }

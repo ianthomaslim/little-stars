@@ -7,6 +7,7 @@ import { calm } from '../../lib/hooks'
 import { pathData, type Pt } from '../../tracing/geometry'
 import { Hand } from '../Hand'
 import { makeGlass, type Glass } from './glass'
+import { holdOn } from '../../lib/hold'
 
 /** The mist comes and goes within this time. */
 const MIST_MS = 620
@@ -142,7 +143,7 @@ export function Pane({ ref, pale, next, label, onStart, onPoint, onEnd, children
     if (s.finger !== null || !glass.current || (event.pointerType === 'mouse' && event.button !== 0)) return
     if (!onStart()) return
     s.finger = event.pointerId
-    pane.current?.setPointerCapture?.(event.pointerId)
+    holdOn(pane.current, event.pointerId)
     s.last = spotOf(event)
     glass.current.wipe(s.last, s.last)
     onPoint(s.last)

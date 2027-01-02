@@ -41,7 +41,7 @@ export const DRAWERS = [
     say: 'Together',
     picture: 'dice',
     color: '#c23f6b',
-    toys: ['hunt', 'snakes', 'rows', 'congklak'],
+    toys: ['cards', 'hunt', 'snakes', 'rows', 'congklak'],
   },
 ] as const
 
@@ -188,6 +188,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#7b3d12',
     about:
       'She brushes the sand away with a finger, finds bone after bone, and puts the skeleton together. Then the animal comes alive, calls, shows what it likes to eat and how big it was beside a girl, a car or a bus, and moves into her park. Eight animals from the time of the dinosaurs, each with a few true things about it.',
+  },
+  cards: {
+    id: 'cards',
+    title: 'Greeting Cards',
+    say: 'Greeting cards',
+    color: '#cf4a80',
+    shade: '#9c2f5c',
+    about:
+      'A card for somebody she likes: for a birthday, to say thank you, sorry or get well soon, for Chinese New Year, Lebaran or Christmas. She makes the front with paper, pictures and crayons, chooses what is written inside, in English, Bahasa Indonesia or Mandarin, and signs it with her own name. When it opens, a picture stands up in it and the card is read aloud, line by line. Under "Pages to print" you can print her cards on paper, to fold and to give away.',
   },
   hunt: {
     id: 'hunt',

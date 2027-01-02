@@ -20,6 +20,7 @@ import type { ToyProps } from './types'
 import { inTheTank, TANK_SAYS, THING_NAMES } from './words'
 import { Workshop } from './Workshop'
 import '../styles/tank.css'
+import { holdOn } from '../lib/hold'
 
 export function TankToy({ onBack }: ToyProps) {
   const [tank, setTank] = useState<Tank>(() => {
@@ -313,7 +314,7 @@ function Water({ tank, hello, onKeep, onMake, onBack }: WaterProps) {
     if (press.current || (event.pointerType === 'mouse' && event.button !== 0)) return
     unlockAudio()
     const target = (event.target as HTMLElement).closest<HTMLElement>('[data-thing]')
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     const { x, y } = place(event)
     press.current = {
       pointer: event.pointerId,

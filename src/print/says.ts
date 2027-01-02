@@ -16,6 +16,7 @@ export const SHEET_NAMES: Record<SheetKind, { name: string; about: string }> = {
   colour: { name: 'Colouring', about: 'The pictures of Paint & Draw' },
   doll: { name: 'Paper doll', about: 'Cut out somebody, and clothes for them' },
   book: { name: 'Little book', about: 'One of the first books, to cut, staple and read' },
+  greeting: { name: 'Her greeting cards', about: 'To fold lengthways, and then across' },
   cards: { name: 'Picture cards', about: 'Six pairs to cut out and play with' },
 }
 
@@ -64,6 +65,8 @@ export function saysOf(sheet: Sheet): Says {
       )
     case 'book':
       return say('Little book', 'Cut the sheets in four, lay them in order and staple them.', false)
+    case 'greeting':
+      return say('Greeting card', 'Fold it lengthways, then across.', false)
     case 'cards':
       return say('Find the pairs', 'Cut out. Mix. Turn over two at a time.', false)
   }

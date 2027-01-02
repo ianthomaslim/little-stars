@@ -44,6 +44,7 @@ import { keepToy, loadToy } from './keep'
 import type { ToyProps } from './types'
 import { friendName, HOUSE_SAYS, isThere, movesIn, PIECE_NAMES, WISH_SAYS } from './words'
 import '../styles/house.css'
+import { holdOn } from '../lib/hold'
 
 /** A finger that moves less than this has only tapped. */
 const MOVED = 7
@@ -447,7 +448,7 @@ export function HouseToy({ onBack }: ToyProps) {
   const down = (event: PointerEvent<HTMLElement>) => {
     if (press.current || (event.pointerType === 'mouse' && event.button !== 0)) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     press.current = {
       pointer: event.pointerId,
       x: event.clientX,

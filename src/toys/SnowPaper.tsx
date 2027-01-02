@@ -6,6 +6,7 @@ import { hiss, unlockAudio } from '../lib/sfx'
 import { plain } from './flip'
 import { cutOf, LONG, MOST_CORNERS, MOST_CUTS, touches, type Cut, type Flake } from './snow'
 import { foldedOn, openedOn, PAPER } from './snowpaint'
+import { holdOn } from '../lib/hold'
 
 /** A snowflake, open, of any size. */
 export function FlakeArt({ flake, size, opens = false }: { flake: Flake; size: number; opens?: boolean }) {
@@ -86,7 +87,7 @@ export function SnowPaper({ flake, guided, onCut, onFull }: Props) {
       onFull()
       return
     }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     way.current = { id: event.pointerId, p: spot(event), felt: 0 }
   }
   const move = (event: PointerEvent<HTMLDivElement>) => {

@@ -58,6 +58,7 @@ import type { ToyProps } from './types'
 import { useTrainTalk } from './useTrainTalk'
 import { PICK_NAMES, TRAIN_SAYS } from './words'
 import '../styles/train.css'
+import { holdOn } from '../lib/hold'
 
 /** A finger that moves less than this has only tapped, and one that rests for so long has not tapped at all. */
 const MOVED = 7
@@ -576,7 +577,7 @@ export function TrainToy({ onBack }: ToyProps) {
     const pick = (target.closest<HTMLElement>('[data-pick]')?.dataset.pick as Pick | undefined) ?? null
     if (!pick && !target.closest('.rail-land')) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(finger)
+    holdOn(event.currentTarget, finger)
     const touch = event.pointerType !== 'mouse'
     const at = { x, y, atX: x, atY: y, since: performance.now() }
     presses.current.set(finger, { ...at, touch, target, pick, held: null, stroke: null, cells: null, lifts: false, before: null }) // prettier-ignore

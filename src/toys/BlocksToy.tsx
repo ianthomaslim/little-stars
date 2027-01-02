@@ -44,6 +44,7 @@ import { keepToy, loadToy } from './keep'
 import type { ToyProps } from './types'
 import { BLOCK_PLACES, BLOCK_SAYS, BLOCK_TOOLS, blocksNeeded, SAND_SAYS } from './words'
 import '../styles/blocks.css'
+import { holdOn } from '../lib/hold'
 
 const UNDOS = 20
 const KEEP_MS = 700
@@ -317,7 +318,7 @@ export function BlocksToy({ onBack }: ToyProps) {
     const at = s.current
     if (!at.town || shelf || card || at.turning || (event.pointerType === 'mouse' && event.button !== 0)) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     if (guide) {
       setGuide(false)
       markGuided('toy-blocks')

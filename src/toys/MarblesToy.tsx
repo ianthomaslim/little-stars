@@ -37,6 +37,7 @@ import {
 import type { ToyProps } from './types'
 import { MARBLE_SAYS, PART_NAMES, WALL_NAMES } from './words'
 import '../styles/marbles.css'
+import { holdOn } from '../lib/hold'
 
 /** A finger that moves less than this has only tapped. */
 const MOVED = 7
@@ -324,7 +325,7 @@ export function MarblesToy({ onBack }: ToyProps) {
     if (shelf || !latest.current || presses.current.has(finger)) return
     if (event.pointerType === 'mouse' && event.button !== 0) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(finger)
+    holdOn(event.currentTarget, finger)
     const target = event.target as HTMLElement
     const kind = (target.closest<HTMLElement>('[data-kind]')?.dataset.kind as Kind | undefined) ?? null
     const touch = event.pointerType !== 'mouse'

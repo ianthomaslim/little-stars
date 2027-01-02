@@ -57,6 +57,7 @@ import { DANCE_CLIPS } from '../toys/dancewords'
 import { DRESSUP_CLIPS } from '../toys/dresswords'
 import { WEATHER_CLIPS } from '../toys/weatherwords'
 import { PET_CLIPS } from '../toys/petwords'
+import { CARD_CLIPS } from '../toys/cardwords'
 import { GARDEN_CLIPS } from '../toys/gardenwords'
 import { PULAU_CLIPS } from '../data/nusantara'
 import { WARUNG_CLIPS } from '../data/warung'
@@ -123,6 +124,7 @@ describe('the recordings', () => {
       ...DRESSUP_CLIPS,
       ...WEATHER_CLIPS,
       ...PET_CLIPS,
+      ...CARD_CLIPS,
       ...GARDEN_CLIPS,
       ...FESTIVE_CLIPS,
       ...COPYCAT_CLIPS,

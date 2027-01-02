@@ -54,6 +54,7 @@ import { pose } from './pose'
 import { AHEAD_OF_IT, BEHIND, flies, follow, Run } from './run'
 import { freePlaces, soundOf, type Box } from './things'
 import { WalkerArt } from './Walkers'
+import { holdOn } from '../../lib/hold'
 
 /** A cell does not get bigger than this, also on a large tablet. */
 const LARGEST = 168
@@ -578,7 +579,7 @@ export function MazeJob({ task, ...round }: Props) {
     if (!s || s.over || s.finger?.holding) return
     unlockAudio()
     try {
-      e.currentTarget.setPointerCapture(e.pointerId)
+      holdOn(e.currentTarget, e.pointerId)
     } catch {
       // It is gone already.
     }

@@ -19,6 +19,7 @@ import { LessonArt } from './LessonArt'
 import { DRAW_SAY, type Lesson } from './lessons'
 import { useSheet } from './useSheet'
 import '../styles/draw.css'
+import { holdOn } from '../lib/hold'
 
 const BOX = { w: 100, h: 100 }
 /** As wide as the lines of the pictures to colour, and a little more: it is a crayon. */
@@ -191,7 +192,7 @@ export function DrawWithMe({ lesson, begun, onDrawn, onHome }: Props) {
     if (!ctx || live.current || now.current.over) return
     if (event.pointerType === 'mouse' && event.button !== 0) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     now.current.going++
     now.current.quiet++
     setShowing(false)

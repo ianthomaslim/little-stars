@@ -12,6 +12,7 @@ import type { Pt } from '../../tracing/geometry'
 import { Hand } from '../Hand'
 import { BirdArt } from './Bird'
 import { brightOf, colourOf } from './paint'
+import { holdOn } from '../../lib/hold'
 
 /** A bird on its way: `lane` is which part of the sky is its own, when several fly one after the other. */
 export type Flight = { id: number; tone: Tone; lane: number; pale?: boolean }
@@ -248,7 +249,7 @@ function useDrawing(
       const s = now.current
       if (s.finger >= 0 || asleep) return
       unlockAudio()
-      event.currentTarget.setPointerCapture(event.pointerId)
+      holdOn(event.currentTarget, event.pointerId)
       s.finger = event.pointerId
       const point = at(event)
       s.points = [point]

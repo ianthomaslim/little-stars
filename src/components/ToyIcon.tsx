@@ -56,6 +56,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <BatikIcon />
     case 'paper':
       return <PaperIcon />
+    case 'cards':
+      return <CardsIcon />
     case 'flip':
       return <FlipIcon />
     case 'snow':
@@ -731,6 +733,29 @@ const SnowIcon = () => (
     <path d="M33 31l8 1.500-8 1.500Z" fill="#ff8a2b" />
     <circle cx={33} cy={47} r={1.5} fill="#3a3654" />
     <circle cx={33} cy={53} r={1.5} fill="#3a3654" />
+  </svg>
+)
+
+/** An open card with a cake that stands up in it. */
+const CardsIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <path d="M20 4H80V42H20Z" fill="#fff" />
+    <path d="M30 12H58M30 19H70" stroke="#f3a6c4" strokeWidth={3} strokeLinecap="round" />
+    <path d="M20 42H80L94 67H6Z" fill="#ffe3ef" />
+    <path d="M20 42H80" stroke="#e7a3c0" strokeWidth={1.6} />
+    <circle cx={22} cy={29} r={7} fill="#6db4ff" />
+    <path d="M22 36V56" stroke="#fff" strokeWidth={1.6} />
+    <circle cx={80} cy={25} r={7} fill="#ffd24d" />
+    <path d="M80 32V56" stroke="#fff" strokeWidth={1.6} />
+    <g stroke="#ffb02e" strokeWidth={3} strokeLinecap="round">
+      <path d="M42 24V27M51 22V25M60 24V27" />
+    </g>
+    <path d="M42 29V36M51 27V36M60 29V36" stroke="#a67eec" strokeWidth={3} />
+    <rect x={35} y={35} width={32} height={24} rx={3} fill="#fff" />
+    <path d="M35 38a3 3 0 0 1 3-3H64a3 3 0 0 1 3 3v6q-4 6-8 0q-4 6-8 0q-4 6-8 0q-4 6-8 0Z" fill="#ff6fa9" />
+    <circle cx={43} cy={53} r={2} fill="#6db4ff" />
+    <circle cx={51} cy={53} r={2} fill="#ffd24d" />
+    <circle cx={59} cy={53} r={2} fill="#8fdc8f" />
   </svg>
 )
 

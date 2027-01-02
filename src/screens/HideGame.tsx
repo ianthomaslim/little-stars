@@ -51,6 +51,7 @@ import { speak, voiceOn } from '../lib/speech'
 import { getState, itemWeight, type RoundResult } from '../lib/store'
 import { useNap, useSay } from '../lib/talk'
 import { useJob, useJobs, type JobProps, type Say } from '../lib/task'
+import { holdOn } from '../lib/hold'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -600,7 +601,7 @@ function PutJob({ task, shut, ...round }: StageProps<PutTask>) {
   const grab = (e: PointerEvent<HTMLElement>, toy: number) => {
     if (now.current.busy || (at.current.carried && !e.isPrimary)) return
     unlockAudio()
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     const lift = e.pointerType === 'mouse' ? 0 : LIFT
     at.current.carried = {
       pointer: e.pointerId,

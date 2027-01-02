@@ -41,6 +41,7 @@ import { speak, voiceOn } from '../lib/speech'
 import { getState, itemWeight, type RoundResult } from '../lib/store'
 import { useNap } from '../lib/talk'
 import { useJob, useJobs, type JobProps, type Say } from '../lib/task'
+import { holdOn } from '../lib/hold'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -257,7 +258,7 @@ function SetClock({ task, ...round }: ClockProps) {
   const grab = (event: PointerEvent<SVGSVGElement>) => {
     if (now.current.busy || now.current.coaching) return
     unlockAudio()
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     at.current.pulling = true
     setPulling(true)
     rest()

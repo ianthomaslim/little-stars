@@ -49,6 +49,7 @@ import {
 import { Falling, HILLS } from './weathershow'
 import { FACTS, KIND_SAYS, MORNING, WEATHER_TOY_SAYS, WISH_SAYS, type Fact } from './weatherwords'
 import '../styles/weather.css'
+import { holdOn } from '../lib/hold'
 
 /** What is drawn by React: everything else moves by itself, many times a second. */
 type View = {
@@ -405,7 +406,7 @@ export function WeatherToy({ onBack }: ToyProps) {
     const [x, y] = place(event)
     const held = what === 'orb' ? now.orb : what === 'sky' ? { x, y } : now.cloud(what)
     if (!held || [...s.current.grabs.values()].some((one) => one.what === what && what !== 'sky')) return
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     s.current.grabs.set(event.pointerId, {
       what,
       x,

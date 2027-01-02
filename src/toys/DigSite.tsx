@@ -10,6 +10,7 @@ import { boxAt, piecesOf } from './dinobones'
 import type { DinoId } from './dinos'
 import type { PieceId } from './dinoshape'
 import { brushAway, bury, isOut, paintSand, uncover, type Buried } from './dinosand'
+import { holdOn } from '../lib/hold'
 
 const HEARD_MS = 150
 /** Nothing found for so long: something glitters in the sand. */
@@ -173,7 +174,7 @@ export function DigSite({ id, guide, onFound }: Props) {
     setStarted(true)
     const at = place(event)
     s.current.fingers.set(event.pointerId, at)
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    holdOn(event.currentTarget, event.pointerId)
     brush.current?.classList.add('is-down')
     follow(at)
     stroke(at, at, event.timeStamp)

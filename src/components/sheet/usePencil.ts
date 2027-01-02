@@ -7,6 +7,7 @@ import { calm, useMount } from '../../lib/hooks'
 import { unlockAudio } from '../../lib/sfx'
 import { resample, type Pt } from '../../tracing/geometry'
 import type { Rect } from '../../tracing/marks'
+import { holdOn } from '../../lib/hold'
 
 /** One line, and how it looks: as she draws, when it is right, or fading away. */
 export type Ink = { id: number; points: Pt[]; look: 'wet' | 'right' | 'gone' }
@@ -129,7 +130,7 @@ export function usePencil({ onStart, onPoint, onLine, onTurn }: Props) {
     if (!onStart(at)) return
     away()
     s.finger = e.pointerId
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     s.points = [at]
     draw()
     onPoint?.(at)

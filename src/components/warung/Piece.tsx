@@ -5,6 +5,7 @@ import { unlockAudio } from '../../lib/sfx'
 import { moneyName } from './beads'
 import { MoneyArt } from './MoneyArt'
 import { spotOf, useSlide, type Spot } from './spot'
+import { holdOn } from '../../lib/hold'
 
 /** A finger that has gone this far is carrying it and not tapping it. */
 const DRAGGED = 10
@@ -36,7 +37,7 @@ export function Piece({ money, from, className = '', style, onTap, onDrop, label
     unlockAudio()
     settled.current = false
     if (!e.isPrimary) return
-    e.currentTarget.setPointerCapture?.(e.pointerId)
+    holdOn(e.currentTarget, e.pointerId)
     held.current = { pointer: e.pointerId, x: e.clientX, y: e.clientY, moved: false, far: false }
   }
   const carry = (e: PointerEvent<HTMLButtonElement>) => {
