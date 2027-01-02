@@ -63,6 +63,7 @@ import { FOLDS } from '../toys/mirror'
 import { POT_LINES } from '../toys/potwords'
 import { BATIK_LINES } from '../toys/batikwords'
 import { FLIP_LINES } from '../toys/flipwords'
+import { SNOW_LINES } from '../toys/snowwords'
 import { SKY_COLOURS } from '../toys/sky'
 import {
   ANIMAL_NAMES,
@@ -209,6 +210,7 @@ const ALWAYS = [
   ...POT_LINES,
   ...BATIK_LINES,
   ...FLIP_LINES,
+  ...SNOW_LINES,
   ...Object.values(MIRROR_SAYS),
   ...Object.values(BRUSH_NAMES),
   ...Object.values(FOLDS).map(({ name }) => name),

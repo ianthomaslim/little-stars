@@ -49,6 +49,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <BatikIcon />
     case 'flip':
       return <FlipIcon />
+    case 'snow':
+      return <SnowIcon />
     case 'congklak':
       return <CongklakIcon />
     case 'garden':
@@ -637,6 +639,28 @@ const BatikIcon = () => (
     <path d="M62 49L90 27" stroke="#e3b27c" strokeWidth={5} strokeLinecap="round" />
     <path d="M47 50Q56 42 63 49 64 58 55 58 47 58 47 50Z" fill="#d9743b" />
     <path d="M49 55Q43 56 42 60" stroke="#d9743b" strokeWidth={2.8} strokeLinecap="round" fill="none" />
+  </svg>
+)
+
+/** A snowman under a big paper snowflake. */
+const SnowIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <path d="M8 62Q50 50 92 62V68H8Z" fill="#fff" opacity={0.9} />
+    <g stroke="#dff0ff" strokeWidth={2.6} strokeLinecap="round" fill="none">
+      {[0, 60, 120, 180, 240, 300].map((turn) => (
+        <path key={turn} d="M68 26V6M68 13l-5-5M68 13l5-5" transform={`rotate(${turn} 68 26)`} />
+      ))}
+    </g>
+    <circle cx={33} cy={50} r={14} fill="#fff" />
+    <circle cx={33} cy={30} r={10} fill="#fff" />
+    <path d="M19 41L8 33M47 41L58 34" stroke="#8a5a3a" strokeWidth={2.4} strokeLinecap="round" />
+    <path d="M22 20H44M26 19V8H40V19" stroke="#3a3654" strokeWidth={3} fill="#3a3654" strokeLinecap="round" />
+    <path d="M24 37q9 5 18 0l1 4q-10 5-20 0Z" fill="#ef5350" />
+    <circle cx={29.5} cy={28} r={1.5} fill="#3a3654" />
+    <circle cx={36.5} cy={28} r={1.5} fill="#3a3654" />
+    <path d="M33 31l8 1.500-8 1.500Z" fill="#ff8a2b" />
+    <circle cx={33} cy={47} r={1.5} fill="#3a3654" />
+    <circle cx={33} cy={53} r={1.5} fill="#3a3654" />
   </svg>
 )
 

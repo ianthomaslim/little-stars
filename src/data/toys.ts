@@ -34,7 +34,7 @@ export const DRAWERS = [
     say: 'Exploring',
     picture: 'dinosaur',
     color: '#467f27',
-    toys: ['dinos', 'space', 'garden', 'sand', 'tank'],
+    toys: ['dinos', 'space', 'garden', 'sand', 'tank', 'snow'],
   },
   {
     id: 'together',
@@ -292,6 +292,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     color: '#c23f55',
     shade: '#932a3d',
     about: 'Cakes, pizzas and ice creams made just as she likes them, for her animal friends to eat up.',
+  },
+  snow: {
+    id: 'snow',
+    title: 'Snow Day',
+    say: 'Snow day',
+    color: '#4f7fc9',
+    shade: '#345a96',
+    about:
+      'A white garden in front of a castle of ice. She rolls a big, a middle and a small ball of snow for a snowman and gives him a hat, a nose and a scarf. She cuts snowflakes out of folded paper, too: every cut comes again all round, and the six arms are all the same, which is what symmetry is. When the sun comes out the snow melts and becomes water. Four snowmen and eight snowflakes have room in her garden.',
   },
   tank: {
     id: 'tank',
