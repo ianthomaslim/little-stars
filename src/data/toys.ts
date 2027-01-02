@@ -27,7 +27,7 @@ export const DRAWERS = [
     say: 'Making things',
     picture: 'hammer',
     color: '#158f76',
-    toys: ['pots', 'blocks', 'marbles', 'train', 'mirror', 'fireworks'],
+    toys: ['pots', 'batik', 'blocks', 'marbles', 'train', 'mirror', 'fireworks'],
   },
   {
     id: 'outside',
@@ -125,6 +125,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#87472a',
     about:
       'Clay on a turning wheel, which gives way to her finger. She paints the pot, bakes it in the kiln, and finds flowers, fruit or hot chocolate in it. Twelve have a place on her shelf, and she can give them away to friends. It is for calm hands, like painting, and no pot is a wrong one.',
+  },
+  batik: {
+    id: 'batik',
+    title: 'Batik',
+    say: 'Batik',
+    color: '#3a5fa8',
+    shade: '#27437b',
+    about:
+      'A white cloth, warm wax and dye, as it is done in Java. Where she draws with wax no colour gets in, two dyes on top of each other mix, and in the hot water all of the wax melts away. What she draws comes again and again all over the cloth, as in a mirror, side by side or in steps. Then it becomes a dress, a kite or a sail. It is for calm hands, like painting, and no cloth is a wrong one.',
   },
   blocks: {
     id: 'blocks',

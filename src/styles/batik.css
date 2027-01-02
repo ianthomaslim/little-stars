@@ -1,0 +1,710 @@
+/* Batik: a cloth, wax and dye, in an open pavilion. */
+.topbar > .batik-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+.batik-acts svg {
+  width: 68%;
+  height: 68%;
+}
+.batik-acts > .round-btn:disabled {
+  opacity: 0.4;
+}
+
+.batik-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  container-type: size;
+}
+.batik-yard {
+  position: absolute;
+  inset: 0;
+}
+.batik-yard > svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 62%;
+  overflow: visible;
+}
+.batik-yard [class^='w-'] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* The cloth on its rod. The ropes are long enough to let it down all the way. */
+.batik-hang {
+  position: absolute;
+  inset: 1.5rem max(1.1rem, 4cqw) 0.9rem;
+  z-index: 2;
+}
+.batik-hang::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.55rem;
+  left: -0.7rem;
+  right: -0.7rem;
+  height: 0.9rem;
+  border-radius: 1rem;
+  background: linear-gradient(#e6bb80, #b9834a);
+  box-shadow: 0 0.2rem 0.3rem rgb(80 40 0 / 0.25);
+}
+.batik-hang::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 12%;
+  right: 12%;
+  height: 120cqh;
+  border: solid #b99a6a;
+  border-width: 0 0.22rem;
+}
+.batik-cloth {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 0 0.3rem 0.3rem;
+  box-shadow: 0 0.5rem 1rem rgb(60 30 0 / 0.22);
+  touch-action: none;
+  cursor: crosshair;
+}
+.batik-folds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(0 0 0 / 0.07) 0,
+    transparent 2.4cqw,
+    rgb(255 255 255 / 0.13) 6cqw,
+    transparent 9cqw,
+    rgb(0 0 0 / 0.07) 13cqw
+  );
+}
+.batik-way {
+  position: absolute;
+  z-index: 2;
+  right: 0.45rem;
+  bottom: 0.45rem;
+}
+.batik-way > svg {
+  width: 74%;
+  height: 74%;
+}
+
+/* Into the pot. */
+.batik-vat {
+  position: absolute;
+  left: 1cqw;
+  right: 1cqw;
+  bottom: -2cqh;
+  height: min(46cqh, 52cqw);
+  animation: batik-stands 2.3s ease-in-out both;
+}
+.batik-vat.is-back {
+  width: 98cqw;
+  z-index: 1;
+}
+.batik-vat.is-front {
+  z-index: 3;
+}
+.batik-vat.is-front > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.batik-vat > i {
+  position: absolute;
+  top: 24%;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dye);
+  border: 0.14rem solid rgb(255 255 255 / 0.65);
+  box-sizing: border-box;
+  opacity: 0;
+  animation: batik-bubbles 0.9s ease-out 2;
+}
+.is-dipping > .batik-hang {
+  animation: batik-dips 2.3s ease-in-out both;
+}
+.is-hot > .batik-vat {
+  animation-duration: 3.6s;
+}
+.is-hot > .batik-vat > i {
+  animation-iteration-count: 3;
+}
+.is-hot > .batik-hang {
+  animation: batik-dips 3.6s ease-in-out both;
+}
+.batik-steam {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.batik-steam > i {
+  position: absolute;
+  bottom: min(40cqh, 46cqw);
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#ffffffcc, #ffffff00 70%);
+  opacity: 0;
+  animation: batik-steams 1.5s ease-out 2;
+}
+
+/* Pens, stamps and pots. */
+.batik-tools {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  gap: 0.4rem;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+.batik-tools.is-busy {
+  opacity: 0.55;
+}
+.batik-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.batik-row > .batik-pick,
+.batik-row > .batik-pot {
+  position: relative;
+  flex: 0 1 max(3.2rem, 46px);
+  width: max(3.2rem, 46px);
+  min-width: 0;
+  height: max(3.2rem, 46px);
+  padding: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+}
+.batik-row > .batik-pick {
+  border-radius: 1rem;
+  background: #7d5238;
+  box-shadow: 0 0.2rem 0 #5b3a26;
+}
+.batik-row > .batik-pick:active {
+  transform: translateY(0.12rem);
+  box-shadow: 0 0.08rem 0 #5b3a26;
+}
+.batik-row > .batik-pick.on {
+  outline: 0.22rem solid var(--gold);
+  outline-offset: 0.06rem;
+}
+.batik-pick > :is(svg, canvas) {
+  width: auto;
+  height: 80%;
+  aspect-ratio: 1;
+}
+.batik-row > .batik-pot {
+  flex-basis: max(3.6rem, 48px);
+  width: max(3.6rem, 48px);
+  height: max(3.6rem, 48px);
+  background: none;
+}
+.batik-pot > svg:first-child {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.batik-pot:active > svg:first-child {
+  transform: scale(0.94);
+}
+.batik-row > .batik-pot.is-hot {
+  flex-basis: max(4.4rem, 54px);
+  width: max(4.4rem, 54px);
+  margin-left: 0.2rem;
+  border-radius: 1.2rem;
+  background: #7fb4cf;
+}
+.batik-row > .batik-pot.is-hot:disabled {
+  opacity: 0.45;
+}
+.batik-pot.is-hot > svg:first-child {
+  width: 88%;
+  height: 88%;
+}
+.batik-pot.next > svg:first-child {
+  animation: batik-nods 1.1s ease-in-out infinite alternate;
+}
+.batik-pot.next:nth-child(even) > svg:first-child {
+  animation-delay: -0.5s;
+}
+.batik-row > .batik-pot.is-hot.next {
+  outline: 0.22rem solid var(--gold);
+}
+
+/* The hand that shows it. */
+.batik-hang > .batik-hand {
+  position: absolute;
+  z-index: 2;
+  left: 28%;
+  top: 40%;
+  width: clamp(2.8rem, 15cqmin, 5rem);
+  pointer-events: none;
+  animation: batik-draws 3s ease-in-out infinite;
+}
+.batik-pot > .batik-dip-hand {
+  position: absolute;
+  z-index: 3;
+  left: 40%;
+  top: 46%;
+  width: 3rem;
+  pointer-events: none;
+  animation: batik-nods 0.7s ease-in-out infinite alternate;
+}
+
+/* What was made. */
+.batik-show {
+  position: absolute;
+  inset: 2cqh 4cqw 15cqh;
+  display: grid;
+  place-items: end center;
+  pointer-events: none;
+  animation: batik-pops 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.batik-show > .batik-thing {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.batik-thing .batik-flies,
+.batik-thing .batik-floats,
+.batik-thing .batik-sails,
+.batik-thing .batik-turns,
+.batik-thing .batik-wearer {
+  transform-box: view-box;
+  transform-origin: 50% 90%;
+}
+.batik-show .batik-flies {
+  animation: batik-flies 2.6s ease-in-out infinite alternate;
+}
+.batik-show .batik-floats {
+  animation: batik-floats 3s ease-in-out infinite alternate;
+}
+.batik-show .batik-sails,
+.batik-show .batik-turns {
+  animation: batik-sways 1.8s ease-in-out infinite alternate;
+}
+.batik-show .batik-wearer {
+  animation: batik-dances 0.9s ease-in-out infinite alternate;
+}
+.batik-show.is-gift {
+  animation: batik-gives 0.5s ease-in-out 4 alternate both;
+}
+.batik-next {
+  position: absolute;
+  inset: auto 0 0.7rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  pointer-events: none;
+}
+.batik-next > .big-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: max(4.4rem, 60px);
+  height: max(3.9rem, 54px);
+  padding: 0 1rem;
+  border-radius: 99rem;
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.25rem 0 rgb(0 0 0 / 0.25);
+  pointer-events: auto;
+}
+.batik-next > .big-btn > svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.batik-next > .big-btn.is-back {
+  background: var(--card);
+}
+.batik-things {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.batik-things > .batik-made {
+  flex: 0 1 5.6rem;
+  min-width: 0;
+  height: clamp(4rem, 11vh, 6.4rem);
+  padding: 0.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1.1rem;
+  background: var(--card);
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+.batik-things > .batik-made.on {
+  outline: 0.22rem solid var(--gold);
+}
+.batik-made > svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The washing line. */
+.batik-lines {
+  position: absolute;
+  inset: 0;
+  padding: 0.6rem 0.4rem;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+.batik-place {
+  container-type: size;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: start center;
+  padding: 1rem 0.3rem 0.4rem;
+  border-top: 0.16rem solid #a9844f;
+}
+.batik-place > .batik-hung {
+  position: relative;
+  width: min(94cqw, (100cqh + 0.6rem) * 240 / 270);
+  aspect-ratio: 240 / 270;
+  margin-top: -1rem;
+  padding: 0;
+  background: none;
+  transform-origin: 50% 0;
+  animation: batik-sways 2.6s ease-in-out infinite alternate;
+}
+.batik-place:nth-child(even) > .batik-hung {
+  animation-delay: -1.3s;
+}
+.batik-hung > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0 0 0.2rem 0.2rem;
+  box-shadow: 0 0.25rem 0.5rem rgb(60 30 0 / 0.25);
+}
+/* Two pegs. */
+.batik-hung::before,
+.batik-hung::after {
+  content: '';
+  position: absolute;
+  top: -0.5rem;
+  left: 12%;
+  width: 0.5rem;
+  height: 1.3rem;
+  border-radius: 0.2rem;
+  background: #e9b872;
+  box-shadow: inset 0 -0.2rem 0 #c48f4b;
+}
+.batik-hung::after {
+  left: auto;
+  right: 12%;
+}
+.batik-place > .batik-new {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: min(5.4rem, 78cqw, 90cqh);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 1.3rem;
+  border: 0.2rem dashed #a9844f;
+  background: rgb(255 255 255 / 0.7);
+  box-sizing: border-box;
+}
+.batik-new > svg {
+  width: 72%;
+  height: 72%;
+}
+
+/* A friend comes for a present. */
+.batik-friend {
+  position: absolute;
+  right: max(3cqw, calc(50cqw - 88cqh));
+  bottom: 5cqh;
+  width: min(40cqh, 34cqw);
+  pointer-events: none;
+}
+.batik-friend > img {
+  display: block;
+  width: 100%;
+  animation: batik-hops 0.55s ease-in-out 5 alternate;
+}
+.batik-friend > i {
+  position: absolute;
+  left: 16%;
+  top: -12%;
+  width: 24%;
+  animation: batik-rises 1.5s ease-out 0.2s 2 both;
+}
+.batik-friend > i:nth-of-type(2) {
+  left: 48%;
+  animation-delay: 0.55s;
+}
+.batik-friend > i:nth-of-type(3) {
+  left: 76%;
+  animation-delay: 0.9s;
+}
+
+/* A small phone: all eight of them in one row, and on the smallest in two. */
+@media (max-width: 29.5rem) {
+  .batik-row {
+    gap: 0.22rem;
+  }
+  .batik-row > .batik-pick {
+    flex-basis: max(2.9rem, 44px);
+  }
+  .batik-row > .batik-pot.is-hot {
+    flex-basis: max(3.8rem, 50px);
+    margin-left: 0.1rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .batik-row:not(.is-pots) {
+    flex-wrap: wrap;
+  }
+  .batik-row:not(.is-pots) > .batik-pick {
+    flex: 0 1 23%;
+    height: 42px;
+  }
+  .batik-row.is-pots {
+    gap: 0;
+  }
+  .batik-row > .batik-pot.is-hot {
+    flex: none;
+    width: 48px;
+    margin: 0;
+  }
+}
+
+/* Held sideways: pens and pots stand beside the cloth. */
+@media (orientation: landscape) {
+  .screen.batik {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .batik > .topbar,
+  .batik.at-line > .batik-stage {
+    grid-column: 1 / -1;
+  }
+  .batik-tools {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    align-content: center;
+    gap: 0.7rem;
+  }
+  .batik-row {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: center;
+    justify-items: center;
+    gap: 0.45rem;
+  }
+  .batik-row > .batik-pot.is-hot {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+  }
+  .batik-pot.is-hot > svg:first-child {
+    width: auto;
+  }
+  .batik-things {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: center;
+  }
+  .batik-things > .batik-made {
+    width: clamp(4.2rem, 11vw, 7rem);
+    height: clamp(4.2rem, 22vh, 7.6rem);
+  }
+  .batik-lines {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  /* The line goes on after the last of the nine. */
+  .batik-lines::after {
+    content: '';
+    border-top: 0.16rem solid #a9844f;
+  }
+  .batik-next {
+    inset: 0 1rem 0 auto;
+    flex-direction: column;
+  }
+  .batik-show {
+    inset: 2cqh 4cqw 5cqh;
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .batik-row > .batik-pick,
+  .batik-row > .batik-pot {
+    width: 46px;
+    height: 46px;
+  }
+  .batik-tools {
+    gap: 0.4rem;
+  }
+}
+
+@keyframes batik-dips {
+  30%,
+  62% {
+    transform: translateY(74cqh);
+  }
+  40% {
+    transform: translateY(80cqh);
+  }
+  52% {
+    transform: translateY(72cqh);
+  }
+}
+@keyframes batik-stands {
+  from,
+  to {
+    transform: translateY(112%);
+  }
+  20%,
+  78% {
+    transform: none;
+  }
+}
+@keyframes batik-bubbles {
+  0% {
+    transform: translateY(60%) scale(0.3);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-70%) scale(1.1);
+    opacity: 0;
+  }
+}
+@keyframes batik-steams {
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-170%) scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes batik-nods {
+  to {
+    transform: translateY(-8%) scale(1.07);
+  }
+}
+@keyframes batik-draws {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(60%, -70%);
+  }
+  60% {
+    transform: translate(130%, 40%);
+  }
+  85% {
+    transform: translate(210%, -40%);
+    opacity: 1;
+  }
+  to {
+    transform: translate(210%, -40%);
+    opacity: 0;
+  }
+}
+@keyframes batik-pops {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@keyframes batik-flies {
+  from {
+    transform: translate(-5%, 2%) rotate(-7deg);
+  }
+  to {
+    transform: translate(5%, -3%) rotate(8deg);
+  }
+}
+@keyframes batik-floats {
+  to {
+    transform: translateY(-6%);
+  }
+}
+@keyframes batik-sways {
+  from {
+    transform: rotate(-2.4deg);
+  }
+  to {
+    transform: rotate(2.4deg);
+  }
+}
+@keyframes batik-dances {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg) translateY(-2%);
+  }
+}
+@keyframes batik-hops {
+  to {
+    transform: translateY(-9%) rotate(-3deg);
+  }
+}
+@keyframes batik-rises {
+  from {
+    transform: translateY(40%) scale(0.3);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-120%) scale(1);
+    opacity: 0;
+  }
+}
+@keyframes batik-gives {
+  to {
+    transform: translateY(-5%) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .batik-stage > .batik-hang,
+  .batik-stage > .batik-vat,
+  .batik-vat > i,
+  .batik-steam > i,
+  .batik-pot.next > svg:first-child,
+  .batik-hang > .batik-hand,
+  .batik-show,
+  .batik-show *,
+  .batik-friend > *,
+  .batik-place > .batik-hung {
+    animation: none;
+  }
+}

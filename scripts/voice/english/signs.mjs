@@ -53,6 +53,7 @@ const OWN = {
   parasaurolophus: 'pˌaɹəsɔːɹˈɒləfəs',
   uranus: 'jˈʊəɹənəs',
   congklak: 'ʧˈɒŋklak',
+  batik: 'bˈatɪk',
 }
 
 /** Small words are said differently from place to place ("a", "the", "to"), and the phonemizer looks at the place. */

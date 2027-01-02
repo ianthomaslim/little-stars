@@ -61,6 +61,7 @@ import { FRIENDS, PIECE_IDS, PIECES } from '../toys/house'
 import { DISHES, DRAWN, FLAVOURS, isDrawn, SAUCES, toppingsFor } from '../toys/kitchen'
 import { FOLDS } from '../toys/mirror'
 import { POT_LINES } from '../toys/potwords'
+import { BATIK_LINES } from '../toys/batikwords'
 import { SKY_COLOURS } from '../toys/sky'
 import {
   ANIMAL_NAMES,
@@ -205,6 +206,7 @@ const ALWAYS = [
   ...Object.values(SHAPE_NAMES),
   ...Object.keys(SKY_COLOURS),
   ...POT_LINES,
+  ...BATIK_LINES,
   ...Object.values(MIRROR_SAYS),
   ...Object.values(BRUSH_NAMES),
   ...Object.values(FOLDS).map(({ name }) => name),

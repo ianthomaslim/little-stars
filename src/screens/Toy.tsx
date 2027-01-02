@@ -24,6 +24,7 @@ import { MarblesToy } from '../toys/MarblesToy'
 import { MirrorToy } from '../toys/MirrorToy'
 import { BlocksToy } from '../toys/BlocksToy'
 import { PotsToy } from '../toys/PotsToy'
+import { BatikToy } from '../toys/BatikToy'
 import { SandToy } from '../toys/SandToy'
 import { TankToy } from '../toys/TankToy'
 import { SingToy } from '../toys/SingToy'
@@ -53,6 +54,7 @@ const PARTS = {
   theatre: TheatreToy,
   marbles: MarblesToy,
   pots: PotsToy,
+  batik: BatikToy,
   blocks: BlocksToy,
   sand: SandToy,
   train: TrainToy,

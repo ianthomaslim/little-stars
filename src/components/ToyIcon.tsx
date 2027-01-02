@@ -45,6 +45,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <RowsIcon />
     case 'pots':
       return <PotsIcon />
+    case 'batik':
+      return <BatikIcon />
     case 'congklak':
       return <CongklakIcon />
     case 'garden':
@@ -607,6 +609,35 @@ const CongklakIcon = () => (
 )
 
 /** A vase on the wheel, painted in rings, and two hands' worth of clay beside it. */
+/** A blue cloth with white flowers on it, and the pen that draws the wax. */
+const BatikIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <path d="M16 10H84V60Q72 66 60 61T36 62 16 60Z" fill="#2f6fc4" />
+    <path d="M16 10H84V17H16Z" fill="#1f4f96" />
+    <g fill="#fff8ea">
+      {[
+        [30, 29],
+        [52, 29],
+        [74, 29],
+        [41, 46],
+        [63, 46],
+      ].map(([x, y]) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          {[45, 135, 225, 315].map((turn) => (
+            <ellipse key={turn} cx={0} cy={-5} rx={2.9} ry={4.4} transform={`rotate(${turn})`} />
+          ))}
+          <circle r={1.5} fill="#ffc53d" />
+        </g>
+      ))}
+    </g>
+    <path d="M17 53Q23 48 29 53T41 54" stroke="#ffc53d" strokeWidth={2.6} strokeLinecap="round" fill="none" />
+    <path d="M8 9.5H92" stroke="#b9834a" strokeWidth={5.4} strokeLinecap="round" />
+    <path d="M62 49L90 27" stroke="#e3b27c" strokeWidth={5} strokeLinecap="round" />
+    <path d="M47 50Q56 42 63 49 64 58 55 58 47 58 47 50Z" fill="#d9743b" />
+    <path d="M49 55Q43 56 42 60" stroke="#d9743b" strokeWidth={2.8} strokeLinecap="round" fill="none" />
+  </svg>
+)
+
 const PotsIcon = () => (
   <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
     <path d="M46 60H54V70H46Z" fill="#7d4a2c" />
