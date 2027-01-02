@@ -60,6 +60,7 @@ import { MOST_FISH, NAMES } from '../toys/fish'
 import { FRIENDS, PIECE_IDS, PIECES } from '../toys/house'
 import { DISHES, DRAWN, FLAVOURS, isDrawn, SAUCES, toppingsFor } from '../toys/kitchen'
 import { FOLDS } from '../toys/mirror'
+import { POT_LINES } from '../toys/potwords'
 import { SKY_COLOURS } from '../toys/sky'
 import {
   ANIMAL_NAMES,
@@ -93,6 +94,7 @@ import {
   blocksNeeded,
   DINO_ENGLISH,
   SPACE_ENGLISH,
+  TOGETHER_ENGLISH,
   SING_SAYS,
   THEATRE_SAYS,
   PATTERN_NAMES,
@@ -202,6 +204,7 @@ const ALWAYS = [
   ...Object.values(FIREWORK_SAYS),
   ...Object.values(SHAPE_NAMES),
   ...Object.keys(SKY_COLOURS),
+  ...POT_LINES,
   ...Object.values(MIRROR_SAYS),
   ...Object.values(BRUSH_NAMES),
   ...Object.values(FOLDS).map(({ name }) => name),
@@ -266,6 +269,7 @@ const ALWAYS = [
   ...DANCE_ENGLISH,
   ...DINO_ENGLISH,
   ...SPACE_ENGLISH,
+  ...TOGETHER_ENGLISH,
   ...DOCTOR_ENGLISH,
   ...DRESSUP_ENGLISH,
   ...TRAIN_ENGLISH,

@@ -51,6 +51,7 @@ import { WAYS, follow, lostSay, makeGardenRound } from '../games/ladybird'
 import { DONE, makeLabRound, NEWS, saidOf, SEE_NOW } from '../games/lab'
 import { makePuppetRound, wrongCardSay } from '../games/puppets'
 import { ALBUM_SAY, makeSafari, ONE_MORE } from '../games/safari'
+import { GENERAL as CAMP_WORDS, makeCampRound, wordsOf as campWordsOf } from '../games/camp'
 import { GENERAL as PARADE_WORDS, makeParadeRound, wordsOf as paradeWordsOf } from '../games/parade'
 import { GENERAL as SNACK_WORDS, makeSnackRound, wordsOf as snackWordsOf } from '../games/snacks'
 import { GENERAL as JUICE_WORDS, makeJuiceRound, wordsOf as juiceWordsOf } from '../games/juice'
@@ -239,6 +240,10 @@ export function safariSays(level: number, rng: Rng): string[] {
 
 export function raceSays(level: number, rng: Rng): string[] {
   return [...RACE_WORDS, ...makeRaceRound(level, rng, evenly).flatMap(raceWordsOf)]
+}
+
+export function campSays(level: number, rng: Rng): string[] {
+  return [...CAMP_WORDS, ...makeCampRound(level, rng, evenly).flatMap(campWordsOf)]
 }
 
 export function paradeSays(level: number, rng: Rng): string[] {

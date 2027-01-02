@@ -10,6 +10,7 @@ import { PAIRS as OPPOSITES, type Pair } from '../games/topsy'
 import { postLabel } from '../games/post'
 import { juiceLabel } from '../games/juice'
 import { snackLabel } from '../games/snacks'
+import { campLabel } from '../games/camp'
 import { paradeLabel } from '../games/parade'
 import { raceLabel } from '../games/race'
 import { toneLabel } from '../games/tones'
@@ -552,6 +553,8 @@ export function itemLabel(key: string): string {
       return juiceLabel(value) ?? key
     case 'snacks':
       return snackLabel(value) ?? key
+    case 'camp':
+      return campLabel(value) ?? key
     case 'parade':
       return paradeLabel(value) ?? key
     case 'zhtv':

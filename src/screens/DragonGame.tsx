@@ -277,7 +277,7 @@ export function DragonGame({ onFinish, onHome }: Props) {
         marks={marks}
         current={index}
       />
-      <main className={`dragon-body ${dancing ? 'party' : ''}`}>
+      <main className={`dragon-body ${dancing ? 'party' : meeting ? 'meets' : ''}`}>
         <div className="dragon-stage">
           <button
             key={index}

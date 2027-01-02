@@ -39,6 +39,14 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <DinoIcon />
     case 'space':
       return <SpaceIcon />
+    case 'snakes':
+      return <SnakesIcon />
+    case 'rows':
+      return <RowsIcon />
+    case 'pots':
+      return <PotsIcon />
+    case 'congklak':
+      return <CongklakIcon />
     case 'garden':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
@@ -501,5 +509,146 @@ const SpaceIcon = () => (
       <circle r={6.5} cy={-3} fill="#4a47a8" />
       <circle r={4.6} cy={-3} fill="#9fd8f5" />
     </g>
+  </svg>
+)
+
+const SnakesIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    {Array.from({ length: 24 }, (_, i) => (
+      <rect
+        key={i}
+        x={4 + (i % 6) * 15.5}
+        y={4 + Math.floor(i / 6) * 15.5}
+        width={14.4}
+        height={14.4}
+        rx={2.6}
+        fill={['#ffe3e8', '#fff3cf', '#dff3d8', '#dcecfb', '#ece2fb'][(i * 2) % 5]}
+      />
+    ))}
+    <g stroke="#9c6226" strokeWidth={2.4} strokeLinecap="round">
+      <path d="M14 62L32 14M23 65L41 17" />
+      <path d="M17 53L26 57M20.6 43.5L29.6 47.5M24.2 34L33.2 38M27.8 24.5L36.8 28.5" stroke="#d79a4b" />
+    </g>
+    <g fill="none" strokeLinecap="round">
+      <path d="M62 16C90 24 50 36 70 44C86 50 74 60 58 60" stroke="#c24a7e" strokeWidth={9} />
+      <path d="M62 16C90 24 50 36 70 44C86 50 74 60 58 60" stroke="#ec6fa4" strokeWidth={6.6} />
+      <path d="M50 12l-4 -2M50 12l-4.4 1.6M50 12h6" stroke="#e5484d" strokeWidth={1.6} />
+    </g>
+    <ellipse cx={61} cy={14} rx={8} ry={6.6} fill="#ec6fa4" stroke="#c24a7e" strokeWidth={1.2} />
+    <circle cx={59} cy={10.6} r={2.6} fill="#fff" />
+    <circle cx={58.4} cy={10.6} r={1.3} fill="#2b2a4c" />
+  </svg>
+)
+
+const RowsIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <rect x={8} y={4} width={84} height={62} rx={9} fill="#cfdcf6" />
+    {Array.from({ length: 12 }, (_, i) => {
+      const [x, y] = [21 + (i % 4) * 19.4, 16 + Math.floor(i / 4) * 19]
+      const fill = [3, 6, 9].includes(i) ? '#ff8fb5' : [7, 10, 11].includes(i) ? '#ffd449' : '#6f8fd0'
+      return (
+        <g key={i}>
+          <circle cx={x} cy={y} r={8.2} fill={fill} />
+          {[3, 6, 9].includes(i) && (
+            <>
+              <circle cx={x - 2.6} cy={y - 1} r={1.1} fill="#2b2a4c" />
+              <circle cx={x + 2.6} cy={y - 1} r={1.1} fill="#2b2a4c" />
+              <path
+                d={`M${x - 2.6} ${y + 2}q2.6 2.8 5.2 0`}
+                stroke="#2b2a4c"
+                strokeWidth={1.1}
+                strokeLinecap="round"
+                fill="none"
+              />
+            </>
+          )}
+        </g>
+      )
+    })}
+  </svg>
+)
+
+const CongklakIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <rect x={3} y={13} width={94} height={50} rx={25} fill="#6b3a14" />
+    <rect x={3} y={9} width={94} height={50} rx={25} fill="#d69a55" />
+    <rect x={5.4} y={11.4} width={89.2} height={45.2} rx={22.6} fill="#b87838" />
+    <g fill="#5a2e10">
+      <circle cx={16.5} cy={34} r={8.6} />
+      <circle cx={83.5} cy={34} r={8.6} />
+      {[33, 44.4, 55.8, 67.2].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={23.6} r={5} />
+          <circle cx={x} cy={44.4} r={5} />
+        </g>
+      ))}
+    </g>
+    <g fill="#fff6e6" stroke="#d2a86a" strokeWidth={0.6}>
+      {[
+        [14, 32],
+        [19, 35],
+        [15, 38],
+        [32, 23],
+        [34.6, 25],
+        [44.4, 22.6],
+        [56, 25],
+        [54.6, 22],
+        [66.4, 43.4],
+        [68.4, 46],
+        [44.6, 44.6],
+        [33, 43],
+        [82, 32],
+        [85, 36],
+      ].map(([x, y]) => (
+        <ellipse key={`${x} ${y}`} cx={x} cy={y} rx={2.4} ry={1.8} />
+      ))}
+    </g>
+  </svg>
+)
+
+/** A vase on the wheel, painted in rings, and two hands' worth of clay beside it. */
+const PotsIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <path d="M46 60H54V70H46Z" fill="#7d4a2c" />
+    <ellipse cx={50} cy={60} rx={34} ry={6.5} fill="#8a5a3c" />
+    <ellipse cx={50} cy={57.5} rx={34} ry={6.5} fill="#e0ad7c" />
+    <path
+      d="M42 9H58C56.6 17 57.4 21 63 27.4C70 35.6 67.6 50 60 58H40C32.4 50 30 35.6 37 27.4C42.6 21 43.4 17 42 9Z"
+      fill="#f7ead2"
+    />
+    <path d="M36 28.6C45 32.6 55 32.6 64 28.6L66.4 33.4C56 38.4 44 38.4 33.6 33.4Z" fill="#2f74cf" />
+    <path d="M33.4 46.4C44 51 56 51 66.6 46.4L65 51C55 55.4 45 55.4 35 51Z" fill="#dd3f3f" />
+    <path
+      d="M37 40.6l2.6 2.4 2.6-2.4M47.4 42.2l2.6 2.4 2.6-2.4M57.8 40.6l2.6 2.4 2.6-2.4"
+      stroke="#f5b32e"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+    <ellipse cx={50} cy={9} rx={8} ry={2.4} fill="#a3785a" />
+    <path
+      d="M44.4 13C43.6 20 41 24.6 38.6 28.4C35.6 33.4 35 40 36.4 46"
+      stroke="#fff"
+      strokeOpacity={0.75}
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      fill="none"
+    />
+    <path
+      d="M14 30C10 24 13 17 19 16M86 30C90 24 87 17 81 16"
+      stroke="#ffe3c4"
+      strokeWidth={3}
+      strokeLinecap="round"
+      fill="none"
+    />
+    <path
+      d="M14.6 12.2L19.6 16L16 21M85.4 12.2L80.4 16L84 21"
+      stroke="#ffe3c4"
+      strokeWidth={3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
   </svg>
 )

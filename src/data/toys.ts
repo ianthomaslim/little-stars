@@ -1,7 +1,8 @@
 /**
  * The toy box: things to play with just for fun, like painting. There is
  * nothing to win and nothing to lose in it, no stars, no levels and nothing
- * that calls her back. What she makes is kept.
+ * that calls her back. What she makes is kept. (At a board somebody wins, as
+ * at any table, and it is forgotten with the next game.)
  */
 
 /** The drawers of the box, few enough toys in each that every one has a big picture. */
@@ -26,7 +27,7 @@ export const DRAWERS = [
     say: 'Making things',
     picture: 'hammer',
     color: '#158f76',
-    toys: ['blocks', 'marbles', 'train', 'mirror', 'fireworks'],
+    toys: ['pots', 'blocks', 'marbles', 'train', 'mirror', 'fireworks'],
   },
   {
     id: 'outside',
@@ -34,6 +35,13 @@ export const DRAWERS = [
     picture: 'dinosaur',
     color: '#467f27',
     toys: ['dinos', 'space', 'garden', 'sand', 'tank'],
+  },
+  {
+    id: 'together',
+    say: 'Together',
+    picture: 'dice',
+    color: '#c23f6b',
+    toys: ['snakes', 'rows', 'congklak'],
   },
 ] as const
 
@@ -109,6 +117,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     about:
       'A box of coloured sand to pour with a finger, with water, snow, seeds and sunshine. Sand sinks, water finds its level, snow melts, clouds rain, and a seed that gets a drink becomes a flower. Nothing to get right: she tries things out and sees what happens.',
   },
+  pots: {
+    id: 'pots',
+    title: 'Clay Pots',
+    say: 'Clay pots',
+    color: '#b5653f',
+    shade: '#87472a',
+    about:
+      'Clay on a turning wheel, which gives way to her finger. She paints the pot, bakes it in the kiln, and finds flowers, fruit or hot chocolate in it. Twelve have a place on her shelf, and she can give them away to friends. It is for calm hands, like painting, and no pot is a wrong one.',
+  },
   blocks: {
     id: 'blocks',
     title: 'Little Builder',
@@ -135,6 +152,33 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#7b3d12',
     about:
       'She brushes the sand away with a finger, finds bone after bone, and puts the skeleton together. Then the animal comes alive, calls, shows what it likes to eat and how big it was beside a girl, a car or a bus, and moves into her park. Eight animals from the time of the dinosaurs, each with a few true things about it.',
+  },
+  snakes: {
+    id: 'snakes',
+    title: 'Snakes & Ladders',
+    say: 'Snakes and ladders',
+    color: '#3f9a4c',
+    shade: '#2b7336',
+    about:
+      'The old board game for two or three at one tablet, or for her and Twinkle. A small board to 30, and the large one to 100. She counts the hops of her piece and hears the number of every square she comes to: counting on, without noticing it. There is only luck in it, so a child of five wins as often as her grandfather.',
+  },
+  rows: {
+    id: 'rows',
+    title: 'Row by Row',
+    say: 'Row by row',
+    color: '#3b6fd4',
+    shade: '#284f9f',
+    about:
+      'Three in a Row on nine squares, and Four in a Row, where the pieces fall. For two at one tablet, or for her and Twinkle, who does not always notice what she is up to. Looking ahead, and seeing what the other one is about to do.',
+  },
+  congklak: {
+    id: 'congklak',
+    title: 'Congklak',
+    say: 'Congklak',
+    color: '#a3632f',
+    shade: '#7a4519',
+    about:
+      'The game with shells and two rows of holes that is played all over Indonesia, with the rules as they are on Java. A small board to learn it, and the whole one with seven holes. For two at one tablet, or for her and Twinkle. Counting, and working out where the last shell will fall.',
   },
   space: {
     id: 'space',

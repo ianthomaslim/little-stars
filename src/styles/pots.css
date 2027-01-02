@@ -1,0 +1,456 @@
+/* Clay Pots: a potter's workshop. */
+.topbar > .pots-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+.pots-acts svg,
+.pots-turning svg {
+  width: 66%;
+  height: 66%;
+}
+.pots-acts > .round-btn:disabled {
+  opacity: 0.4;
+}
+
+.pots-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #f6dfc0;
+  container-type: size;
+}
+.pots-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.at-paint .pots-canvas {
+  cursor: crosshair;
+}
+
+/* The room. */
+.pots-room {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#c8976a, #b98355) bottom / 100% 17% no-repeat,
+    linear-gradient(#a9744a, #a9744a) 0 84% / 100% 1.6% no-repeat,
+    radial-gradient(circle at 24% 26%, #fff3dc, #f3d9b6 72%);
+}
+.pots-room.has-table,
+.pots-room.has-kiln {
+  background:
+    linear-gradient(#c8976a, #b98355) bottom / 100% 26% no-repeat,
+    linear-gradient(#a9744a, #a9744a) 0 75.6% / 100% 1.6% no-repeat,
+    radial-gradient(circle at 24% 26%, #fff3dc, #f3d9b6 72%);
+}
+.pots-window {
+  position: absolute;
+  left: 4cqw;
+  top: 5cqh;
+  width: min(30cqh, 26cqw);
+  opacity: 0.85;
+}
+.pots-hooks {
+  position: absolute;
+  right: 4cqw;
+  top: 6cqh;
+  width: min(32cqh, 28cqw);
+  opacity: 0.85;
+}
+
+/* Is it to turn or to stand still? */
+.pots-turning {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  gap: 0.4rem;
+}
+.pots-turning > .pots-wheel.on {
+  outline: 0.22rem solid var(--gold);
+}
+.pots-turning > .pots-wheel.on > svg {
+  animation: pots-sways 1.6s ease-in-out infinite alternate;
+}
+
+/* What to do next, when it is baked. */
+.pots-next {
+  position: absolute;
+  inset: auto 0 0.8rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  pointer-events: none;
+}
+.pots-next > .big-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: max(4.4rem, 60px);
+  height: max(3.9rem, 54px);
+  padding: 0 1rem;
+  border-radius: 99rem;
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.25rem 0 rgb(0 0 0 / 0.25);
+  pointer-events: auto;
+  animation: pots-pops 0.4s 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.pots-next > .big-btn > svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.pots-next > .is-back,
+.pots-next > .is-gift {
+  background: var(--card);
+  animation-delay: 0.1s;
+}
+
+/* On a wide stage they stand beside the pot, not in front of it. */
+@media (orientation: landscape) {
+  .pots-next {
+    inset: 0 max(1.4rem, calc(50cqw - 92cqh)) 0 auto;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* A friend comes for a present. */
+.pots-friend {
+  position: absolute;
+  right: max(2cqw, calc(50cqw - 88cqh));
+  bottom: 12cqh;
+  width: min(38cqh, 36cqw);
+  pointer-events: none;
+}
+.pots-friend > img {
+  display: block;
+  width: 100%;
+  animation: pots-hops 0.55s ease-in-out 5 alternate;
+}
+.pots-friend > i {
+  position: absolute;
+  left: 20%;
+  top: -14%;
+  width: 24%;
+  --ink-of: #ff5f8f;
+  animation: pots-rises 1.5s ease-out 0.2s 2 both;
+}
+.pots-friend > i:nth-of-type(2) {
+  left: 52%;
+  animation-delay: 0.55s;
+}
+.pots-friend > i:nth-of-type(3) {
+  left: 78%;
+  animation-delay: 0.9s;
+}
+
+/* Brushes, stamps and colours. */
+.pots-tools {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  gap: 0.4rem;
+  justify-content: center;
+}
+.pots-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+/* On a small phone all eight of them stay in one row. */
+.pots-row > .pots-pick {
+  flex: 0 1 max(2.9rem, 44px);
+  width: max(2.9rem, 44px);
+  min-width: 0;
+  height: max(2.9rem, 44px);
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  background: #8d6a52;
+  box-shadow: 0 0.2rem 0 #6a4d3a;
+}
+.pots-row > .pots-pick:active {
+  transform: translateY(0.12rem);
+  box-shadow: 0 0.08rem 0 #6a4d3a;
+}
+.pots-row > .pots-pick.on {
+  outline: 0.22rem solid var(--gold);
+  outline-offset: 0.06rem;
+}
+.pots-pick > svg {
+  width: 74%;
+  height: 74%;
+}
+.pots-row > .pots-pick.is-glaze {
+  border-radius: 50%;
+}
+.pots-pick > i {
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: var(--ink-of);
+  box-shadow: inset 0 -0.15rem 0.2rem rgb(0 0 0 / 0.18);
+}
+
+/* Shaping, painting, baking. */
+.pots-steps {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.pots-steps > .pots-step {
+  flex: 0 1 8rem;
+  height: max(3.3rem, 48px);
+  display: grid;
+  place-items: center;
+  border-radius: 1.2rem;
+  background: var(--card);
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+.pots-step > svg {
+  height: 82%;
+  width: auto;
+}
+.pots-steps > .pots-step.on {
+  background: #ffe9b8;
+  outline: 0.2rem solid var(--gold);
+  box-shadow: none;
+}
+.pots-step.next > svg {
+  animation: pots-nods 1.1s ease-in-out infinite alternate;
+}
+
+/* The hand that shows it. */
+.pots-stage > .pots-hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(2.8rem, 15cqmin, 5rem);
+  pointer-events: none;
+}
+.pots-hand.on-shape {
+  top: 66%;
+  animation: pots-pulls 2.6s ease-in-out infinite;
+}
+.pots-hand.on-paint {
+  top: 56%;
+  animation: pots-rests 1.5s ease-in-out infinite alternate;
+}
+.pots-hand.on-door {
+  top: 52%;
+  animation: pots-rests 0.7s ease-in-out infinite alternate;
+}
+
+/* The shelves. */
+.pots-shelves {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 10%, #fff3dc, #efd2ab 80%);
+}
+.pots-place {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: end center;
+  padding: 0.3rem 0.2rem 0;
+  border-bottom: clamp(0.5rem, 1.6vmin, 0.9rem) solid #a9744a;
+  box-shadow: inset 0 -0.18rem 0 #c8976a;
+}
+.pots-pot {
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.pots-picture {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: bottom;
+  margin-bottom: -2%;
+}
+.pots-pot:active > .pots-picture {
+  transform: scale(0.95);
+}
+.pots-place > .pots-new {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: min(5.4rem, 74%);
+  aspect-ratio: 1;
+  max-height: 84%;
+  border-radius: 1.3rem;
+  border: 0.2rem dashed #b98355;
+  background: rgb(255 255 255 / 0.55);
+}
+.pots-new > svg {
+  width: 74%;
+  height: 74%;
+}
+
+/* A narrow screen: the eight that are easiest to know, close together. */
+@media (max-width: 29.5rem) {
+  .pots-row {
+    gap: 0.18rem;
+  }
+  .pots-row > .pots-pick:nth-child(n + 9) {
+    display: none;
+  }
+}
+
+/* Held sideways: brushes and colours stand beside the wheel. */
+@media (orientation: landscape) {
+  .screen.pots {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .pots > .topbar,
+  .pots > .pots-stage,
+  .pots > .pots-shelves {
+    grid-column: 1 / -1;
+  }
+  .at-paint.pots > .pots-stage {
+    grid-column: 1;
+  }
+  .pots-tools {
+    grid-column: 2;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    align-content: center;
+    gap: 0.6rem;
+  }
+  .pots-row {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: center;
+    gap: 0.35rem;
+  }
+  .pots-shelves {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  /* What comes next stands in the room, beside the wheel. */
+  .pots-steps {
+    position: absolute;
+    left: calc(var(--pad) + 1rem);
+    bottom: calc(var(--pad) + 1rem);
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .pots-steps > .pots-step {
+    flex: none;
+    width: 5.6rem;
+    height: 4.2rem;
+  }
+}
+
+/* A phone held sideways is low: there they have a place of their own. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .at-shape.pots > .pots-stage {
+    grid-column: 1 / 3;
+  }
+  .pots-row > .pots-pick {
+    width: 44px;
+    height: 44px;
+  }
+  .pots-steps {
+    position: static;
+    grid-column: 3;
+  }
+  .pots-steps > .pots-step {
+    flex: 0 1 4.6rem;
+    width: 4.2rem;
+    height: auto;
+  }
+}
+
+@keyframes pots-sways {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes pots-pops {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes pots-hops {
+  to {
+    transform: translateY(-9%) rotate(-3deg);
+  }
+}
+@keyframes pots-rises {
+  from {
+    transform: translateY(40%) scale(0.3);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-120%) scale(1);
+    opacity: 0;
+  }
+}
+@keyframes pots-nods {
+  to {
+    transform: translateY(-9%) scale(1.1);
+  }
+}
+@keyframes pots-pulls {
+  0% {
+    transform: translate(40%, 10%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(40%, -130%);
+    opacity: 1;
+  }
+  to {
+    transform: translate(40%, -130%);
+    opacity: 0;
+  }
+}
+@keyframes pots-rests {
+  to {
+    transform: translateY(9%) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pots-friend > img,
+  .pots-friend > i,
+  .pots-step.next > svg,
+  .pots-turning > .pots-wheel.on > svg,
+  .pots-next > .big-btn,
+  .pots-stage > .pots-hand {
+    animation: none;
+  }
+}

@@ -696,6 +696,16 @@
   }
 }
 
+/* On a tablet held sideways everything she can pay with lies in one row, so that the machine stays large. */
+@media (orientation: landscape) and (min-height: 561px) and (min-width: 900px) {
+  .snack-purse {
+    max-width: 60rem;
+  }
+  .snack-room .snack-purse:not(.is-table, .is-shown) > .snack-money {
+    --coin: clamp(3.3rem, 13.2vmin, 5.8rem);
+  }
+}
+
 /* ---------------------------------------------- how it moves */
 
 @keyframes snack-waits {

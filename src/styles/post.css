@@ -521,6 +521,10 @@
 .post-letter .post-letter-line {
   font-family: var(--learn);
 }
+/* Beside the last one is the place for who has written it. */
+.post-letter-line:last-of-type {
+  padding-right: 2.5rem;
+}
 .post-letter-line.lit {
   background: #fff0a8;
 }

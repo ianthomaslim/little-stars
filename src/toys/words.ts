@@ -16,6 +16,7 @@ import type { Kind } from './marbles'
 import type { WallId } from './marblewall'
 import type { Brush } from './mirror'
 import { WORLDS } from './space'
+import { PIECES as MATES, type Seat } from './together'
 import type { Tool as SandTool } from './sand'
 import type { SceneId } from './sandscenes'
 import type { SkyShape } from './sky'
@@ -560,4 +561,62 @@ export const SPACE_ENGLISH: string[] = [
   ...SPACE_CAUGHT,
   ...['5', '4', '3', '2', '1'],
   ...Object.values(WORLDS).flatMap(({ name, facts, jump, thing, size }) => [`${name}!`, ...facts, jump, thing, size]),
+]
+
+/** At a board. Twinkle tells the story, and sometimes plays itself: then it says "I" and "you". */
+export const seatName = (seat: Seat): string => (seat === 'twinkle' ? 'Twinkle' : `The ${emojiName(seat)}`)
+export const TOGETHER_SAYS = {
+  who: 'Who is playing?',
+  yours: 'Your turn!',
+  mine: 'My turn!',
+  played: 'Well played, everybody!',
+}
+/** Whose turn it is. When she plays with Twinkle there is only "you" and "I". */
+export const turnSays = (seat: Seat, seats: readonly Seat[]): string =>
+  seat === 'twinkle'
+    ? TOGETHER_SAYS.mine
+    : seats.includes('twinkle')
+      ? TOGETHER_SAYS.yours
+      : `${seatName(seat)} is next.`
+
+export const SNAKES_SAYS = {
+  how: 'Tap the dice, and hop along. Who is home first?',
+  up: 'Up the ladder!',
+  down: 'Oh! Down the snake!',
+}
+export const homeSays = (seat: Seat): string =>
+  `${seat === 'twinkle' ? 'I am home!' : `${seatName(seat)} is home!`} ${TOGETHER_SAYS.played}`
+
+export const ROWS_SAYS = {
+  three: 'Three in a row, and you have won. Where shall it go?',
+  four: 'Four in a row, and you have won. Where shall it fall?',
+  full: 'The board is full, and nobody has a row.',
+}
+export const rowSays = (seat: Seat, need: number): string =>
+  `${need === 3 ? 'Three' : 'Four'} in a row! ${seat === 'twinkle' ? 'I have won.' : `${seatName(seat)} has won.`} ${TOGETHER_SAYS.played}`
+
+export const CONGKLAK_SAYS = {
+  how: 'Take the shells out of one of your holes.',
+  round: 'One for every hole, all the way round.',
+  on: 'There were shells in it, so it goes on!',
+  again: 'The last one is in the big hole. Go again!',
+  mine: 'The last one is in my big hole. I go again!',
+  caught: 'An empty hole! The shells across from it are caught.',
+  end: 'One side is empty, so it is over. Who has more?',
+  same: 'You have the same. Well played, everybody!',
+}
+export const moreSays = (seat: Seat): string =>
+  `${seat === 'twinkle' ? 'I have more.' : `${seatName(seat)} has more.`} ${TOGETHER_SAYS.played}`
+
+export const TOGETHER_ENGLISH: readonly string[] = [
+  ...[TOGETHER_SAYS, SNAKES_SAYS, ROWS_SAYS, CONGKLAK_SAYS].flatMap((words) => Object.values(words)),
+  ...[...MATES, 'twinkle' as const].flatMap((seat) => [
+    turnSays(seat, MATES),
+    homeSays(seat),
+    rowSays(seat, 3),
+    rowSays(seat, 4),
+    moreSays(seat),
+  ]),
+  TOGETHER_SAYS.yours,
+  ...Array.from({ length: 100 }, (_, n) => String(n + 1)),
 ]

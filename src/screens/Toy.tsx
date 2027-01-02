@@ -11,6 +11,9 @@ import { CopycatToy } from '../toys/CopycatToy'
 import { DanceToy } from '../toys/DanceToy'
 import { DinoToy } from '../toys/DinoToy'
 import { SpaceToy } from '../toys/SpaceToy'
+import { CongklakToy } from '../toys/CongklakToy'
+import { RowsToy } from '../toys/RowsToy'
+import { SnakesToy } from '../toys/SnakesToy'
 import { DoctorToy } from '../toys/DoctorToy'
 import { DressToy } from '../toys/DressToy'
 import { FireworksToy } from '../toys/FireworksToy'
@@ -20,6 +23,7 @@ import { KitchenToy } from '../toys/KitchenToy'
 import { MarblesToy } from '../toys/MarblesToy'
 import { MirrorToy } from '../toys/MirrorToy'
 import { BlocksToy } from '../toys/BlocksToy'
+import { PotsToy } from '../toys/PotsToy'
 import { SandToy } from '../toys/SandToy'
 import { TankToy } from '../toys/TankToy'
 import { SingToy } from '../toys/SingToy'
@@ -39,12 +43,16 @@ const PARTS = {
   garden: GardenToy,
   dinos: DinoToy,
   space: SpaceToy,
+  snakes: SnakesToy,
+  rows: RowsToy,
+  congklak: CongklakToy,
   doctor: DoctorToy,
   dance: DanceToy,
   dressup: DressToy,
   copycat: CopycatToy,
   theatre: TheatreToy,
   marbles: MarblesToy,
+  pots: PotsToy,
   blocks: BlocksToy,
   sand: SandToy,
   train: TrainToy,

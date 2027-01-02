@@ -738,6 +738,18 @@ export const TIPS: Record<GameId, string[]> = {
     'The first number is how many groups. The second is how many in each.',
     'Is it sharing, or is it so many for each? Listen again.',
   ],
+  camp: [
+    'Close your eyes, and think of it. How would you still know about it?',
+    'Tap that part of your own body first. Then find it in the picture.',
+    'Ask yourself: does it eat or drink, and does it grow?',
+    'Close your eyes, and think of it when it was very small.',
+    'Look at each part. What would be missing without it?',
+    'Think of knocking on it. Is it hard, or soft? Does it ring?',
+    'Think of it at home. What is it made of there?',
+    'Think of the weather. What would you wear outside today?',
+    'Does it grow somewhere, or does an animal give it to us?',
+    'Read one sentence, and look at the pictures. Then read the next one.',
+  ],
   parade: [
     'Say two for the first one, four for the next, then six.',
     'Count the monsters, and say a number in twos for each.',

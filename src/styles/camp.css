@@ -1,0 +1,941 @@
+/* ------------------------------------------------------------- nature camp
+ *
+ * A clearing in the wood. The same stage is used for five kinds of job, in any weather. What she answers with stands
+ * below it, or beside it on a phone that is held sideways.
+ *
+ * This file is read before app.css: where both have something to say about an element, two class names are needed
+ * here to have the last word.
+ */
+
+.camp .topbar {
+  position: relative;
+  z-index: 8;
+}
+.camp-room {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(0.5rem, 1.8vh, 1rem);
+  padding: 0.35rem 0 0.4rem;
+}
+.camp-room.has-tray {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.camp-room * {
+  box-sizing: border-box;
+}
+.camp-room button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.camp-stage {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  border: 0.3rem solid #fff;
+  border-radius: 1.4rem;
+  box-shadow: 0 0.25rem 0 var(--edge);
+  background: linear-gradient(#bfe6fb, #eef9e6 75%);
+  user-select: none;
+}
+.camp-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* ---------------------------------------------- the clearing, and its weather */
+
+.camp-clearing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.camp-clouds {
+  fill: #fff;
+  opacity: 0.85;
+}
+.camp-hill {
+  fill: #86cb63;
+}
+.camp-hill.is-far {
+  fill: #a8dca0;
+}
+.camp-pine {
+  fill: #4b9c5a;
+}
+.camp-in-sun {
+  background: linear-gradient(#8fd6fb, #fff3c9 75%);
+}
+.camp-sun.is-hot circle {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: camp-glows 2.4s ease-in-out infinite alternate;
+  scale: 1.5;
+}
+.camp-in-rain {
+  background: linear-gradient(#8fa6bd, #cfdbe2 75%);
+}
+.camp-in-rain .camp-clouds {
+  fill: #70849a;
+  opacity: 1;
+}
+.camp-in-rain .camp-hill {
+  fill: #74ae62;
+}
+.camp-in-rain .camp-hill.is-far {
+  fill: #90b892;
+}
+.camp-in-cold {
+  background: linear-gradient(#a9c4de, #eef5fb 75%);
+}
+.camp-in-cold .camp-hill {
+  fill: #fff;
+}
+.camp-in-cold .camp-hill.is-far {
+  fill: #dfeaf5;
+}
+.camp-in-cold .camp-pine {
+  fill: #6a9fa0;
+}
+.camp-in-night {
+  background: linear-gradient(#232a5c, #4b4f8c 75%);
+}
+.camp-in-night .camp-clouds {
+  display: none;
+}
+.camp-in-night .camp-hill {
+  fill: #2f5c4c;
+}
+.camp-in-night .camp-hill.is-far {
+  fill: #33496a;
+}
+.camp-in-night .camp-pine {
+  fill: #244a4a;
+}
+.camp-in-water {
+  background: linear-gradient(#8fdcf5, #2f8fca);
+}
+.camp-falls {
+  position: absolute;
+  inset: -60px 0 0;
+  background:
+    linear-gradient(100deg, transparent 47%, rgb(240 250 255 / 0.85) 47% 53%, transparent 53%) 0 0 / 46px 60px,
+    linear-gradient(100deg, transparent 47%, rgb(240 250 255 / 0.6) 47% 53%, transparent 53%) 21px 31px / 46px 60px;
+  mask: repeating-linear-gradient(#000 0 14px, transparent 14px 30px);
+  animation: camp-falls 0.5s linear infinite;
+  pointer-events: none;
+}
+.camp-falls.is-snow {
+  background:
+    radial-gradient(circle at 12px 14px, #fff 4px, transparent 5px) 0 0 / 60px 60px,
+    radial-gradient(circle at 40px 42px, #fff 3px, transparent 4px) 0 0 / 60px 60px;
+  mask: none;
+  animation-duration: 3.4s;
+}
+
+/* ---------------------------------------------- pointing at a part */
+
+.camp-figure {
+  /* As large as it can be, in the units of the drawing. */
+  --one: min(calc(98cqw / var(--w)), calc(97cqh / var(--h)));
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--one) * var(--w));
+  height: calc(var(--one) * var(--h));
+  translate: -50% 0;
+}
+.camp-figure.of-bird,
+.camp-figure.of-fish {
+  bottom: 50%;
+  translate: -50% 50%;
+}
+.camp-figure.of-plant {
+  bottom: 2cqh;
+}
+.camp-figure-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.camp-room .camp-spot {
+  /* Two of them are 52 of these units apart, or more. */
+  --size: max(2.9rem, calc(var(--one) * 46));
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: none;
+}
+.camp-spot::before {
+  content: '';
+  position: absolute;
+  inset: 11%;
+  border: 0.2rem dashed #fff;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.28);
+  box-shadow: 0 0 0 0.14rem rgb(60 50 110 / 0.5);
+  transition: opacity 0.25s;
+}
+.is-asleep > .camp-spot::before {
+  opacity: 0.45;
+}
+.camp-spot.is-right::before {
+  border: 0.24rem solid var(--gold);
+  background: rgb(255 197 49 / 0.3);
+  animation: camp-pops 0.5s ease-out;
+}
+.camp-spot.is-left::before {
+  opacity: 0;
+}
+.camp-spot.is-wrong::before {
+  animation: camp-no 0.4s;
+}
+.camp-ladybird {
+  position: absolute;
+  left: 6%;
+  top: 94%;
+  z-index: 3;
+  width: 15%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: 24deg;
+  filter: drop-shadow(0 0.14rem 0.14rem rgb(40 30 60 / 0.35));
+  transition:
+    left 0.62s cubic-bezier(0.4, 0, 0.3, 1),
+    top 0.62s cubic-bezier(0.3, -0.5, 0.5, 1.2),
+    rotate 0.62s;
+  pointer-events: none;
+}
+.camp-ladybird.is-there {
+  left: var(--x);
+  top: var(--y);
+  width: 12%;
+  rotate: -8deg;
+}
+.is-happy > .camp-ladybird {
+  animation: camp-hops 0.5s ease-in-out 3;
+}
+.of-plant > .camp-ladybird:not(.is-there) {
+  top: 68%;
+}
+.of-bird > .camp-ladybird:not(.is-there),
+.of-fish > .camp-ladybird:not(.is-there) {
+  top: 99%;
+}
+.camp-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: camp-blinks 4.6s infinite;
+}
+.camp-wing {
+  transform-box: fill-box;
+  transform-origin: 8% 22%;
+  animation: camp-flaps 3.2s ease-in-out infinite;
+}
+.camp-tail {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: camp-wags 1.5s ease-in-out infinite;
+}
+.camp-event {
+  position: absolute;
+  top: 2cqh;
+  left: 2cqw;
+  display: grid;
+  place-items: center;
+  width: clamp(4.6rem, 27cqmin, 9rem);
+  aspect-ratio: 1;
+  padding: 3.4cqmin;
+  border: 0.22rem solid #fff;
+  border-radius: 50%;
+  background: #fffbe9;
+  box-shadow: 0 0.2rem 0.5rem rgb(40 60 90 / 0.25);
+  animation: camp-pops 0.5s ease-out;
+}
+
+/* ---------------------------------------------- photos, and the backpack */
+
+.camp-things {
+  position: absolute;
+  inset: 4cqh 3cqw 4cqh;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 2cqh 3cqw;
+}
+@container (min-aspect-ratio: 1/1) {
+  .camp-things {
+    inset-block: 9cqh 5cqh;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  }
+}
+.camp-room .camp-thing {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 1.5cqmin;
+  border: 0;
+  border-radius: 1.4rem;
+  background: radial-gradient(closest-side, rgb(30 60 20 / 0.28), transparent) 50% 96% / 62% 18% no-repeat;
+  transition: opacity 0.25s;
+}
+.camp-thing > .camp-pic {
+  min-height: 0;
+  max-height: 100%;
+  filter: drop-shadow(0 0 0.3rem rgb(255 255 255 / 0.55));
+}
+.is-asleep > .camp-thing {
+  opacity: 0.6;
+}
+.camp-thing.is-wrong {
+  animation: camp-no 0.4s;
+}
+.is-backpack .camp-thing.is-taken > .camp-pic {
+  opacity: 0;
+  transform: translateY(40%) scale(0.4);
+  transition:
+    transform 0.35s ease-in,
+    opacity 0.35s;
+}
+.is-camera .camp-thing.is-taken > .camp-pic {
+  opacity: 0.55;
+}
+.camp-finder {
+  --c: #fff;
+  --s: 1.5rem;
+  --b: 0.3rem;
+  position: absolute;
+  inset: 4%;
+  background:
+    linear-gradient(var(--c) 0 0) 0 0 / var(--s) var(--b),
+    linear-gradient(var(--c) 0 0) 0 0 / var(--b) var(--s),
+    linear-gradient(var(--c) 0 0) 100% 0 / var(--s) var(--b),
+    linear-gradient(var(--c) 0 0) 100% 0 / var(--b) var(--s),
+    linear-gradient(var(--c) 0 0) 0 100% / var(--s) var(--b),
+    linear-gradient(var(--c) 0 0) 0 100% / var(--b) var(--s),
+    linear-gradient(var(--c) 0 0) 100% 100% / var(--s) var(--b),
+    linear-gradient(var(--c) 0 0) 100% 100% / var(--b) var(--s);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 0.15rem rgb(30 40 60 / 0.6));
+  animation: camp-pops 0.35s ease-out;
+}
+.camp-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #fff;
+  opacity: 0;
+  animation: camp-flash 0.4s ease-out;
+  pointer-events: none;
+}
+.camp-tray {
+  display: grid;
+  place-items: center;
+}
+.camp-keeps {
+  position: relative;
+  width: min(100%, 26rem);
+}
+.camp-keeps > ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.5rem, 2.4vw, 1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.camp-keeps li {
+  height: clamp(4.4rem, 20vmin, 7rem);
+  border: 0.2rem dashed #c9b9a0;
+  border-radius: 0.6rem;
+  background: rgb(255 255 255 / 0.45);
+}
+.camp-keeps li.is-full {
+  padding: 0.35rem 0.35rem 0.9rem;
+  border: 0;
+  background: linear-gradient(#cfeaf8, #d9efc8) 0.35rem 0.35rem / calc(100% - 0.7rem) calc(100% - 1.25rem) no-repeat
+    #fff;
+  box-shadow: 0 0.2rem 0.4rem rgb(60 40 20 / 0.3);
+  rotate: -3deg;
+  animation: camp-pops 0.45s ease-out;
+}
+.camp-keeps li.is-full:nth-child(2) {
+  rotate: 2deg;
+}
+.camp-keeps li.is-full:nth-child(3) {
+  rotate: -1deg;
+}
+.camp-backpack {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.is-backpack .camp-keeps > ol {
+  padding: clamp(1.6rem, 7vmin, 2.4rem) 1.4rem 0.7rem;
+}
+.is-backpack .camp-keeps li {
+  height: clamp(3.9rem, 17vmin, 6rem);
+  padding: 0.35rem;
+  border: 0.2rem dashed #a8e0b8;
+  border-radius: 1rem;
+  background: #338450;
+  rotate: none;
+}
+.is-backpack .camp-keeps li.is-full {
+  border: 0.2rem solid #a8e0b8;
+  background: #e9f8ec;
+  box-shadow: none;
+}
+.camp-keeps.is-happy {
+  animation: camp-hops 0.5s ease-in-out 3;
+}
+
+/* ---------------------------------------------- cards to choose from */
+
+.camp-cards {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.5rem, 2.6vw, 1.3rem);
+  width: 100%;
+}
+.camp-room .camp-card {
+  position: relative;
+  flex: 0 1 clamp(6rem, 30vmin, 10rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  height: clamp(6rem, 30vmin, 10rem);
+  padding: 0.45rem;
+  border: 0.25rem solid #fff;
+  border-radius: 1.3rem;
+  background: var(--card);
+  box-shadow: 0 0.35rem 0 var(--edge);
+  transition: opacity 0.25s;
+}
+.camp-cards.of-4 > .camp-card {
+  flex-basis: clamp(4.4rem, 23vmin, 8.4rem);
+  height: clamp(5rem, 23vmin, 8.4rem);
+}
+.camp-card > .camp-pic {
+  flex: 1;
+  min-height: 0;
+}
+.camp-card > b {
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.05rem, 4.6vmin, 1.5rem);
+  line-height: 1.15;
+}
+.camp-cards.is-asleep > .camp-card {
+  opacity: 0.55;
+  cursor: default;
+}
+.camp-card.is-right {
+  border-color: var(--go);
+  opacity: 1 !important;
+}
+.camp-card.is-left {
+  opacity: 0.35;
+}
+.camp-room .camp-card.is-gone {
+  opacity: 0.18;
+  box-shadow: none;
+}
+.camp-card.is-wrong {
+  animation: camp-no 0.4s;
+}
+.camp .camp-hand {
+  position: absolute;
+  z-index: 5;
+  top: 46%;
+  left: 46%;
+  width: clamp(2.6rem, 12vmin, 4.6rem);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 0.18rem 0.18rem rgb(20 20 50 / 0.3));
+  animation: tap-here 1.1s ease-in-out infinite;
+}
+
+/* ---------------------------------------------- growing up */
+
+.camp-ring {
+  --side: min(97cqw, 97cqh);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--side);
+  height: var(--side);
+  translate: -50% -50%;
+}
+.camp-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.camp-arrows > g {
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.camp-arrows > g.is-on {
+  opacity: 1;
+  stroke: #ff8f3f;
+}
+.camp-step {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 31%;
+  height: 31%;
+  padding: 2.2%;
+  border: calc(var(--side) * 0.01) dashed rgb(70 110 60 / 0.55);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.5);
+  color: #3c8f4e;
+  font-family: 'Andika', sans-serif;
+  font-size: calc(var(--side) * 0.15);
+  font-weight: 700;
+  line-height: 1;
+}
+.camp-step.at-0 {
+  top: 1.5%;
+  left: 34.5%;
+}
+.camp-step.at-1 {
+  top: 34.5%;
+  right: 1.5%;
+}
+.camp-step.at-2 {
+  bottom: 1.5%;
+  left: 34.5%;
+}
+.camp-step.at-3 {
+  top: 34.5%;
+  left: 1.5%;
+}
+.camp-step.is-there {
+  border: calc(var(--side) * 0.012) solid #fff;
+  background: #fffbe9;
+  box-shadow: 0 0.2rem 0.5rem rgb(40 60 30 / 0.3);
+  animation: camp-pops 0.5s ease-out;
+}
+.camp-step.is-next {
+  border-color: #ff8f3f;
+  animation: camp-glows 1s ease-in-out infinite alternate;
+}
+.camp-ring.is-whole > .camp-step {
+  animation: camp-pops 0.6s ease-out 2;
+}
+.camp-ring.is-whole > .at-1 {
+  animation-delay: 0.35s;
+}
+.camp-ring.is-whole > .at-2 {
+  animation-delay: 0.7s;
+}
+.camp-ring.is-whole > .at-3 {
+  animation-delay: 1.05s;
+}
+
+/* ---------------------------------------------- trying materials */
+
+.camp-trial {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(100cqw, calc(100cqh * 4 / 3));
+  height: min(100cqh, 75cqw);
+  overflow: visible;
+  translate: -50% -50%;
+}
+.camp-patch {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: camp-lands 0.4s ease-out;
+}
+.camp-drops > path {
+  animation: camp-drips 1s ease-in infinite;
+}
+.camp-bounce {
+  animation: camp-blink 0.5s steps(2, jump-none) infinite;
+}
+.camp-shivers {
+  animation: camp-blink 0.4s steps(2, jump-none) infinite;
+}
+.camp-sad,
+.camp-glad,
+.camp-sleeps,
+.camp-walks,
+.camp-melts,
+.camp-flames > path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.camp-sad {
+  animation: camp-shakes 0.34s ease-in-out infinite alternate;
+}
+.camp-glad {
+  animation: camp-hops 0.6s ease-in-out infinite;
+}
+.camp-sleeps {
+  rotate: -14deg;
+  animation: camp-breathes 2.4s ease-in-out infinite alternate;
+}
+.camp-walks {
+  animation: camp-walks 2s 0.4s linear both;
+}
+.camp-wind {
+  animation: camp-blows 1.5s ease-in-out infinite;
+}
+.camp-melts {
+  animation: camp-melts 0.8s ease-out;
+}
+.camp-steam {
+  animation: camp-steams 1.6s ease-out infinite;
+}
+.camp-zs {
+  animation: camp-steams 2.4s ease-out infinite;
+}
+.camp-flames {
+  animation: camp-burns 0.5s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* ---------------------------------------------- the riddle */
+
+.camp-board {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3cqh;
+  width: min(92cqw, 34rem);
+  translate: -50% -50%;
+}
+.camp-board > p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  width: 100%;
+  margin: 0;
+  padding: 0.7em 0.8em;
+  border: 0.4rem solid #a9713a;
+  border-radius: 1.1rem;
+  background: #fff8e4;
+  box-shadow: 0 0.35rem 0 #7f4d27;
+  color: #3a2c50;
+  font-family: 'Andika', sans-serif;
+  font-size: clamp(1.45rem, min(7.4cqw, 11cqh), 2.9rem);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.camp-answer {
+  display: grid;
+  place-items: center;
+  width: min(34cqw, 36cqh, 11rem);
+  aspect-ratio: 1;
+  padding: 2cqmin;
+  border: 0.25rem dashed #fff;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.5);
+  color: #3c8f4e;
+  font-family: 'Andika', sans-serif;
+  font-size: min(20cqw, 20cqh, 6rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.camp-answer.is-there {
+  border: 0.25rem solid #fff;
+  background: #fffbe9;
+  animation: camp-pops 0.5s ease-out;
+}
+@container (min-aspect-ratio: 8/5) {
+  .camp-board {
+    flex-direction: row;
+    justify-content: center;
+    width: 94cqw;
+    gap: 3cqw;
+  }
+  .camp-board > p {
+    width: auto;
+    max-width: 64cqw;
+  }
+}
+
+/* ---------------------------------------------- around the fire */
+
+.camp-circle {
+  position: absolute;
+  inset: auto 2cqw 24cqh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+.camp-circle > span {
+  width: min(24cqw, 36cqh);
+  margin: 0 -1.6cqw;
+  animation: camp-hops 0.9s ease-in-out infinite;
+}
+.camp-circle > span:nth-child(even) {
+  animation-delay: -0.45s;
+}
+.camp-circle > .is-star {
+  z-index: 2;
+}
+.camp-circle .mascot {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.camp-bonfire {
+  position: absolute;
+  left: 50%;
+  bottom: 2cqh;
+  z-index: 3;
+  width: min(46cqw, 52cqh);
+  translate: -50% 0;
+  filter: drop-shadow(0 0 2.4rem rgb(255 170 60 / 0.75));
+}
+
+/* ---------------------------------------------- held sideways: the answers stand beside the stage */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .camp-room.has-tray {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .camp-tray {
+    min-width: 8.6rem;
+  }
+  .camp-cards {
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    gap: 0.5rem;
+  }
+  .camp-room .camp-card {
+    flex: 1 1 0;
+    width: 7.4rem;
+    height: auto;
+    min-height: 0;
+    max-height: 7.4rem;
+    padding: 0.3rem;
+    border-radius: 1rem;
+  }
+  .camp-cards.of-4 {
+    display: grid;
+    grid-template-columns: repeat(2, 6.4rem);
+    align-content: center;
+  }
+  .camp-cards.of-4 > .camp-card {
+    width: auto;
+    height: 6.4rem;
+  }
+  .camp-keeps {
+    width: 7.4rem;
+  }
+  .camp-keeps > ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .camp-keeps li {
+    height: clamp(4rem, 22vh, 5.6rem);
+  }
+  .is-backpack .camp-keeps > ol {
+    padding: 1.7rem 1rem 0.6rem;
+  }
+  .is-backpack .camp-keeps li {
+    height: clamp(3.4rem, 18vh, 4.6rem);
+  }
+}
+
+/* ---------------------------------------------- how it moves */
+
+@keyframes camp-falls {
+  to {
+    transform: translateY(60px);
+  }
+}
+@keyframes camp-glows {
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes camp-pops {
+  from {
+    scale: 0.4;
+  }
+  70% {
+    scale: 1.12;
+  }
+}
+@keyframes camp-hops {
+  45% {
+    transform: translateY(-9%) rotate(-3deg);
+  }
+  75% {
+    transform: scale(1.04, 0.95);
+  }
+}
+@keyframes camp-no {
+  25% {
+    transform: translateX(-0.5rem);
+  }
+  75% {
+    transform: translateX(0.5rem);
+  }
+}
+@keyframes camp-blinks {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes camp-flaps {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  80%,
+  92% {
+    transform: rotate(-9deg);
+  }
+  86% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes camp-wags {
+  50% {
+    transform: scaleX(0.9) skewY(3deg);
+  }
+}
+@keyframes camp-flash {
+  from {
+    opacity: 0.9;
+  }
+}
+@keyframes camp-lands {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.7);
+  }
+}
+@keyframes camp-drips {
+  to {
+    transform: translateY(54px);
+    opacity: 0.2;
+  }
+}
+@keyframes camp-blink {
+  to {
+    opacity: 0.25;
+  }
+}
+@keyframes camp-shakes {
+  from {
+    transform: translateX(-1.5px);
+  }
+  to {
+    transform: translateX(1.5px);
+  }
+}
+@keyframes camp-breathes {
+  to {
+    transform: scale(1.03, 0.97);
+  }
+}
+@keyframes camp-walks {
+  25% {
+    transform: translate(49px, -4px);
+  }
+  50% {
+    transform: translate(98px, 3px);
+  }
+  75% {
+    transform: translate(147px, -3px);
+  }
+  to {
+    transform: translate(196px, 0);
+  }
+}
+@keyframes camp-blows {
+  from {
+    transform: translate(-24px, -4px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(30px, 20px);
+    opacity: 0;
+  }
+}
+@keyframes camp-melts {
+  from {
+    transform: scaleY(0.72);
+  }
+}
+@keyframes camp-steams {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes camp-burns {
+  from {
+    transform: scale(1.03, 0.94) skewX(-2deg);
+  }
+  to {
+    transform: scale(0.97, 1.05) skewX(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp *,
+  .camp *::before,
+  .camp *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

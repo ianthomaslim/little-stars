@@ -319,6 +319,13 @@ p {
   }
 }
 
+/* There is room for larger words, as long as they are few. */
+@media (min-width: 960px) and (min-height: 600px) and (orientation: landscape) {
+  .prompt-caption:not(.long) {
+    font-size: 1.05rem;
+  }
+}
+
 .prompt-speaker {
   flex: none;
   width: 2.1rem;
@@ -4040,10 +4047,10 @@ p {
 
 @media (orientation: landscape) and (max-height: 480px) {
   .feed-table {
-    grid-template-columns: minmax(0, 17.5rem) auto;
+    grid-template-columns: minmax(0, min(20.5rem, 79vh)) auto;
   }
   .feed-pile {
-    max-width: 21rem;
+    max-width: min(25rem, 95vh);
   }
   .feed-give {
     width: 3.6rem;
@@ -6011,7 +6018,7 @@ p {
 @media (orientation: landscape) and (max-height: 480px) {
   .shop-tray,
   .shop-purse {
-    --c: 2.95rem;
+    --c: clamp(2.95rem, 13.6vh, 3.7rem);
     padding: 0.35rem;
   }
   .shop-price {
@@ -6183,7 +6190,7 @@ p {
 
 @media (orientation: landscape) and (max-height: 480px) {
   .share-pile {
-    --f: 1.8rem;
+    --f: clamp(1.8rem, 9.8vh, 2.7rem);
   }
   .share-plate {
     max-width: 8.8rem;
@@ -7836,8 +7843,9 @@ p {
 }
 
 .robot-letter {
-  min-width: max(13cqw, 44px);
-  padding: 0 1cqw;
+  /* Wide enough for a finger, but all of them have to fit in its screen. */
+  min-width: min(max(13cqw, 44px), 65cqw / var(--parts));
+  padding: 0 min(1cqw, 4cqw / var(--parts));
   display: grid;
   place-items: center;
   border-radius: 2.6cqw;
@@ -8673,6 +8681,15 @@ p {
   .dragon-body:not(.party) {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* A new character is shown in the middle of the whole stage. */
+  .dragon-body.meets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .meets .dragon-side {
+    display: none;
   }
 }
 

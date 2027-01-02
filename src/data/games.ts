@@ -55,6 +55,7 @@ export const GAME_IDS = [
   'topsy',
   'safari',
   'party',
+  'camp',
   'dragon',
   'pizza',
   'brush',
@@ -1655,6 +1656,31 @@ export const GAMES: Record<GameId, GameInfo> = {
       'A mix, written with ×, up to 40',
     ],
   },
+  camp: {
+    id: 'camp',
+    title: 'Nature Camp',
+    say: 'Nature camp',
+    stage: 1,
+    color: '#3F8F4F',
+    shade: '#286437',
+    skill:
+      'First science, found out at a camp in the wood: the five senses, the parts of the body, of a plant, a bird and a fish, what is alive, how a caterpillar turns into a butterfly, and which material keeps the rain out. She points, takes photos, tries things out and sees what comes of it.',
+    primary:
+      'The topics of the first science lessons: living things, life cycles, parts of plants, materials, where food comes from.',
+    start: 1,
+    levels: [
+      'The five senses: what do we smell a rose with?',
+      'Parts of the body, also elbow, wrist and ankle',
+      'Alive or not, plants and animals, insects',
+      'Growing up: egg, caterpillar, chrysalis, butterfly',
+      'What a root, a leaf, a beak and a fin are for',
+      'Made of wood, metal, glass, paper or cloth',
+      'Trying out: which material keeps the rain out?',
+      'The backpack for rain, sun, snow and night',
+      'Where it comes from: milk, wool, and what grows on trees',
+      'Riddles about nature, to read alone',
+    ],
+  },
   parade: {
     id: 'parade',
     title: 'Monster Parade',
@@ -1799,6 +1825,7 @@ export const SUBJECT: Record<GameId, Subject> = {
   puppets: 'english',
   shop: 'maths',
   share: 'maths',
+  camp: 'world',
   parade: 'maths',
   clock: 'maths',
 }

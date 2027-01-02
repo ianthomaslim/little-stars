@@ -618,7 +618,9 @@
   border-radius: 0.5rem 0.5rem 0 0;
   color: #fff;
   font-family: 'Andika', sans-serif;
-  font-size: clamp(1.4rem, 6.5vmin, 2.4rem);
+  /* It has to fit on the lowest of the three steps. */
+  font-size: clamp(1.4rem, min(6.5vmin, 4.2vh), 2.4rem);
+  line-height: 1;
   font-weight: 700;
   text-shadow: 0 0.08em 0 rgb(0 0 0 / 0.25);
 }
@@ -631,7 +633,7 @@
   --step: #8b97ad;
 }
 .step-3 {
-  --tall: clamp(2.2rem, 6vh, 4rem);
+  --tall: clamp(2.5rem, 7vh, 4rem);
   --step: #b97442;
 }
 .podium-who {

@@ -388,6 +388,22 @@ export function GameIcon({ game }: { game: GameId }) {
           </svg>
         </svg>
       )
+    case 'camp':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M4 64H96" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.5} />
+          <path d="M82 8L94 30H88L98 50H66L76 30H70Z" fill="#9be08a" />
+          <path d="M80 50H85V63H80Z" fill="#8a5a33" />
+          <path d="M38 14L72 62H4Z" fill="#ffb26b" />
+          <path d="M38 14L72 62H54Z" fill="#f2994a" />
+          <path d="M38 34L54 62H22Z" fill="#5a3b2c" />
+          <path d="M38 14V6" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
+          <path d="M38 5L52 9L38 13Z" fill="#ff6f91" />
+          <circle cx={38} cy={54} r={7} fill="#ffc531" />
+          <circle cx={35.5} cy={53} r={1.3} fill="#2b2a4c" />
+          <circle cx={40.5} cy={53} r={1.3} fill="#2b2a4c" />
+        </svg>
+      )
     case 'parade':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

@@ -111,7 +111,6 @@
   inset: auto -1px 0;
   height: calc(var(--wide) * 0.07);
   background: linear-gradient(#d99a55 45%, #a9713a 45%);
-  visibility: visible;
 }
 .parade-monster > .monster {
   display: block;
