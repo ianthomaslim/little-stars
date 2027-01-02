@@ -1,0 +1,484 @@
+/* The flip book: a square page on a desk, with everything to draw with under it. */
+.topbar > .flip-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+.flip-acts > .round-btn:disabled {
+  opacity: 0.4;
+}
+.flip-acts > .round-btn > svg:not(.icon) {
+  width: 66%;
+  height: 66%;
+}
+
+.flip-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: 'desk' minmax(0, 1fr) 'go' auto 'strip' auto 'tools' auto / minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.flip-desk {
+  grid-area: desk;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background:
+    repeating-linear-gradient(0deg, rgb(120 70 20 / 0.09) 0 0.12rem, transparent 0.12rem 3.1rem),
+    linear-gradient(#efcd9c, #e5bb84);
+}
+/* The book lies on its desk, with the other pages under the one that is open. */
+.flip-paper {
+  position: relative;
+  width: min(100cqw - 1.3rem, 100cqh - 1.4rem);
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  background: #fffdf8;
+  box-shadow:
+    0 0.16rem 0 #e9dfcd,
+    0 0.3rem 0 #fffaf0,
+    0 0.46rem 0 #e9dfcd,
+    0 0.6rem 0 #fffaf0,
+    0 1rem 1.1rem rgb(90 50 10 / 0.35);
+}
+.flip-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  touch-action: none;
+  cursor: crosshair;
+}
+.flip-paper.is-film > .flip-canvas {
+  cursor: default;
+}
+/* A page that turns: its shadow goes over the book. */
+.flip-turn {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 52%,
+    rgb(60 40 20 / 0.2) 84%,
+    rgb(255 255 255 / 0.55) 90%,
+    transparent 97%
+  );
+  animation: flip-turns 0.15s linear both;
+}
+@keyframes flip-turns {
+  from {
+    transform: translateX(14%);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-46%);
+    opacity: 0;
+  }
+}
+.flip-sure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  border-radius: inherit;
+  background: rgb(255 253 248 / 0.78);
+}
+
+/* Another country, magic, and the film. */
+.flip-go {
+  grid-area: go;
+  display: flex;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.flip-big {
+  position: relative;
+  min-width: max(4.6rem, 58px);
+  height: max(3.3rem, 46px);
+  padding: 0 0.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 99rem;
+  background: var(--card);
+  box-shadow: 0 0.24rem 0 var(--edge);
+}
+.flip-big:active {
+  transform: translateY(0.14rem);
+}
+.flip-big > svg:not(.hand) {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+.flip-big.on {
+  outline: 0.22rem solid var(--gold);
+}
+.flip-big.is-play {
+  min-width: max(6.4rem, 84px);
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.24rem 0 rgb(0 0 0 / 0.25);
+}
+.flip-big.is-play.is-on {
+  opacity: 0.5;
+}
+.flip-sure > .flip-big {
+  height: max(4.6rem, 62px);
+  background: #fff;
+}
+.flip-sure > .flip-big.is-yes {
+  background: #ffd9d5;
+}
+
+/* The pages, side by side. */
+.flip-strip {
+  grid-area: strip;
+  justify-self: center;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 0.3rem;
+  list-style: none;
+}
+.flip-strip > li {
+  aspect-ratio: 1;
+  min-height: 44px;
+  justify-self: stretch;
+  border-radius: 0.6rem;
+  background: rgb(120 90 60 / 0.1);
+}
+.flip-leaf {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.6rem;
+  background: var(--card);
+  box-shadow: 0 0.16rem 0 var(--edge);
+}
+.flip-leaf:disabled {
+  opacity: 1;
+}
+.flip-leaf > canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.flip-leaf.on {
+  outline: 0.2rem solid var(--gold);
+}
+.flip-leaf.is-new {
+  background: var(--go);
+  color: #fff;
+  box-shadow: 0 0.16rem 0 rgb(0 0 0 / 0.25);
+}
+.flip-leaf.is-new > .icon {
+  width: 72%;
+  height: 72%;
+}
+
+/* Pens and inks; or, in their place, pictures and magic. */
+.flip-tools {
+  grid-area: tools;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  align-content: center;
+  min-height: calc(max(3.3rem, 46px) + max(3rem, 44px) + 0.4rem);
+}
+.flip-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.flip-pick {
+  flex: 0 1 max(4.2rem, 54px);
+  min-width: 0;
+  height: max(3.3rem, 46px);
+  padding: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+.flip-pick:active {
+  transform: translateY(0.12rem);
+}
+.flip-pick.on {
+  outline: 0.22rem solid var(--gold);
+}
+.flip-pick > :is(svg, img) {
+  width: auto;
+  height: 82%;
+  aspect-ratio: 1;
+}
+.flip-row.is-pictures {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 5rem));
+  gap: 0.4rem 0.35rem;
+}
+.flip-row.is-pictures > .flip-pick {
+  height: max(3rem, 44px);
+}
+.flip-row.is-magic > .flip-pick {
+  flex-basis: 6rem;
+  height: calc(max(3.3rem, 46px) + max(3rem, 44px) + 0.4rem);
+  max-height: 6.4rem;
+}
+.flip-ink {
+  flex: 0 1 max(3.4rem, 46px);
+  min-width: 0;
+  height: max(3rem, 44px);
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.flip-ink > i {
+  width: min(2.5rem, 92%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink-is);
+  border: 0.2rem solid #fff;
+  box-sizing: border-box;
+  box-shadow: 0 0.16rem 0.3rem rgb(0 0 0 / 0.22);
+}
+.flip-ink.on > i {
+  outline: 0.24rem solid var(--gold);
+  scale: 1.1;
+}
+
+/* What the magic does, done by a star. */
+.flip-does {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.flip-does.is-hop {
+  animation: flip-hops 0.8s ease-in-out infinite;
+}
+.flip-does.is-fly {
+  animation: flip-flies 1.6s linear infinite;
+}
+.flip-does.is-grow {
+  animation: flip-grows 1.8s ease-out infinite;
+}
+.flip-does.is-turn {
+  transform-origin: 50% 50%;
+  animation: flip-goes-round 1.8s linear infinite;
+}
+.flip-does.is-dance {
+  animation: flip-dances 0.9s ease-in-out infinite alternate;
+}
+@keyframes flip-hops {
+  0%,
+  100% {
+    transform: translateY(18%);
+  }
+  50% {
+    transform: translateY(-40%);
+  }
+}
+@keyframes flip-flies {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: translateX(70%);
+  }
+}
+@keyframes flip-grows {
+  from {
+    transform: scale(0.25);
+  }
+  70%,
+  to {
+    transform: scale(1.1);
+  }
+}
+@keyframes flip-goes-round {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes flip-dances {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+
+/* The hand that shows how. */
+.flip-paper > .flip-hand {
+  position: absolute;
+  left: 30%;
+  top: 40%;
+  width: clamp(2.8rem, 17cqmin, 5rem);
+  pointer-events: none;
+  animation: flip-draws 3s ease-in-out infinite;
+}
+.flip-nods {
+  position: absolute;
+  z-index: 3;
+  left: 45%;
+  top: 48%;
+  width: 3rem;
+  height: 3rem;
+  pointer-events: none;
+  animation: flip-nods 0.7s ease-in-out infinite alternate;
+}
+@keyframes flip-draws {
+  0% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(120%, -90%);
+  }
+  60% {
+    transform: translate(200%, 30%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes flip-nods {
+  to {
+    transform: translate(0.4rem, 0.5rem);
+  }
+}
+
+/* The shelf. */
+.flip-shelf {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.flip-place {
+  container-type: size;
+  display: grid;
+  place-items: end center;
+  border-radius: var(--radius);
+  border-bottom: 0.5rem solid #c08a52;
+  background: linear-gradient(#fbe7c9, #f4d6ab);
+}
+.flip-cover {
+  position: relative;
+  width: min(92cqw, 100cqh - 0.8rem);
+  aspect-ratio: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.4rem 0.7rem 0.7rem 0.4rem;
+  border-left: 0.7rem solid #e0679f;
+  background: #fff;
+  box-sizing: border-box;
+  box-shadow:
+    0.16rem 0 0 #efe6d6,
+    0.3rem 0 0 #fff,
+    0 0.3rem 0.6rem rgb(90 50 10 / 0.3);
+}
+.flip-place:nth-child(3n + 2) > .flip-cover {
+  border-left-color: #4f9be8;
+}
+.flip-place:nth-child(3n) > .flip-cover {
+  border-left-color: #4fb06c;
+}
+.flip-cover > canvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 0 0.6rem 0.6rem 0;
+}
+.flip-cover > i {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.4rem;
+  width: max(2.4rem, 34px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--go);
+  color: #fff;
+}
+.flip-cover > i > .icon {
+  width: 66%;
+  height: 66%;
+}
+.flip-cover.is-new {
+  width: min(56cqw, 60cqh);
+  place-self: center;
+  border: 0.2rem dashed #c08a52;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.55);
+  color: #a06b36;
+  box-shadow: none;
+}
+.flip-cover.is-new > .icon {
+  width: 52%;
+  height: 52%;
+}
+
+/* Held sideways: the book on the left, all the rest beside it. */
+@media (orientation: landscape) {
+  .flip-body {
+    grid-template:
+      'desk .' minmax(0, 1fr)
+      'desk go' auto
+      'desk strip' auto
+      'desk tools' auto
+      'desk .' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 0.5rem 0.9rem;
+  }
+  .at-film > .flip-body {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  /* The column beside the film is narrow: to see it again is a row of its own. */
+  .at-film .flip-go {
+    flex-wrap: wrap;
+  }
+  .at-film .flip-big.is-play {
+    flex-basis: 100%;
+  }
+  .flip-shelf {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+  }
+}
+@media (orientation: landscape) and (min-height: 481px) {
+  .flip-body {
+    row-gap: 1.1rem;
+  }
+  .flip-tools {
+    gap: 0.9rem;
+  }
+}
+/* On a big screen held upright there is room for bigger pens. */
+@media (orientation: portrait) and (min-width: 600px) {
+  .flip-body {
+    gap: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-does,
+  .flip-nods,
+  .flip-paper > .flip-hand {
+    animation: none;
+  }
+}

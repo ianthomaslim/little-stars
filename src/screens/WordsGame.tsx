@@ -27,6 +27,7 @@ import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { voiceOn } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 import { useClips, useIdle, useSay } from '../lib/talk'
+import { Country, Sky } from '../worlds/Sky'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -319,6 +320,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
         current={index}
       />
       <main className="words-body">
+        <Sky />
         <Land />
         <button
           className={`words-picture ${sentence ? 'with-sentence' : ''}`}
@@ -341,6 +343,7 @@ export function WordsGame({ onFinish, onHome }: Props) {
           )}
         </button>
         <div className="words-track">
+          <Country className="words-trees" />
           <div
             key={index}
             className={`train ${leaving ? 'leaving' : ''}`}

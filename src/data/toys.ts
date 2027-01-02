@@ -27,7 +27,7 @@ export const DRAWERS = [
     say: 'Making things',
     picture: 'hammer',
     color: '#158f76',
-    toys: ['pots', 'batik', 'blocks', 'marbles', 'train', 'mirror', 'fireworks'],
+    toys: ['pots', 'batik', 'flip', 'blocks', 'marbles', 'train', 'mirror', 'fireworks'],
   },
   {
     id: 'outside',
@@ -134,6 +134,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#27437b',
     about:
       'A white cloth, warm wax and dye, as it is done in Java. Where she draws with wax no colour gets in, two dyes on top of each other mix, and in the hot water all of the wax melts away. What she draws comes again and again all over the cloth, as in a mirror, side by side or in steps. Then it becomes a dress, a kite or a sail. It is for calm hands, like painting, and no cloth is a wrong one.',
+  },
+  flip: {
+    id: 'flip',
+    title: 'Flip Book',
+    say: 'Flip book',
+    color: '#c24d86',
+    shade: '#8d315f',
+    about:
+      'A book of eight pages that becomes a film. She draws something, takes a new page with the same on it and changes a little bit: turned fast, it moves. Or she lets what she drew hop, fly, grow, turn or dance, and goes on drawing on the pages. Telling something step by step, in the right order, is what she does here. A film ends by itself, and six books have a place on her shelf.',
   },
   blocks: {
     id: 'blocks',

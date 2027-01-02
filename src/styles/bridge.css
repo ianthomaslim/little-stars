@@ -262,7 +262,7 @@
 }
 .planks.drawn .plank {
   width: calc(var(--scene) * var(--share));
-  min-width: 2.75rem;
+  min-width: max(44px, 2.75rem);
   height: max(44px, 2.9rem);
   display: flex;
   align-items: center;

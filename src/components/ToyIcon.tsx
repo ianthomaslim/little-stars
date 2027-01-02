@@ -47,6 +47,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <PotsIcon />
     case 'batik':
       return <BatikIcon />
+    case 'flip':
+      return <FlipIcon />
     case 'congklak':
       return <CongklakIcon />
     case 'garden':
@@ -635,6 +637,36 @@ const BatikIcon = () => (
     <path d="M62 49L90 27" stroke="#e3b27c" strokeWidth={5} strokeLinecap="round" />
     <path d="M47 50Q56 42 63 49 64 58 55 58 47 58 47 50Z" fill="#d9743b" />
     <path d="M49 55Q43 56 42 60" stroke="#d9743b" strokeWidth={2.8} strokeLinecap="round" fill="none" />
+  </svg>
+)
+
+/** A star that hops out of the pages of a little book. */
+const FlipIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <g transform="translate(13 -4) scale(0.74)">
+      <path d="M14 74L78 62l12 20L26 96Z" fill="#fff" opacity={0.55} />
+      <path d="M14 68L78 56l12 20L26 90Z" fill="#fff" opacity={0.75} />
+      <path d="M14 62L78 50l12 20L26 84Z" fill="#fff" />
+      <path d="M14 62L20 61 32 83 26 84Z" fill="#ffd9ea" />
+      <path
+        d="M26 60Q34 12 60 14T82 44"
+        fill="none"
+        stroke="#fff"
+        strokeWidth={2.6}
+        strokeDasharray="1 6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M58 12l5.400 10.900 12 1.700-8.700 8.500 2.100 12L58 39.400 47.200 45.100l2.100-12-8.700-8.500 12-1.700Z"
+        fill="#ffcb3d"
+        stroke="#e9a91c"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <circle cx={54} cy={28} r={1.9} fill="#3a3654" />
+      <circle cx={62} cy={28} r={1.9} fill="#3a3654" />
+      <path d="M54.500 33q3.500 3 7 0" fill="none" stroke="#3a3654" strokeWidth={1.8} strokeLinecap="round" />
+    </g>
   </svg>
 )
 

@@ -34,6 +34,51 @@
   }
 }
 
+/* A sky of its own, for a game that has its own country. */
+.far-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.far-sky > svg {
+  --u: clamp(1rem, 5vmin, 2.2rem);
+  position: absolute;
+  overflow: visible;
+}
+.far-sky > .far-sun {
+  right: 5%;
+  top: calc(0.5 * var(--u));
+  width: calc(3.6 * var(--u));
+}
+.far-sky > .far-cloud {
+  left: 9%;
+  top: calc(0.9 * var(--u));
+  width: calc(4.2 * var(--u));
+}
+.far-sky > .far-cloud.is-two {
+  left: 52%;
+  top: calc(0.4 * var(--u));
+  width: calc(2.8 * var(--u));
+}
+.far-sky > .far-cloud.is-three {
+  left: auto;
+  right: 3%;
+  top: calc(6.4 * var(--u));
+  width: calc(3 * var(--u));
+}
+.far-sky > .far-ride {
+  left: 5%;
+  top: calc(5 * var(--u));
+  width: calc(2.3 * var(--u));
+  animation: far-ride 18s ease-in-out infinite alternate;
+}
+@keyframes far-ride {
+  to {
+    transform: translate(1.2rem, -1.4rem);
+  }
+}
+
 /* What moves, turns or grows does so round its own foot. */
 .world [class^='w-'] {
   transform-box: fill-box;
@@ -56,7 +101,8 @@
 }
 
 /* Always, and hardly to be seen. */
-.world .w-drift {
+.world .w-drift,
+.far-sky .w-drift {
   animation: w-drift 24s ease-in-out infinite alternate;
 }
 .world .w-twinkle {

@@ -119,6 +119,19 @@
   background: rgba(255, 255, 255, 0.72);
   box-shadow: 0 0.28rem 0 var(--edge);
 }
+/* A long plan on a phone: two rows of the same length, and not five and one. */
+@media (max-width: 480px) {
+  .plan:has(> :nth-child(6)) {
+    max-width: calc(3 * max(var(--card), 44px) + 2.1rem);
+    box-sizing: border-box;
+  }
+  .plan:has(> :nth-child(7)) {
+    max-width: calc(4 * max(var(--card), 44px) + 2.5rem);
+  }
+  .plan:has(> :nth-child(9)) {
+    max-width: none;
+  }
+}
 .plan-card {
   position: relative;
   width: var(--card);

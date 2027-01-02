@@ -21,6 +21,18 @@ describe('the styles of the games', () => {
   it('stay with their own game: all of them are loaded together', () => {
     expect(files['./app.css'].length).toBeGreaterThan(10_000)
     const clashes: string[] = []
+    const usedIn = Object.fromEntries(
+      Object.entries(files).map(([file, css]) => [
+        file,
+        new Set(
+          [
+            ...selectors(css)
+              .join(' ')
+              .matchAll(/\.([a-z][\w-]*)/g),
+          ].map(([, name]) => name),
+        ),
+      ]),
+    )
     for (const [file, css] of Object.entries(files)) {
       // What many screens share is in app.css, so there it is meant that way.
       if (file === './app.css') continue
@@ -29,15 +41,9 @@ describe('the styles of the games', () => {
           .flatMap((one) => alone(one) ?? [])
           .filter((name) => !SHARED.includes(name)),
       )
-      for (const [other, its] of Object.entries(files)) {
+      for (const other of Object.keys(files)) {
         if (other === file) continue
-        const used = new Set(
-          [
-            ...selectors(its)
-              .join(' ')
-              .matchAll(/\.([a-z][\w-]*)/g),
-          ].map(([, name]) => name),
-        )
+        const used = usedIn[other]
         clashes.push(
           ...[...own].filter((name) => used.has(name)).map((name) => `.${name} of ${file} is also in ${other}`),
         )

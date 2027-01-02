@@ -22,6 +22,7 @@ import { pick } from '../lib/random'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
 import { useClips, useIdle } from '../lib/talk'
+import { Houses, Sky } from '../worlds/Sky'
 
 type Props = {
   onFinish: (result: RoundResult) => void
@@ -328,10 +329,12 @@ export function BusGame({ onFinish, onHome }: Props) {
       />
       <main ref={scene} className="bus-scene">
         <div className="bus-road">
+          <Sky />
           <svg className="bus-town" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 120V70q60-34 120-8t130-14 150 10v62z" fill="#BFE3A8" />
             <path d="M0 120V96q80-22 170-6t230-6v36z" fill="#A5D48A" />
           </svg>
+          <Houses className="bus-houses" />
           <div className="bus-stage">
             <div className={`bus ${leaving ? 'leaving' : ''}`}>
               <BusArt />
