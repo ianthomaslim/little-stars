@@ -92,6 +92,7 @@ export const TANK_SAYS = {
   welcome: 'Welcome',
   bye: 'Goodbye',
   sea: 'Shall it swim out to the big sea? Then tap again!',
+  lake: 'Shall it swim home to its lake? Then tap again!',
   full: 'The tank is full. Tap a fish, and let it swim out to the big sea.',
   things: 'What shall we put in the tank?',
   night: 'Good night, little fish!',
@@ -121,7 +122,7 @@ export const BODY_TELLS: Partial<Record<Body, string>> = {
   whale: 'A whale is not a fish. It comes up to breathe.',
   turtle: 'It can never climb out of its shell. The shell grows with it.',
   jelly: 'It has no bones, and no brain.',
-  seahorse: 'The father carries the babies in his tummy.',
+  seahorse: 'The father carries the babies in a pocket on his tummy.',
   axolotl: 'If it loses a leg, a new one grows.',
 }
 export const TAIL_NAMES: Record<Tail, string> = {
@@ -486,7 +487,7 @@ export const BLOCK_SAYS = {
   duck: 'A duck comes to your pond!',
   grown: 'Your house has one more floor now!',
   full: 'That is as high as it goes!',
-  turn: 'Let us look from the other side.',
+  turn: "Let's look from the other side.",
   night: 'Good night, little town!',
   day: 'Good morning, little town!',
 }
@@ -619,7 +620,7 @@ export const CONGKLAK_SAYS = {
   mine: 'The last one is in my big hole. I go again!',
   caught: 'An empty hole! The shells across from it are caught.',
   end: 'One side is empty, so it is over. Who has more?',
-  same: 'You have the same. Well played, everybody!',
+  same: 'You both have the same. Well played, everybody!',
 }
 export const moreSays = (seat: Seat): string =>
   `${seat === 'twinkle' ? 'I have more.' : `${seatName(seat)} has more.`} ${TOGETHER_SAYS.played}`

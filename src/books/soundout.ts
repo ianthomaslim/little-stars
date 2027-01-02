@@ -80,12 +80,12 @@ export function soundsOf(word: string): Sounded | null {
  */
 const SPELT =
   'i-ni i-tu pu-nya ba-ru lu-cu sə-ka-li la-lu la-ri ma-na sa-ya kə-pa-la ma-lu ka-mu ju-ga bu-di ka-ki kə-ra ki-ta sə-mu-a ' +
-  'su-ka mi-mi ma-kan a-ku ti-dak ha-lo lə-lah da-tang mə-re-ka pə-lan ni-na bo-bo ba-u a-da cu-ci ko-dok'
+  'su-ka mi-mi ma-kan a-ku ti-dak ha-lo lə-lah da-tang mə-re-ka ni-na bo-bo ba-u a-da cu-ci ko-dok la-gi'
 const IN_BAHASA = new Map(
   SPELT.split(' ').map((word) => [word.replace(/-/g, '').replaceAll('ə', 'e'), word.split('-')]),
 )
 /** Words of the first books in Bahasa that are learned whole. */
-export const WHOLE = new Set(['di', 'dan', 'mau', 'oh', 'tidur'])
+export const WHOLE = new Set(['di', 'dan', 'mau', 'oh', 'tidur', 'pelanpelan', 'sikat'])
 
 /** The syllables of a word in Bahasa: what is written, and the recording of it. */
 export function syllablesOf(word: string): Sounded | null {

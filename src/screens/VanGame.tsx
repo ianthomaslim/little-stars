@@ -22,7 +22,7 @@ export function VanGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (!result) return <VanJob key={jobs.index} task={round[jobs.index]} {...jobs} />
-  return <Party round={round} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  return <Party round={round} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
 }
 
 /** Time for everybody's ice cream before the round is over. */

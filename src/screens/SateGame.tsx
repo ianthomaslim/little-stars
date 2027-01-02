@@ -194,6 +194,8 @@ export function SateGame({ onFinish, onHome }: Props) {
       earned: !wild && clean * 5 >= round.length * 3,
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   /** Everybody who has had something comes back: "Terima kasih!" */
   const thank = () => {
@@ -312,7 +314,7 @@ export function SateGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen sate-game">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={long ? 'Put the sentence in order' : 'Make the word on the stick'}
         caption={caption}
         onReplay={replay}

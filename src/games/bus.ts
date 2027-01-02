@@ -19,7 +19,7 @@ import {
 import { evenly, type Weigh } from '../lib/adapt'
 import type { Line } from '../lib/clips'
 import { sample, shuffle, type Rng } from '../lib/random'
-import { othersOf, said, wordKey } from './chinese'
+import { othersOf, said, saidTwice, thisIsWord, wordKey } from './chinese'
 import { roundWithNew } from './newthings'
 
 /** One who may get on: a word, or two words together ("three cats", "a red flower"). */
@@ -70,14 +70,14 @@ const COUNTED: Rider[] = WORD_SETS[0].words
 const PAINTED_THINGS: [hanzi: string, thing: Thing][] = [
   ['花', 'flower'],
   ['车', 'car'],
-  ['书', 'book'],
+  ['雨伞', 'umbrella'],
 ]
 
 const COLOURED: Rider[] = WORD_SETS[4].words
   .filter((colour) => colour.look.tint !== 'black')
   .flatMap((colour) =>
     PAINTED_THINGS.map(([hanzi, thing]) => {
-      const word = BY_HANZI[hanzi]
+      const word = BY_HANZI[hanzi] ?? WORDS.find((one) => one.hanzi === hanzi)!
       return {
         id: `${colour.id}de5${word.id}`,
         hanzi: `${colour.hanzi}的${hanzi}`,
@@ -179,6 +179,22 @@ export function makeBusRound(level: number, rng: Rng, weigh: Weigh = evenly): Bu
   })
 }
 
+/** Only somebody can be asked to get on: the animals, the family, and two or three of them together. */
+const SOMEBODY = new Set<string>([
+  ...[...WORD_SETS[0].words, ...WORD_SETS[3].words, ...WORD_SETS[5].words.slice(0, 5)].map((word) => word.id),
+  ...COUNTED.map((rider) => rider.id),
+])
+
 /** "Who gets on? ... māo." and then, by turns, "māo, please get on!" */
-export const busAsk = ({ line }: Rider, turn: number): Line =>
-  turn % 2 === 0 ? [zhPhrase('who'), 380, ...line] : [...line, 260, zhPhrase('aboard'), 420, ...line]
+export const busAsk = ({ id, line }: Rider, turn: number): Line =>
+  turn % 2 === 0
+    ? [zhPhrase('who'), 380, ...line]
+    : SOMEBODY.has(id)
+      ? [...line, 260, zhPhrase('aboard'), 420, ...line]
+      : saidTwice(line)
+
+/** "This is" goes before a thing or an animal, not before a whole sentence, a place or something one does. */
+const NOT_A_THING = new Set<string>(
+  [...PLACES, ...DOINGS, ...WORD_SETS[9].words, ...WORD_SETS[10].words].map(({ id }) => id),
+)
+export const thisRider = ({ id, line }: Rider): Line => (NOT_A_THING.has(id) ? line : thisIsWord(line))

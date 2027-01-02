@@ -131,7 +131,7 @@ describe('sum pop', () => {
         const round = makeSumRound(level, seededRng(seed * 7 + level))
         expect(round).toHaveLength(POP_TARGETS)
         round.forEach((target, i) => {
-          const n = Number(target.text.match(/\d+$/)![0])
+          const n = Number(target.text.match(/\d+/)![0])
           const rights = rightFaces(target)
           expect(rights.length).toBeGreaterThanOrEqual(1)
           for (const face of rights) {
@@ -143,7 +143,9 @@ describe('sum pop', () => {
             expect(worth(written(face))).not.toBe(n)
             expect(isRight(target, face)).toBe(false)
             // A wrong pop is told what that sum does make.
-            expect(wrongSay(face)).toContain(`${level === 10 ? 'missing' : 'makes'} ${worth(written(face))}`)
+            expect(wrongSay(face)).toContain(
+              level === 10 ? `so ${worth(written(face))} is missing there` : `makes ${worth(written(face))}`,
+            )
             expect(face.kind === 'text' && face.told).toContain(String(worth(written(face))))
           }
           // Most of the others are near misses.

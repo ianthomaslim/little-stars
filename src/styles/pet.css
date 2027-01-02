@@ -689,6 +689,7 @@
   left: 40%;
   top: 30%;
   width: 3.6rem;
+  height: auto;
   pointer-events: none;
 }
 .pet-tub {

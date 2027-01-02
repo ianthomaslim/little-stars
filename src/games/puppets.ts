@@ -301,7 +301,7 @@ function makeShow(level: number, about: string, rng: Rng, voice: boolean, used: 
         after: { ...scene, act },
         text: `Am, is or are? ${start} … ${act}.`,
         say: `${start}, ${act}. Am, is, or are?`,
-        hint: about === 'am' ? 'After I, we say am.' : 'One is. More than one are.',
+        hint: about === 'am' ? 'After I, we say am.' : 'One cat is. Two cats are.',
       })
     }
     case 'an': {
@@ -340,9 +340,12 @@ function makeShow(level: number, about: string, rng: Rng, voice: boolean, used: 
       return oneGap([capital(about), many ? 'are' : 'is', `${act}.`], 0, deal({ text: capital(about) }, others, rng), {
         before: { who, act },
         after: { who, act },
-        text: `${asked} ${many ? 'are' : 'is'} ${act}?`,
-        say: `${asked} ${many ? 'are' : 'is'} ${act}?`,
-        hint: about === 'it' ? 'One thing is it.' : 'A boy is he. A girl is she. More than one is they.',
+        text: `${asked} is ${act}?`,
+        say: `${asked} is ${act}?`,
+        hint:
+          about === 'it'
+            ? 'For a thing, we say it.'
+            : 'For a boy, we say he. For a girl, we say she. For more than one, we say they.',
       })
     }
     case 'order': {
@@ -425,7 +428,7 @@ export function makePuppetRound(level: number, rng: Rng, voice = true, weigh: We
 /** What is said when a card is tapped that does not belong. */
 export function wrongCardSay(show: Show, gap: number, card: Card, again: boolean): string {
   const word = card.text.replace(/\.$/, '')
-  if (show.kind === 'order') return again ? show.hint : `Not ${word} yet. Listen: ${show.full}`
+  if (show.kind === 'order') return again ? show.hint : `That word comes later. Listen: ${show.full}`
   if (show.kind === 'who') return `That is the ${word}. Listen: ${show.full}`
   if (show.kind === 'do') return `That is ${word}. Listen: ${show.full}`
   if (show.kind === 'where') return `That is ${word} ${show.words.slice(gap + 1).join(' ')} Listen: ${show.full}`

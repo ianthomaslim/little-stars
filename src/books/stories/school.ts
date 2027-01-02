@@ -61,8 +61,8 @@ export const SCHOOL: RawBook = {
       'canteen',
       'bimo:hold 76 94 56, girl:hold 46 94 56 bob, rice 46 72 13, juice 76 72 13, rabbit:hold 17 94 50',
       'At break time, everybody stood in line.',
-      'girl: One rice, please. Thank you!',
-      'bimo: One juice, please. Thank you!',
+      'girl: Some rice, please. Thank you!',
+      'bimo: Some juice, please. Thank you!',
     ],
     [
       'schoolyard',
@@ -74,7 +74,7 @@ export const SCHOOL: RawBook = {
       'classroom',
       'girl:raise 30 95 56 shake, rose:give 70 92 70 bob',
       'girl: Excuse me, where is the toilet, please?',
-      'rose: Come, I will show you. It is good that you ask.',
+      'rose: Come, I will show you. Well done for asking.',
     ],
     [
       'classroom',

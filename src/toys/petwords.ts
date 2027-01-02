@@ -8,32 +8,32 @@ import { clipsOf, said, type Said } from './tongues'
 import { MORNING } from './weatherwords'
 
 export const PET_NAMES: Record<Pet, Said> = {
-  puppy: said('A puppy!', 'Anak anjing!', '小狗！', 'xiao2 gou3'),
-  kitten: said('A kitten!', 'Anak kucing!', '小猫！', 'xiao3 mao1'),
-  bunny: said('A bunny!', 'Kelinci!', '小兔子！', 'xiao3 tu4 zi5'),
+  puppy: said('A puppy!', 'Anak anjing!', '小狗！', 'xiao3/2gou3'),
+  kitten: said('A kitten!', 'Anak kucing!', '小猫！', 'xiao3mao1'),
+  bunny: said('A bunny!', 'Kelinci!', '小兔子！', 'xiao3tu4zi5'),
 }
 
 /** Recorded for the dance already: jump, turn around and hands up. */
 export const TRICK_SAYS: Record<Trick, Said> = {
-  sit: said('Sit!', 'Duduk!', '坐下！', 'zuo4 xia4'),
-  down: said('Lie down!', 'Berbaring!', '趴下！', 'pa1 xia4'),
+  sit: said('Sit!', 'Duduk!', '坐下！', 'zuo4xia4'),
+  down: said('Lie down!', 'Berbaring!', '趴下！', 'pa1xia4'),
   roll: said('Roll over!', 'Berguling!', '打个滚！', 'da3 ge5 gun3'),
   jump: CALLS.jump,
   spin: CALLS.turn,
-  paw: said('Shake hands!', 'Salaman!', '握握手！', 'wo4 wo4 shou3'),
-  speak: said('Say hello!', 'Bilang halo!', '打招呼！', 'da3 zhao1 hu5'),
+  paw: said('Shake hands!', 'Salaman!', '握握手！', 'wo4wo4 shou3'),
+  speak: said('Say hello!', 'Bilang halo!', '打招呼！', 'da3 zhao1hu5'),
   up: CALLS.up,
 }
 
 export const FOOD_SAYS: Record<Food, Said> = {
-  biscuits: said('Crunchy biscuits!', 'Biskuit renyah!', '脆饼干！', 'cui4 bing3 gan1'),
+  biscuits: said('Crunchy biscuits!', 'Biskuit renyah!', '脆脆的饼干！', 'cui4cui4 de5 bing3gan1'),
   fish: said('Fish!', 'Ikan!', '鱼！', 'yu2'),
-  carrot: said('A carrot!', 'Wortel!', '胡萝卜！', 'hu2 luo2 bo5'),
-  leaves: said('Green leaves!', 'Daun hijau!', '绿叶子！', 'lv4 ye4 zi5'),
-  apple: said('An apple!', 'Apel!', '苹果！', 'ping2 guo3'),
+  carrot: said('A carrot!', 'Wortel!', '胡萝卜！', 'hu2luo2bo5'),
+  leaves: said('Green leaves!', 'Daun hijau!', '绿叶子！', 'lv4 ye4zi5'),
+  apple: said('An apple!', 'Apel!', '苹果！', 'ping2guo3'),
   water: said('Water!', 'Air minum!', '水！', 'shui3'),
-  milk: said('Milk!', 'Susu!', '牛奶！', 'niu2 nai3'),
-  chocolate: said('Chocolate!', 'Cokelat!', '巧克力！', 'qiao3 ke4 li4'),
+  milk: said('Milk!', 'Susu!', '牛奶！', 'niu2nai3'),
+  chocolate: said('Chocolate!', 'Cokelat!', '巧克力！', 'qiao3ke4li4'),
 }
 
 export const COUNTS: readonly Said[] = [
@@ -51,12 +51,12 @@ export const COUNTS: readonly Said[] = [
 
 export const PET_SAYS = {
   good: said('Good job!', 'Hebat!', '真棒！', 'zhen1 bang4'),
-  yum: said('Yummy!', 'Enak sekali!', '真好吃！', 'zhen1 hao3 chi1'),
+  yum: said('Yummy!', 'Enak sekali!', '真好吃！', 'zhen1 hao3chi1'),
   dirty: said('You are all muddy!', 'Kotor sekali!', '好脏啊！', 'hao3 zang1 a5'),
-  clean: said('All clean!', 'Sudah bersih!', '洗干净了！', 'xi3 gan1 jing4 le5'),
-  soap: said('Soap!', 'Sabun!', '肥皂！', 'fei2 zao4'),
-  shower: said('Rinse!', 'Bilas!', '冲水！', 'chong1 shui3'),
-  towel: said('A towel!', 'Handuk!', '毛巾！', 'mao2 jin1'),
+  clean: said('All clean!', 'Sudah bersih!', '洗干净了！', 'xi3 gan1jing4 le5'),
+  soap: said('Soap!', 'Sabun!', '肥皂！', 'fei2zao4'),
+  shower: said('Rinse!', 'Bilas!', '冲一冲！', 'chong1 yi5 chong1'),
+  towel: said('A towel!', 'Handuk!', '毛巾！', 'mao2jin1'),
   love: said('I love you!', 'Aku sayang kamu!', '我爱你！', 'wo3 ai4 ni3'),
   night: KNOWN.night,
   morning: MORNING,
@@ -104,7 +104,7 @@ export function noThanks(pet: Pet, food: Food): string {
   if (food === 'chocolate') return 'No chocolate for pets! It makes them ill.'
   if (food === 'milk') return 'Milk can give it a tummy ache. Water is better.'
   if (pet === 'bunny') return food === 'fish' ? 'A bunny eats only plants.' : 'Those are for puppies and kittens.'
-  if (pet === 'kitten') return 'A cat eats meat and fish, and not that.'
+  if (pet === 'kitten') return 'A cat eats meat and fish. It does not eat that.'
   return 'Green leaves are for bunnies.'
 }
 

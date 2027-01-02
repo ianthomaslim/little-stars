@@ -17,6 +17,7 @@ import {
   iniApa,
   iniPulau,
   isWarga,
+  jugaDi,
   KATA_KAPTEN,
   KATA_TAMU,
   laluKe,
@@ -280,9 +281,10 @@ export function makePulauRound(
     case 'asal':
       return fiveOf(rng, MUATAN, (one) => `asal-${one}`, pulauOf, weigh).map((one) => {
         const home = pulauOf(one)
+        const cousins = isWarga(one) ? jugaDi(one) : []
         const others = shuffle(
           rng,
-          PULAU_IDS.filter((id) => id !== home),
+          PULAU_IDS.filter((id) => id !== home && !cousins.includes(id)),
         ).slice(0, 3)
         return {
           ...base,

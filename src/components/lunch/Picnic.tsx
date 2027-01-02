@@ -16,7 +16,7 @@ const MENU: readonly (readonly FoodId[])[] = [
   ['carrot', 'bread', 'cheese'],
   ['noodles', 'tofu', 'grapes'],
   ['banana', 'rice', 'beans'],
-  ['bagel', 'tomato', 'fish'],
+  ['bun', 'tomato', 'fish'],
 ]
 
 type Props = { marks: (boolean | null)[]; onHome: () => void; onDone: () => void }

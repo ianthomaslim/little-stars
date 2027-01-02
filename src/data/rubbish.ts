@@ -3,13 +3,13 @@
 export const BIN_IDS = ['paper', 'plastic', 'glass', 'metal', 'food'] as const
 export type BinId = (typeof BIN_IDS)[number]
 
-/** Their colours, and the thing that is painted on each. */
+/** Their colours, as on the bins of Indonesia where there is a rule: food and leaves are green. And what is painted on each. */
 export const BINS = {
   paper: { color: '#3f86d8', shade: '#2b65ab', lid: '#2f72c0', badge: 'newspaper' },
   plastic: { color: '#f4b62f', shade: '#c98d12', lid: '#e0a01c', badge: 'bottle' },
-  glass: { color: '#3aa76d', shade: '#25804f', lid: '#2d945e', badge: 'jar' },
+  glass: { color: '#2fb5bd', shade: '#1c868d', lid: '#259aa1', badge: 'jar' },
   metal: { color: '#8a92ac', shade: '#666e8a', lid: '#757d99', badge: 'tin' },
-  food: { color: '#a2673f', shade: '#7a4827', lid: '#8c5632', badge: 'core' },
+  food: { color: '#3aa76d', shade: '#25804f', lid: '#2d945e', badge: 'core' },
 } as const satisfies Record<BinId, { color: string; shade: string; lid: string; badge: string }>
 
 type Rubbish = {
@@ -25,7 +25,7 @@ type Rubbish = {
 export const RUBBISH = {
   newspaper: { bin: 'paper', name: 'An old newspaper', the: 'the newspaper', clue: 'the news was in it' },
   carton: { bin: 'paper', name: 'A cardboard box', the: 'the cardboard box' },
-  letter: { bin: 'paper', name: 'An old letter', the: 'the letter', clue: 'it came with the post' },
+  letter: { bin: 'paper', name: 'An old letter', the: 'the letter', clue: 'it came in the post' },
   tube: { bin: 'paper', name: 'A cardboard tube', the: 'the cardboard tube' },
   bottle: { bin: 'plastic', name: 'A plastic bottle', the: 'the plastic bottle', clue: 'it has a blue lid' },
   bag: { bin: 'plastic', name: 'A plastic bag', the: 'the plastic bag', clue: 'shopping was in it' },
@@ -71,7 +71,7 @@ export const MADE = {
   planter: { from: 'bottle', say: 'Look, a flower pot!', done: 'A plastic bottle can be a flower pot.' },
   drum: { from: 'tin', say: 'Look, a drum!', done: 'An empty tin can be a drum.' },
   boat: { from: 'newspaper', say: 'Look, a paper boat!', done: 'An old newspaper can be a boat.' },
-  binoculars: { from: 'tube', say: 'Look, something to see far with!', done: 'Cardboard tubes can be toys.' },
+  binoculars: { from: 'tube', say: 'Look, now I can see far away!', done: 'Cardboard tubes can be toys.' },
 } as const satisfies Record<string, { from: RubbishId; say: string; done: string }>
 export type MadeId = keyof typeof MADE
 export const MADE_IDS = Object.keys(MADE) as MadeId[]

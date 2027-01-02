@@ -90,7 +90,7 @@ export type HelperTask = Call | Need | Work | Drive | Order | Ring | Send
 const WHO = 'Who can help?'
 const NEED = 'What do I need?'
 const FIRST = 'What comes first?'
-export const NEXT = 'And what comes then?'
+export const NEXT = 'And what comes next?'
 export const LATER = 'That comes later.'
 export const WHEN = 'When do we ring 1 1 2?'
 export const DIAL = 'Ring 1 1 2!'
@@ -99,7 +99,7 @@ export const AND_THEN = 'And now the other one.'
 export const AGAIN = 'Listen once more.'
 export const THANKS = 'Thank you, helpers! What a good day in our town!'
 /** After the level with the telephone. */
-export const REMEMBER = 'Well done! And remember: we ring 1 1 2 only when somebody is in danger, and never for fun.'
+export const REMEMBER = 'Well done! And remember: ring 1 1 2 only when somebody is in danger. Never ring it for fun.'
 export const GENERAL = [REMEMBER, NEXT, LATER, WHEN, DIAL, GROWN_UP, AND_THEN, AGAIN, THANKS, FIRST]
 
 const the = (id: HelperId) => `the ${HELPERS[id].name}`

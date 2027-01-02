@@ -349,23 +349,30 @@ export const PULAU: Record<PulauId, Pulau> = {
 
 // ------------------------------------------------------------- who and what is from there
 
-/** Somebody who can be brought home. `aku` is how they say who they are. */
+/**
+ * Somebody who can be brought home. `aku` is how they say who they are. Some have cousins on another island too: that
+ * one is never among the islands to choose from (`juga`).
+ */
 export const WARGA = {
   harimau: { pulau: 'sumatra', aku: 'harimau sumatra', means: 'the Sumatran tiger' },
   gajah: { pulau: 'sumatra', aku: 'gajah sumatra', means: 'the Sumatran elephant' },
   badak: { pulau: 'jawa', aku: 'badak jawa', means: 'the Javan rhino' },
   jalak: { pulau: 'bali', aku: 'burung jalak bali', means: 'the Bali starling' },
   bekantan: { pulau: 'kalimantan', aku: 'bekantan', means: 'the proboscis monkey' },
-  orangutan: { pulau: 'kalimantan', aku: 'orang utan', means: 'the orang-utan' },
-  tarsius: { pulau: 'sulawesi', aku: 'tarsius', means: 'the tarsier' },
+  orangutan: { pulau: 'kalimantan', aku: 'orang utan', means: 'the orang-utan', juga: ['sumatra'] },
+  tarsius: { pulau: 'sulawesi', aku: 'tarsius', means: 'the tarsier', juga: ['sumatra', 'kalimantan'] },
   anoa: { pulau: 'sulawesi', aku: 'anoa', means: 'the anoa, a tiny buffalo' },
   komodo: { pulau: 'nusa', aku: 'komodo', means: 'the Komodo dragon' },
   kakatua: { pulau: 'maluku', aku: 'burung kakatua maluku', means: 'the Moluccan cockatoo' },
-  cenderawasih: { pulau: 'papua', aku: 'burung cenderawasih', means: 'the bird of paradise' },
+  cenderawasih: { pulau: 'papua', aku: 'burung cenderawasih', means: 'the bird of paradise', juga: ['maluku'] },
   kanguru: { pulau: 'papua', aku: 'kanguru pohon', means: 'the tree kangaroo' },
-} as const satisfies Record<string, { pulau: PulauId; aku: string; means: string }>
+} as const satisfies Record<string, { pulau: PulauId; aku: string; means: string; juga?: readonly PulauId[] }>
 export type WargaId = keyof typeof WARGA
 export const WARGA_IDS = Object.keys(WARGA) as WargaId[]
+export const jugaDi = (who: WargaId): readonly PulauId[] => {
+  const one: { pulau: PulauId; juga?: readonly PulauId[] } = WARGA[who]
+  return one.juga ?? []
+}
 
 /** Whoever says hello on each island, also when she has sailed to the wrong one. */
 export const TUAN_RUMAH: Record<PulauId, WargaId> = {

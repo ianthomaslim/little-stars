@@ -83,7 +83,7 @@ export const TELLS = {
   not: 'Listen for the little word not.',
   order: 'What has to come first?',
   window: 'Look out of the window.',
-  waited: 'Well waited! I did not say: Twinkle says.',
+  waited: 'Good waiting! I did not say: Twinkle says.',
   trick: 'Oh! I did not say: Twinkle says. Then you wait.',
   rule: 'Do it only when I say: Twinkle says.',
   yes: 'Yes!',

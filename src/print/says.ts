@@ -15,14 +15,18 @@ export const SHEET_NAMES: Record<SheetKind, { name: string; about: string }> = {
   maze: { name: 'Maze', about: 'Find the way with a pencil' },
   colour: { name: 'Colouring', about: 'The pictures of Paint & Draw' },
   doll: { name: 'Paper doll', about: 'Cut out somebody, and clothes for them' },
-  book: { name: 'Little book', about: 'One of the first books, to cut, staple and read' },
-  greeting: { name: 'Her greeting cards', about: 'To fold lengthways, and then across' },
+  book: {
+    name: 'Little book',
+    about: 'A first book to read: cut along the lines, lay the pages in order, staple the left side',
+  },
+  greeting: { name: 'Her greeting cards', about: 'Fold it lengthways with the picture outside, and then across' },
   cards: { name: 'Picture cards', about: 'Six pairs to cut out and play with' },
 }
 
 type Says = { title: string; text: string; /** With a row of stars to colour at the end. */ stars: boolean }
 
-export function saysOf(sheet: Sheet): Says {
+/** A little book and a greeting card have no line of text on them: how to fold them stands beside their picture. */
+export function saysOf(sheet: Exclude<Sheet, { kind: 'book' | 'greeting' }>): Says {
   const say = (title: string, text: string, stars = true): Says => ({ title, text, stars })
   switch (sheet.kind) {
     case 'lines':
@@ -60,14 +64,10 @@ export function saysOf(sheet: Sheet): Says {
     case 'doll':
       return say(
         `Dress the ${DOLLS[sheet.who].label.toLowerCase()}`,
-        'Cut out. Fold back the tabs. Tape on what has none.',
+        'Cut them out. Fold back the tabs. Use tape where there is no tab.',
         false,
       )
-    case 'book':
-      return say('Little book', 'Cut the sheets in four, lay them in order and staple them.', false)
-    case 'greeting':
-      return say('Greeting card', 'Fold it lengthways, then across.', false)
     case 'cards':
-      return say('Find the pairs', 'Cut out. Mix. Turn over two at a time.', false)
+      return say('Find the pairs', 'Cut them out. Mix them up. Turn over two at a time.', false)
   }
 }

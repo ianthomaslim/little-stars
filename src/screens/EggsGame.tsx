@@ -17,6 +17,7 @@ export function EggsGame({ onFinish, onHome }: Props) {
   const [before] = useState(() => getState().games.eggs.rounds)
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Hatch before={before} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return <Hatch before={before} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   return <EggsJob key={jobs.index} task={round[jobs.index]} {...jobs} />
 }

@@ -5,7 +5,7 @@ import { SmallScene } from '../components/SmallScene'
 import { TopBar } from '../components/TopBar'
 import { emojiName, emojiUrl, oneOf, type EmojiId } from '../data/emoji'
 import { PLACES, PLACE_IDS, prizeSaid, stickersToOpen, type PlaceId } from '../data/places'
-import { STICKERS } from '../data/stickers'
+import { STICKERS, STILL_TO_WIN } from '../data/stickers'
 import { go, goHome } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
@@ -37,7 +37,8 @@ export function Stickers() {
   const tap = (id: EmojiId) => {
     unlockAudio()
     if (!won.includes(id)) {
-      sfx.wrong()
+      sfx.tap()
+      void speak(STILL_TO_WIN)
       return
     }
     sfx.pop()

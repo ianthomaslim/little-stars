@@ -608,6 +608,7 @@ export function FlipToy({ onBack }: ToyProps) {
               <canvas
                 ref={canvas}
                 className="flip-canvas"
+                data-draw
                 onPointerDown={down}
                 onPointerMove={move}
                 onPointerUp={up}

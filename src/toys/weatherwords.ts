@@ -11,12 +11,12 @@ export const KIND_SAYS: Record<Kind, Said> = {
   cloudy: said('It is cloudy!', 'Langitnya mendung!', '天阴了！', 'tian1 yin1 le5'),
   wind: KNOWN.wind,
   rain: KNOWN.rain,
-  snow: said('It is snowing!', 'Salju turun!', '下雪了！', 'xia4 xue3 le5'),
-  storm: said('Thunder and lightning!', 'Ada petir!', '打雷了！', 'da3 lei2 le5'),
-  rainbow: said('Look, a rainbow!', 'Lihat, ada pelangi!', '看，彩虹！', 'kan4 cai3 hong2'),
+  snow: said('It is snowing!', 'Salju turun!', '下雪了！', 'xia4xue3 le5'),
+  storm: said('Thunder and lightning!', 'Ada petir!', '打雷了！', 'da3lei2 le5'),
+  rainbow: said('Look, a rainbow!', 'Lihat, ada pelangi!', '看，彩虹！', 'kan4 cai3hong2'),
   night: KNOWN.night,
 }
-export const MORNING = said('Good morning!', 'Selamat pagi!', '早上好！', 'zao3 shang5 hao3')
+export const MORNING = said('Good morning!', 'Selamat pagi!', '早上好！', 'zao3shang5 hao3')
 
 const SAID_NEW: readonly Said[] = [
   KIND_SAYS.hot,

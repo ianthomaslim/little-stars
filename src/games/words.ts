@@ -241,13 +241,13 @@ export function wordLevel(level: number): WordLevel {
     case 5:
       return spelled(4, false, 2)
     case 6:
-      return spelled(5, false, 0)
-    case 7:
-      return spelled(5, false, 2)
-    case 8:
       return { kind: 'sounds', pictures: PAIR_SPELLINGS, guide: false, extras: 2 }
-    case 9:
+    case 7:
       return { kind: 'sounds', pictures: LONG_PAIR_SPELLINGS, guide: false, extras: 2 }
+    case 8:
+      return spelled(5, false, 0)
+    case 9:
+      return spelled(5, false, 2)
     case 10:
       return { kind: 'tricky', words: TRICKY_WORDS[0], guide: false, extras: 2 }
     default:

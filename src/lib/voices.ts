@@ -14,7 +14,7 @@ export function langTag(voice: { lang: string }): string {
 
 /** How the better voices are labelled: Apple's downloads, Microsoft's and Google's newer ones. */
 const NATURAL = /\b(natural|neural|premium|enhanced|siri|wavenet)\b/i
-/** Chrome's own voices on a computer: smoother than most built-in ones. */
+/** Google's voices, where a device has them stored. */
 const GOOGLE = /^google\b/i
 /** Old machine-like voices that come with Apple devices and Linux, and the joke voices. */
 const ROUGH =
@@ -30,27 +30,21 @@ export function quality(voice: VoiceInfo): number {
 
 function forAccent<V extends VoiceInfo>(voices: readonly V[], lang: string): V[] {
   const want = lang.toLowerCase()
-  const exact = voices.filter((v) => langTag(v) === want)
-  return exact.length > 0 ? exact : voices.filter((v) => langTag(v).startsWith('en'))
+  const stored = voices.filter((v) => v.localService)
+  const exact = stored.filter((v) => langTag(v) === want)
+  return exact.length > 0 ? exact : stored.filter((v) => langTag(v).startsWith('en'))
 }
 
 /**
  * The voices for an accent, the most natural first. A device with none for
- * that accent offers its other English voices instead. Without a connection,
- * voices that are fetched over the internet are left out: they would say nothing.
+ * that accent offers its other English voices instead. Voices that are made
+ * on a computer somewhere else (`localService` false) are never used: the
+ * sentence, perhaps with the child's name in it, would leave the device.
  */
-export function voicesFor<V extends VoiceInfo>(voices: readonly V[], lang: string, online = true): V[] {
-  const pool = forAccent(voices, lang)
-  const stored = pool.filter((v) => v.localService)
-  const usable = online || stored.length === 0 ? pool : stored
-  return usable
+export function voicesFor<V extends VoiceInfo>(voices: readonly V[], lang: string): V[] {
+  return forAccent(voices, lang)
     .map((voice, order) => ({ voice, order }))
-    .sort(
-      (a, b) =>
-        quality(b.voice) - quality(a.voice) ||
-        Number(b.voice.localService) - Number(a.voice.localService) ||
-        a.order - b.order,
-    )
+    .sort((a, b) => quality(b.voice) - quality(a.voice) || a.order - b.order)
     .map((entry) => entry.voice)
 }
 
@@ -60,27 +54,31 @@ export function voiceNames(voices: readonly VoiceInfo[], lang: string): string[]
 }
 
 /**
- * The voice to speak with, or null to leave the choice to the device.
+ * The voice to speak with; null to leave the choice to the device, and
+ * 'none' when everything it has for this language is made somewhere else.
  *
  * A voice the grown-up chose wins. Otherwise a voice known to be natural is
  * picked. When nothing marks one voice as better, the device decides: it then
  * uses the voice set up in its own settings, which is the one a grown-up can
  * change there.
  */
-export function pickVoice<V extends VoiceInfo>(
-  voices: readonly V[],
-  lang: string,
-  chosen: string,
-  online = true,
-): V | null {
-  const list = voicesFor(voices, lang, online)
+export function pickVoice<V extends VoiceInfo>(voices: readonly V[], lang: string, chosen: string): V | 'none' | null {
+  // Not told yet, or never: the device speaks with what it has.
+  if (voices.length === 0) return null
+  const list = voicesFor(voices, lang)
   const wanted = chosen ? list.find((v) => v.name === chosen) : undefined
   if (wanted) return wanted
   const best = list.at(0)
-  if (!best) return null
+  if (!best) return 'none'
   if (quality(best) > 0) return best
-  const pool = forAccent(voices, lang)
-  // Only a device that keeps every voice for this accent the same way can be trusted to pick a working one itself.
-  const alike = pool.every((v) => v.localService === pool[0].localService)
+  // Only a device that keeps every voice for this accent itself can be trusted to pick one that is stored.
+  const alike = voices.every((v) => v.localService || langTag(v) !== lang.toLowerCase())
   return langTag(best) === lang.toLowerCase() && alike ? null : best
+}
+
+/** The same for a word in another language, which has no setting: the first stored voice, or 'none'. */
+export function foreignVoice<V extends VoiceInfo>(voices: readonly V[], lang: string): V | 'none' | null {
+  if (voices.length === 0) return null
+  const want = lang.toLowerCase().slice(0, 2)
+  return voices.find((v) => v.localService && langTag(v).startsWith(want)) ?? 'none'
 }

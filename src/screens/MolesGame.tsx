@@ -36,7 +36,15 @@ export function MolesGame({ onFinish, onHome }: Props) {
   const later = useLater()
   const jobs = useJobs(round.length, onHome, setResult)
   if (result) {
-    return <Finale round={round} harvest={harvest} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+    return (
+      <Finale
+        round={round}
+        harvest={harvest}
+        marks={jobs.marks}
+        onHome={() => onFinish(result)}
+        onDone={() => onFinish(result)}
+      />
+    )
   }
   const task = round[jobs.index]
   const onHarvest = (from: Spot | null) => {

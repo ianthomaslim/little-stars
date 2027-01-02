@@ -11,7 +11,7 @@ import type { EmojiId } from '../data/emoji'
 import { LETTER_PICTURES, UPPER } from '../data/letters'
 import { LONG_WORDS, PAIR_WORDS, SHORT_WORDS, type WordPart } from '../data/sounds'
 import { STROKES } from '../data/strokes'
-import { makeDotRound, type DotPuzzle } from '../games/dots'
+import { makePaperDots, type DotPuzzle } from '../games/dots'
 import { makeMazeRound, type MazeTask } from '../games/maze'
 import { shakyFirst, type Weigh } from '../lib/adapt'
 import { pick, randInt, sample, shuffle, type Rng } from '../lib/random'
@@ -154,7 +154,7 @@ export const CHOICES: Record<SheetKind, Choice[]> = {
   maze: [
     { id: 'level', label: 'As in the game' },
     { id: 'easy', label: 'Easy' },
-    { id: 'middling', label: 'Middling' },
+    { id: 'middling', label: 'Medium' },
     { id: 'hard', label: 'Hard' },
   ],
   colour: [
@@ -359,7 +359,7 @@ export function makeSheet(kind: SheetKind, choice: string | undefined, rng: Rng,
     case 'sums':
       return sumsSheet(rng, chosen === 'level' ? MOST(child.levels.sums) : Number(chosen))
     case 'dots':
-      return { kind, puzzle: makeDotRound(Math.max(FEW_DOTS, levelOr(child.levels.dots)), rng)[0] }
+      return { kind, puzzle: makePaperDots(Math.max(FEW_DOTS, levelOr(child.levels.dots)), rng) }
     case 'maze': {
       const size =
         chosen === 'level' ? (child.levels.maze <= 3 ? 'easy' : child.levels.maze <= 7 ? 'middling' : 'hard') : chosen

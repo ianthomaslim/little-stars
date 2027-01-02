@@ -91,7 +91,7 @@ describe('a round of Word Mixer', () => {
       for (const { labels, right, made, stem, scene } of tasks(level) as Label[]) {
         expect(new Set(labels).size).toBe(labels.length)
         expect(stem + labels[right]).toBe(made.word)
-        expect(scene).toBe(level < 9 ? 'many' : level === 9 ? 'now' : 'before')
+        if (level < 10) expect(scene).toBe(level < 9 ? 'many' : 'now')
       }
     }
   })

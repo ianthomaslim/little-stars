@@ -83,7 +83,8 @@ export function SaysJob({ task, ...round }: Props) {
       if (s.current.over || mine !== s.current.waits || call().go) return
       setAwake(false)
       sfx.bell(3)
-      void job.say(TELLS.waited, true).then((current) => current && next())
+      // Also when the words were cut short by the speaker: it goes on.
+      void job.say(TELLS.waited, true).then(() => mine === s.current.waits && next())
     }, PATIENCE_MS)
   }
 

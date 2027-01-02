@@ -1,10 +1,10 @@
 import type { RawBook } from '../book'
 
-/** After the story every child in China knows: tadpoles look for their mother. In a few simple words of Mandarin. */
+/** A story of our own about what tadpoles turn into: they want to sing up on the leaf, and have to grow first. */
 export const KEDOU: RawBook = {
   id: 'kedou',
   lang: 'zh',
-  title: '小蝌蚪|xiǎo_kēdǒu 找|zhǎo 妈妈|māma',
+  title: '小蝌蚪|xiǎo_kēdǒu 长大|zhǎngdà 了|le',
   colour: '#3a95b8',
   cast: {
     kedou: { called: '小蝌蚪|xiǎo_kēdǒu', art: 'kedou', voice: 'small' },
@@ -14,14 +14,13 @@ export const KEDOU: RawBook = {
     mama: { called: '青蛙|qīngwā', art: 'frog', voice: 'kind' },
   },
   called: {
-    motherduckswim: '鸭子|yāzi',
-    ducklingswim: '小|xiǎo 鸭子|yāzi',
+    bubbles: '泡泡|pàopao',
     lilypad: '叶子|yèzi',
     lotus: '花|huā',
     songnotes: '歌|gē',
-    heart: '爱|ài',
+    heart: '爱心|àixīn',
   },
-  cover: ['pond', 'lotus 20 36 12, lilypad 76 63.5 34, kedou:glad 48 86 44'],
+  cover: ['pond', 'lotus 20 36 12, lilypad 76 63.5 34, kedou:four 46 88 52'],
   pages: [
     [
       'pond',
@@ -31,54 +30,32 @@ export const KEDOU: RawBook = {
     ],
     [
       'pond',
-      'motherduckswim 72 42 30, ducklingswim 48 40 15, ducklingswim 32 40 15, kedou 44 86 38 bob',
-      'kedou: 我们的|wǒmen_de 妈妈|māma 在|zài 哪里？|nǎlǐ',
-      '小蝌蚪|xiǎo_kēdǒu 去|qù 找|zhǎo 妈妈。|māma',
-    ],
-    [
-      'pond',
-      '<duck 72 50 40 bob, kedou 32 78 36 bob',
-      'kedou: 你|nǐ 是|shì 我们的|wǒmen_de 妈妈|māma 吗？|ma',
-      'duck: 不是。|bú_shì 我|wǒ 是|shì 鸭子。|yāzi',
-      'duck: 你们的|nǐmen_de 妈妈|māma 有|yǒu 大|dà 眼睛。|yǎnjing',
-    ],
-    [
-      'pond',
-      '<fish 76 78 38 bob, kedou 31 82 36 bob',
-      'kedou: 你|nǐ 有|yǒu 大|dà 眼睛！|yǎnjing 你|nǐ 是|shì 我们的|wǒmen_de 妈妈|māma 吗？|ma',
-      'fish: 不是。|bú_shì 我|wǒ 是|shì 金鱼。|jīnyú',
-      'fish: 你们的|nǐmen_de 妈妈|māma 有|yǒu 四条|sì_tiáo 腿。|tuǐ',
-    ],
-    [
-      'pond',
-      '<turtle 74 80 38 bob, kedou 31 86 35 bob',
-      'kedou: 你|nǐ 有|yǒu 四条|sì_tiáo 腿！|tuǐ 你|nǐ 是|shì 我们的|wǒmen_de 妈妈|māma 吗？|ma',
-      'turtle: 不是。|bú_shì 我|wǒ 是|shì 乌龟。|wūguī',
-      'turtle: 你们的|nǐmen_de 妈妈|māma 会|huì 唱歌。|chànggē',
-    ],
-    [
-      'pond',
       'lilypad 78 56 25, mama:sit 78 36.5 27 bob, songnotes 60 22 16 float, kedou 32 86 38 bob',
       '呱！|guā 呱！|guā 呱！|guā',
       'kedou: 谁|shéi 在|zài 唱歌？|chànggē',
     ],
     [
       'pond',
-      'lilypad 72 65.5 36, mama:sit 72 37 38, kedou 36 86 42 hop',
-      'kedou: 你|nǐ 有|yǒu 大|dà 眼睛！|yǎnjing 你|nǐ 有|yǒu 四条|sì_tiáo 腿！|tuǐ 你|nǐ 会|huì 唱歌！|chànggē',
-      'kedou: 你|nǐ 是|shì 我们的|wǒmen_de 妈妈|māma 吗？|ma',
+      'lilypad 72 65.5 36, mama:cheer 72 37 38 bob, kedou:glad 32 86 42 bob',
+      'mama: 我|wǒ 是|shì 青蛙。|qīngwā 你们|nǐmen 上来，|shànglái 一起|yìqǐ 唱歌|chànggē 吧！|ba',
     ],
     [
       'pond',
-      'mama:cheer 72 92 54 bob, kedou:glad 33 82 38 bob, heart 54 54 11 float',
-      'mama: 是的！|shì_de 我|wǒ 是|shì 你们的|nǐmen_de 妈妈！|māma',
-      'kedou: 我们|wǒmen 找到|zhǎodào 妈妈|māma 了！|le',
+      'lilypad 72 65.5 36, mama:sit 72 37 38, kedou 32 80 42 hop',
+      'kedou: 叶子|yèzi 太|tài 高|gāo 了！|le 我们|wǒmen 没有|méiyǒu 腿！|tuǐ',
+      'mama: 慢慢|mànmàn 来。|lái 你们|nǐmen 会|huì 长大。|zhǎngdà',
     ],
     [
       'pond',
-      'mama:stand 74 92 54 bob, kedou 32 82 40 bob',
-      'kedou: 妈妈，|māma 我们|wǒmen 没有|méiyǒu 腿。|tuǐ',
-      'mama: 你们|nǐmen 会|huì 长大，|zhǎngdà 也|yě 会|huì 有|yǒu 腿。|tuǐ',
+      '<duck 72 50 40 bob, kedou:glad 32 78 36 bob',
+      '小蝌蚪|xiǎo_kēdǒu 和|hé 鸭子|yāzi 一起|yìqǐ 游泳。|yóuyǒng',
+      'duck: 你们|nǐmen 游得|yóu_de 真|zhēn 快！|kuài',
+    ],
+    [
+      'pond',
+      '<fish 76 84 38 bob, kedou:glad 31 88 36 bob, bubbles 55 54 26 float',
+      '小蝌蚪|xiǎo_kēdǒu 和|hé 金鱼|jīnyú 一起|yìqǐ 吹|chuī 泡泡。|pàopao',
+      'fish: 看！|kàn 好|hǎo 大|dà 的|de 泡泡！|pàopao',
     ],
     [
       'pond',
@@ -88,15 +65,31 @@ export const KEDOU: RawBook = {
     ],
     [
       'pond',
+      '<turtle 74 80 38 bob, kedou:two 31 88 44 bob',
+      'kedou: 可是|kěshì 叶子|yèzi 还是|háishi 太|tài 高！|gāo',
+      'turtle: 别|bié 着急，|zháojí 慢慢|mànmàn 来。|lái',
+    ],
+    [
+      'pond',
       'lilypad 80 56 25, mama:sit 80 36.5 27, kedou:four 47 92 56 bob',
       'kedou: 看！|kàn 我们|wǒmen 有|yǒu 四条|sì_tiáo 腿|tuǐ 了！|le',
     ],
     [
       'pond',
-      'lilypad 78 64.5 35, mama:sit 78 37 42 bob, kedou:frogs 31 86 90, songnotes 58 13 14 float',
+      'lilypad 76 65.5 36, mama:cheer 76 37 36 hop, kedou:four 36 74 54 hop',
+      'mama: 来！|lái 一，|yī 二，|èr 三，|sān 跳！|tiào',
+    ],
+    [
+      'pond',
+      'lilypad 78 64.5 35, mama:cheer 78 37 42 bob, kedou:frogs 31 86 90 hop, heart 56 24 12 float',
       '小蝌蚪|xiǎo_kēdǒu 变成|biànchéng 了|le 小|xiǎo 青蛙！|qīngwā',
-      'kedou: 妈妈，|māma 我们|wǒmen 会|huì 唱歌|chànggē 了！|le',
+      'kedou: 我们|wǒmen 上来|shànglái 了！|le',
+    ],
+    [
+      'pond',
+      'lilypad 78 64.5 35, mama:sit 78 37 42 bob, kedou:frogs 31 86 90, songnotes 58 13 14 float, lotus 92 50 11',
       '呱！|guā 呱！|guā 呱！|guā',
+      'mama: 我的|wǒ_de 小|xiǎo 青蛙，|qīngwā 你们|nǐmen 唱得|chàng_de 真|zhēn 好！|hǎo',
     ],
   ],
 }

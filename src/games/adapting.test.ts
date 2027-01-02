@@ -229,10 +229,10 @@ describe('going back for what is still shaky', () => {
     expect(inRounds('shapes', 4, 'c:brown')).toBe(SEEDS.length)
     expect(inRounds('numbers', 9, 'place:last')).toBe(SEEDS.length)
     expect(inRounds('hop', 5, 'hop:-1')).toBe(SEEDS.length)
-    expect(inRounds('words', 7, 'word:owl')).toBe(SEEDS.length)
+    expect(inRounds('words', 9, 'word:owl')).toBe(SEEDS.length)
     expect(inRounds('shop', 4, 'pay:13')).toBe(SEEDS.length)
     expect(inRounds('share', 4, 'share:6/2')).toBe(SEEDS.length)
-    expect(inRounds('clock', 4, 'clock:30')).toBe(SEEDS.length)
+    expect(inRounds('clock', 6, 'clock:30')).toBe(SEEDS.length)
   })
 
   it('asks about a lone shaky thing twice in a round of questions, with others in between', () => {

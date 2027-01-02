@@ -4,7 +4,7 @@ import { TURNIP } from './turnip'
 /** The enormous turnip again, in Mandarin: she knows the story and the pictures, and hears the same few words again and again. */
 const pull = '拔|bá 不|bu 动！|dòng'
 const LINES: readonly (readonly string[])[] = [
-  ['老公公|lǎo_gōnggong 种|zhòng 了|le 一个|yí_gè 萝卜。|luóbo', 'grandpa: 快快|kuàikuài 长大！|zhǎngdà'],
+  ['老公公|lǎo_gōnggong 种|zhòng 了|le 一个|yí_ge 萝卜。|luóbo', 'grandpa: 快快|kuàikuài 长大！|zhǎngdà'],
   ['太阳|tàiyáng 出来|chūlái 了。|le 下雨|xiàyǔ 了。|le', '萝卜|luóbo 长大|zhǎngdà 了。|le'],
   ['萝卜|luóbo 很|hěn 大，|dà 很|hěn 大！|dà'],
   ['老公公|lǎo_gōnggong 拔|bá 萝卜。|luóbo', 'grandpa: 嘿哟，|hēiyō 嘿哟！|hēiyō', pull],

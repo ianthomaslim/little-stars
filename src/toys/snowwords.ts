@@ -37,7 +37,7 @@ export const SNOW_VISITS: readonly (readonly [who: EmojiId, says: string])[] = [
   ['fox', 'A fox! It can hear a mouse under the snow.'],
   ['squirrel', 'A squirrel! It has hidden nuts for the winter.'],
   ['deer', 'A deer! It looks for grass under the snow.'],
-  ['penguin', 'A penguin! It loves the cold.'],
+  ['hedgehog', 'A hedgehog! It is time to go back to sleep.'],
 ]
 
 export const SNOW_NAMES: { [P in keyof Snowman]: Record<Snowman[P], string> } = {
@@ -46,7 +46,7 @@ export const SNOW_NAMES: { [P in keyof Snowman]: Record<Snowman[P], string> } = 
     beanie: 'A warm woolly hat',
     crown: 'A crown',
     bucket: 'A bucket',
-    muffs: 'Ear muffs',
+    muffs: 'Earmuffs',
     none: 'No hat',
   },
   face: { smile: 'A smile', laugh: 'A big laugh', wink: 'A wink', sleepy: 'A sleepy face' },

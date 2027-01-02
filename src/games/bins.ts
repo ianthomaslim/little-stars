@@ -69,7 +69,7 @@ const big = (text: string): string => text[0].toUpperCase() + text.slice(1)
 /** "The key is made of metal." Skins and bones are not food any more, but they go there. */
 export const whatIs = (id: RubbishId): string => {
   const { bin, the } = RUBBISH[id]
-  return bin === 'food' ? `${big(the)} goes to the food.` : `${big(the)} is made of ${bin}.`
+  return bin === 'food' ? `${big(the)} goes in the food bin.` : `${big(the)} is made of ${bin}.`
 }
 export const nameOf = (id: ThingId): string => (isRubbish(id) ? `${RUBBISH[id].name}.` : NATURE[id])
 
@@ -140,7 +140,7 @@ const find: Maker = (rng, weigh) =>
       kind: 'find',
       key: `bins:find-${bin}`,
       guide: 'bins-find',
-      text: bin === 'food' ? 'I am hungry! Find all the food.' : `I am hungry! Find all that is made of ${bin}.`,
+      text: bin === 'food' ? 'I am hungry! Find all the food.' : `I am hungry! Find everything made of ${bin}.`,
       show: bin === 'food' ? 'This is food. Tap it.' : `This is made of ${bin}. Tap it.`,
       done: bin === 'food' ? 'I have eaten all the food. Yum!' : `I have eaten all the ${bin}. Yum!`,
       bins: [bin],
@@ -170,7 +170,7 @@ const leave: Maker = (rng, weigh) =>
       guide: 'bins-leave',
       text: 'Pick up the rubbish, and leave what belongs on the beach.',
       show: 'This is rubbish. Shells and animals stay here.',
-      done: 'All the rubbish is gone, and the beach is beautiful!',
+      done: 'The beach is beautiful! And broken glass? A grown-up picks that up.',
       bins: ['sack'],
       plain: false,
       things,

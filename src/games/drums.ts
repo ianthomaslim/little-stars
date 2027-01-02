@@ -101,7 +101,7 @@ const TEXTS: Record<Kind, string> = {
 
 export const TELLS = {
   you: 'Now you!',
-  together: 'Let us do it together.',
+  together: "Let's do it together.",
   few: 'There were more than that. Listen again!',
   many: 'That was too many. Listen again!',
   steps: 'Nearly! Big feet are slow, and small feet are quick.',

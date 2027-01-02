@@ -27,6 +27,8 @@ export function useSay(): {
   const turn = useRef(0)
   const say = useCallback(
     (text: string, shown = false) => {
+      // The screen has gone: it has nothing more to say over the next one.
+      if (!alive()) return Promise.resolve(false)
       const mine = ++turn.current
       setTalking(true)
       setCaption(shown ? text : null)
@@ -59,6 +61,7 @@ export function useClips(): {
   const turn = useRef(0)
   const tell = useCallback(
     (line: Line, words: string | null = null, onPart?: (at: number) => void) => {
+      if (!alive()) return Promise.resolve(false)
       const mine = ++turn.current
       const current = () => alive() && turn.current === mine
       setTalking(true)
@@ -93,6 +96,7 @@ export function useClips(): {
  */
 export function useIdle(): { watch: (fn: () => void, ms: number) => void; rest: () => void } {
   const waiting = useRef<(() => void) | null>(null)
+  const alive = useAlive()
   const rest = useCallback(() => {
     waiting.current?.()
     waiting.current = null
@@ -100,12 +104,13 @@ export function useIdle(): { watch: (fn: () => void, ms: number) => void; rest: 
   const watch = useCallback(
     (fn: () => void, ms: number) => {
       rest()
+      if (!alive()) return
       waiting.current = whenIdle(() => {
         waiting.current = null
         fn()
       }, ms)
     },
-    [rest],
+    [alive, rest],
   )
   useEffect(() => rest, [rest])
   return { watch, rest }

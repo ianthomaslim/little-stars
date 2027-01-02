@@ -8,6 +8,7 @@ import {
   FIRST_CHARACTERS,
   FIRST_WORDS,
   PAIRS,
+  UNFIT,
   PLACED,
   WORDS,
   WORD_SETS,
@@ -25,7 +26,7 @@ import { seededRng } from '../lib/random'
 import { GLYPHS, HANZI_IDS } from '../tracing/glyphs'
 import { SEATS, TOGETHER_CLIPS, busAsk, busLevel, makeBusRound, partsOf } from './bus'
 import { characterKey, clearOf, setAt, wordKey } from './chinese'
-import { MARKET_CLIPS } from './market'
+import { MARKET_CLIPS, MARKET_SENTENCES } from './market'
 import { roundWithNew } from './newthings'
 import { COMPOUND_LEVEL, DANCERS, EVERY_ONE, PAIR_LEVEL, makeDragonRound } from './dragon'
 import {
@@ -56,6 +57,25 @@ const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const levelsOf = (game: 'bus' | 'lanterns' | 'dragon') => GAMES[game].levels.map((_, i) => i + 1)
 const allNew: Weigh = () => NEW_WEIGHT
 const everything = [...WORDS, ...CHARACTERS, ...PAIRS, ...COMPOUNDS, ...PLACED, ...DOING]
+
+describe('two words together', () => {
+  it('never make a third one that is not for children: no yellow book, no green hat', () => {
+    expect(['黄书', '黄色的书', '黄色电影', '绿帽子', '绿色的帽子'].every((text) => UNFIT.test(text))).toBe(true)
+    expect(['黄花', '黄色的雨伞', '绿车', '红色的帽子', '黄鱼'].some((text) => UNFIT.test(text))).toBe(false)
+    const buses = SEEDS.flatMap((seed) => levelsOf('bus').flatMap((level) => makeBusRound(level, seededRng(seed))))
+    const said = [
+      ...everything.map(({ hanzi }) => hanzi),
+      ...buses.flatMap(({ rider, choices }) => [rider, ...choices].map(({ hanzi }) => hanzi)),
+      ...MARKET_SENTENCES.map(({ hanzi }) => hanzi),
+    ]
+    expect(said.length).toBeGreaterThan(500)
+    expect(said.filter((text) => UNFIT.test(text))).toEqual([])
+    // Nor is there a recording of it left that something else could play.
+    const clips = clipNames().filter((name) => /huang2(se4)?(de5)?(shu1|pian4|hua4(?!r)|tu2|dian4)/.test(name))
+    expect(clips).toEqual([])
+    expect(clipNames().filter((name) => /lv4(se4)?(de5)?mao4/.test(name))).toEqual([])
+  })
+})
 
 describe('pinyin', () => {
   it('puts the tone mark where it belongs', () => {

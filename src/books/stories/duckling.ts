@@ -79,7 +79,7 @@ export const DUCKLING: RawBook = {
       'lakespring',
       'ugly:swan 28 86 48 bob, <swan 74 86 48 bob',
       'swan: That is you! You are a swan, just like us.',
-      'ugly: Then I was never ugly. I was a swan all the time!',
+      'ugly: Then I was never ugly. I was a swan all along!',
     ],
     [
       'lakespring',

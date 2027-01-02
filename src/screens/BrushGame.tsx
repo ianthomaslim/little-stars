@@ -88,7 +88,7 @@ export function BrushGame({ onFinish, onHome }: Props) {
           caption={caption}
           hush={hush}
           marks={jobs.marks}
-          onHome={onHome}
+          onHome={jobs.onNext}
           onSign={() => setSigned(true)}
           onDone={jobs.onNext}
         />

@@ -31,7 +31,14 @@ export function MazeGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (result) {
-    return <Party guests={heroesOf(round)} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+    return (
+      <Party
+        guests={heroesOf(round)}
+        marks={jobs.marks}
+        onHome={() => onFinish(result)}
+        onDone={() => onFinish(result)}
+      />
+    )
   }
   return <MazeJob key={jobs.index} task={round[jobs.index]} {...jobs} />
 }

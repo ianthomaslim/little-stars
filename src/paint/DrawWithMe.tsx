@@ -270,6 +270,7 @@ export function DrawWithMe({ lesson, begun, onDrawn, onHome }: Props) {
           <div
             className={`paint-sheet draw-sheet ${drawn ? 'drawn' : ''}`}
             ref={sheet}
+            data-draw
             onPointerDown={down}
             onPointerMove={move}
             onPointerUp={up}

@@ -8,7 +8,7 @@ export const POT_SAYS = {
   still: 'The wheel stands still. Now you can paint a picture.',
   turns: 'Round and round it goes!',
   fresh: 'A new piece of clay.',
-  bake: 'Into the kiln! It gets very, very hot in there, and the clay turns hard.',
+  bake: 'Into the kiln! It gets very, very hot in there, and the clay goes hard.',
   open: 'It is ready! Open the door.',
   shelf: 'Look at all the pots you have made!',
   first: 'This is your shelf. Your pots will stand here.',

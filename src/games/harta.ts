@@ -92,7 +92,14 @@ function likeness(a: string, b: string): number {
   return same / Math.max(a.length, b.length)
 }
 
-function wordMap(rng: Rng, words: readonly Kata[], islands: number, split: boolean, weigh: Weigh): TreasureMap {
+/** A rain cloud is a cloud too: those two never lie on one map. */
+const ALIKE = ['kata:awan', 'kata:hujan']
+
+function wordMap(rng: Rng, all: readonly Kata[], islands: number, split: boolean, weigh: Weigh): TreasureMap {
+  // The one that she knows better stays away.
+  const [one, two] = shuffle(rng, ALIKE)
+  const not = weigh(one) > weigh(two) ? two : one
+  const words = all.filter((word) => kataKey(word) !== not)
   const targets = chooseRound(rng, words, (word) => weigh(kataKey(word)), CLUES)
   // The islands nobody asks for carry what looks most like one of the clues: buku beside baju.
   const others = shuffle(rng, words)

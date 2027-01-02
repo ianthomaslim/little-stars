@@ -68,8 +68,8 @@ export const TELLS = {
   night: 'Good night, Little Bear!',
   lamp: 'Turn off the lamp.',
   end: 'Good night, Little Bear! Sleep tight.',
-  count: 'Let us count the sleeps.',
-  nextDay: 'It is one day further now. Tap this day.',
+  count: "Let's count the sleeps.",
+  nextDay: 'Now it is the next day. Tap this day.',
   yesterday: 'Yesterday is the day before today. Tap this one.',
   tomorrow: 'Tomorrow is the day after today. Tap this one.',
   look: 'Look along the week. Here it is!',
@@ -142,7 +142,7 @@ export function makeSleepyRound(level: number, rng: Rng, weigh: Weigh = evenly):
         today,
         goal: today + 1,
         text: 'What day is it now?',
-        say: `Today was ${WEEK[today]}. Little Bear had a good sleep. What day is it now?`,
+        say: `Little Bear went to bed on ${WEEK[today]}. He had a good sleep. What day is it now?`,
         right: `Now it is ${WEEK[today + 1]}!`,
       }))
     case 'gap':
@@ -318,7 +318,7 @@ export function wrongSay(task: SleepyTask, at: number): string {
   const card = task.cards[at]
   switch (task.kind) {
     case 'wake':
-      return at === task.today ? 'That was before the sleep. It is one day further now.' : notThat(WEEK[at])
+      return at === task.today ? 'That was before the sleep. Now it is the next day.' : notThat(WEEK[at])
     case 'near':
       return at === task.today
         ? 'That is today.'

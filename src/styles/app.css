@@ -13,16 +13,16 @@
   src: url('../assets/fonts/fredoka-var.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Andika';
+  font-family: 'Little Stars Letters';
   font-weight: 400;
   font-display: swap;
-  src: url('../assets/fonts/andika-400.woff2') format('woff2');
+  src: url('../assets/fonts/letters-400.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Andika';
+  font-family: 'Little Stars Letters';
   font-weight: 700;
   font-display: swap;
-  src: url('../assets/fonts/andika-700.woff2') format('woff2');
+  src: url('../assets/fonts/letters-700.woff2') format('woff2');
 }
 
 /* Only the characters the games use: see scripts/chinese-font.mjs. */
@@ -50,7 +50,7 @@
   --pad: clamp(0.6rem, 2.4vmin, 1.4rem);
   --ui: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
   /* School-style letter shapes: a single-storey a and g, a clear 1, l and I. */
-  --learn: 'Andika', 'Fredoka', system-ui, sans-serif;
+  --learn: 'Little Stars Letters', 'Fredoka', system-ui, sans-serif;
   /* Chinese characters as they are written by hand, stroke by stroke, and pinyin with its tone marks. */
   --kai: 'Kai', 'Kaiti SC', KaiTi, 'Fredoka', system-ui, sans-serif;
 }
@@ -359,7 +359,8 @@ p {
   box-shadow: 0 0.07rem 0 var(--gold-shade);
 }
 
-.hand {
+/* As weak as can be: this file is loaded last, and every game gives its hand a size of its own. */
+:where(.hand) {
   width: 68%;
   height: 68%;
   overflow: visible;
@@ -2883,7 +2884,7 @@ p {
 }
 
 .hint {
-  font-size: 0.86rem;
+  font-size: max(0.875rem, 14px);
   font-weight: 400;
   color: var(--ink-soft);
 }
@@ -3161,7 +3162,7 @@ p {
   display: grid;
   gap: 0.3rem;
   padding: 0 0.3rem;
-  font-size: 0.8rem;
+  font-size: max(0.8rem, 14px);
   font-weight: 400;
   color: var(--ink-soft);
 }

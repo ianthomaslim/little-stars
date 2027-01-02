@@ -65,7 +65,7 @@ export const BAWANG: RawBook = {
     [
       'wood',
       'putih:point 18 94 50, labu 40 95 16, labu 60 95 36, <nenek:stand 84 94 54',
-      'nenek: Terima kasih, Nak. Pilihlah satu labu. Yang besar, atau yang kecil?',
+      'nenek: Terima kasih, Nak. Pilihlah satu labu. Yang besar atau yang kecil?',
       'putih: Yang kecil saja, Nek.',
     ],
     [
@@ -78,7 +78,7 @@ export const BAWANG: RawBook = {
       'river',
       'merah:cheer 26 97 52 hop, selendanghanyut 70 80 20 float',
       'merah: Aku juga mau!',
-      'Bawang Merah melempar selendangnya ke sungai. Lalu ia pergi ke gubuk itu.',
+      'Bawang Merah melemparkan selendangnya ke sungai. Lalu ia pergi ke gubuk itu.',
     ],
     [
       'wood',

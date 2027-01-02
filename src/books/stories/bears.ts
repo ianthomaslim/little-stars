@@ -23,7 +23,7 @@ export const BEARS: RawBook = {
       'kitchen',
       'father:stand 22 84 58, mother:hold 50 84 50, baby:cheer 76 84 36, table 50 98 32, hotbowl 24 75 20, hotbowl 50 75 16, hotbowl 74 75 12',
       'One morning, their porridge was too hot.',
-      'father: Let us go for a walk.',
+      "father: Let's go for a walk.",
     ],
     [
       'wood',

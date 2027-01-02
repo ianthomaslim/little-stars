@@ -39,8 +39,8 @@ export const PAIR_LEVEL = ALL_LEVEL + 1
 export const EVERY_ONE = CHARACTER_SETS.length + 3
 export const COMPOUND_LEVEL = EVERY_ONE + 1
 
-/** Pictures that would both be right: dad is a person as well, and eyes are what one looks with. */
-const SAME_PICTURE = ['人爸妈吃喝走', '目看']
+/** Pictures that would both be right: dad is a person as well, eyes are what one looks with, and a bird flies. */
+const SAME_PICTURE = ['人爸妈吃喝走', '目看', '飞鸟', '云雨']
 const clash = (a: Chinese, b: Chinese) =>
   a !== b && SAME_PICTURE.some((group) => group.includes(a.hanzi) && group.includes(b.hanzi))
 

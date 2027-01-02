@@ -9,7 +9,7 @@ import { GAMES, GAME_IDS } from '../data/games'
 import { NUMBER_WORDS, ORDINAL_WORDS } from '../data/letters'
 import { PLACES, PLACE_IDS, prizeSaid } from '../data/places'
 import { PHRASES, RHYMES, SOUND_COUNTS, SPY_PICTURES, TWO_STARTS, rhymeOf } from '../data/sounds'
-import { STICKERS } from '../data/stickers'
+import { STICKERS, STILL_TO_WIN } from '../data/stickers'
 import { RIDE_SAYS } from '../data/rides'
 import { TIPS } from '../data/tips'
 import { DRAWERS, TOY_IDS, TOYS } from '../data/toys'
@@ -171,6 +171,7 @@ const ALWAYS = [
   ...Object.values(WALL_SAY),
   // Stickers
   'Play a game to win your first sticker!',
+  STILL_TO_WIN,
   'There is no more room. Put a sticker back first!',
   'Now tap the book. I will tell you a story!',
   'Put all the stickers back? Then tap the broom again.',
@@ -395,7 +396,7 @@ export function screens(seeds: number, from = 1): string[] {
     add(
       `Not ${name}.`,
       `Tap the ${name}.`,
-      `Most friends like ${name}. So it is ${name} for everybody! Enjoy the party!`,
+      `The most friends like ${name}. So it is ${name} for everybody! Enjoy the party!`,
     )
     add(...WISHES.map((wish) => wish(name)))
   }

@@ -182,33 +182,21 @@ describe('the missing word', () => {
   })
 })
 
-describe('which one is written right', () => {
-  it('has two that are wrong, and never a word she is learning', () => {
+describe('words that look nearly the same', () => {
+  it('has two others, real words that begin, end or look like it', () => {
     const tasks = tasksOf(9)
     expect(new Set(tasks.map((task) => task.word)).size).toBeGreaterThan(30)
     for (const task of tasks) {
       const wrong = others(task)
-      expect(wrong).toHaveLength(2)
+      expect(new Set([task.word, ...wrong]).size).toBe(3)
       for (const sign of wrong) {
-        expect((WORDS as readonly string[]).includes(sign), sign).toBe(false)
-        // Real words, or worse.
-        expect([
-          'sum',
-          'bee',
-          'wee',
-          'two',
-          'too',
-          'wan',
-          'cum',
-          'won',
-          'hear',
-          'saw',
-          'buy',
-          'know',
-          'ware',
-        ]).not.toContain(sign)
+        expect(sign).toMatch(/^[a-z]{2,6}$/)
+        expect(
+          [...sign].some((letter) => task.word.includes(letter)),
+          `${task.word} ${sign}`,
+        ).toBe(true)
+        expect(whySay(task, sign)).toBe(`My word is ${sign}.`)
       }
-      expect(whySay(task, wrong[0])).toBe('It sounds right, but it is not written like that.')
     }
   })
 })

@@ -72,7 +72,7 @@ describe('Word Train', () => {
   it('has a wagon for each sound, and nothing beside them that sounds the same', () => {
     expect(PAIR_SPELLINGS.length).toBeGreaterThanOrEqual(WORDS_EACH * 3)
     expect(LONG_PAIR_SPELLINGS.length).toBeGreaterThanOrEqual(WORDS_EACH * 2)
-    for (const level of [8, 9])
+    for (const level of [6, 7])
       for (let seed = 1; seed <= 80; seed++)
         for (const { word, pieces, sounds, tiles, picture } of makeWordRound(level, seededRng(seed))) {
           expect(

@@ -27,7 +27,7 @@ export const HARE: RawBook = {
     [
       'meadow',
       'hare:cheer 28 88 62 hop, tortoise 70 92 31',
-      'tortoise: Let us have a race, Hare.',
+      "tortoise: Let's have a race, Hare.",
       'hare: A race? With you? Ha, ha, ha!',
     ],
     [

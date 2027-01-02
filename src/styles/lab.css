@@ -576,6 +576,7 @@
   right: 0;
   bottom: -6%;
   width: calc(var(--cell) * 0.4);
+  height: auto;
   pointer-events: none;
   animation: tap-here 1.1s ease-in-out infinite;
 }

@@ -22,13 +22,16 @@ export function loadToy(toy: Keeper): unknown {
   }
 }
 
-export function keepToy(toy: Keeper, made: unknown): void {
+/** False when it was too big, and what was kept before is still there. */
+export function keepToy(toy: Keeper, made: unknown): boolean {
   try {
     const text = JSON.stringify(made)
-    if (text.length <= ROOM) localStorage.setItem(keyOf(toy), text)
+    if (text.length > ROOM) return false
+    localStorage.setItem(keyOf(toy), text)
   } catch {
     // Storage is full or switched off: it is simply not kept.
   }
+  return true
 }
 
 /** For the grown-up who starts everything afresh. */

@@ -20,7 +20,7 @@ export function CastleGame({ onFinish, onHome }: Props) {
   const [round] = useState(() => makeCastleRound(getState().games.castle.level, Math.random, itemWeight))
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Finish marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result) return <Finish marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   const task = round[jobs.index]
   switch (task.kind) {
     case 'tower':

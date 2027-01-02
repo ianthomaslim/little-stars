@@ -365,10 +365,10 @@ function rulesFor(kind: Kind, size: number): Rule[] {
   if (kind === 'row') return [{ say: `${COUNTED[size]} friends live here.`, way: 'row' }]
   const everybody =
     kind === 'numbers'
-      ? 'In every row, each number lives only once.'
+      ? 'Every row has each number just once.'
       : kind === 'both'
         ? 'In every row, each friend and each hat comes only once.'
-        : 'In every row, each friend lives only once.'
+        : 'Every row has each friend just once.'
   return [
     { say: everybody, way: 'row' },
     { say: 'In every column, too.', way: 'column' },
@@ -430,7 +430,7 @@ export function guessSay(could: readonly Guest[]): string {
   const place = ({ friend, number = 0 }: Guest) => number || FRIENDS.findIndex((one) => one === friend)
   const [a, b] = [...could].sort((one, other) => place(one) - place(other))
   const maybe =
-    could.length === 2 && !a.hat ? `It could be ${named(a)} or ${named(b)}.` : 'We cannot know yet who lives here.'
+    could.length === 2 && !a.hat ? `It could be ${named(a)} or ${named(b)}.` : 'We cannot tell yet who lives here.'
   return `${maybe} ${LOOK_ELSEWHERE}`
 }
 

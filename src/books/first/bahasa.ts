@@ -122,7 +122,7 @@ const TIDUR: RawBook = {
     bebek: { called: 'Bebek', art: 'duck', voice: 'small' },
   },
   called: {
-    bed: 'Kasur',
+    bed: 'Tempat tidur',
     blanket: 'Selimut',
     tub: 'Bak mandi',
     tubfront: 'Bak mandi',
@@ -154,7 +154,7 @@ const TIDUR: RawBook = {
     [
       'bedtime',
       'bed 50 86 54, beruang:nap 27 60 56 snore, blanket 50 86 54, ayam 24 98 28 sway, kucing:sit 52 98 38 sway, bebek 78 98 22 sway',
-      'Lalu mereka menyanyi pelan.',
+      'Lalu mereka menyanyi pelan-pelan.',
       'kucing: Nina bobo, oh, nina bobo.',
     ],
     [
@@ -200,9 +200,9 @@ const MULUT: RawBook = {
     [
       'river',
       'buaya 56 92 42 shake, bubbles 34 62 20 float, bubbles 78 46 15 float, bubbles 52 36 12 float',
-      'Lalu Buaya cuci gigi.',
+      'Lalu Buaya sikat gigi.',
     ],
-    ['river', 'kera:cheer 20 95 52 hop, buaya 64 90 40 hop', 'Mulut Buaya tidak bau!'],
+    ['river', 'kera:cheer 20 95 52 hop, buaya 64 90 40 hop', 'Mulut Buaya tidak bau lagi!'],
     [
       'river',
       'sapi:cheer 14 95 46 hop, bebek 36 96 24 hop, buaya 62 90 32 bob, kera:cheer 88 95 46 hop',

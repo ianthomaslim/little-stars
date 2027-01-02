@@ -355,7 +355,11 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
     now.current.firstTime = firstTime
     const id = begin()
     void begun(id).then(() => {
-      if (!live(id)) return
+      if (!live(id)) {
+        // She tapped the speaker or a thing in the picture during the hello: nothing else would wake the choices.
+        if (alive() && now.current.sleeps === 0) wake()
+        return
+      }
       const asked = say(again ? `${ONCE_MORE} ${question.say}` : question.say)
       // Listen first, then choose: the choices wake up once the question has been asked.
       void Promise.all([Promise.race([asked, pause(LISTEN_MS[1])]), pause(LISTEN_MS[0])]).then(() => {

@@ -109,6 +109,14 @@ describe('the way through the games', () => {
     expect(writing).toBeGreaterThan((rounds / PATH.length) * 1.2)
   })
 
+  it('shows more than two games to a child who needs help with every one', () => {
+    resetProgress()
+    const played = play(16, () => ({ right: 0, earned: false }))
+    expect(new Set(played.slice(0, 12)).size).toBe(6)
+    // A game is tried twice, and never three times in a row.
+    expect(played.some((id, i) => i > 1 && id === played[i - 1] && id === played[i - 2])).toBe(false)
+  })
+
   it('plays a round that was not won again, then something else, then that game once more', () => {
     resetProgress()
     const before = new Set(play(8, good))

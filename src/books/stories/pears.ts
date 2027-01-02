@@ -9,7 +9,7 @@ export const PEARS: RawBook = {
   cast: {
     grandpa: { called: '爷爷|yéye', art: 'grandpa', voice: 'old', wears: 'shirt-brown' },
     gege: { called: '哥哥|gēge', art: 'boy', voice: 'cheeky', wears: 'overalls-blue' },
-    rong: { called: '小龙|xiǎolóng', art: 'boy', voice: 'girl', wears: 'overalls-red' },
+    rong: { called: '小龙|Xiǎolóng', art: 'boy', voice: 'girl', wears: 'overalls-red' },
     didi: { called: '妹妹|mèimei', art: 'girl', voice: 'small', wears: 'dress-pink' },
   },
   called: { pear: '梨|lí', table: '桌子|zhuōzi' },
@@ -24,20 +24,20 @@ export const PEARS: RawBook = {
     [
       'room',
       'table 50 92 34, pear 24 60 18, pear 39 60 18, pear 54 60 18, pear 76 60 40',
-      '一个|yí_gè 梨|lí 很|hěn 大。|dà',
+      '一个|yí_ge 梨|lí 很|hěn 大。|dà',
       '三个|sān_gè 梨|lí 很|hěn 小。|xiǎo',
     ],
     [
       'room',
       'grandpa:point 24 92 54, rong:stand 56 92 42, gege:stand 80 92 48',
-      'grandpa: 小龙，|xiǎolóng 你|nǐ 先|xiān 拿。|ná',
+      'grandpa: 小龙，|Xiǎolóng 你|nǐ 先|xiān 拿。|ná',
     ],
     [
       'room',
       'rong:raise 24 92 44, table 66 92 28, pear 50 66 16, pear 62 66 16, pear 73 66 16, pear 86 66 28',
-      '小龙|xiǎolóng 看看|kànkan 大|dà 梨，|lí 看看|kànkan 小|xiǎo 梨。|lí',
+      '小龙|Xiǎolóng 看看|kànkan 大|dà 梨，|lí 看看|kànkan 小|xiǎo 梨。|lí',
     ],
-    ['room', 'rong:hold 40 92 50 bob, pear 62 92 18', '小龙|xiǎolóng 拿|ná 了|le 小|xiǎo 梨。|lí'],
+    ['room', 'rong:hold 40 92 50 bob, pear 62 92 18', '小龙|Xiǎolóng 拿|ná 了|le 小|xiǎo 梨。|lí'],
     ['room', 'gege:gasp 30 92 50, rong:hold 68 92 44', 'gege: 你|nǐ 为什么|wèishénme 不|bù 拿|ná 大|dà 梨？|lí'],
     [
       'room',
@@ -48,8 +48,8 @@ export const PEARS: RawBook = {
     [
       'room',
       'grandpa:hug 30 92 54 bob, rong:hug 54 92 44, gege:cheer 82 92 48',
-      'grandpa: 小龙|xiǎolóng 真|zhēn 好！|hǎo',
-      'gege: 谢谢|xièxie 你，|nǐ 小龙！|xiǎolóng',
+      'grandpa: 小龙|Xiǎolóng 真|zhēn 好！|hǎo',
+      'gege: 谢谢|xièxie 你，|nǐ 小龙！|Xiǎolóng',
     ],
     [
       'room',

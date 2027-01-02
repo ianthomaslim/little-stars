@@ -55,7 +55,7 @@ export function TvGame({ onFinish, onHome }: Props) {
       <Credits
         scenes={round.map((task, i) => ({ task, card: aired[i] ?? null }))}
         marks={jobs.marks}
-        onHome={onHome}
+        onHome={() => onFinish(result)}
         onDone={() => onFinish(result)}
       />
     )

@@ -20,7 +20,7 @@ const AT_ONCE = 12
 
 /**
  * Workbox stores the files one after another, which takes minutes for some
- * six hundred small ones. This fetches several at a time, from the other end
+ * three thousand small ones. This fetches several at a time, from the other end
  * of the list, and Workbox passes over what it finds stored already. Only
  * files with their contents in their name are fetched here: one of those can
  * never be out of date. Whatever fails is left for Workbox to try again.

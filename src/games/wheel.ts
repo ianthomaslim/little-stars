@@ -7,6 +7,7 @@ import type { Who } from '../books/people'
 import { numberWord } from '../data/letters'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { pick, sample, shuffle, type Rng } from '../lib/random'
+import { twoWrong } from './near'
 
 export const WHEEL_TASKS = 5
 export const WHEEL_LEVELS = 10
@@ -176,14 +177,7 @@ const lights: Maker = (rng, weigh) =>
 
 /** A number, with two that come near it. */
 const near = (rng: Rng, right: number, others: readonly number[]): { cards: number[]; right: number } => {
-  const cards = [
-    right,
-    ...sample(
-      rng,
-      [...new Set(others)].filter((n) => n > 0 && n !== right),
-      2,
-    ),
-  ].sort((a, b) => a - b)
+  const cards = [right, ...twoWrong(rng, right, others)].sort((a, b) => a - b)
   return { cards, right: cards.indexOf(right) }
 }
 const cabins: Maker = (rng, weigh) =>

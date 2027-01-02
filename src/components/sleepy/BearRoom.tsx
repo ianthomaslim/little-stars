@@ -24,10 +24,10 @@ const STARS = [
 
 const Sky = () => (
   <>
-    <rect x={32} y={30} width={112} height={96} rx={8} fill="#9adcf7" />
-    <circle cx={114} cy={56} r={15} fill="#ffd43b" />
-    <path d="M44 100c0-9 11-13 17-7 5-9 20-6 20 4 8 0 9 11 1 11H50c-5 0-6-4-6-8z" fill="#fff" />
-    <path d="M32 126v-12c22-10 40-4 56-1 18 4 36 0 56-9v14a8 8 0 0 1-8 8z" fill="#8bd17c" />
+    <rect x={32} y={30} width={112} height={96} rx={8} fill="#ffc9a8" />
+    <circle cx={112} cy={104} r={17} fill="#ff9a3d" />
+    <path d="M44 100c0-9 11-13 17-7 5-9 20-6 20 4 8 0 9 11 1 11H50c-5 0-6-4-6-8z" fill="#ffe9dd" />
+    <path d="M32 126v-12c22-10 40-4 56-1 18 4 36 0 56-9v14a8 8 0 0 1-8 8z" fill="#6fa77c" />
     <g className="sleepy-dark">
       <rect x={32} y={30} width={112} height={96} rx={8} fill="#25306b" />
       <path d="M106 44a20 20 0 1 0 18 30 16 16 0 0 1-18-30z" fill="#ffe08a" />

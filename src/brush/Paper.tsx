@@ -331,6 +331,7 @@ export function Paper({ hanzi, help, coaching, closed, awake, onPress, onStroke,
     <div
       ref={sheet}
       className={`brush-paper ${closed ? 'closed' : ''} ${awake ? 'awake' : ''} ${held ? 'held' : ''}`}
+      data-draw
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}

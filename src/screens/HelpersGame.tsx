@@ -27,7 +27,7 @@ export function HelpersGame({ onFinish, onHome }: Props) {
         text={round[0].kind === 'ring' ? REMEMBER : undefined}
         sent={round.map(({ sent }) => sent)}
         marks={jobs.marks}
-        onHome={onHome}
+        onHome={() => onFinish(result)}
         onDone={() => onFinish(result)}
       />
     )

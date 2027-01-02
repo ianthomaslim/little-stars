@@ -268,7 +268,7 @@ describe('picture graphs', () => {
   it('never says the answer in the hint', () => {
     parties(({ questions }) => {
       for (const { ask, hint } of questions)
-        for (const n of hint.replace('is 2 friends', '').match(/\d+/g) ?? []) expect(ask).toContain(n)
+        for (const n of hint.replace('stands for 2 friends', '').match(/\d+/g) ?? []) expect(ask).toContain(n)
     })
   })
 

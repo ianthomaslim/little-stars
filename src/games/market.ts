@@ -153,13 +153,12 @@ const PIECES: readonly Bit[] = [
 ]
 const NUMBERS = WORD_SETS[2].words
 const NUMBER_NAMES = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
-/** "Three loaves" would be right for a grown-up, and there is only one picture of bread. */
+/** "Three loaves" would be right for a grown-up, and there is only one picture of bread. Bananas need another word than the others, so they are not in it. */
 const COUNTED: [hanzi: string, many: string][] = [
   ['苹果', 'apples'],
-  ['香蕉', 'bananas'],
+  ['西瓜', 'watermelons'],
   ['鸡蛋', 'eggs'],
   ['面包', 'loaves of bread'],
-  ['西瓜', 'watermelons'],
   ['蛋糕', 'cakes'],
   ['草莓', 'strawberries'],
 ]
@@ -175,8 +174,8 @@ const counted = (count: number, things: number): Wish[] =>
       wants: Array.from({ length: count }, () => asWare(word)),
     }
   })
-const TO_THREE = [1, 2, 3].flatMap((count) => counted(count, 5))
-const TO_FIVE = [2, 3, 4, 5].flatMap((count) => counted(count, 7))
+const TO_THREE = [1, 2, 3].flatMap((count) => counted(count, 4))
+const TO_FIVE = [2, 3, 4, 5].flatMap((count) => counted(count, 6))
 
 // ---------------------------------------------------------------- two things
 
@@ -217,8 +216,7 @@ const TINTS: [hanzi: string, tint: Tint][] = [
 const TINTED: [hanzi: string, thing: Thing, means: string][] = [
   ['花', 'flower', 'flower'],
   ['车', 'car', 'car'],
-  ['书', 'book', 'book'],
-  ['帽子', 'hat', 'hat'],
+  ['雨伞', 'umbrella', 'umbrella'],
 ]
 const COLOURED: Wish[] = TINTS.flatMap(([colour, tint]) =>
   TINTED.map(([hanzi, thing, means]) => {

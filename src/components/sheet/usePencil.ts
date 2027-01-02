@@ -178,7 +178,7 @@ export function usePencil({ onStart, onPoint, onLine, onTurn }: Props) {
     /** These are not: they fade. */
     drop: (ids?: readonly number[]) =>
       setInks((was) => was.map((ink) => (!ids || ids.includes(ink.id) ? { ...ink, look: 'gone' } : ink))),
-    handlers: { onPointerDown, onPointerMove, onPointerUp: letGo, onPointerCancel: letGo },
+    handlers: { 'data-draw': true, onPointerDown, onPointerMove, onPointerUp: letGo, onPointerCancel: letGo },
   }
 }
 export type Pencil = ReturnType<typeof usePencil>

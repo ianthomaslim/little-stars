@@ -70,7 +70,7 @@ export const GOATS: RawBook = {
     [
       'river',
       'troll:sad 66 97 44 shake, bridge 46 72 32, big 34 46 34 bob',
-      'troll: I am only so hungry. And nobody ever comes to play.',
+      'troll: I am just so hungry. And nobody ever comes to play.',
     ],
     [
       'river',

@@ -367,6 +367,10 @@ function makeCountTask(sound: string, rng: Rng, before: Set<EmojiId>): SpyTask {
   }
 }
 
+/** Nose ends with the s that is a z, and ring with the g that is not heard: too near to be called wrong. */
+const mightEnd = (id: EmojiId, sound: string): boolean =>
+  (sound === 's' && lastSound(id) === 'z') || (sound === 'g' && lastSound(id) === 'ng')
+
 function makeTask(sound: string, level: number, rng: Rng, voice: boolean, before: Set<EmojiId>): SpyTask {
   const { place, show, want, close } = spyLevel(level)
   if (place === 'count') return makeCountTask(sound, rng, before)
@@ -388,7 +392,7 @@ function makeTask(sound: string, level: number, rng: Rng, voice: boolean, before
   )
   const wrong = shuffle(
     rng,
-    usable.filter((id) => at(id) !== sound && !(place === 'first' && mightStart(id, sound))),
+    usable.filter((id) => at(id) !== sound && !(place === 'first' ? mightStart(id, sound) : mightEnd(id, sound))),
   )
   let chosen: EmojiId[]
   if (close) {

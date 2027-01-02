@@ -7,6 +7,7 @@ import type { Who } from '../books/people'
 import { numberWord } from '../data/letters'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { pick, sample, shuffle, type Rng } from '../lib/random'
+import { twoWrong } from './near'
 
 export const EGGS_TASKS = 5
 export const EGGS_LEVELS = 10
@@ -88,10 +89,7 @@ const buyers = (rng: Rng): Buyer[] => sample(rng, BUYERS, EGGS_TASKS)
 
 /** The right number, with two others from those that come near it, in order. */
 function among(rng: Rng, right: number, must: readonly number[], others: readonly number[] = []) {
-  const good = (all: readonly number[]) => [...new Set(all)].filter((n) => n > 0 && n !== right)
-  const sure = good(must).slice(0, 2)
-  const rest = good(others).filter((n) => !sure.includes(n))
-  const cards = [right, ...sure, ...sample(rng, rest, 2 - sure.length)].sort((a, b) => a - b)
+  const cards = [right, ...twoWrong(rng, right, others, must)].sort((a, b) => a - b)
   return { cards, right: cards.indexOf(right) }
 }
 /** The same two digits the other way round. */
@@ -296,7 +294,7 @@ const more: Maker = (rng, weigh) =>
       kind: 'more',
       key: `eggs:more-${what}`,
       guide: 'eggs-more',
-      text: 'Where are more eggs?',
+      text: 'Where are there more eggs?',
       show:
         what === 'eggs'
           ? 'The boxes are the same. So look at the single eggs.'

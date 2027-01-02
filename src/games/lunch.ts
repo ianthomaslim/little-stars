@@ -198,7 +198,7 @@ const corners: Maker = (rng, weigh) =>
       kind: 'corners',
       key: `lunch:corners-${id}`,
       guide: 'lunch-corners',
-      text: 'Pack something for energy, and something that helps to grow.',
+      text: 'Pack something for energy, and something that helps you grow.',
       show: `${GROUP_ASKS.grain.split('.')[0]}. ${GROUP_ASKS.grow.split('.')[0]}.`,
       done: 'Now there is energy to run, and something to grow big and strong.',
       foods: shuffle(rng, [
@@ -224,7 +224,7 @@ const box: Maker = (rng, weigh) =>
       key: `lunch:box-${id}`,
       guide: 'lunch-box',
       text: 'Pack the whole box. Every place needs something!',
-      show: 'Two from the garden, one for energy, and one that helps to grow.',
+      show: 'Two from the garden, one for energy, and one that helps you grow.',
       done: 'What a good lunch box!',
       foods: shuffle(rng, [...of(GREEN, 3), ...of(GRAIN, 2), ...of(GROW, 2), ...some(rng, TREAT, 1)]),
       places: BOX,
@@ -376,7 +376,7 @@ const rainbow: Maker = (rng, weigh) =>
       kind: 'rainbow',
       key: `lunch:rainbow-${colour}`,
       guide: 'lunch-rainbow',
-      text: 'Pack a rainbow: four fruits or vegetables, each in another colour!',
+      text: 'Pack a rainbow: four fruits or vegetables, each a different colour!',
       show: 'Look for a colour that is not in the box yet.',
       done: 'A rainbow to eat! Every colour is good for you in its own way.',
       foods: shuffle(rng, [...first, ...second]),
@@ -399,7 +399,7 @@ export const TO_READ: readonly FoodId[] = [
   'pepper',
   'rice',
   'bread',
-  'bagel',
+  'bun',
   'noodles',
   'egg',
   'fish',
@@ -441,7 +441,7 @@ const note: Maker = (rng, weigh) =>
   })
 
 export const pairSays = ([a, b]: (typeof PAIRS)[number]): string =>
-  `Share it out! The second box is for somebody who eats no ${MANY_OF[a]} and no ${MANY_OF[b]}.`
+  `Share it out! The second box is for somebody who does not eat ${MANY_OF[a]} or ${MANY_OF[b]}.`
 const two: Maker = (rng, weigh) =>
   five(rng, PAIRS, weigh, ([a]) => `lunch:two-${a}`).map((pair) => {
     const [a, b] = pair
@@ -501,7 +501,7 @@ export function lunchLabel(value: string): string | null {
     case 'box':
       return food && `What it is good for: ${food}`
     case 'missing':
-      return `What is missing: ${{ green: 'fruit and vegetables', grain: 'something for energy', grow: 'something that helps to grow' }[id] ?? id}`
+      return `What is missing: ${{ green: 'fruit and vegetables', grain: 'something for energy', grow: 'something that helps you grow' }[id] ?? id}`
     case 'treats':
       return food && `Only for now and then: ${food}`
     case 'from':

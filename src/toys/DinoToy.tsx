@@ -2,7 +2,7 @@
  * Dino Dig: something is hidden in the sand. She brushes it away with a finger, puts the bones together, and the
  * dinosaur comes alive, calls, eats and moves into her park. Nobody can lose, and nothing waits for her to come back.
  */
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { TopBar } from '../components/TopBar'
 import { useAlive, useMount } from '../lib/hooks'
 import { sfx, unlockAudio } from '../lib/sfx'
@@ -29,6 +29,10 @@ export function DinoToy({ onBack }: ToyProps) {
   const [guide] = useState(() => needsGuide('dinos'))
   const { say, talking, caption } = useSay()
   const alive = useAlive()
+  const at = useRef(place)
+  useEffect(() => {
+    at.current = place
+  }, [place])
 
   useMount(() => {
     if (found.length > 0) return void say(DINO_SAYS.park)
@@ -62,7 +66,8 @@ export function DinoToy({ onBack }: ToyProps) {
     void named
       .then(() => alive() && say(DINO_SAYS.all, true))
       .then(() => {
-        if (!alive()) return
+        // She may have gone back to the park meanwhile.
+        if (!alive() || at.current !== 'dig') return
         setPlace('build')
         void say(DINO_SAYS.build)
       })

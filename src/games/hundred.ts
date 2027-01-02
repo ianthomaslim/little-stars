@@ -211,7 +211,7 @@ function wordHint(n: number, word: string): { hint: string; mark: [number, numbe
   if (n === 11 || n === 12) return { hint: `This number comes just after ${n - 1}.`, mark: [0, word.length] }
   if (n === 100) return { hint: 'This is a very big number. It is 10 tens.', mark: [4, word.length] }
   if (n < 20) return { hint: 'It ends in teen. That is 10 and some more.', mark: [word.length - 4, word.length] }
-  return { hint: 'It ends in T, Y. That is a number of tens.', mark: [word.length - 2, word.length] }
+  return { hint: 'It ends in T, Y. That means tens.', mark: [word.length - 2, word.length] }
 }
 
 /** A number written as a word, to read: one to ten first, then the teens and the tens. */

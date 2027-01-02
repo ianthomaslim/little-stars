@@ -221,6 +221,8 @@ export function AngklungGame({ onFinish, onHome }: Props) {
       earned: !wild && clean * 5 >= round.length * 3,
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   /** Plays a line of the song. */
   const music = (line: Parameters<typeof notesOf>[0]) => {
@@ -322,7 +324,7 @@ export function AngklungGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen angklung-game">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={meeting ? 'A new syllable' : 'Shake the one you hear'}
         caption={caption}
         onReplay={replay}

@@ -16,6 +16,8 @@ import { useIdle, useSay } from './talk'
 const IDLE_MS = [13000, 15000]
 /** This many wrong ones in a round, and it was guessing: no stars for that. */
 const WILD = 6
+/** Small fingers tap twice: the second tap on something wrong is no second mistake. */
+export const TWICE_MS = 600
 /** The first time, if the opening words were cut short: how soon the hand comes anyway. */
 const FIRST_SHOW_MS = 5000
 
@@ -103,6 +105,7 @@ export function useJob(
     /** `asked` has had its turn. */
     followed: false,
     tries: 0,
+    wrongAt: -Infinity,
     ask: opening,
   })
 
@@ -189,6 +192,9 @@ export function useJob(
   /** It is wrong: she hears why, and after the second time they do it together. */
   const slip = (why: string, sound: () => unknown = sfx.wrong) => {
     const s = now.current
+    const at = performance.now()
+    if (at - s.wrongAt < TWICE_MS) return Promise.resolve(false)
+    s.wrongAt = at
     if (!s.firstTime) s.clean = false
     s.tries++
     round.onWrong()

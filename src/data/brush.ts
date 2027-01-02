@@ -93,7 +93,7 @@ export const LIVES: Record<string, Life> = lives({
   牛: ['cow', 'land', 'sway', 'trot', 'The cow comes to eat the green grass.'],
   手: ['hand', 'sky', 'sway', 'giggle', 'A hand! It waves to you.', { kite: true }],
   心: ['heart', 'sky', 'shine', 'chime', 'A heart, full of love.', { kite: true }],
-  天: ['rainbow', 'sky', 'rise', 'chime', 'The sky gets a rainbow.', { size: 1.3 }],
+  天: ['rainbow', 'sky', 'rise', 'chime', 'There is a rainbow in the sky.', { size: 1.3 }],
   车: ['car', 'land', 'drive', 'honk', 'Beep, beep! Here comes the car.'],
 
   书: ['book', 'sky', 'fly', 'flutter', 'The book flaps its pages and flies.'],

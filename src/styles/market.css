@@ -457,6 +457,7 @@
   left: 52%;
   top: 52%;
   width: clamp(2.6rem, 46%, 4rem);
+  height: auto;
   pointer-events: none;
 }
 

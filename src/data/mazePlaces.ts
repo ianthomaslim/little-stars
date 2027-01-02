@@ -56,7 +56,7 @@ export const FUNNY = {
   kite: { trick: 'rise', say: 'Whee! A kite.' },
   raincloud: { trick: 'wiggle', say: 'Drip, drop! A rain cloud.' },
   rainbow: { trick: 'shine', say: 'Ooh! A rainbow.' },
-  cat: { trick: 'bounce', say: 'Meow! The cat likes you.' },
+  cat: { trick: 'bounce', say: 'Miaow! The cat likes you.' },
   taxi: { trick: 'bounce', say: 'Beep, beep! A taxi.' },
   ball: { trick: 'hop', say: 'A ball! Boing, boing!' },
   trumpet: { trick: 'shine', say: 'Toot! That was a trumpet.' },

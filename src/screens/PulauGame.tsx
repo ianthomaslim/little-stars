@@ -95,7 +95,7 @@ export function PulauGame({ onFinish, onHome }: Props) {
       <Paspor
         found={round.flatMap(({ cargo }) => cargo)}
         marks={jobs.marks}
-        onHome={onHome}
+        onHome={() => onFinish(result)}
         onDone={() => onFinish(result)}
       />
     )

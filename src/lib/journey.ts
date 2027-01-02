@@ -12,6 +12,8 @@
  * A round that was not won is played again, a little easier. After a second
  * one she plays something she can do and then comes back to it; after a
  * fourth it is left for later, so that one hard game never blocks the way.
+ * As long as there is nothing yet that she can do, she gets to know the next
+ * ones of the path instead: two games over and over are no fun at all.
  */
 import { CORE, MAX_LEVEL, PATH, SUBJECT, type GameId } from '../data/games'
 import type { GameProgress } from './store'
@@ -31,6 +33,9 @@ export const REMEMBERED = 200
 
 /** Rounds not won, one after another, before a game is left for later. */
 export const LEAVE_AFTER = 4
+
+/** So many games she meets at the beginning, also when she has needed help with all of them. */
+const TASTES = 6
 
 /** And how many rounds it is then left for. */
 const LEFT_FOR = 12
@@ -84,10 +89,10 @@ export function nextUp(save: Travelled): GameId {
 
   if (last && stuck(last) % 2 === 1 && stuck(last) < LEAVE_AFTER) return last
   const back = recent.slice(1, 5).find((id) => id !== last && stuck(id) > 0 && stuck(id) < LEAVE_AFTER)
-  if (back) return back
-
   const met = PATH.filter((id) => !isNew(save, id))
   const fresh = PATH.find((id) => isNew(save, id))
+  if (back) return fresh && met.length < TASTES && met.every((id) => stuck(id) > 0) ? fresh : back
+
   // Straight after hard rounds comes something she can do, not something new.
   const others = met.filter((id) => id !== last && (stuck(id) === 0 || stuck(id) >= LEAVE_AFTER))
   const breather = last !== undefined && stuck(last) > 0 && others.some((id) => stuck(id) === 0)

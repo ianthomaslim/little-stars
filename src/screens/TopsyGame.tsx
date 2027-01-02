@@ -22,7 +22,7 @@ export function TopsyGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (!result) return <TopsyJob key={jobs.index} task={round[jobs.index]} {...jobs} />
-  return <Lever marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  return <Lever marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
 }
 
 /** So many things are turned round, and then it is enough. */

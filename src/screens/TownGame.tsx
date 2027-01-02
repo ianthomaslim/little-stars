@@ -224,6 +224,8 @@ export function TownGame({ onFinish, onHome }: Props) {
       earned: !wild && clean * 5 >= round.length * 3,
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   /** The picture is whole. */
   const complete = () => {
@@ -406,7 +408,7 @@ export function TownGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen town">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={current.text}
         caption={caption}
         onReplay={replay}

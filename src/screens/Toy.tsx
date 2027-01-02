@@ -1,7 +1,7 @@
 /** One toy, out of the box. When it is put back, the box is there again, or a break if it is time for one. */
 import { useEffect } from 'react'
 import type { ToyId } from '../data/toys'
-import { goInstead } from '../lib/router'
+import { goBack } from '../lib/router'
 import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { AuthorToy } from '../toys/AuthorToy'
@@ -90,7 +90,7 @@ export function Toy({ toy, onBreak }: Props) {
   const back = () => {
     stopSpeaking()
     if (breakDue()) onBreak()
-    else goInstead('/toys')
+    else goBack('/toys')
   }
   const Part = PARTS[toy]
   return <Part onBack={back} />

@@ -23,7 +23,7 @@ export function SaysGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (!result) return <SaysJob key={jobs.index} task={round[jobs.index]} {...jobs} />
-  return <TheBoss marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  return <TheBoss marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
 }
 
 /** So often Twinkle does what she says, and then it is enough. */
@@ -89,6 +89,9 @@ function TheBoss({ marks, onHome, onDone }: BossProps) {
         onReplay={() => {
           unlockAudio()
           void say(TELLS.boss, true)
+          // The words that were cut short would have gone on from here.
+          if (now.current.n >= ORDERS) later(end, ACT_MS * 2)
+          else shy(SHY_MS)
         }}
       />
       <main className="says-play the-boss">

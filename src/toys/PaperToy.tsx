@@ -56,6 +56,11 @@ const ALIVE_MS = 6400
 const TUNE = [1, 3, 5, 3, 6, 5, 3, 1, 2, 4, 6, 4, 5, 3, 2, 1].map((step, i) => ({ ms: i * 360 + 120, step: step + 7 }))
 
 type Finger = { x: number; y: number }
+/** The picture with a new piece on it, not quite on top of what is there already. */
+const withCut = (own: Picture, { ring, paper }: { ring: readonly Dot[]; paper: PaperId }): Picture => {
+  const beside = (own.pieces.length % 3) * 70
+  return { ...own, pieces: [...own.pieces, { ...pieceOf(ring, paper), x: 430 + beside, y: 470 + beside / 2 }] }
+}
 /** What her fingers hold, as it was when they took it. */
 type Grip = { from: readonly Piece[]; held: readonly number[]; fingers: readonly Finger[]; did: boolean }
 
@@ -88,6 +93,8 @@ export function PaperToy({ onBack }: ToyProps) {
     saving: undefined as ReturnType<typeof setTimeout> | undefined,
     waking: undefined as ReturnType<typeof setTimeout> | undefined,
     tune: null as (() => void) | null,
+    /** What is cut out and still on its way to the picture. */
+    cut: null as { ring: readonly Dot[]; paper: PaperId } | null,
   })
   const now = useRef({ stage, picture, wall, mine, held })
   useEffect(() => {
@@ -144,6 +151,7 @@ export function PaperToy({ onBack }: ToyProps) {
       clearTimeout(here.saving)
       clearTimeout(here.waking)
       here.tune?.()
+      if (here.cut) now.current.picture = withCut(now.current.picture, here.cut)
       keepNow()
     }
   })
@@ -183,6 +191,10 @@ export function PaperToy({ onBack }: ToyProps) {
   const fold = () => {
     unlockAudio()
     sfx.flip()
+    if (s.current.cut) {
+      bring()
+      return
+    }
     rest()
     cutter.current?.anew()
     setFolded(!folded)
@@ -196,19 +208,23 @@ export function PaperToy({ onBack }: ToyProps) {
   }
 
   const isOut = (ring: readonly Dot[], opened: boolean) => {
+    s.current.cut = { ring, paper }
     rest()
     markGuided('toy-paper')
     const shape = shapeOf(ring)
     void say(opened ? PAPER_SAYS.both : shape ? SHAPE_SAYS[shape] : PAPER_SAYS.nice, true)
   }
 
-  const bring = (ring: readonly Dot[]) => {
-    const { picture: own } = now.current
+  /** The piece that she cut goes to the picture, and she with it. */
+  const bring = () => {
+    const { cut } = s.current
+    if (!cut) return
+    s.current.cut = null
+    const own = now.current.picture
     remember()
-    // Not quite on top of what is there already.
-    const beside = (own.pieces.length % 3) * 70
-    const piece = { ...pieceOf(ring, paper), x: 430 + beside, y: 470 + beside / 2 }
-    change({ ...own, pieces: [...own.pieces, piece] }, [own.pieces.length])
+    const next = withCut(own, cut)
+    const piece = next.pieces[own.pieces.length]
+    change(next, [own.pieces.length])
     sfx.pat()
     setFolded(false)
     go('picture')
@@ -511,7 +527,7 @@ export function PaperToy({ onBack }: ToyProps) {
           {stage === 'cut' && (
             <button
               className="round-btn"
-              onClick={() => (unlockAudio(), sfx.flip(), setFolded(false), go('picture'))}
+              onClick={() => (unlockAudio(), sfx.flip(), setFolded(false), s.current.cut ? bring() : go('picture'))}
               aria-label="Back to my picture"
             >
               <PaperSign name="picture" />
@@ -646,6 +662,8 @@ export function PaperToy({ onBack }: ToyProps) {
                   onClick={() => {
                     unlockAudio()
                     rest()
+                    // Another shape is still on its way to the picture.
+                    if (s.current.cut) return
                     setGuide(null)
                     setFolded(false)
                     void say(PUNCH_SAYS[id], true)

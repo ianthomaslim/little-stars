@@ -44,8 +44,8 @@ export const WORLDS: Record<WorldId, World> = {
   venus: {
     name: 'Venus',
     facts: ['Venus is the hottest planet.', 'Thick yellow clouds cover all of Venus.'],
-    jump: 'Jumping here is almost like at home.',
-    thing: 'Venus has very many volcanoes.',
+    jump: 'Jumping here is almost the same as at home.',
+    thing: 'Venus has lots and lots of volcanoes.',
     size: 'Venus is almost as big as Earth.',
     wide: 0.95,
     pull: 0.9,
@@ -113,9 +113,9 @@ export const WORLDS: Record<WorldId, World> = {
   },
   neptune: {
     name: 'Neptune',
-    facts: ['Neptune is the planet farthest from the Sun.', 'Neptune is as blue as the sea.'],
+    facts: ['Neptune is the planet furthest from the Sun.', 'Neptune is blue, and very, very cold.'],
     jump: 'There is no ground here. You float!',
-    thing: 'The strongest winds of all planets blow here.',
+    thing: 'The strongest winds of all the planets blow here.',
     size: '4 Earths fit side by side across Neptune.',
     wide: 3.9,
     pull: 1.14,

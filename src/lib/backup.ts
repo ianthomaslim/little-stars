@@ -6,6 +6,7 @@
  * It is a .txt file because phones let a page share those. The first lines
  * tell whoever finds it what it is; the progress is the line after them.
  */
+import { makeRoomFor } from '../paint/wall'
 import { getState, normalise, roundsPlayed, setState, type Save } from './store'
 
 export type Copy = {
@@ -92,25 +93,22 @@ export function asides(): Copy[] {
   }
 }
 
-function keepAsides(list: Copy[]): void {
-  try {
-    localStorage.setItem(BEFORE_KEY, JSON.stringify(list.slice(0, ASIDES)))
-  } catch {
-    // Storage full or blocked: there is no way back then.
-  }
-}
+/** False when the storage is full or blocked: there is no way back then. */
+const keepAsides = (list: Copy[]): boolean =>
+  makeRoomFor(() => localStorage.setItem(BEFORE_KEY, JSON.stringify(list.slice(0, ASIDES))))
 
-/** Puts what is here now aside, so that it can be had back. */
-export function setAside(now: number): void {
-  if (roundsPlayed(getState()) > 0) keepAsides([{ at: now, save: getState() }, ...asides()])
+/** Puts what is here now aside, so that it can be had back. False when there is no room for that. */
+export function setAside(now: number): boolean {
+  return roundsPlayed(getState()) === 0 || keepAsides([{ at: now, save: getState() }, ...asides()])
 }
 
 /**
  * Puts a copy in the place of what is on this device. How the device sounds
- * (its voice, and whether that is on) stays as it is here.
+ * (its voice, and whether that is on) stays as it is here. False, and nothing done, when what is here now could not be
+ * put aside.
  */
-export function bringBack(copy: Copy, now: number): void {
-  setAside(now)
+export function bringBack(copy: Copy, now: number): boolean {
+  if (!setAside(now)) return false
   setState((here) => ({
     ...copy.save,
     // A name or a birthday that is not in the copy stays as it was typed in here.
@@ -127,6 +125,7 @@ export function bringBack(copy: Copy, now: number): void {
     },
     copied: { at: copy.at, rounds: roundsPlayed(copy.save) },
   }))
+  return true
 }
 
 /** Goes back to something that was put aside. What is here now is put aside instead, so this can be undone as well. */

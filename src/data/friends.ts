@@ -455,7 +455,7 @@ export const WORDS: WordScene[] = [
     who: 'monkey',
     other: 'fox',
     start: 'monkey/happy 28 92 60, <fox:hold/happy 74 92 60, *cookie 74 73 12',
-    story: [['The fox gives the monkey a biscuit.', 'fox:give/happy 62, cookie 45 62 14, monkey/glad']],
+    story: [['The fox gives the monkey a cookie.', 'fox:give/happy 62, cookie 45 62 14, monkey/glad']],
     words: ['thanks', 'morning', 'sorry'],
     after: [['You are welcome, monkey!', 'fox/glad, monkey:hold/glad, cookie 28 74 12']],
   },
@@ -1510,7 +1510,7 @@ export const FAIR: DeedScene[] = [
         says: 'First the cat, then the dog?',
         then: [
           ['First the cat is the captain.', 'hat 30 45 16, cat/proud, dog/happy'],
-          ['And after a while, it is the dog.', 'hat 70 45 16, dog/proud, cat/glad'],
+          ["And after a while, it is the dog's turn.", 'hat 70 45 16, dog/proud, cat/glad'],
         ],
       },
       {

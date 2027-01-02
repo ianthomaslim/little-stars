@@ -23,7 +23,15 @@ export function SnackGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (result)
-    return <Party guests={guests} tasks={round} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+    return (
+      <Party
+        guests={guests}
+        tasks={round}
+        marks={jobs.marks}
+        onHome={() => onFinish(result)}
+        onDone={() => onFinish(result)}
+      />
+    )
   const task = round[jobs.index]
   if (task.kind === 'find') return <FindJob key={jobs.index} task={task} {...jobs} />
   if (task.kind === 'pay') return <PayJob key={jobs.index} task={task} {...jobs} />

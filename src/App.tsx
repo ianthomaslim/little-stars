@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { GAMES } from './data/games'
 import { playLine } from './lib/clips'
+import { settle } from './lib/fingers'
 import { nextUp } from './lib/journey'
 import { goHome, resetToHome, useRoute } from './lib/router'
-import { startSession } from './lib/session'
+import { breakDue, openSession, startSession } from './lib/session'
 import { sfx, unlockAudio } from './lib/sfx'
 import { speak } from './lib/speech'
 import { festiveToday, getState, placeOpen, playerName } from './lib/store'
@@ -33,7 +34,16 @@ export default function App() {
     const start = () => {
       // This tap is what allows sound: speak from inside it so phones let the voice through.
       unlockAudio()
+      settle()
       sfx.tap()
+      openSession()
+      // Closed in the middle of a break, and opened again.
+      if (breakDue()) {
+        resetToHome()
+        setOnBreak(true)
+        setStarted(true)
+        return
+      }
       const name = playerName(getState())
       const today = festiveToday()
       void speak(
@@ -44,7 +54,6 @@ export default function App() {
         // And once more as people here say it, unless she has gone on already.
         if (heard && today) void playLine([today.own.clip])
       })
-      startSession()
       resetToHome()
       setStarted(true)
     }
@@ -54,6 +63,7 @@ export default function App() {
   if (onBreak) {
     const resume = () => {
       startSession()
+      settle()
       setOnBreak(false)
       goHome()
     }

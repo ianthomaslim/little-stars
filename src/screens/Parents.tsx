@@ -1,5 +1,5 @@
 /** The grown-ups' area: settings, progress, and what could do with more practice. */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import { KeepCopy } from '../components/KeepCopy'
 import { ParentGate } from '../components/ParentGate'
@@ -53,11 +53,9 @@ const BREAKS = [0, 10, 15, 20, 30]
 /** Whether she can play where there is no internet. */
 const KEPT_SAYS: Record<Kept, string | null> = {
   unknown: null,
-  fetching:
-    'Still storing everything on this device (about 100 MB), so that it works without the internet. Leave the app open until this line changes: a few minutes with a good connection.',
+  fetching: `Still storing everything on this device (about ${__APP_MB__} MB), so that it works without the internet. Best on Wi-Fi. Leave the app open until this line changes: a few minutes with a good connection.`,
   all: 'Everything is stored on this device: every game works without the internet, with its voice.',
-  failed:
-    'Not everything could be stored on this device, so the app needs the internet for now. It tries again each time it is opened. Is there about 100 MB of room left?',
+  failed: `Not everything could be stored on this device, so the app needs the internet for now. It tries again each time it is opened. Is there about ${__APP_MB__} MB of room left?`,
 }
 
 /** Day and month. It is only stored once both are there and make a day; the year is not asked for. */
@@ -145,6 +143,9 @@ function Glance() {
   )
 }
 
+/** Out of sight for this long, and the sum is asked for again. Choosing a file, or a message, is quicker than that. */
+const LOCKS_AGAIN_MS = 5 * 60_000
+
 /** A part of the page that is long, and only now and then of use: it opens with a tap. */
 function Fold({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -161,6 +162,9 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
 export function Parents() {
   const [unlocked, setUnlocked] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  /** What she has made is to go as well. */
+  const [madeToo, setMadeToo] = useState(false)
+  const [noRoom, setNoRoom] = useState(false)
   const [printing, setPrinting] = useState(false)
   /** Counts the times the progress was cleared: what was put aside is then shown afresh. */
   const [cleared, setCleared] = useState(0)
@@ -178,6 +182,17 @@ export function Parents() {
   const kept = KEPT_SAYS[useKept()]
   const unsaved = useUnsaved()
   const { tell } = useClips()
+
+  // A tablet that was put down here is not left open for her.
+  useEffect(() => {
+    let left = 0
+    const look = () => {
+      if (document.visibilityState === 'hidden') left = Date.now()
+      else if (left > 0 && Date.now() - left > LOCKS_AGAIN_MS) setUnlocked(false)
+    }
+    document.addEventListener('visibilitychange', look)
+    return () => document.removeEventListener('visibilitychange', look)
+  }, [])
 
   if (!unlocked) {
     return (
@@ -318,7 +333,7 @@ export function Parents() {
           <p className="hint">
             {settings.recorded
               ? 'Twinkle’s voice was recorded for this app, and is stored on this device with it. In greetings it can say only one name: any other is shown, not spoken.'
-              : 'These are the voices built into this phone or tablet. They can say any name, but many of them sound like a machine. The letter sounds, further down, are always recorded: a device says "ess" where a child needs to hear "sss".'}
+              : 'These are the voices stored on this phone or tablet; one that would need the internet is never used. They can say any name, but many of them sound like a machine. The letter sounds, further down, are always recorded: a device says "ess" where a child needs to hear "sss".'}
           </p>
           <p className="hint">
             If you hear nothing, check the volume, then switch the talking voice off: listening questions will show the
@@ -699,19 +714,35 @@ export function Parents() {
           {confirmReset ? (
             <div className="confirm">
               <p>
-                Clear all levels, stars, stickers, scenes and the wall of paintings? The name and settings are kept. If
-                it was a mistake, "Keep a copy" can change it back, except for the paintings.
+                Clear all levels, stars, stickers and sticker scenes? The name and settings are kept. If it was a
+                mistake, "Keep a copy" can change it back.
               </p>
+              <label className="switch">
+                <input type="checkbox" checked={madeToo} onChange={(e) => setMadeToo(e.target.checked)} />
+                <span>
+                  Also throw away what your child has made: paintings, everything in the toy box, the travel passport
+                  and the films. This cannot be changed back.
+                </span>
+              </label>
+              {noRoom && (
+                <p className="hint warn">
+                  There is no room on this device to put the progress aside, so nothing was cleared. Save a copy first,
+                  or make some room.
+                </p>
+              )}
               <button
                 className="text-btn danger"
                 onClick={() => {
-                  setAside(Date.now())
-                  resetProgress()
+                  const aside = setAside(Date.now())
+                  setNoRoom(!aside)
+                  if (!aside) return
+                  resetProgress(madeToo)
+                  setMadeToo(false)
                   setCleared((n) => n + 1)
                   setConfirmReset(false)
                 }}
               >
-                Yes, clear progress
+                {madeToo ? 'Yes, clear everything' : 'Yes, clear progress'}
               </button>
               <button className="text-btn" onClick={() => setConfirmReset(false)}>
                 Cancel
@@ -727,16 +758,17 @@ export function Parents() {
         <footer className="about">
           <p>
             Little Stars {__APP_VERSION__}. No adverts, no accounts, no tracking: everything stays on this device,
-            unless you save a copy. Only the Copycats, Sing Along and My Theatre use the microphone, while its red
-            button is on. What the Copycats hear is never stored, and a song she has sung is forgotten when she leaves
-            it. My Theatre keeps the last six films, with the voice, on this device.
+            unless you save a copy or a picture yourself. All it ever fetches is a new version of itself. Only the
+            Copycats, Sing Along and My Theatre use the microphone, while its red button is on. What the Copycats hear
+            is never stored, and a song she has sung is forgotten when she leaves it. My Theatre keeps the last six
+            films, with the voice, on this device. The wall keeps the last twelve paintings: save the ones you love.
           </p>
           <p>
             Pictures: Fluent Emoji by Microsoft (
             <a href="licenses/fluent-emoji-MIT.txt" target="_blank" rel="noreferrer">
               MIT licence
             </a>
-            ). Fonts: Andika by SIL International (
+            ). Fonts: Andika by SIL International, cut down and renamed (
             <a href="licenses/andika-OFL.txt" target="_blank" rel="noreferrer">
               Open Font License
             </a>
@@ -758,6 +790,11 @@ export function Parents() {
             (
             <a href="licenses/arphic-PL.txt" target="_blank" rel="noreferrer">
               Arphic Public License
+            </a>
+            ). The coasts of the globe: Natural Earth, public domain. Built with React by Meta and others and Workbox by
+            Google (
+            <a href="licenses/react-workbox-MIT.txt" target="_blank" rel="noreferrer">
+              MIT licence
             </a>
             ).
           </p>

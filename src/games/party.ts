@@ -295,7 +295,7 @@ export function questionsOf(
         look: [food],
         count: [whole(food)],
         done: `Yes! ${friendsLike(votes[food], name(food))}`,
-        hint: two ? 'Each star is 2 friends. Count in twos.' : `Count the friends who like ${name(food)}.`,
+        hint: two ? 'Each star stands for 2 friends. Count in twos.' : `Count the friends who like ${name(food)}.`,
       }))
     case 'which':
       return all
@@ -309,7 +309,7 @@ export function questionsOf(
           count: [whole(food)],
           done: `Yes, ${name(food)}! ${friendsLike(votes[food], name(food))}`,
           hint: two
-            ? `Each star is 2 friends. Which line makes ${votes[food]}?`
+            ? `Each star stands for 2 friends. Which line makes ${votes[food]}?`
             : `Count each line. Which one has ${votes[food]}?`,
         }))
     case 'total': {
@@ -323,7 +323,7 @@ export function questionsOf(
           look: all,
           count: all.map(whole),
           done: `${votes.join(' and ')} make ${sum}. ${sum} friends altogether!`,
-          hint: two ? 'Each star is 2 friends. Count them all in twos.' : 'Count every friend on the graph.',
+          hint: two ? 'Each star stands for 2 friends. Count them all in twos.' : 'Count every friend on the graph.',
         },
       ]
     }
@@ -339,7 +339,7 @@ export function questionsOf(
           count: [{ food: a, from: lines[b] }],
           done: `${votes[a]} is ${votes[a] - votes[b]} more than ${votes[b]}.`,
           hint: two
-            ? 'Match the stars up. Each star left over is 2 friends.'
+            ? 'Match the stars up. Each star left over stands for 2 friends.'
             : `Match them up. Count the friends who like ${name(a)} and have no partner.`,
         }))
     case 'fewer':
@@ -352,7 +352,7 @@ export function questionsOf(
           answer: { number: votes[b] - votes[a] },
           look: [a, b],
           count: [{ food: b, from: lines[a] }],
-          done: `${votes[a]} is ${votes[b] - votes[a]} fewer than ${votes[b]}.`,
+          done: `${votes[a]} is ${votes[b] - votes[a]} less than ${votes[b]}.`,
           hint: `Match them up. Count the friends who like ${name(b)} and have no partner.`,
         }))
     case 'both':

@@ -35,7 +35,7 @@
 
 .print-pages small {
   color: var(--ink-soft);
-  font-size: 0.8rem;
+  font-size: max(0.8rem, 14px);
 }
 
 .print-look {
@@ -140,14 +140,16 @@
 }
 
 @media print {
-  html,
-  body {
+  /* `:root`, because the app's own colours are loaded after this. */
+  :root,
+  :root body {
     height: auto;
     overflow: visible;
     background: #fff;
   }
 
-  #root {
+  /* Only while there are pages to print: another screen can be printed as it is. */
+  .prints #root {
     display: none;
   }
 
@@ -168,6 +170,14 @@
 
   .print-paper > .sheet-page + .sheet-page {
     break-before: page;
+  }
+}
+
+/* US Letter is shorter than A4. Where the size asked for above is not heeded, a page would run on to a second sheet. */
+@media print and (min-aspect-ratio: 74/100) {
+  .print-paper > .sheet-page {
+    width: 91%;
+    margin: 0 auto;
   }
 }
 
@@ -223,7 +233,7 @@
   display: grid;
   align-content: center;
   gap: calc(3 * var(--mm));
-  font-family: 'Andika', sans-serif;
+  font-family: 'Little Stars Letters', sans-serif;
   font-size: calc(8.4 * var(--mm));
   font-weight: 400;
   line-height: 1.3;
@@ -241,7 +251,7 @@
 }
 
 .booklet rt {
-  font-family: 'Andika', sans-serif;
+  font-family: 'Little Stars Letters', sans-serif;
   font-size: calc(4.4 * var(--mm));
   color: var(--ink-soft);
 }

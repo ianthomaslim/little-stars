@@ -10,7 +10,7 @@ export const DAXIANG: RawBook = {
   title: '大象|dàxiàng 有|yǒu 多|duō 重？|zhòng',
   colour: '#6f86b8',
   cast: {
-    chong: { called: '小冲|xiǎochōng', art: 'boy', voice: 'girl', wears: 'overalls-red' },
+    chong: { called: '小冲|Xiǎochōng', art: 'boy', voice: 'girl', wears: 'overalls-red' },
     baba: { called: '爸爸|bàba', art: 'man', voice: 'gruff', wears: 'shirt-purple' },
     yeye: { called: '爷爷|yéye', art: 'grandpa', voice: 'old', wears: 'shirt-brown' },
     jiejie: { called: '姐姐|jiějie', art: 'girl', voice: 'small', wears: 'dress-yellow' },
@@ -43,13 +43,13 @@ export const DAXIANG: RawBook = {
     [
       'river',
       'yeye:shy 22 95 54, balance 44 95 28, elephant 76 94 60',
-      '爷爷|yéye 有|yǒu 一个|yí_gè 秤。|chèng',
+      '爷爷|yéye 有|yǒu 一个|yí_ge 秤。|chèng',
       'yeye: 秤|chèng 太|tài 小|xiǎo 了！|le',
     ],
     [
       'river',
       'boathigh 62 84 44 bob, chong:raise 24 96 46',
-      '小冲|xiǎochōng 看看|kànkan 大|dà 船。|chuán',
+      '小冲|Xiǎochōng 看看|kànkan 大|dà 船。|chuán',
       'chong: 我|wǒ 有|yǒu 办法！|bànfǎ',
     ],
     [
@@ -61,7 +61,7 @@ export const DAXIANG: RawBook = {
     [
       'river',
       'elephant 66 71 54, boatdeepline 66 84 44, chong:give 22 96 46, paintbrush 37 82 14',
-      '小冲|xiǎochōng 画|huà 一条|yì_tiáo 红|hóng 线。|xiàn',
+      '小冲|Xiǎochōng 画|huà 一条|yì_tiáo 红|hóng 线。|xiàn',
       'chong: 水|shuǐ 到|dào 这里！|zhèlǐ',
     ],
     [
@@ -96,7 +96,7 @@ export const DAXIANG: RawBook = {
     [
       'river',
       'baba:hug 20 95 56 bob, chong:cheer 42 96 42 hop, elephant 74 94 62 bob',
-      'baba: 小冲|xiǎochōng 真|zhēn 聪明！|cōngming',
+      'baba: 小冲|Xiǎochōng 真|zhēn 聪明！|cōngming',
       '大象|dàxiàng 也|yě 很|hěn 高兴。|gāoxìng',
     ],
   ],

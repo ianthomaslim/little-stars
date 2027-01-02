@@ -86,7 +86,7 @@ export type RoadTask = LightTask | LookTask | HearTask | CountTask | SideTask | 
 
 export const ROAD_SAYS = {
   red: 'Wait! The man is still red.',
-  green: 'The man is green. Now they can walk!',
+  green: 'The man is green. Look first, and then walk!',
   press: 'First press the button.',
   siren: 'Listen! Somebody is in a hurry. Let them go first.',
   first: 'First look to the right.',
@@ -101,10 +101,13 @@ export const ROAD_SAYS = {
   other: 'That is the other side.',
   left: 'This side is the left.',
   right: 'This side is the right.',
-  gone: 'Now the road is free.',
+  gone: 'Now the road is clear.',
   across: 'Across the road, safe and sound!',
 } as const
-export const ROAD_THANKS = 'Ding dong! Everybody is at school, safe and sound.'
+/** At the end of every level: what she is to remember for the real road. */
+export const ROAD_THANKS =
+  "Ding dong! Everybody is at school, safe and sound. And you: always hold a grown-up's hand by the road!"
+const FOG_SAFE = 'Safe and sound! When you cannot see, always wait for a grown-up.'
 
 const NAMES: Record<Child, string> = {
   rabbit: 'rabbit',
@@ -152,7 +155,9 @@ const light = (rng: Rng, kind: 'green' | 'button' | 'siren' | 'nosiren'): LightT
     guide: press ? 'road-button' : kind === 'green' ? 'road-green' : 'road-siren',
     text,
     say: text,
-    show: press ? 'First the button. Then we wait for the green man.' : 'Red man: wait. Green man: walk!',
+    show: press
+      ? 'First the button. Then we wait for the green man.'
+      : 'Red man: wait. Green man: look, and then walk!',
     done: ROAD_SAYS.across,
     who: group(rng),
     redMs: press ? 5000 : 2600 + Math.floor(rng() * 3) * 1300,
@@ -199,9 +204,7 @@ const hear = (rng: Rng, comes: boolean, sound: Sound = pick(rng, comes ? HEARD :
     text,
     say: text,
     show: 'We cannot see it. But we can hear it!',
-    done: vehicle
-      ? `It was ${/^[aeiou]/.test(emojiName(vehicle)) ? 'an' : 'a'} ${emojiName(vehicle)}!`
-      : ROAD_SAYS.across,
+    done: vehicle ? `It was ${/^[aeiou]/.test(emojiName(vehicle)) ? 'an' : 'a'} ${emojiName(vehicle)}!` : FOG_SAFE,
     who: group(rng),
     sound,
     comes: vehicle,
@@ -263,7 +266,7 @@ const sirens: Maker = (rng, weigh) =>
 
 /** Where to cross and where not, and why. */
 export const SPOTS = {
-  zebra: 'On the zebra stripes the cars stop for you.',
+  zebra: 'At the zebra stripes the drivers can see you. Stop and look first!',
   light: 'Where there is a green man, you know when to walk.',
   bridge: 'On the bridge you are high above the cars.',
   police: 'Here somebody stops the cars for you.',

@@ -81,8 +81,17 @@ export function savePainting(painting: Painting): void {
 }
 
 export function clearPainting(): void {
+  forget(KEY)
+}
+
+/** The pictures she has begun to colour. */
+export function clearPictures(): void {
+  forget(PICTURES_KEY)
+}
+
+function forget(key: string): void {
   try {
-    localStorage.removeItem(KEY)
+    localStorage.removeItem(key)
   } catch {
     // Nothing to clear.
   }

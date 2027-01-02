@@ -150,7 +150,7 @@ const BODY = Object.keys(FIGURES.child.spots)
 const KNOWN = ['hand', 'tummy', 'cheek', 'chin', 'knee']
 function body(rng: Rng, right: string): Point {
   const name = FIGURES.child.spots[right].name
-  const ask = `The ladybird wants to sit on the ${name}. Where is it?`
+  const ask = `The ladybird wants to sit on the ${name}. Where is the ${name}?`
   const spots = spotsWith(rng, 'child', right, 6)
   return {
     kind: 'point',

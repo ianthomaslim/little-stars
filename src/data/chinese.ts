@@ -10,7 +10,7 @@
 import type { EmojiId } from './emoji'
 
 /** The things that are drawn in a colour of their own. */
-export type Thing = 'flower' | 'car' | 'book' | 'bus' | 'hat' | 'cup' | 'lamp'
+export type Thing = 'flower' | 'car' | 'fish' | 'umbrella' | 'book' | 'bus' | 'hat' | 'cup' | 'lamp'
 export type Tint = 'red' | 'yellow' | 'blue' | 'green' | 'white' | 'black'
 
 /** What a word looks like: a picture, how many, which way, how big, or in which colour. */
@@ -480,10 +480,15 @@ export const lookAlike = (a: string, b: string): boolean =>
 // ------------------------------------------------------- two words together
 
 const COLOURS = CHARACTER_SETS[7].words
+/**
+ * What a colour must not stand beside, because together it means something else: a yellow book (or film, or picture) is
+ * what is not for children, and a green hat is a husband who is laughed at. No game puts these together.
+ */
+export const UNFIT = /黄色?的?(书|片|图|画|照片|电影|电视|网|笑话)|绿色?的?帽/
 const THINGS: [hanzi: string, thing: Thing, means: string][] = [
   ['花', 'flower', 'flower'],
   ['车', 'car', 'car'],
-  ['书', 'book', 'book'],
+  ['鱼', 'fish', 'fish'],
 ]
 
 /** Two characters read together: 大鱼 is a big fish, 红花 a red flower. */
@@ -549,11 +554,11 @@ export const ZH_PHRASES = {
   bye: ['zai4jian4', '再见', 'Goodbye'],
   great: ['tai4bang4le5', '太棒了', 'Great!'],
   right: ['dui4le5', '对了', "That's right"],
-  clever: ['zhen1cong1ming2', '真聪明', 'So clever'],
+  clever: ['zhen1cong1ming5', '真聪明', 'So clever'],
   again: ['zai4ting1yi2ci4', '再听一次', 'Listen again'],
   this: ['zhe4shi4', '这是', 'This is'],
-  find: ['zhao3yi4zhao3', '找一找', "Let's look for"],
-  friend: ['xin1peng2you3', '新朋友', 'A new friend'],
+  find: ['zhao3yi5zhao3', '找一找', "Let's look for"],
+  friend: ['xin1peng2you5', '新朋友', 'A new friend'],
   thanks: ['xie4xie5', '谢谢', 'Thank you'],
 } as const
 

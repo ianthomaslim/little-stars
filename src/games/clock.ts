@@ -140,7 +140,7 @@ export function wayTo(task: ClockTask, at: number): 1 | -1 | null {
   return ahead === 0 ? null : ahead <= turn / 2 ? 1 : -1
 }
 
-/** The step of the hands and the minutes past the hour that are asked for, at the first four levels. */
+/** The step of the hands and the minutes past the hour that are asked for, at the first three levels and the sixth. */
 function clockLevel(level: number): { step: number; minutes: number[]; digital: boolean } {
   switch (level) {
     case 1:
@@ -310,8 +310,8 @@ function longTask(hour: number, gap: number, [scene, what]: Scene, rng: Rng): Cl
  */
 export function makeClockRound(level: number, rng: Rng, weigh: Weigh = evenly, count = CLOCKS): ClockTask[] {
   const times = timesOf(level >= 9 ? LASTING : SCENES, count, rng)
-  if (level === 5 || level === 6) {
-    const shifts = level === 5 ? LATER : [...BEFORE, ...LATER]
+  if (level === 4 || level === 5) {
+    const shifts = level === 4 ? LATER : [...BEFORE, ...LATER]
     const chosen = chooseRound(rng, shifts, (shift) => weigh(shiftKey(shift)), count, { again: true })
     return times.map(({ hour, scene }, i) => shiftTask(hour, chosen[i], scene, rng))
   }
@@ -339,7 +339,9 @@ export function makeClockRound(level: number, rng: Rng, weigh: Weigh = evenly, c
   }
   const weight = (minutes: number) => weigh(minutesKey(minutes))
   const here = clockLevel(level).minutes
-  const back = Array.from({ length: level - 1 }, (_, i) => clockLevel(i + 1).minutes)
+  const back = [1, 2, 3]
+    .filter((before) => before < level)
+    .map((before) => clockLevel(before).minutes)
     .flat()
     .filter((minutes) => isShaky(weight(minutes)))
   const minutes = chooseRound(rng, [...here, ...back], weight, count, { again: true })

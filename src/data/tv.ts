@@ -118,7 +118,7 @@ export const AGES: (Fact & { years: number })[] = NUMBERS.map((word, i) => ({
 
 // --------------------------------------------------------------- I can dance
 
-export const SKILLS: Fact[] = ['唱歌', '跳舞', '画画', '跑步', '游泳', '写字', '睡觉'].map((hanzi) => {
+export const SKILLS: Fact[] = ['唱歌', '跳舞', '画画', '跑步', '游泳', '写字'].map((hanzi) => {
   const word = wordOf(hanzi)
   return {
     word,
@@ -224,16 +224,16 @@ const RIDDLE_ROWS: [hanzi: string, text: string, said: string, means: string, ne
   ['鸟', '我会飞，我会唱歌。', 'wo3 hui4 fei1, wo3 hui4 chang4ge1.', 'I can fly. I can sing.', '鸭子'],
   [
     '牛',
-    '我喜欢吃草，我有牛奶。',
-    'wo2 xi3huan5 chi1 cao3, wo2 you3 niu2nai3.',
-    'I like grass. I have milk.',
+    '我喜欢吃草，我会哞哞叫。',
+    'wo2 xi3huan5 chi1 cao3, wo3 hui4 mou1 mou1 jiao4.',
+    'I like grass. I say moo.',
     '羊马兔子大象',
   ],
   [
     '猫',
     '我喜欢吃鱼，我会喵喵叫。',
     'wo2 xi3huan5 chi1 yu2, wo3 hui4 miao1 miao1 jiao4.',
-    'I like fish. I say meow.',
+    'I like fish. I say miaow.',
     '',
   ],
   ['狗', '我会跑步，我会汪汪叫。', 'wo3 hui4 pao3bu4, wo3 hui4 wang1 wang1 jiao4.', 'I can run. I say woof.', ''],
@@ -276,7 +276,7 @@ export const TALK = {
   thanked: saying('谢谢！', 'xie4xie5!', 'Thank you!'),
   great: saying('太棒了！', 'tai4 bang4 le5!', 'Great!'),
   right: saying('对了！', 'dui4 le5!', "That's right!"),
-  clever: saying('真聪明！', 'zhen1 cong1ming2!', 'So clever!'),
+  clever: saying('真聪明！', 'zhen1 cong1ming5!', 'So clever!'),
 } satisfies Record<string, Said>
 
 // ---------------------------------------------------- a sentence from its words

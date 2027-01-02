@@ -64,7 +64,7 @@ export type ParadeTask = March | Row | Curtain | Hidden | Turn
 
 export const DRUM = 'Beat the drum!'
 export const PARTY = 'The monsters are dancing!'
-const TURNED = 'The tray is turned. No cookie was added, and none was taken away.'
+const TURNED = 'I only turned the tray. There are still just as many.'
 export const GENERAL = [DRUM, PARTY, ...Array.from({ length: 50 }, (_, i) => String(i + 1))]
 
 export function wordsOf(task: ParadeTask): string[] {
@@ -252,11 +252,11 @@ const LEVELS: readonly Maker[] = [
   (rng, weigh) => five(rng, TRAYS, weigh, (id) => `parade:turn-${id}`).map((id) => turn(rng, id)),
   (rng, weigh) => [
     ...chooseRound(rng, facts(3, 2, 5), (one) => weigh(`parade:march-${one.many}x3`), 2).map((one) => march(rng, one)),
-    ...chooseRound(rng, facts(3, 3, 10), (one) => weigh(factKey(one)), 3).map((one) => row(rng, one)),
+    ...chooseRound(rng, facts(3, 2, 6), (one) => weigh(factKey(one)), 3).map((one) => row(rng, one)),
   ],
   (rng, weigh) => [
     ...chooseRound(rng, facts(4, 2, 5), (one) => weigh(`parade:march-${one.many}x4`), 2).map((one) => march(rng, one)),
-    ...chooseRound(rng, facts(4, 3, 10), (one) => weigh(factKey(one)), 3).map((one) => row(rng, one)),
+    ...chooseRound(rng, facts(4, 2, 5), (one) => weigh(factKey(one)), 3).map((one) => row(rng, one)),
   ],
   (rng, weigh) =>
     five(
@@ -265,7 +265,7 @@ const LEVELS: readonly Maker[] = [
       weigh,
       ({ many, each }) => `parade:hidden-${many * each}/${each}`,
     ).map((one) => hidden(rng, one)),
-  behindCurtains([...facts(2, 4, 10), ...facts(3, 2, 10), ...facts(4, 2, 10), ...facts(5, 3, 10), ...facts(10, 3, 5)]),
+  behindCurtains([...facts(2, 4, 10), ...facts(3, 2, 6), ...facts(4, 2, 5), ...facts(5, 3, 10), ...facts(10, 3, 5)]),
 ]
 
 export function makeParadeRound(level: number, rng: Rng, weigh: Weigh = evenly): ParadeTask[] {

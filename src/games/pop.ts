@@ -450,7 +450,7 @@ function gapFace(missing: number, other: number, first: boolean): Face {
   return {
     kind: 'text',
     text: first ? `? + ${other} = ${whole}` : `${other} + ? = ${whole}`,
-    say: `${first ? missing : other} plus ${first ? other : missing} makes ${whole}, so that one is missing ${missing}`,
+    say: `${first ? missing : other} plus ${first ? other : missing} makes ${whole}, so ${missing} is missing there`,
     told: `? = ${missing}`,
   }
 }
@@ -461,8 +461,8 @@ function gapTarget(n: number, rng: Rng): PopTarget {
   const close = [n - 1, n + 1, n + 2, n - 2].filter((m) => m >= 1 && m <= 9)
   return {
     key: `missing:${n}`,
-    text: `Pop the sums that are missing ${n}`,
-    say: `Pop the sums that are missing ${n}!`,
+    text: `Pop the sums where ${n} is missing`,
+    say: `Pop the sums where ${n} is missing!`,
     face: faces(n)[0],
     rights: faces(n),
     others: shuffle(

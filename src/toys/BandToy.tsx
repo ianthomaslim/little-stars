@@ -234,6 +234,8 @@ export function BandToy({ onBack }: ToyProps) {
     const last = s.tune[s.tune.length - 1]
     if (last && at - last.at > PAUSE_MS) s.tune = []
     s.tune = [...s.tune, { step, at }].slice(-LEARNS)
+    // The band stops when she plays into it: then the song is over, and what she plays is hers again.
+    if (guided?.playing) setGuided(null)
     if (!guided || guided.playing || step !== next) return
     const { song } = guided
     if (guided.at + 1 < notes.length) {

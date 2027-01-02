@@ -174,6 +174,7 @@ export function Pane({ ref, pale, next, label, onStart, onPoint, onEnd, children
         className="fog-pane"
         role="img"
         aria-label={label}
+        data-draw
         onPointerDown={begin}
         onPointerMove={go}
         onPointerUp={end}

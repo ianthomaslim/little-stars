@@ -221,6 +221,8 @@ export function MarketGame({ onFinish, onHome }: Props) {
       earned: !wild && clean * 5 >= round.length * 3,
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   /** The stall is closed, and everybody sits down to eat. */
   const picnic = () => {
@@ -407,7 +409,7 @@ export function MarketGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen market">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={prompt}
         caption={caption}
         onReplay={replay}

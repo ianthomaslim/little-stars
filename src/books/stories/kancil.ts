@@ -41,12 +41,12 @@ export const KANCIL: RawBook = {
       'river',
       'kancil 20 97 40, <buaya 64 74 15 hop, <buaya 74 86 20 hop',
       'buaya: Makanan? Untuk kami semua?',
-      'kancil: Ya! Tetapi aku harus menghitung kalian dulu.',
+      'kancil: Ya! Tapi aku harus menghitung kalian dulu.',
     ],
     [
       'river',
       'buaya 17 82 14 bob, buaya 50 82 14 bob, buaya 83 82 14 bob, kancil 13 98 28 bob',
-      'Buaya berbaris di sungai.',
+      'Buaya-buaya berbaris di sungai.',
       'Mereka senang sekali.',
     ],
     [
@@ -71,7 +71,7 @@ export const KANCIL: RawBook = {
       'river',
       '<kancil 24 63 30 bob, cucumber 44 61 10, buaya:sad 58 85 24 bob',
       'buaya: Mana makanan kami?',
-      'Buaya sedih. Perut mereka masih kosong.',
+      'Buaya-buaya sedih. Perut mereka masih kosong.',
     ],
     [
       'garden',

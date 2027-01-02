@@ -26,7 +26,8 @@ export function JuiceGame({ onFinish, onHome }: Props) {
   const [guests] = useState(() => sample(Math.random, GUESTS, 2))
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Cheers guests={guests} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return <Cheers guests={guests} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   const task = round[jobs.index]
   if (task.kind === 'pick') return <PickJob key={jobs.index} task={task} {...jobs} />
   if (task.kind === 'pour') return <PourJob key={jobs.index} task={task} {...jobs} />

@@ -123,6 +123,7 @@ function repeating(level: number, ctx: GenContext): Question {
     .map((t) => t.name)
     .join(', ')
   const whole = row.map((t) => t.name).join(', ')
+  const part = unit.map((i) => all[i].name).join(', ')
   const question = atEnd ? 'What comes next?' : 'What is missing?'
   return {
     kind: atEnd ? 'pattern-next' : 'pattern-missing',
@@ -130,7 +131,7 @@ function repeating(level: number, ctx: GenContext): Question {
     // Chanting a short pattern aloud is how it is taught; longer ones are left to look at.
     say: atEnd && level <= 2 ? `${before}. What comes next? Tap it.` : `Look at the pattern. ${question} Tap it.`,
     hint: atEnd
-      ? `Say the pattern out loud: ${before}. What comes next?`
+      ? `This part comes again and again: ${part}. What comes next?`
       : 'Say the pattern out loud. Which part repeats?',
     coach: {
       intro: atEnd ? `Listen to the pattern. ${before}.` : `Listen to the pattern. ${whole}.`,

@@ -94,6 +94,8 @@ export function GridJob({ task, ...round }: JobProps & { task: Grid }) {
               unlockAudio()
               if (now.current.busy) return
               setRead(i)
+              // She is working already: the karts need not wait for the rest of the question.
+              wake()
               void say(text).then(() => setRead((was) => (was === i ? null : was)))
             }}
           >

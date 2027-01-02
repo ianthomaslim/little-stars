@@ -413,7 +413,7 @@ function Water({ tank, hello, onKeep, onMake, onBack }: WaterProps) {
     if (!asked) {
       sfx.tap()
       setAsked(true)
-      void say(TANK_SAYS.sea, true)
+      void say(chosenFish.body === 'axolotl' ? TANK_SAYS.lake : TANK_SAYS.sea, true)
       return
     }
     sfx.splash()

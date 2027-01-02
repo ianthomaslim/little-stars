@@ -328,7 +328,7 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     color: '#7d4fc4',
     shade: '#5b3699',
     about:
-      'Seventeen songs in English, Bahasa Indonesia and Mandarin. The words light up one syllable after the other, in time with the tune, and that is how many children come to recognise their first words. She counts ducklings, spells Bingo, says the alphabet, and can hear herself afterwards: what she sings is forgotten when she leaves, and never stored or sent.',
+      'Eighteen songs in English, Bahasa Indonesia and Mandarin. The words light up one syllable after the other, in time with the tune, and that is how many children come to recognise their first words. She counts ducklings, spells Bingo, says the alphabet, and can hear herself afterwards: what she sings is forgotten when she leaves, and never stored or sent.',
   },
   kitchen: {
     id: 'kitchen',

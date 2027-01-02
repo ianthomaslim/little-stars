@@ -25,6 +25,7 @@ import {
   type Piece,
 } from '../games/feed'
 import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
+import { TWICE_MS } from '../lib/task'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -113,6 +114,7 @@ export function FeedGame({ onFinish, onHome }: Props) {
     done: false,
     tries: 0,
     wrong: 0,
+    wrongAt: -Infinity,
   })
   const voice = useRef(0)
   const idle = useRef<(() => void) | null>(null)
@@ -324,6 +326,9 @@ export function FeedGame({ onFinish, onHome }: Props) {
       eat()
       return
     }
+    const at = performance.now()
+    if (at - s.wrongAt < TWICE_MS) return
+    s.wrongAt = at
     if (!s.firstTime) s.clean = false
     s.tries++
     s.wrong++

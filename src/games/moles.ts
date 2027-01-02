@@ -112,43 +112,43 @@ const FILLS = (
 })
 export type Fill = (typeof FILLS)[number]
 
-/** How the moles that cannot write it put it down: as it sounds, and never a word of its own. */
-const SPELT_WRONG: Partial<Record<Word, readonly [string, string]>> = {
-  she: ['shee', 'shie'],
-  was: ['wos', 'waz'],
-  do: ['doo', 'dou'],
-  are: ['ar', 'ahr'],
-  all: ['orl', 'oll'],
-  you: ['yoo', 'yuo'],
-  your: ['yor', 'yur'],
-  some: ['som', 'sume'],
-  said: ['sed', 'sayd'],
-  here: ['heer', 'hier'],
-  there: ['thair', 'thare'],
-  they: ['thay', 'thei'],
-  go: ['goe', 'gow'],
-  no: ['noe', 'nou'],
-  so: ['soe', 'soa'],
-  my: ['mye', 'miy'],
-  one: ['wun', 'wonn'],
-  like: ['lik', 'liek'],
-  have: ['hav', 'haf'],
-  live: ['liv', 'livv'],
-  give: ['giv', 'givv'],
-  old: ['oald', 'owld'],
-  little: ['littel', 'litl'],
-  down: ['doun', 'dowen'],
-  what: ['wot', 'whot'],
-  when: ['wen', 'whenn'],
-  where: ['wair', 'whair'],
-  who: ['hoo', 'whoo'],
-  why: ['wy', 'whi'],
-  any: ['eny', 'enny'],
-  many: ['meny', 'menny'],
-  more: ['mor', 'moar'],
-  were: ['wer', 'wur'],
+/** Words that look nearly the same. They are real ones: a wrong spelling, once seen, is easily remembered. */
+const LOOKS_LIKE: Partial<Record<Word, readonly [string, string]>> = {
+  she: ['he', 'see'],
+  was: ['saw', 'has'],
+  do: ['go', 'to'],
+  are: ['ate', 'ear'],
+  all: ['ball', 'tall'],
+  you: ['yes', 'your'],
+  your: ['you', 'four'],
+  some: ['same', 'come'],
+  said: ['sad', 'side'],
+  here: ['her', 'there'],
+  there: ['then', 'three'],
+  they: ['then', 'the'],
+  go: ['do', 'got'],
+  no: ['on', 'not'],
+  so: ['no', 'as'],
+  my: ['by', 'me'],
+  one: ['on', 'bone'],
+  like: ['lick', 'lake'],
+  have: ['has', 'gave'],
+  live: ['like', 'love'],
+  give: ['gave', 'live'],
+  old: ['cold', 'odd'],
+  little: ['letter', 'middle'],
+  down: ['town', 'brown'],
+  what: ['that', 'hat'],
+  when: ['then', 'hen'],
+  where: ['were', 'here'],
+  who: ['how', 'why'],
+  why: ['who', 'way'],
+  any: ['an', 'many'],
+  many: ['any', 'man'],
+  more: ['most', 'mole'],
+  were: ['where', 'we'],
 }
-const WRITABLE = Object.keys(SPELT_WRONG) as Word[]
+const WRITABLE = Object.keys(LOOKS_LIKE) as Word[]
 
 /**
  * A sentence she reads by herself: words she has met here, and words she can
@@ -382,13 +382,11 @@ export const trickyKey = (word: string) => `tricky:${word}`
 export const meetSay = (word: string) => `This word is ${word}.`
 export const mineSay = (word: string) => `My word is ${word}.`
 export const BOOP_IT = 'Boop the mole on the nose!'
-export const NOT_LIKE_THAT = 'It sounds right, but it is not written like that.'
 export const NOT_THIS_PICTURE = 'That does not fit. Read it once more.'
 export const ALL_UP = 'What a lovely basket! Thank you, moles!'
 
 /** What she hears about a wrong one: first of all, which word it is. */
 export function whySay({ kind }: Pick<MoleTask, 'kind'>, sign: string): string {
-  if (kind === 'write') return NOT_LIKE_THAT
   if (kind === 'read') return NOT_THIS_PICTURE
   return kind === 'fill' ? `${mineSay(sign)} It does not fit.` : mineSay(sign)
 }
@@ -438,10 +436,10 @@ const filling = (fill: Fill): Words => ({
 const writing = (word: Word): Words => ({
   kind: 'write',
   word,
-  signs: [word, ...SPELT_WRONG[word]!],
+  signs: [word, ...LOOKS_LIKE[word]!],
   fence: null,
-  text: 'Which sign is right?',
-  say: `Which mole can write ${word}?`,
+  text: 'Which sign is it?',
+  say: `Look closely! Which sign says ${word}?`,
   right: `Yes! That is how we write ${word}.`,
   show: 'We write it like this.',
 })

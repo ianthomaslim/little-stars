@@ -27,7 +27,7 @@ export function DrumsGame({ onFinish, onHome }: Props) {
   const jobs = useJobs(round.length, onHome, setResult)
   const band = round.map(({ friend }) => friend)
   if (!result) return <DrumJob key={jobs.index} task={round[jobs.index]} band={band.slice(0, jobs.index)} {...jobs} />
-  return <Finale round={round} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  return <Finale round={round} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
 }
 
 const SONG_BEAT_MS = 440

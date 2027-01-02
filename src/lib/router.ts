@@ -8,6 +8,7 @@ import { useSyncExternalStore } from 'react'
 import { GAME_IDS, type GameId } from '../data/games'
 import { isPlace, type PlaceId } from '../data/places'
 import { isToy, type ToyId } from '../data/toys'
+import { settle } from './fingers'
 
 export type Route =
   | { screen: 'home' }
@@ -40,6 +41,8 @@ let current: Route = parseRoute(window.location.hash)
  * button we are fewer steps from home than the screens we have opened.
  */
 let depth = 0
+/** From which address this screen was opened, so that an arrow back can go back instead of adding one more step. */
+let cameFrom = ''
 const listeners = new Set<() => void>()
 
 function same(a: Route, b: Route): boolean {
@@ -52,6 +55,7 @@ function same(a: Route, b: Route): boolean {
 function show(route: Route): void {
   if (same(route, current)) return
   current = route
+  settle()
   listeners.forEach((listener) => listener())
 }
 
@@ -81,8 +85,9 @@ export function go(path: `/${string}`): void {
   }
   if (window.location.hash !== before) {
     depth++
+    cameFrom = before
     try {
-      window.history.replaceState({ depth }, '')
+      window.history.replaceState({ depth, cameFrom }, '')
     } catch {
       // Not allowed here: then Back does not work either.
     }
@@ -90,10 +95,20 @@ export function go(path: `/${string}`): void {
   show(parseRoute(path))
 }
 
+/** The arrow back to `path`: one step back if she came from there, so that the device's Back has nothing to do twice. */
+export function goBack(path: `/${string}`): void {
+  if (depth === 0 || cameFrom !== `#${path}`) {
+    goInstead(path)
+    return
+  }
+  show(parseRoute(path))
+  window.history.back()
+}
+
 /** Shows another screen in place of this one, so that Back leads to where she was before both. */
 export function goInstead(path: `/${string}`): void {
   try {
-    window.history.replaceState({ depth }, '', `#${path}`)
+    window.history.replaceState({ depth, cameFrom }, '', `#${path}`)
   } catch {
     // Not allowed here: the screen in memory is what counts.
   }
@@ -117,7 +132,8 @@ export function resetToHome(): void {
 
 window.addEventListener('hashchange', () => {
   // The device Back button (or our own unwinding) moved the address: follow it.
-  const steps = (window.history.state as { depth?: unknown } | null)?.depth
-  depth = typeof steps === 'number' ? steps : 0
+  const state = window.history.state as { depth?: unknown; cameFrom?: unknown } | null
+  depth = typeof state?.depth === 'number' ? state.depth : 0
+  cameFrom = typeof state?.cameFrom === 'string' ? state.cameFrom : ''
   show(parseRoute(window.location.hash))
 })

@@ -19,11 +19,15 @@ export function OrderJob({ task, ...round }: JobProps & { task: Order }) {
   /** So many lie in their place. */
   const [laid, setLaid] = useState(0)
   const [wrong, setWrong] = useState<number | null>(null)
-  const { now, coaching, say, settle, enjoy, slip, goOn, bar } = useJob({ ...task, asked: nap.wake }, round, (tell) => {
-    void tell(story.parts[laid], true)
-    setWrong(null)
-    nap.wake()
-  })
+  const { now, coaching, say, settle, enjoy, slip, goOn, wait, bar } = useJob(
+    { ...task, asked: nap.wake },
+    round,
+    (tell) => {
+      void tell(story.parts[laid], true)
+      setWrong(null)
+      nap.wake()
+    },
+  )
   const tap = (card: number) => {
     const part = cards[card]
     if (now.current.busy || nap.dozing() || part < laid || (now.current.coaching && part !== laid))
@@ -44,6 +48,7 @@ export function OrderJob({ task, ...round }: JobProps & { task: Order }) {
       return
     }
     goOn(NEXT)
+    wait()
     void say(`${story.parts[laid]} ${NEXT}`, true)
   }
   return (

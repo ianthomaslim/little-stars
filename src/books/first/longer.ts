@@ -222,7 +222,7 @@ const CAKE: RawBook = {
       'fence 22 80 22, <jake 50 94 50 shake, sparkles 24 90 14 twinkle',
       'Jake ate the cake. Jake ate the plate!',
     ],
-    ['garden', 'kate:hips 24 93 54 shake, <jake 70 94 42', 'Is Kate mad? No, no, no!'],
+    ['garden', 'kate:hips 24 93 54 shake, <jake 70 94 42', 'Is Kate cross? No, no, no!'],
     ['garden', 'kate:cheer 26 93 54 hop, <jake 70 94 42 hop, heart 48 40 18 float', 'Kate made the cake for Jake!'],
     ['garden', 'kate:give 26 93 54 bob, dish 48 76 9 bob, <jake 74 94 42', 'But not the plate, Jake.'],
   ],

@@ -142,7 +142,7 @@ export const LOST = {
   class: ['ruler', 'pencil', 'notebook'],
   library: ['book'],
   canteen: ['spoon', 'lunchbox'],
-  art: ['paintbrush', 'palette', 'crayon'],
+  art: ['paintbrush', 'palette'],
   music: ['drum', 'trumpet', 'violin'],
   hall: ['basketball', 'trainers'],
 } as const satisfies Partial<Record<RoomId, readonly EmojiId[]>>
@@ -243,7 +243,9 @@ const lost: Maker = (rng, weigh) =>
       const text =
         thing === 'palette'
           ? 'Somebody has lost some paints. Where do they belong?'
-          : `Somebody has lost a ${emojiName(thing)}. Where does it belong?`
+          : thing === 'book'
+            ? 'Somebody has found a library book. Where does it belong?'
+            : `Somebody has lost a ${emojiName(thing)}. Where does it belong?`
       return task(who, {
         key: `tour:lost-${id}`,
         guide: 'tour-lost',
@@ -338,7 +340,7 @@ const placed = (rng: Rng, rooms: readonly RoomId[], what: (typeof PLACES)[number
   if (what === 'above' || what === 'below') {
     const r = what === 'above' ? pick(rng, [0, 1]) : pick(rng, [1, 2])
     const other = cell(what === 'above' ? r + 1 : r - 1, col)
-    return { text: `Which room is ${what} ${the(rooms[other])}?`, to: cell(r, col) }
+    return { text: `Which room is just ${what} ${the(rooms[other])}?`, to: cell(r, col) }
   }
   // At the end of a floor there is only one room next to it: the one in the middle.
   if (what === 'next')
@@ -360,8 +362,8 @@ const places: Maker = (rng, weigh) => {
         guide: 'tour-place',
         text: one.text,
         show: {
-          above: 'Above means higher up.',
-          below: 'Below means lower down.',
+          above: 'Just above means one floor up.',
+          below: 'Just below means one floor down.',
           next: 'Next to it means right beside it.',
           between: 'Between means in the middle of the two.',
         }[what],

@@ -77,15 +77,18 @@ const SEQUENCES: Record<TracingSequence, string[]> = {
   hanzi: HANZI_IDS,
 }
 
-/** Chooses what to trace, carrying on through numbers and letters from where she stopped. */
-function pickSet(set: Exclude<SetId, 'words'>): string[] {
+/**
+ * Chooses what to trace, carrying on through numbers and letters from where she stopped. `traced` is for the end of it:
+ * the place along the row moves on when they have been written, and not when they were only looked at.
+ */
+function pickSet(set: Exclude<SetId, 'words'>): { ids: string[]; traced?: () => void } {
   const state = getState()
-  if (set === 'name') return nameGlyphs(playerName(state))
+  if (set === 'name') return { ids: nameGlyphs(playerName(state)) }
   if (set === 'lines') {
     // Favour the shapes she has traced least.
     const traced = state.tracing.traced
     const least = [...LINE_IDS].sort((a, b) => (traced[a] ?? 0) - (traced[b] ?? 0)).slice(0, SET_SIZE + 2)
-    return sample(Math.random, least, SET_SIZE)
+    return { ids: sample(Math.random, least, SET_SIZE) }
   }
   const ids = SEQUENCES[set]
   const start = state.tracing[set] % ids.length
@@ -94,13 +97,14 @@ function pickSet(set: Exclude<SetId, 'words'>): string[] {
   const row = Array.from({ length: ids.length }, (_, i) => ids[(start + i) % ids.length])
     .filter((id) => !hard.includes(id))
     .slice(0, SET_SIZE - hard.length)
-  setTracingPosition(set, (ids.indexOf(row[row.length - 1]) + 1) % ids.length)
-  return [row[0], ...hard, ...row.slice(1)]
+  const chosen = [row[0], ...hard, ...row.slice(1)]
+  return { ids: chosen, traced: () => setTracingPosition(set, (ids.indexOf(row[row.length - 1]) + 1) % ids.length) }
 }
 
 export function TracingGame({ onFinish, onHome }: Props) {
   const name = useStore(playerName)
   const [ids, setIds] = useState<string[] | null>(null)
+  const moveOn = useRef<(() => void) | undefined>(undefined)
   /** The words being written, when it is words; `ids` is then all their letters in a row. */
   const [words, setWords] = useState<TraceWord[] | null>(null)
   const [index, setIndex] = useState(0)
@@ -130,7 +134,11 @@ export function TracingGame({ onFinish, onHome }: Props) {
         const chosen = pickWords(Math.random, getState().tracing.traced)
         setWords(chosen)
         setIds(chosen.flatMap(({ word }) => [...word]))
-      } else setIds(pickSet(set))
+      } else {
+        const picked = pickSet(set)
+        moveOn.current = picked.traced
+        setIds(picked.ids)
+      }
     }
     return (
       <div className="screen tracing">
@@ -165,7 +173,10 @@ export function TracingGame({ onFinish, onHome }: Props) {
     recordTraced(glyph.id)
     if (now && lastLetter) recordTraced(wordKey(now.word))
     if (index + 1 < ids.length) setIndex(index + 1)
-    else onFinish({ asked: ids.length, firstTry: ids.length, stars: ids.length, outcome: 'same' })
+    else {
+      moveOn.current?.()
+      onFinish({ asked: ids.length, firstTry: ids.length, stars: ids.length, outcome: 'same' })
+    }
   }
   const showMe = () => {
     unlockAudio()

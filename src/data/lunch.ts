@@ -76,7 +76,7 @@ export const FOODS = {
   rice: energy('rice', 'rice'),
   riceball: energy('a rice ball', ':riceball'),
   bread: energy('bread', 'bread', 'wheat'),
-  bagel: energy('a bagel', ':bagel', 'wheat'),
+  bun: energy('a bread roll', ':bun', 'wheat'),
   noodles: energy('noodles', 'noodles', 'wheat', true),
   spaghetti: energy('spaghetti', ':spaghetti', 'wheat'),
   sweetpotato: energy('a sweet potato', ':sweetpotato'),
@@ -131,7 +131,7 @@ export const sourceUrl = (id: SourceId): string => urlOf(SOURCES[id].pic)
 type From = { from: SourceId; pic: EmojiId | `:${string}`; ask: string; done: string }
 export const FROM = {
   milk: { from: 'cow', pic: 'milk', ask: 'Where does milk come from?', done: 'Milk comes from a cow.' },
-  egg: { from: 'hen', pic: 'egg', ask: 'Where does an egg come from?', done: 'A hen has laid the egg.' },
+  egg: { from: 'hen', pic: 'egg', ask: 'Where does an egg come from?', done: 'Hens lay eggs.' },
   honey: { from: 'bee', pic: 'honey', ask: 'Who makes honey?', done: 'Bees make honey from flowers.' },
   bread: { from: 'wheat', pic: 'bread', ask: 'What is bread made from?', done: 'Bread is made from wheat.' },
   spaghetti: {
@@ -206,11 +206,11 @@ export const ORDERS = {
   },
   teeth: {
     text: 'Brush your teeth after breakfast! What comes first, and what comes next?',
-    steps: ['Put some toothpaste on the brush.', 'Brush, brush, brush!', 'Rinse with water.', 'What a shiny smile!'],
+    steps: ['Put some toothpaste on the brush.', 'Brush, brush, brush!', 'Spit it out.', 'What a shiny smile!'],
     done: 'Brush them in the morning and in the evening.',
   },
   sandwich: {
-    text: 'Let us make a sandwich! What comes first, and what comes next?',
+    text: "Let's make a sandwich! What comes first, and what comes next?",
     steps: ['A slice of bread.', 'Cheese on the bread.', 'Tomato on the cheese.', 'And bread on top.'],
     done: 'The sandwich is ready!',
   },
@@ -220,7 +220,7 @@ export const ORDERS = {
     done: 'Carrot soup from the garden. Yum!',
   },
   juice: {
-    text: 'Let us make orange juice! What comes first, and what comes next?',
+    text: "Let's make orange juice! What comes first, and what comes next?",
     steps: ['Take an orange.', 'Cut it in half.', 'Squeeze it.', 'And pour it into a glass.'],
     done: 'Fresh orange juice. Cheers!',
   },

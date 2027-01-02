@@ -411,18 +411,23 @@ export function Painter({ page, drawing, onFinish, onHome }: Props) {
     }
     const cv = canvas.current
     const picture = cv && box ? exportPicture({ ...box, ink: cv, page, fills }) : ''
+    // Kept as it is until it hangs on the wall: she may leave while it is being admired.
+    store()
     now.current.finished = true
     setFinished(true)
-    if (saving.current) clearTimeout(saving.current)
-    // A finished painting is done with: the next one starts on a clean page.
-    if (kept) savePicture({ page: kept, ops: [], fills: [] }, true)
-    else clearPainting()
     sfx.correct()
     const full = marks >= 12 || allFilled
     const result: RoundResult = { asked: 3, firstTry: 3, stars: full ? 3 : 2, outcome: 'same' }
     const wait = new Promise<void>((resolve) => later(resolve, 900))
     void Promise.all([say('What a lovely picture!'), wait]).then(() => {
-      if (alive()) onFinish(result, picture || undefined)
+      // Gone home in the meantime: then the painting waits for her as she left it.
+      if (!alive()) return
+      if (saving.current) clearTimeout(saving.current)
+      saving.current = null
+      // A finished painting is done with: the next one starts on a clean page.
+      if (kept) savePicture({ page: kept, ops: [], fills: [] }, true)
+      else clearPainting()
+      onFinish(result, picture || undefined)
     })
   }
 
@@ -468,6 +473,7 @@ export function Painter({ page, drawing, onFinish, onHome }: Props) {
               className={`paint-sheet tool-${tool}`}
               ref={sheet}
               style={sheetStyle}
+              data-draw
               onPointerDown={down}
               onPointerMove={move}
               onPointerUp={up}

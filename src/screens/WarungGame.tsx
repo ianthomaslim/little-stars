@@ -23,7 +23,7 @@ export function WarungGame({ onFinish, onHome }: Props) {
       <Closing
         guests={round.map(({ guest }) => guest)}
         marks={jobs.marks}
-        onHome={onHome}
+        onHome={() => onFinish(result)}
         onDone={() => onFinish(result)}
       />
     )

@@ -72,7 +72,7 @@ export type Way = { id: EmojiId; say: string }
 export const WAYS: readonly Way[] = [
   { id: 'frog', say: 'Hop like a frog!' },
   { id: 'mouse', say: 'Tiptoe like a mouse!' },
-  { id: 'elephant', say: 'Stomp like an elephant!' },
+  { id: 'elephant', say: 'Stamp like an elephant!' },
   { id: 'bird', say: 'Fly like a bird!' },
   { id: 'penguin', say: 'Waddle like a penguin!' },
   { id: 'cat', say: 'Creep like a cat!' },

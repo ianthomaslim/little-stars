@@ -22,7 +22,7 @@ import { isNew, nextUp } from '../lib/journey'
 import { go } from '../lib/router'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { speak } from '../lib/speech'
-import { copyDue, festiveToday, getState, playerName, useStore } from '../lib/store'
+import { copyDue, festiveToday, getState, playerName, useStore, useUnsaved } from '../lib/store'
 
 export function Home() {
   const name = useStore(playerName)
@@ -30,6 +30,7 @@ export function Home() {
   const stickers = useStore((s) => s.stickers)
   const golden = useStore((s) => s.golden)
   const allOpen = useStore((s) => s.settings.allOpen)
+  const unsaved = useUnsaved()
   const [today] = useState(() => festiveToday())
   // Everything else is worked out from the whole save, which does not change while this screen is up.
   const save = getState()
@@ -47,6 +48,9 @@ export function Home() {
     go(path)
   }
 
+  /** Something for a grown-up to see to. */
+  const due = unsaved || copyDue(save)
+
   return (
     <div className="screen home">
       {today && <Festoon day={today.id} />}
@@ -58,9 +62,9 @@ export function Home() {
           <span>{stars}</span>
         </div>
         <button
-          className={`round-btn home-parents ${copyDue(save) ? 'due' : ''}`}
+          className={`round-btn home-parents ${due ? 'due' : ''}`}
           onClick={() => go('/parents')}
-          aria-label={copyDue(save) ? 'For grown-ups: time to save a copy' : 'For grown-ups'}
+          aria-label={due ? 'For grown-ups: time to save a copy' : 'For grown-ups'}
         >
           <Icon name="lock" />
         </button>
@@ -98,7 +102,7 @@ export function Home() {
             <span className="tile-title">Toy box</span>
           </button>
           <button className="tile tile-stickers" onClick={() => open('/stickers', 'Sticker book')}>
-            <img src={emojiUrl('books')} alt="" draggable={false} />
+            <img src={emojiUrl(stickers.at(-1) ?? 'glowstar')} alt="" draggable={false} />
             <span className="tile-title">Stickers</span>
           </button>
         </div>

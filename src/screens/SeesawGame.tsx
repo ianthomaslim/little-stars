@@ -45,7 +45,15 @@ export function SeesawGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (result) {
-    return <Finale cast={cast} sway={sway} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+    return (
+      <Finale
+        cast={cast}
+        sway={sway}
+        marks={jobs.marks}
+        onHome={() => onFinish(result)}
+        onDone={() => onFinish(result)}
+      />
+    )
   }
   const task = round[jobs.index]
   if (task.kind === 'duel') return <DuelJob key={jobs.index} task={task} sway={sway} {...jobs} />

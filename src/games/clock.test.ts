@@ -45,9 +45,9 @@ describe('Tick Tock', () => {
         expect(task.start).not.toBe(task.target)
         expect(onFace(task.target - task.start) % task.step).toBe(0)
         expect(task.say).toContain(
-          level === 5
+          level === 4
             ? 'later'
-            : level === 6
+            : level === 5
               ? timeWords(task.start)
               : task.inNumbers
                 ? digitalTime(task.target)
@@ -74,8 +74,8 @@ describe('Tick Tock', () => {
     expect(minutes(1)).toEqual([0])
     expect(minutes(2)).toEqual([30])
     expect(minutes(3)).toEqual([15, 45])
-    expect(minutes(4).every((m) => m % 5 === 0 && m % 15 !== 0)).toBe(true)
-    expect(minutes(5)).toEqual([0, 30])
+    expect(minutes(4)).toEqual([0, 30])
+    expect(minutes(6).every((m) => m % 5 === 0 && m % 15 !== 0)).toBe(true)
   })
 
   it('moves the hour hand to the hour under the finger', () => {
@@ -95,7 +95,7 @@ describe('Tick Tock', () => {
   const many = (level: number) => Array.from({ length: 60 }, (_, i) => makeClockRound(level, seededRng(i + 1))).flat()
 
   it('winds back for "before" and on for "later"', () => {
-    const tasks = many(6)
+    const tasks = many(5)
     expect(new Set(tasks.map((t) => t.key))).toEqual(new Set(['later:30', 'later:60', 'before:30', 'before:60']))
     for (const task of tasks) {
       const gap = Number(task.key.split(':')[1])
@@ -145,7 +145,7 @@ describe('Tick Tock', () => {
 describe('what happens when', () => {
   it('has breakfast in the morning and bedtime in the evening, and every hour comes up', () => {
     const hours = new Set<number>()
-    for (const level of [1, 2, 3, 4, 7, 9]) {
+    for (const level of [1, 2, 3, 6, 7, 9]) {
       for (let seed = 1; seed <= 60; seed++) {
         const round = makeClockRound(level, seededRng(seed))
         const asked = round.map((task) => Math.floor((task.kind === 'long' ? task.start : task.target) / 60) || 12)

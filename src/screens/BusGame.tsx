@@ -14,7 +14,7 @@ import { TopBar } from '../components/TopBar'
 import { ZH_PRAISE, gloss, zhPhrase, type Look as LookOf } from '../data/chinese'
 import { emojiUrl } from '../data/emoji'
 import { phraseClip } from '../data/sounds'
-import { SEATS, busAsk, makeBusRound, type BusTask, type Rider } from '../games/bus'
+import { SEATS, busAsk, makeBusRound, thisRider, type BusTask, type Rider } from '../games/bus'
 import { meetWord, saidTwice, thisIsWord } from '../games/chinese'
 import { clipsOn, loadLines, type Line } from '../lib/clips'
 import { useAlive, useLater, useMount } from '../lib/hooks'
@@ -206,6 +206,8 @@ export function BusGame({ onFinish, onHome }: Props) {
       earned: !wild && clean * 5 >= round.length * 3,
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   /** Everybody is on: a wave, the horn, and away. */
   const leave = () => {
@@ -284,7 +286,7 @@ export function BusGame({ onFinish, onHome }: Props) {
     sfx.wrong()
     const stuck = s.misses >= 2
     if (stuck) setGlow(true)
-    void tell([...thisIsWord(rider.line), 550, zhPhrase('again'), 260, ...task().rider.line], gloss(rider))
+    void tell([...thisRider(rider), 550, zhPhrase('again'), 260, ...task().rider.line], gloss(rider))
     sleep(REST_MS)
     wait(stuck ? 1 : 0)
   }
@@ -318,7 +320,7 @@ export function BusGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen bus-game">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={meeting ? 'A new Chinese word' : 'Who gets on the bus?'}
         caption={caption}
         onReplay={replay}

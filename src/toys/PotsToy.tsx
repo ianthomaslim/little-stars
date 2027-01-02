@@ -665,6 +665,7 @@ export function PotsToy({ onBack }: ToyProps) {
           <canvas
             ref={canvas}
             className="pots-canvas"
+            data-draw
             onPointerDown={down}
             onPointerMove={move}
             onPointerUp={up}

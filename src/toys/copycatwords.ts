@@ -25,13 +25,13 @@ export const BAHASA_CARDS: readonly Card[] = [
   { picture: 'crocodile', text: 'Buaya besar bobo di bawah batu.' },
 ]
 export const MANDARIN_CARDS: readonly Card[] = [
-  { picture: 'hand', text: '你好！你好吗？', sound: 'ni2 hao3 ni2 hao3 ma5' },
-  { picture: 'horse', text: '妈妈骑马，马慢。', sound: 'ma1 ma5 qi2 ma3 ma3 man4' },
+  { picture: 'hand', text: '你好！你好吗？', sound: 'ni3/2hao3 ni3/2hao3 ma5' },
+  { picture: 'horse', text: '妈妈骑马，马慢。', sound: 'ma1ma5 qi2 ma3 ma3 man4' },
   { picture: 'dice', text: '四是四，十是十。', sound: 'si4 shi4 si4 shi2 shi4 shi2' },
-  { picture: 'grapes', text: '吃葡萄，不吐葡萄皮。', sound: 'chi1 pu2 tao5 bu4 tu3 pu2 tao5 pi2' },
-  { picture: 'rabbit', text: '小兔子，白又白。', sound: 'xiao3 tu4 zi5 bai2 you4 bai2' },
-  { picture: 'bird', text: '小鸟飞，小鱼游。', sound: 'xiao2 niao3 fei1 xiao3 yu2 you2' },
-  { picture: 'cat', text: '小猫喵喵叫。', sound: 'xiao3 mao1 miao1 miao1 jiao4' },
+  { picture: 'grapes', text: '吃葡萄，不吐葡萄皮。', sound: 'chi1 pu2tao5 bu4 tu3 pu2tao5 pi2' },
+  { picture: 'rabbit', text: '小兔子，白又白。', sound: 'xiao3tu4zi5 bai2 you4 bai2' },
+  { picture: 'bird', text: '小鸟飞，小鱼游。', sound: 'xiao3/2niao3 fei1 xiao3yu2 you2' },
+  { picture: 'cat', text: '小猫喵喵叫。', sound: 'xiao3mao1 miao1miao1 jiao4' },
 ]
 
 /** One card in the form that the recordings are made from. */

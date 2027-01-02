@@ -1,11 +1,27 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+
+/** How much is stored on a device, in tens of megabytes, for the grown-ups' area: nearly all of it is recordings and pictures. */
+const sizeOf = (folder: string): number =>
+  readdirSync(folder, { withFileTypes: true }).reduce((sum, file) => {
+    const path = join(folder, file.name)
+    return sum + (file.isDirectory() ? sizeOf(path) : statSync(path).size)
+  }, 0)
+const appSize = (): number =>
+  Math.round(
+    ['src/assets', 'public'].reduce((sum, name) => sum + sizeOf(fileURLToPath(new URL(name, import.meta.url))), 0) /
+      10_000_000 +
+      0.5,
+  ) * 10
 
 /**
  * `vite build` makes the installable app in dist/.
@@ -15,10 +31,11 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  */
 export default defineConfig(({ mode }) => {
   const single = mode === 'single'
+  let outDir = 'dist'
   return {
     // Relative paths, so the app works from any folder (such as username.github.io/little-stars/).
     base: './',
-    define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+    define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_MB__: JSON.stringify(appSize()) },
     // The recordings. The tests look at how long they are.
     assetsInclude: ['**/*.bin'],
     // And at the styles, which vitest would otherwise leave empty.
@@ -27,6 +44,7 @@ export default defineConfig(({ mode }) => {
     build: single ? { outDir: 'dist-single' } : { assetsInlineLimit: 0 },
     plugins: [
       react(),
+      { name: 'where-to', configResolved: (config) => void (outDir = config.build.outDir) },
       single && viteSingleFile({ removeViteModuleLoader: true }),
       VitePWA({
         disable: single,
@@ -61,6 +79,17 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3,bin,txt}'],
           // All the games are one script, which has grown over the usual limit of 2 MB.
           maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+          // The page names the scripts of its own version. Should the host still hand out the old page beside the new
+          // list of files, a browser refuses it, and the version that is there already stays whole until the next try.
+          manifestTransforms: [
+            (files) => ({
+              manifest: files.map((file) => {
+                if (file.url !== 'index.html') return file
+                const page = readFileSync(join(outDir, file.url))
+                return { ...file, integrity: `sha384-${createHash('sha384').update(page).digest('base64')}` }
+              }),
+            }),
+          ],
         },
       }),
     ],

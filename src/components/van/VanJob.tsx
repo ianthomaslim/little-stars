@@ -7,7 +7,7 @@ import { emojiUrl } from '../../data/emoji'
 import { COLORS, counted, MOST, rowSay, steps, TELLS, thatSay, wantsSay, type VanTask } from '../../games/van'
 import { useAlive } from '../../lib/hooks'
 import { sfx, unlockAudio } from '../../lib/sfx'
-import { useJob, type JobProps, type Say } from '../../lib/task'
+import { TWICE_MS, useJob, type JobProps, type Say } from '../../lib/task'
 import { Hand } from '../Hand'
 import { Icon } from '../Icon'
 import { TopBar } from '../TopBar'
@@ -37,7 +37,7 @@ export function VanJob({ task, ...round }: Props) {
   const [shown, setShown] = useState(builds || marks)
   const [shaken, setShaken] = useState<{ at: string; n: number }>({ at: '', n: 0 })
   const alive = useAlive()
-  const s = useRef({ served: 0, lines: 0, over: false, show: 0, checking: false })
+  const s = useRef({ served: 0, servedAt: -Infinity, lines: 0, over: false, show: 0, checking: false })
 
   const shake = (at: string) => setShaken(({ n }) => ({ at, n: n + 1 }))
   const key = (at: string) => (shaken.at === at ? `${at}-${shaken.n}` : at)
@@ -117,6 +117,8 @@ export function VanJob({ task, ...round }: Props) {
   const chooseRow = (at: number) => {
     if (!ready()) return
     const now = s.current
+    // The second half of a double tap is no answer for the next customer.
+    if (performance.now() - now.servedAt < TWICE_MS) return
     if (builds) {
       const wants = queue[now.served].wants
       if (rows[at].flavour !== wants) {
@@ -126,6 +128,7 @@ export function VanJob({ task, ...round }: Props) {
         return
       }
       now.served++
+      now.servedAt = performance.now()
       setServed(now.served)
       const there = queue.slice(0, now.served).filter((one) => one.wants === wants).length
       sfx.chime(there)

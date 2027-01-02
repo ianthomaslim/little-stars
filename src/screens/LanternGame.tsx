@@ -235,6 +235,8 @@ export function LanternGame({ onFinish, onHome }: Props) {
       earned: !wild && clean * 5 >= round.length * 3,
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   const complete = () => {
     const s = now.current
@@ -368,7 +370,7 @@ export function LanternGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen lantern-game">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={meeting ? 'A new Chinese character' : 'Tap the word you hear'}
         caption={caption}
         onReplay={replay}

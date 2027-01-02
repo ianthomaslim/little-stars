@@ -21,7 +21,8 @@ export function RaceGame({ onFinish, onHome }: Props) {
   const [cast] = useState(() => lapCast(round, Math.random))
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Lap cast={cast} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return <Lap cast={cast} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   const task = round[jobs.index]
   if (task.kind === 'tap') return <TapJob key={jobs.index} task={task} {...jobs} />
   if (task.kind === 'podium') return <PodiumJob key={jobs.index} task={task} {...jobs} />

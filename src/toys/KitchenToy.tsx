@@ -354,7 +354,8 @@ export function KitchenToy({ onBack }: ToyProps) {
               if (busy) return
               unlockAudio()
               sfx.flip()
-              setPast([])
+              // A tap beside Undo: the cake can be had back.
+              if (made) setPast([...past, made])
               keep(null)
               void say(KITCHEN_SAYS.what)
             }}

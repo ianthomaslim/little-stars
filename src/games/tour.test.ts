@@ -96,7 +96,7 @@ describe('School Tour', () => {
   it('has only one room that is above, below, next to or between the others', () => {
     for (const { text, rooms, stops } of tasks(6)) {
       const cellOf = (name: string) => rooms.findIndex((id) => ROOMS[id].name === name)
-      const [, what, one, two] = /is (above|below|next to|between) the (.+?)(?: and the (.+))?\?/.exec(text)!
+      const [, what, one, two] = /is (?:just )?(above|below|next to|between) the (.+?)(?: and the (.+))?\?/.exec(text)!
       const a = cellOf(one)
       const near = (cell: number) =>
         [cell - 1, cell + 1].filter((n) => n >= 0 && n < CELLS && Math.floor(n / ACROSS) === Math.floor(cell / ACROSS))

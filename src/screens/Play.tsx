@@ -1,5 +1,5 @@
 /** Runs one game: the game itself, then the celebration, then on to the next one or home. */
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { RoundResult } from '../components/RoundResult'
 import { Tip } from '../components/Tip'
 import { ALWAYS_THERE, GAMES, QUIZ_GAME_IDS, type GameId, type QuizGameId } from '../data/games'
@@ -112,13 +112,20 @@ export function Play({ game, onBreak }: Props) {
   const [finished, setFinished] = useState<Finished | null>(null)
   const [tip, setTip] = useState(() => tipFor(game))
   const info = GAMES[game]
+  const over = useRef(false)
 
   // The device's own Back button leaves too, and what was being said must not go on over the next screen.
   useEffect(() => stopSpeaking, [])
+  useEffect(() => {
+    over.current = false
+  }, [roundNo])
   useEffect(() => lookAhead(game, getState().games[game].level), [game, roundNo])
 
   /** A painting comes with its picture, to show in the celebration and to hang on her wall. */
   const finish = (result: Result, picture?: string) => {
+    // Once only: the closing scene goes on behind the celebration, and she can have gone home from it already.
+    if (over.current) return
+    over.current = true
     if (picture) void keepPicture(picture, Date.now())
     const { games, items } = getState()
     // A good round goes up a level, unless that would leave behind letters or words she has not met yet.

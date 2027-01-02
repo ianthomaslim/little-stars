@@ -71,7 +71,7 @@ describe('somebody who comes to the doctor', () => {
       expect(words.id).toMatch(/^[A-Z].*[.!]$/)
       expect(words.zh).toMatch(/^[\u4e00-\u9fff].*[。！]$/)
       // One syllable for every character.
-      expect(words.sound.split(' ').length, words.zh).toBe(
+      expect(words.sound.match(/[a-z]+\d/g)!.length, words.zh).toBe(
         [...words.zh].filter((c) => /[\u4e00-\u9fff]/.test(c)).length,
       )
       expect(pinyinOf(words.sound)).not.toMatch(/\d/)

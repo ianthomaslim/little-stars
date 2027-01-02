@@ -211,7 +211,7 @@ export const PHOTO_SAYS = {
   this: 'It is this note.',
   word: 'Not yet! Read the yellow word again.',
   words: 'Not yet! Read the yellow words again.',
-  many: 'One thing is too many. Read the note again.',
+  many: 'There is one thing too many. Read the note again.',
   first: 'First, who is in the photo?',
 } as const
 /** What a photographer says before the flash. */

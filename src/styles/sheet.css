@@ -321,6 +321,7 @@
   left: 50%;
   top: 42%;
   width: 3rem;
+  height: auto;
   pointer-events: none;
 }
 

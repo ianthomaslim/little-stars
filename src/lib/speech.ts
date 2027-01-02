@@ -2,7 +2,7 @@
  * The talking voice. Almost everything is said by the recorded voice (see
  * recorded.ts). What was not recorded, or all of it when a grown-up prefers
  * that, is said by the speech built into the phone or tablet (the Web Speech
- * API). Both work offline.
+ * API). Both work offline, and nothing that is said leaves the device.
  *
  * Nothing in the games waits on speech to move forward: `speak` always
  * settles, even on a device with no voice at all.
@@ -11,15 +11,13 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { loadRecorded, playRecorded, recordedOn, stopRecorded } from './recorded'
 import { getState, type VoiceLang } from './store'
 import { audio, inSight } from './sfx'
-import { pickVoice, voiceNames } from './voices'
+import { foreignVoice, pickVoice, voiceNames } from './voices'
 
 let voices: SpeechSynthesisVoice[] = []
 let token = 0
 let speaking: SpeechSynthesisUtterance | null = null
 /** How many times in a row speech was asked for and never began. */
 let unheard = 0
-/** False once a voice that is fetched over the internet has failed to speak: the device's stored voices are used from then on. */
-let fetchedVoicesWork = true
 
 /** How long to give the device's voice to begin before carrying on without it. */
 const START_WAIT_MS = 2500
@@ -71,11 +69,11 @@ export function voiceOn(): boolean {
   return getState().settings.voice && (speechSupported() || (recordedOn() && audio() !== null))
 }
 
-/** The voice to use, or null to let the device speak with the one set up in its own settings. */
-function chooseVoice(lang: VoiceLang): SpeechSynthesisVoice | null {
+/** The voice to use; null to let the device speak with the one set up in its own settings; 'none' to stay quiet. */
+function chooseVoice(foreign?: SpeakOptions['lang']): SpeechSynthesisVoice | 'none' | null {
   if (voices.length === 0) refreshVoices()
-  const online = fetchedVoicesWork && (typeof navigator === 'undefined' || navigator.onLine !== false)
-  return pickVoice(voices, lang, getState().settings.voiceName, online)
+  const { lang, voiceName } = getState().settings
+  return foreign ? foreignVoice(voices, foreign) : pickVoice(voices, lang, voiceName)
 }
 
 export type SpeakOptions = {
@@ -135,8 +133,6 @@ function speakByDevice(text: string, options: SpeakOptions, mine: number): Promi
       () => {
         if (started || settled) return
         unheard++
-        // A phone can say it is online and still not reach the internet.
-        if (utterance?.voice && !utterance.voice.localService) fetchedVoicesWork = false
         done()
       },
       unheard >= 2 ? QUIET_WAIT_MS : START_WAIT_MS,
@@ -145,9 +141,10 @@ function speakByDevice(text: string, options: SpeakOptions, mine: number): Promi
     const start = () => {
       if (mine !== token) return done()
       try {
+        const voice = chooseVoice(options.lang)
+        if (voice === 'none') return done()
         const lang = options.lang ?? getState().settings.lang
         const u = new SpeechSynthesisUtterance(text)
-        const voice = options.lang ? null : chooseVoice(getState().settings.lang)
         if (voice) u.voice = voice
         u.lang = voice?.lang.replace('_', '-') ?? lang
         // A voice sounds most like a person at its own pitch: raising or lowering it is what makes it sound like a

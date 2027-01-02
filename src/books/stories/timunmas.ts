@@ -46,7 +46,7 @@ export const TIMUN: RawBook = {
       'kampung',
       'timun:cheer 40 92 44 hop, ibu:wave 72 92 50, butterfly 16 44 10 float',
       'Timun Mas tumbuh besar.',
-      'Ia baik hati, dan ia sangat berani.',
+      'Ia baik hati dan sangat berani.',
     ],
     [
       'wood',
@@ -81,7 +81,7 @@ export const TIMUN: RawBook = {
     [
       'field',
       'raksasa:sad 32 94 52, gluemud 32 98 24, timun:hips 76 92 44',
-      'timun: Aku mau menolongmu. Tetapi kamu harus berjanji!',
+      'timun: Aku mau menolongmu. Tapi kamu harus berjanji!',
       'raksasa: Aku berjanji. Aku tidak akan makan anak-anak lagi.',
     ],
     [
@@ -93,7 +93,7 @@ export const TIMUN: RawBook = {
     [
       'kampung',
       'ibu:hug 42 92 50, timun:hug 62 92 44, butterfly 84 42 10 float',
-      'Timun Mas pulang, dan Ibu memeluknya.',
+      'Timun Mas pulang dan Ibu memeluknya.',
       'ibu: Anakku yang berani!',
     ],
   ],

@@ -23,7 +23,7 @@ export function FilmGame({ onFinish, onHome }: Props) {
       <Premiere
         film={round.map(({ shot }) => shot)}
         marks={jobs.marks}
-        onHome={onHome}
+        onHome={() => onFinish(result)}
         onDone={() => onFinish(result)}
       />
     )

@@ -6,7 +6,7 @@ export const BATIK_SAYS = {
   dip: 'Now choose a colour, and dip the whole cloth in.',
   more: 'You can draw with wax again. Or wash the wax out in hot water!',
   hot: 'Into the hot water! Now the wax melts away.',
-  done: 'Look, how beautiful! What shall we make out of it?',
+  done: 'Look, how beautiful! What shall we make with it?',
   fresh: 'A new white cloth.',
   enough: 'There is a lot of wax on it now. Dip it in a colour!',
   line: 'Look at all the cloths you have made!',
@@ -50,7 +50,7 @@ export const DYE_NAMES: Record<Dye, string> = {
 }
 
 export const WAY_SAYS: Record<Way, string> = {
-  mirror: 'Like in a mirror.',
+  mirror: 'Just like a mirror.',
   side: 'All side by side.',
   step: 'Up and down, like stairs.',
 }

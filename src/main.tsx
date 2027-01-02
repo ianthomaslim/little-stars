@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { watchFingers } from './lib/fingers'
 import { timeOnlyInSight } from './lib/session'
 import { initSpeech } from './lib/speech'
 import { quietWhenAway } from './lib/sfx'
@@ -12,6 +13,7 @@ initSpeech()
 quietWhenAway()
 keepInStep()
 timeOnlyInSight()
+watchFingers()
 
 // Keep the app available offline, and pick up new versions quietly.
 keepUpToDate()

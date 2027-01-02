@@ -247,6 +247,8 @@ export function HartaGame({ onFinish, onHome }: Props) {
       earned: !wild && clean >= (asks ? NEEDED_OF_TWO : NEEDED),
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   const dig = () => {
     const s = now.current
@@ -268,7 +270,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
       buzz()
     }, 420)
     const last = s.index + 1 === clues.length
-    // "Belalaiku panjang... gajah!" and "Apakah bola di dalam kotak? Ya!"
+    // "Belalaiku panjang... gajah!" and "Apakah bola ada di dalam kotak? Ya!"
     const answer = asks ? islandOf(map, clue()) : clue().name
     const line: Line = [
       700,
@@ -358,7 +360,7 @@ export function HartaGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen harta-game">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={asks ? 'Read the question. Yes or no?' : 'Read it, and sail to its island'}
         caption={caption}
         onReplay={hear}

@@ -11,7 +11,7 @@ import {
   partPic,
   partsOf,
   READ_WORDS,
-  wordFrom,
+  makeWord,
   withArticle,
   WITH_ED,
   WITH_ES,
@@ -90,7 +90,7 @@ export type MixTask = Make | Guess | Label
 // ---------------------------------------------------------------- what is said
 
 export const ALL_MADE = 'Look at all the words you made!'
-export const NO_WORD = 'That is no word!'
+export const NO_WORD = 'That is not a word!'
 const WHICH = 'Which word do we write?'
 export const GENERAL = [ALL_MADE, NO_WORD]
 
@@ -112,7 +112,7 @@ const five = <T>(rng: Rng, pool: readonly T[], weigh: Weigh, key: (one: T) => st
 
 // ---------------------------------------------------------------- two words make one
 
-/** Parts that lead to no other word of the game, whatever they are put together with. */
+/** Parts that lead to no other word, whatever they are put together with. */
 function others(rng: Rng, word: WordId, count: number, from: readonly PartId[]): PartId[] {
   const own = partsOf(word)
   const out: PartId[] = []
@@ -121,7 +121,7 @@ function others(rng: Rng, word: WordId, count: number, from: readonly PartId[]):
     if (shown.includes(part)) continue
     // Tea is shown as a cup.
     if ((part === 'tea' && shown.includes('cup')) || (part === 'cup' && shown.includes('tea'))) continue
-    if (shown.some((other) => wordFrom(part, other) ?? wordFrom(other, part))) continue
+    if (shown.some((other) => makeWord(part, other))) continue
     out.push(part)
     if (out.length === count) break
   }
@@ -302,46 +302,62 @@ const sOrEs: Maker = (rng, weigh) => {
 
 // ---------------------------------------------------------------- now and yesterday
 
-function doingTask(rng: Rng, scene: 'now' | 'before', it: Doing): Label {
+type When = 'can' | 'now' | 'before'
+function doingTask(rng: Rng, when: When, it: Doing): Label {
   const labels = shuffle(rng, [it.verb, it.now, it.past])
   const who = it.who.toLowerCase()
-  const answer = scene === 'now' ? it.now : it.past
-  const done = scene === 'now' ? `${it.who} is ${it.now}.` : `Yesterday ${who} ${it.past}.`
-  const ask = scene === 'now' ? `What is ${who} doing now?` : `What did ${who} do yesterday?`
+  const answer = { can: it.verb, now: it.now, before: it.past }[when]
+  const done = {
+    can: `${it.who} can ${it.verb}.`,
+    now: `${it.who} is ${it.now}.`,
+    before: `Yesterday ${who} ${it.past}.`,
+  }[when]
+  const ask = {
+    can: `What can ${who} do?`,
+    now: `What is ${who} doing now?`,
+    before: `What did ${who} do yesterday?`,
+  }[when]
   return {
     kind: 'label',
-    scene,
-    key: `mix:${scene}-${it.verb}`,
-    guide: `mix:${scene}`,
+    scene: when === 'before' ? 'before' : 'now',
+    key: `mix:${when}-${it.verb}`,
+    guide: `mix:${when}`,
     text: ask,
-    say: scene === 'now' ? `${it.who} can ${it.verb}. ${ask}` : `Now ${who} is ${it.now}. ${ask}`,
+    say: when === 'now' ? `${it.who} can ${it.verb}. ${ask}` : `Now ${who} is ${it.now}. ${ask}`,
     hint: `${done} ${WHICH}`,
     done,
     show: done,
     pic: it.pic,
     one: it.verb,
-    sign: scene === 'now' ? `${it.who} is` : `Yesterday ${who}`,
+    sign: { can: `${it.who} can`, now: `${it.who} is`, before: `Yesterday ${who}` }[when],
     stem: '',
     labels,
     right: labels.indexOf(answer),
     why: labels.map((word) =>
-      word === it.now ? `${it.who} is ${it.now} now. But yesterday?` : `${done} Which word is that?`,
+      when === 'before' && word === it.now
+        ? `${it.who} is ${it.now} now. But yesterday?`
+        : `${done} Which word is that?`,
     ),
     made: { pic: it.pic, word: answer },
   }
 }
-const now: Maker = (rng, weigh) =>
-  five(rng, [...WITH_ED, ...WITHOUT_ED], weigh, ({ verb }) => `mix:now-${verb}`).map((it) => doingTask(rng, 'now', it))
-const before: Maker = (rng, weigh) =>
-  five(rng, [...WITH_ED, ...WITHOUT_ED], weigh, ({ verb }) => `mix:before-${verb}`).map((it) =>
-    doingTask(rng, 'before', it),
-  )
+const DOINGS = [...WITH_ED, ...WITHOUT_ED]
+/** Three of what is new, and among them two of what she knows: if all five were alike, the first would tell the rest. */
+const withOthers =
+  (what: When, other: When): Maker =>
+  (rng, weigh) => {
+    const own = chooseRound(rng, DOINGS, ({ verb }) => weigh(`mix:${what}-${verb}`), 3)
+    const rest = DOINGS.filter((it) => !own.includes(it))
+    const more = chooseRound(rng, rest, ({ verb }) => weigh(`mix:${other}-${verb}`), MIXES - 3)
+    const [first, ...later] = own.map((it) => doingTask(rng, what, it))
+    return [first, ...shuffle(rng, [...later, ...more.map((it) => doingTask(rng, other, it))])]
+  }
 
 // ---------------------------------------------------------------- a round
 
 const LEVELS: readonly Maker[] = [
   ...[first, listening, comesOut, isMissing, reading],
-  ...[withS, sOrEs, changed, now, before],
+  ...[withS, sOrEs, changed, withOthers('now', 'can'), withOthers('before', 'now')],
 ]
 
 export function makeMixerRound(level: number, rng: Rng, weigh: Weigh = evenly): MixTask[] {
@@ -366,6 +382,8 @@ export function mixLabel(value: string): string | null {
       return it ? `One ${it.one}, three ${it.many}` : null
     case 'end':
       return it ? `-s or -es: ${it.many}` : null
+    case 'can':
+      return does ? `What somebody can do: ${does.verb}` : null
     case 'now':
       return does ? `What somebody is doing: ${does.now}` : null
     case 'before':

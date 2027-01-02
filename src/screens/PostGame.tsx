@@ -28,7 +28,15 @@ export function PostGame({ onFinish, onHome }: Props) {
   const [cards, setCards] = useState<readonly Card[]>([])
   const jobs = useJobs(round.length, onHome, setResult)
   if (result)
-    return <Thanks tasks={round} cards={cards} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+    return (
+      <Thanks
+        tasks={round}
+        cards={cards}
+        marks={jobs.marks}
+        onHome={() => onFinish(result)}
+        onDone={() => onFinish(result)}
+      />
+    )
   return (
     <Job key={jobs.index} task={round[jobs.index]} onWritten={(card) => setCards((old) => [...old, card])} {...jobs} />
   )

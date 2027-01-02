@@ -90,10 +90,10 @@ export const TELLS = {
   notSame: 'These pieces are not all the same. That is not fair.',
   read: 'Read the order. What goes on the pizza?',
   party: 'Pizza for everybody! Enjoy it!',
-  both: 'Two quarters are as much as one half.',
+  both: 'Two quarters make one half.',
   two: 'These two pieces are the same. Tap this one.',
   four: 'These four pieces are all the same. Tap this one.',
-  together: 'Let us do it together.',
+  together: "Let's do it together.",
   dealTwo: 'One here, and one there.',
   dealFour: 'One for each piece, all the way round.',
 } as const

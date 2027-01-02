@@ -32,7 +32,9 @@ export function FogGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (!result) return <FogJob key={jobs.index} task={round[jobs.index]} view={view} {...jobs} />
-  return <Finale {...{ round, view, onHome }} marks={jobs.marks} onDone={() => onFinish(result)} />
+  return (
+    <Finale {...{ round, view }} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
+  )
 }
 
 type FinaleProps = {

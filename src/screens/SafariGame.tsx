@@ -197,6 +197,8 @@ export function SafariGame({ onFinish, onHome }: Props) {
       earned: !wild && clean * 5 >= PHOTOS * 3,
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   /** The photo goes into the album, and the jeep goes on. */
   const onwards = () => {
@@ -303,7 +305,7 @@ export function SafariGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen safari">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={current.text}
         caption={caption}
         onReplay={replay}

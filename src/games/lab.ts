@@ -297,9 +297,9 @@ function makeRace(topic: 'far' | 'smooth', { rng, at }: Making): RaceTask {
     key: keyOf(topic),
     lanes: right === 0 ? [winner, loser] : [loser, winner],
     right,
-    fact: `The ${best} car goes farther. ${carpet ? 'A carpet slows a car down.' : 'Its ramp is higher.'}`,
-    text: 'Which car will go farther?',
-    say: `${carpet ? 'One car has to roll over a carpet.' : 'Two cars roll down two ramps.'} Which car will go farther?`,
+    fact: `The ${best} car goes further. ${carpet ? 'A carpet slows a car down.' : 'Its ramp is higher.'}`,
+    text: 'Which car will go further?',
+    say: `${carpet ? 'One car has to roll over a carpet.' : 'Two cars roll down two ramps.'} Which car will go further?`,
     hint: carpet ? `The ${best} car has no carpet.` : `The ${best} car starts higher up.`,
   }
 }

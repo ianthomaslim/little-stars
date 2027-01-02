@@ -31,7 +31,8 @@ export function ParadeGame({ onFinish, onHome }: Props) {
   const [looks] = useState(dancers)
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Dance looks={looks} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return <Dance looks={looks} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   const task = round[jobs.index]
   if (task.kind === 'turn') return <TurnJob key={jobs.index} task={task} {...jobs} />
   return <MonsterJob key={jobs.index} task={task} {...jobs} />

@@ -87,7 +87,7 @@ export const SEMUT: RawBook = {
     [
       'wood',
       'jaringjatuh 20 96 14, pemburu:lompat 46 92 58 hop, merpati:terbang 74 40 36 float',
-      'Pemburu melompat-lompat, dan jaringnya jatuh.',
+      'Pemburu melompat-lompat dan jaringnya jatuh.',
       'Merpati terbangun, lalu terbang tinggi-tinggi.',
       'merpati: Hampir saja aku tertangkap!',
     ],

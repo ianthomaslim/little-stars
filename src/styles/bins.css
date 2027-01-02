@@ -279,6 +279,7 @@
   left: 48%;
   top: 46%;
   width: clamp(3rem, 12vmin, 4.6rem);
+  height: auto;
   pointer-events: none;
   animation: bins-nods 0.55s ease-in-out infinite alternate;
 }

@@ -67,7 +67,7 @@ const NEXT_SAY = [
 ]
 const TURNING_SAY = 'Look, the picture turns into writing.'
 const FIND_SAY = 'Now you find the way. Where does the brush begin?'
-const REMEMBER_SAY = 'Look at it well. Then write it by yourself.'
+const REMEMBER_SAY = 'Look at it carefully. Then write it by yourself.'
 const TWO_SAY = 'Two together make a new word.'
 
 export function makeBrushRound(level: number, rng: Rng, weigh: Weigh = evenly): BrushTask[] {

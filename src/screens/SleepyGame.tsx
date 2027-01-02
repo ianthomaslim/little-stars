@@ -24,7 +24,7 @@ export function SleepyGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (!result) return <SleepyJob key={jobs.index} task={round[jobs.index]} {...jobs} />
-  return <GoodNight marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  return <GoodNight marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
 }
 
 /** Where the stars hang, in parts of a hundred. */

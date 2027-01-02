@@ -11,6 +11,7 @@
 import { emojiName, withArticle, type EmojiId } from '../data/emoji'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { pick, sample, shuffle, type Rng } from '../lib/random'
+import { twoWrong } from './near'
 
 export const SNACKS = 5
 export const SNACK_LEVELS = 10
@@ -153,10 +154,8 @@ const five = <T>(rng: Rng, pool: readonly T[], weigh: Weigh, key: (one: T) => st
 const some = (rng: Rng) => ({ guest: pick(rng, GUESTS), snack: pick(rng, FOOD) })
 /** The right amount and two near it. */
 function amountsAround(rng: Rng, right: number, step: number, trap: number[] = []): number[] {
-  const near = shuffle(rng, [right - step, right + step, right + 2 * step, right - 2 * step]).sort(
-    (a, b) => Math.abs(a - right) - Math.abs(b - right),
-  )
-  return shuffle(rng, [...new Set([right, ...trap, ...near])].filter((n) => n > 0).slice(0, 3))
+  const near = [right - 2 * step, right - step, right + step, right + 2 * step]
+  return shuffle(rng, [right, ...twoWrong(rng, right, near, trap)])
 }
 const cap = (text: string) => text[0].toUpperCase() + text.slice(1)
 
@@ -325,8 +324,8 @@ const toDollar: Maker = (rng, weigh) =>
     const ask = `It costs 1 dollar. There are ${start} cents in the machine.`
     return {
       ...payTask(rng, 100, [50, 20, 20, 10, 10, 10], `snacks:dollar-${start}`, 'snacks:dollar'),
-      text: 'How much is missing to 1 dollar?',
-      say: `${ask} How much is missing?`,
+      text: 'How much more makes 1 dollar?',
+      say: `${ask} How much more makes 1 dollar?`,
       hint: `${HUNDRED} ${ask}`,
       done: `${start} cents and ${100 - start} cents make 1 dollar.`,
       show: `${HUNDRED} ${BIGGEST}`,

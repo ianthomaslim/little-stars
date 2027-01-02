@@ -523,6 +523,7 @@ export function BatikToy({ onBack }: ToyProps) {
               <canvas
                 ref={canvas}
                 className="batik-cloth"
+                data-draw
                 onPointerDown={down}
                 onPointerMove={move}
                 onPointerUp={up}

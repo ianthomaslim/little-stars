@@ -10,7 +10,7 @@ export const SOFT = '#8d8ba6'
 /** A road to stay on. */
 export const PALE = '#ece9f5'
 
-export const TEXT = { fontFamily: 'Andika, sans-serif', fill: INK } as const
+export const TEXT = { fontFamily: "'Little Stars Letters', sans-serif", fill: INK } as const
 export const TITLE = { fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fill: INK } as const
 /** The dashed line for the scissors. */
 export const CUT = { fill: 'none', stroke: '#9a98b0', strokeWidth: 0.35, strokeDasharray: '2.2 1.6' } as const

@@ -18,6 +18,9 @@ export function WheelGame({ onFinish, onHome }: Props) {
   const [guests] = useState(() => shuffle(Math.random, GUESTS))
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <NightRide guests={guests} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return (
+      <NightRide guests={guests} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
+    )
   return <WheelJob key={jobs.index} task={round[jobs.index]} {...jobs} />
 }

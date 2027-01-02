@@ -3,7 +3,7 @@
  * yesterday.
  *
  * Every picture is either one of the library (src/assets/emoji) or belongs to this game (src/assets/mix): the free
- * emoji of scripts/mix-sources.json, and nine that are drawn for it, from the starfish to the bookworm.
+ * emoji of scripts/mix-sources.json, and ten that are drawn for it, from the jelly to the bookworm.
  */
 import { emojiUrl, type EmojiId } from './emoji'
 
@@ -84,7 +84,6 @@ const MADE = {
   fishbowl: ['fish', 'bowl', '+fishbowl'],
   cowboy: ['cow', 'boy', '+cowboy'],
   handbag: ['hand', 'bag', '+handbag'],
-  doghouse: ['dog', 'house', '+doghouse'],
   butterfly: ['butter', 'fly', 'butterfly'],
   pineapple: ['pine', 'apple', 'pineapple'],
   watermelon: ['water', 'melon', 'watermelon'],
@@ -117,6 +116,17 @@ export const wordPic = (word: WordId): Pic => MADE[word][2]
 /** "a sunflower", "an eggcup", "sunglasses". */
 export const withArticle = (word: string): string =>
   word.endsWith('glasses') ? word : `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`
+/** Words that the parts make as well, but that are not in this game: a card for one of them would be refused wrongly. */
+const REAL_TOO = new Set(
+  `ballboy birdbox birddog birdman boathouse boatman bookbag bowman butterball buttercup butterfish butternut cakebox
+  chairman cowbird cowhand cowman dogbowl dogfish doghouse eggbox fishcake fishpot flowerpot flywheel footlight footman
+  handball handbasket handbook handbrush horsebox horsefly horseman houseboat housefly lightbox rainwater shoebox
+  shoebrush snowball snowbird snowshoe starlight sunbird sunfish sunlight teabag teacake teacup tealight waterbird
+  watershoe waterwheel wheelhouse`.split(/\s+/),
+)
+/** Whether two parts make a word in either order, of this game or not. */
+export const makeWord = (a: PartId, b: PartId): boolean =>
+  [`${a}${b}`, `${b}${a}`].some((word) => word in MADE || REAL_TOO.has(word))
 /** Whether two parts, in this order, are a word of this game. */
 export const wordFrom = (a: PartId, b: PartId): WordId | null =>
   WORD_IDS.find((word) => MADE[word][0] === a && MADE[word][1] === b) ?? null

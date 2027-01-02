@@ -111,7 +111,7 @@ export const IN_TUNNEL = 'The karts in front of it are in the tunnel.'
 export const HOW_MANY_TUNNEL = 'How many karts are in the tunnel?'
 export const COUNT_PLACES = 'Count the places in front of it.'
 export const HOW_MANY = 'How many karts are there?'
-export const NOW_WHERE = 'Which place is it now?'
+export const NOW_WHERE = 'What place is it in now?'
 export const LAP = 'And now everybody drives a lap with you!'
 export const GENERAL = [GO, PARADE, LAP]
 
@@ -124,8 +124,8 @@ const came = (id: EmojiId, place: string) => `${The(id)} came ${place}.`
 const isAt = (id: EmojiId, place: string) => `${The(id)} is ${place}.`
 const signSays = (place: number) => `That sign says ${PLACES[place]}.`
 const karts = (n: number) => (n === 1 ? '1 kart' : `${n} karts`)
-const behind = (a: EmojiId, b: EmojiId) => `${The(a)} is right behind ${the(b)}.`
-const before = (a: EmojiId, b: EmojiId) => `${The(a)} is right in front of ${the(b)}.`
+const behind = (a: EmojiId, b: EmojiId) => `${The(a)} is just behind ${the(b)}.`
+const before = (a: EmojiId, b: EmojiId) => `${The(a)} is just in front of ${the(b)}.`
 /** Always in the same order, so that there are fewer sentences to record. */
 const both = (a: EmojiId, b: EmojiId): string => {
   const [x, y] = DRIVERS.indexOf(a) < DRIVERS.indexOf(b) ? [a, b] : [b, a]
@@ -303,8 +303,8 @@ const near: Maker = (rng, weigh) =>
     const about = what === 'behind' ? [right - 1] : what === 'front' ? [right + 1] : [right - 1, right + 1]
     const [a, b] = about.map((i) => drivers[i])
     const question = {
-      behind: `Who is right behind ${the(a)}?`,
-      front: `Who is right in front of ${the(a)}?`,
+      behind: `Who is just behind ${the(a)}?`,
+      front: `Who is just in front of ${the(a)}?`,
       between: `Who is between ${about.length > 1 ? both(a, b) : ''}?`,
     }[what]
     const means = {

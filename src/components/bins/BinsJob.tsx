@@ -40,7 +40,11 @@ export function BinsJob({ task, ...round }: Props) {
       asked: brought ? (say) => void say(nameOf(things[s.current.at]), true) : undefined,
     },
     round,
-    (say) => void say(task.show, true),
+    // What it is that has come, and then where to tap.
+    (say) =>
+      void (brought ? say(nameOf(things[s.current.at]), true) : Promise.resolve(true)).then(
+        (heard) => heard && say(task.show, true),
+      ),
   )
   const happy = mood === 'happy'
 

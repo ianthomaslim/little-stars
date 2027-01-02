@@ -241,7 +241,7 @@ describe('what is said', () => {
 
   it('is short, and written in words', () => {
     for (const text of english) {
-      expect(text).toMatch(/^[A-Z][A-Za-z ,.!?]*[.!?]$/)
+      expect(text).toMatch(/^[A-Z][A-Za-z ,.!?']*[.!?]$/)
       for (const part of text.split(/(?<=[.!?]) /)) expect(part.split(' ').length, text).toBeLessThanOrEqual(12)
     }
     for (const { text } of WARUNG_CLIPS) expect(text).toMatch(/^[A-Za-z ,.!?]+$/)

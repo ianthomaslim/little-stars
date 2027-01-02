@@ -77,8 +77,14 @@ export function KeepCopy() {
   }
 
   const use = (copy: Copy) => {
-    bringBack(copy, Date.now())
     setChosen(null)
+    if (!bringBack(copy, Date.now())) {
+      setTold({
+        good: false,
+        text: 'There is no room on this device to put what is here now aside, so nothing has changed. Make some room, and then choose the file once more.',
+      })
+      return
+    }
     setBefore(asides())
     setTold({ good: true, text: `The progress of ${dayOf(copy.at)} is back: ${inWords(copy.save)}.` })
   }
@@ -171,7 +177,9 @@ export function KeepCopy() {
         {device === 'ios'
           ? 'For a new device, open Little Stars there and choose the file here. On an iPhone or iPad, the app on the home screen and the page in Safari each keep their own progress: to move it across, save a copy in one and bring it back in the other.'
           : 'For a new device, open Little Stars there and choose the file here.'}{' '}
-        A name you typed goes with the copy; an unfinished painting does not.
+        The copy holds levels, stars, stickers, sticker scenes and settings, and a name you typed. Paintings, films and
+        what was made in the toy box are not in it: they stay on this device. To keep a painting, open it on the wall
+        and save the picture.
       </p>
     </section>
   )

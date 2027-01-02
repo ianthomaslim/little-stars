@@ -313,7 +313,7 @@ export const TINTED: [kata: string, thing: Thing][] = [
 /** What the games say. All of it is recorded: few devices have an Indonesian voice. */
 export const ID_PHRASES = {
   ayoangklung: 'Ayo main angklung! Dengar, lalu bunyikan yang sama.',
-  ayosate: 'Ayo bikin sate buah! Susun suku katanya, jadi satu kata.',
+  ayosate: 'Ayo bikin sate buah! Susun suku katanya menjadi satu kata.',
   ayoharta: 'Ayo cari harta karun! Baca petunjuknya, lalu cari gambarnya.',
   bunyikan: 'Bunyikan!',
   mana: 'Mana?',

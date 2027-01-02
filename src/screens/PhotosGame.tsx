@@ -16,6 +16,9 @@ export function PhotosGame({ onFinish, onHome }: Props) {
   const [round] = useState(() => makePhotoRound(getState().games.photos.level, Math.random, itemWeight))
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <PhotoWall round={round} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return (
+      <PhotoWall round={round} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
+    )
   return <PhotosJob key={jobs.index} task={round[jobs.index]} {...jobs} />
 }

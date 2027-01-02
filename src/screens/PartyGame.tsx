@@ -496,7 +496,7 @@ export function PartyGame({ onFinish, onHome }: Props) {
     sfx.win()
     for (const at of [1300, 1900, 2500]) later(() => sfx.munch(), at)
     void Promise.all([
-      say(`Most friends like ${food}. So it is ${food} for everybody! Enjoy the party!`, true),
+      say(`The most friends like ${food}. So it is ${food} for everybody! Enjoy the party!`, true),
       pause(3600),
     ]).then(() => {
       if (live(run)) finish()
@@ -518,6 +518,8 @@ export function PartyGame({ onFinish, onHome }: Props) {
       earned: !wild && clean * 5 >= steps * 3,
     })
   }
+  /** Going home when everything is done is the end of a round that is over: its stars are hers. */
+  const home = () => (now.current.marks.includes(null) ? onHome() : finish())
 
   useMount(() => {
     const s = now.current
@@ -589,14 +591,7 @@ export function PartyGame({ onFinish, onHome }: Props) {
   if (phase === 'feast') {
     return (
       <div className="screen party">
-        <TopBar
-          onHome={onHome}
-          prompt="Party time!"
-          caption={caption}
-          talking={talking}
-          marks={marks}
-          current={steps}
-        />
+        <TopBar onHome={home} prompt="Party time!" caption={caption} talking={talking} marks={marks} current={steps} />
         <Feast party={party} />
       </div>
     )
@@ -616,7 +611,7 @@ export function PartyGame({ onFinish, onHome }: Props) {
   return (
     <div className="screen party">
       <TopBar
-        onHome={onHome}
+        onHome={home}
         prompt={prompt}
         caption={caption}
         onReplay={replay}

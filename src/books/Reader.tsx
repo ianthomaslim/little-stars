@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { Icon } from '../components/Icon'
 import { TopBar } from '../components/TopBar'
+import { settle } from '../lib/fingers'
 import { useLater, useMount } from '../lib/hooks'
 import { sfx, unlockAudio } from '../lib/sfx'
 import { voiceOn } from '../lib/speech'
@@ -76,6 +77,8 @@ export function Reader({ book, page, how, onTurn, onHow, onBack }: Props) {
     hush()
     setTapped(null)
     setForward(to > page)
+    // On the last page the way back to the shelf comes up in the same place.
+    if (to === end) settle()
     sfx.flip()
     onTurn(to)
   }

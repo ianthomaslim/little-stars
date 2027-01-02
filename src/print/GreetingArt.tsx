@@ -42,7 +42,14 @@ export function GreetingArt({ card, name }: { card: Card; name: string }) {
             <path d="M40 48v5M60 48v5" stroke="#2b2a4c" strokeWidth={6} strokeLinecap="round" />
             <path d="M41 62q9 9 18 0" stroke="#2b2a4c" strokeWidth={4} strokeLinecap="round" fill="none" />
           </g>
-          <text x={50} y={126} textAnchor="middle" fontFamily="Andika, sans-serif" fontSize={5} fill="#6b6a85">
+          <text
+            x={50}
+            y={126}
+            textAnchor="middle"
+            fontFamily="'Little Stars Letters', sans-serif"
+            fontSize={5}
+            fill="#6b6a85"
+          >
             {name ? `Made by ${name}` : 'Made by hand'}
           </text>
         </g>

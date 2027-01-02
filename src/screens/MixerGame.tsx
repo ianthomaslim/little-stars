@@ -20,7 +20,12 @@ export function MixerGame({ onFinish, onHome }: Props) {
   const jobs = useJobs(round.length, onHome, setResult)
   if (result) {
     return (
-      <Shelf made={round.map(({ made }) => made)} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+      <Shelf
+        made={round.map(({ made }) => made)}
+        marks={jobs.marks}
+        onHome={() => onFinish(result)}
+        onDone={() => onFinish(result)}
+      />
     )
   }
   const task = round[jobs.index]

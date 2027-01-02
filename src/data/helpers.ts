@@ -89,7 +89,7 @@ export const HELPERS: Record<HelperId, Helper> = {
     word: 'baker',
     does: 'The baker bakes bread and cakes.',
     drives: 'van',
-    tool: { pic: ':bowl', name: 'bowl and a spoon', need: 'I want to stir the dough for a cake.' },
+    tool: { pic: ':bowl', name: 'bowl and a spoon', need: 'I want to stir the cake mixture.' },
     place: 'bakery',
     riddles: [
       'I get up at night, so that you have bread in the morning.',
@@ -122,7 +122,7 @@ export const HELPERS: Record<HelperId, Helper> = {
     word: 'vet',
     does: 'The vet helps animals that are ill.',
     drives: 'car',
-    tool: { pic: ':bandage', name: 'bandage', need: 'This puppy has hurt its paw.' },
+    tool: { pic: ':bandage', name: 'plaster', need: 'This puppy has hurt its paw.' },
     place: null,
     riddles: ['I am a doctor, but the ones I help say woof and miaow.', 'Is your rabbit ill? Then bring it to me.'],
     like: 'doctor',
@@ -135,7 +135,7 @@ export const HELPERS: Record<HelperId, Helper> = {
     drives: ':pickup',
     tool: { pic: ':spanner', name: 'spanner', need: 'This wheel is loose, and I want to make it tight.' },
     place: 'garage',
-    riddles: ['I lie under cars, and my hands are black.', 'When a car will not go, I make it go again.'],
+    riddles: ['I mend cars, and my hands get oily.', 'When a car will not go, I make it go again.'],
   },
   builder: {
     id: 'builder',
@@ -210,7 +210,7 @@ export const TROUBLES: readonly Trouble[] = [
     'firefighter',
     'tree',
     'mouse',
-    'My kitten is up in the tree, and it can not come down!',
+    'My kitten is up in the tree, and it cannot come down!',
     ['tree', 'cat'],
     ['cat', 'heart'],
     'The firefighter climbs up the ladder and gets the kitten.',
@@ -219,7 +219,7 @@ export const TROUBLES: readonly Trouble[] = [
     'firefighter',
     'bin',
     'pig',
-    'Something burns in my bin!',
+    'Something is burning in my bin!',
     ['bin', 'fire'],
     ['bin', 'sparkles'],
     'The firefighter puts it out, and the house is safe.',
@@ -240,7 +240,7 @@ export const TROUBLES: readonly Trouble[] = [
     'I fell down, and my knee hurts!',
     ['crying', ':bandage'],
     ['smile', ':bandage'],
-    'The doctor puts a bandage on the knee.',
+    'The doctor puts a plaster on the knee.',
   ),
   trouble(
     'doctor',
@@ -255,9 +255,9 @@ export const TROUBLES: readonly Trouble[] = [
     'police',
     'lost',
     'panda',
-    'I am lost! I can not find my mummy!',
+    'I am lost! I cannot find my mummy!',
     ['crying', 'question'],
-    ['woman', 'heart'],
+    ['panda', 'heart'],
     'The police officer finds Mummy, and she gives a big hug.',
   ),
   trouble(
@@ -309,7 +309,7 @@ export const TROUBLES: readonly Trouble[] = [
     'postman',
     'grandma',
     'girl',
-    'I wrote a letter to Grandma. Who takes it to her?',
+    'I wrote a letter to Grandma. Who can take it to her?',
     [':letter', 'grandma'],
     ['grandma', 'heart'],
     'The postman takes the letter to Grandma.',
@@ -366,7 +366,7 @@ export const TROUBLES: readonly Trouble[] = [
     'My dog has hurt its paw!',
     ['dog', ':bandage'],
     ['dog', 'heart'],
-    'The vet puts a bandage on the paw.',
+    'The vet puts a plaster on the paw.',
   ),
   trouble(
     'vet',
@@ -510,12 +510,12 @@ export const STORIES: readonly Story[] = [
   {
     id: 'cake',
     pics: ['egg', ':bowl', 'cake'],
-    parts: ['First the baker takes some eggs.', 'Then he stirs the dough.', 'And then there is a cake.'],
+    parts: ['First the baker takes some eggs.', 'Then he stirs the mixture.', 'And then there is a cake.'],
   },
   {
     id: 'car',
     pics: [':crash', ':mechanic', 'car'],
-    parts: ['First there is a loud bang.', 'Then the mechanic comes.', 'And then the car runs again.'],
+    parts: ['First there is a loud bang.', 'Then the mechanic comes.', 'And then the car works again.'],
   },
 ]
 
@@ -523,9 +523,15 @@ export const STORIES: readonly Story[] = [
 export type Case = { id: string; pics: readonly Pic[]; say: string }
 export const URGENT: readonly (Case & { sends: HelperId })[] = [
   { id: 'house', pics: ['house', 'fire'], say: 'A house is on fire.', sends: 'firefighter' },
-  { id: 'crash', pics: ['car', ':crash'], say: 'Two cars had a bad crash.', sends: 'police' },
-  { id: 'fall', pics: ['ladder', ':hurt'], say: 'A man fell off a ladder, and he can not get up.', sends: 'doctor' },
-  { id: 'water', pics: ['wave', ':swimming'], say: 'Somebody is in deep water, and can not swim.', sends: 'doctor' },
+  { id: 'crash', pics: ['car', ':crash'], say: 'Two cars had a bad crash.', sends: 'doctor' },
+  { id: 'fall', pics: ['ladder', ':hurt'], say: 'A man fell off a ladder, and he cannot get up.', sends: 'doctor' },
+  { id: 'lost', pics: ['girl', 'question'], say: 'A little girl is all alone in the big city.', sends: 'police' },
+  {
+    id: 'water',
+    pics: ['wave', ':swimming'],
+    say: 'Somebody is in deep water, and cannot swim.',
+    sends: 'firefighter',
+  },
   { id: 'forest', pics: ['pinetree', 'fire'], say: 'There is a fire in the forest.', sends: 'firefighter' },
 ]
 export const NOT_URGENT: readonly Case[] = [
@@ -533,7 +539,7 @@ export const NOT_URGENT: readonly Case[] = [
   { id: 'hungry', pics: ['sandwich', 'question'], say: 'Somebody is hungry.' },
   { id: 'juice', pics: ['juice', 'bubbles'], say: 'The juice is on the floor.' },
   { id: 'crayon', pics: ['crayon', 'lightning'], say: 'The crayon is broken.' },
-  { id: 'rain', pics: ['raincloud', 'umbrella'], say: 'It rains, and the umbrella is at home.' },
+  { id: 'rain', pics: ['raincloud', 'umbrella'], say: 'It is raining, and the umbrella is at home.' },
   { id: 'ball', pics: ['ball', 'house'], say: 'The ball is on the roof.' },
   { id: 'sock', pics: ['sock', 'question'], say: 'One sock is gone.' },
   { id: 'bored', pics: ['dice', 'question'], say: 'Nobody wants to play.' },

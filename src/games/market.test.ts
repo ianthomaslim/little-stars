@@ -175,7 +175,7 @@ describe('Panda Market', () => {
       expect(pinyin).toMatch(/^[A-ZĀÁǍÀ].*\.$/)
     }
     const find = (hanzi: string) => MARKET_SENTENCES.find((one) => one.hanzi === hanzi)!
-    expect(find('我要两个香蕉。').pinyin).toBe('Wǒ yào liǎng ge xiāngjiāo.')
+    expect(find('我要两个西瓜。').pinyin).toBe('Wǒ yào liǎng ge xīguā.')
     expect(find('我不要鱼，我要鸡蛋。').pinyin).toBe('Wǒ bú yào yú, wǒ yào jīdàn.')
     expect(find('我要小草莓。').pinyin).toBe('Wǒ yào xiǎo cǎoméi.')
     expect(find('我不要鱼，我要鸡蛋。').means).toBe('I do not want fish. I would like an egg.')

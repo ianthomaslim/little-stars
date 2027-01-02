@@ -26,7 +26,14 @@ export function PizzaGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (!result) return <PizzaJob key={jobs.index} task={round[jobs.index]} {...jobs} />
-  return <Feast guests={guestsOf(round)} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  return (
+    <Feast
+      guests={guestsOf(round)}
+      marks={jobs.marks}
+      onHome={() => onFinish(result)}
+      onDone={() => onFinish(result)}
+    />
+  )
 }
 
 /** Time to feed them before the round is over. */

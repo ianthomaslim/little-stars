@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pickVoice, quality, voiceNames, voicesFor, type VoiceInfo } from './voices'
+import { foreignVoice, pickVoice, quality, voiceNames, voicesFor, type VoiceInfo } from './voices'
 
 const voice = (name: string, lang: string, localService = true): VoiceInfo => ({ name, lang, localService })
 
@@ -45,12 +45,12 @@ describe('choosing a voice', () => {
   })
 
   it('speaks with a downloaded natural voice without being told to', () => {
-    expect(pickVoice(IPAD, 'en-GB', '')?.name).toBe('Kate (Enhanced)')
+    expect(pickVoice(IPAD, 'en-GB', '')).toMatchObject({ name: 'Kate (Enhanced)' })
   })
 
   it('uses the voice a grown-up chose, and goes back to its own choice if that voice is gone', () => {
-    expect(pickVoice(IPAD, 'en-GB', 'Arthur')?.name).toBe('Arthur')
-    expect(pickVoice(IPAD, 'en-GB', 'Moira')?.name).toBe('Kate (Enhanced)')
+    expect(pickVoice(IPAD, 'en-GB', 'Arthur')).toMatchObject({ name: 'Arthur' })
+    expect(pickVoice(IPAD, 'en-GB', 'Moira')).toMatchObject({ name: 'Kate (Enhanced)' })
     // A voice chosen for one accent is not used for another.
     expect(pickVoice(IPAD, 'en-US', 'Arthur')).toBeNull()
   })
@@ -67,22 +67,29 @@ describe('choosing a voice', () => {
     expect(pickVoice(american, 'en-US', '')).toBeNull()
     expect(voicesFor(american, 'en-US')[0].name).toBe('Samantha')
     // Borrowed for an accent the device does not have, the ordinary voice is the one used.
-    expect(pickVoice(american, 'en-GB', '')?.name).toBe('Samantha')
+    expect(pickVoice(american, 'en-GB', '')).toMatchObject({ name: 'Samantha' })
   })
 
-  it("uses Chrome's smoother voice with a connection and a stored voice without one", () => {
-    expect(pickVoice(LAPTOP, 'en-GB', '')?.name).toBe('Google UK English Female')
-    expect(pickVoice(LAPTOP, 'en-GB', '', false)?.name).toBe('Microsoft Hazel - English (Great Britain)')
-    // Chosen by hand, but it cannot speak offline.
-    expect(pickVoice(LAPTOP, 'en-GB', 'Google UK English Female', false)?.name).toBe(
-      'Microsoft Hazel - English (Great Britain)',
-    )
+  it('never uses a voice that is made somewhere else, chosen or not', () => {
+    expect(voiceNames(LAPTOP, 'en-GB')).toEqual(['Microsoft Hazel - English (Great Britain)'])
+    for (const chosen of ['', 'Google UK English Female'])
+      expect(pickVoice(LAPTOP, 'en-GB', chosen)).toMatchObject({ name: 'Microsoft Hazel - English (Great Britain)' })
+    // None for this accent: another one that is stored, and not the device's own choice.
+    expect(pickVoice(LAPTOP, 'en-US', '')).toMatchObject({ name: 'Microsoft Hazel - English (Great Britain)' })
+    expect(pickVoice(LAPTOP.slice(1), 'en-GB', '')).toBe('none')
+  })
+
+  it('finds a stored voice for a word in another language, or stays quiet', () => {
+    const list = [voice('Google Bahasa Indonesia', 'id-ID', false), voice('Damayanti', 'id-ID'), ...LAPTOP]
+    expect(foreignVoice(list, 'id-ID')).toMatchObject({ name: 'Damayanti' })
+    expect(foreignVoice(list, 'zh-CN')).toBe('none')
+    expect(foreignVoice([], 'zh-CN')).toBeNull()
   })
 
   it('borrows another English voice when the device has none for the accent', () => {
-    expect(pickVoice(IPAD, 'en-AU', '')?.name).toBe('Kate (Enhanced)')
-    expect(pickVoice([voice('Daniel', 'en-GB')], 'en-IN', '')?.name).toBe('Daniel')
-    expect(pickVoice([voice('Amelie', 'fr-FR')], 'en-GB', '')).toBeNull()
+    expect(pickVoice(IPAD, 'en-AU', '')).toMatchObject({ name: 'Kate (Enhanced)' })
+    expect(pickVoice([voice('Daniel', 'en-GB')], 'en-IN', '')).toMatchObject({ name: 'Daniel' })
+    expect(pickVoice([voice('Amelie', 'fr-FR')], 'en-GB', '')).toBe('none')
   })
 
   it('offers each name once, so a list of look-alikes is not offered at all', () => {

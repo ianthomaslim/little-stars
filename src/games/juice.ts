@@ -9,6 +9,7 @@
 import { emojiName, type EmojiId } from '../data/emoji'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
 import { pick, randInt, sample, shuffle, type Rng } from '../lib/random'
+import { twoWrong } from './near'
 
 export const DRINKS = 5
 export const JUICE_LEVELS = 10
@@ -143,11 +144,8 @@ const five = <T>(rng: Rng, pool: readonly T[], weigh: Weigh, key: (one: T) => st
   chooseRound(rng, pool, (one) => weigh(key(one)), DRINKS, { again: true })
 /** The right number and two near it. */
 function numbersAround(rng: Rng, right: number, trap: number[] = [], least = 1): number[] {
-  const near = shuffle(rng, [right - 1, right + 1, right + 2, right - 2]).sort(
-    (a, b) => Math.abs(a - right) - Math.abs(b - right),
-  )
-  const all = [...new Set([right, ...trap, ...near])].filter((n) => n >= least)
-  return shuffle(rng, all.slice(0, 3))
+  const near = [right - 2, right - 1, right + 1, right + 2].filter((n) => n >= least)
+  return shuffle(rng, [right, ...twoWrong(rng, right, near, trap)])
 }
 
 /** Everything that one job can say. */
@@ -249,7 +247,7 @@ const POURS = {
   line: { ask: 'Hold the tap, and stop at the line.', done: 'You stopped right at the line.' },
   half: { ask: 'Hold the tap. Fill the glass half full.', done: 'The glass is half full.' },
   full: { ask: 'Hold the tap. Fill the glass to the top.', done: 'The glass is full.' },
-  same: { ask: 'Hold the tap. Make both glasses the same.', done: 'Both glasses have the same juice.' },
+  same: { ask: 'Hold the tap. Make both glasses the same.', done: 'Both glasses have the same amount of juice.' },
 } as const
 const pouring: Maker = (rng, weigh) =>
   five(rng, Object.keys(POURS) as (keyof typeof POURS)[], weigh, (id) => `juice:pour-${id}`).map((id) => {

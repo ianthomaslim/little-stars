@@ -221,8 +221,8 @@ const ABOUT: Record<Material, string> = {
   wood: 'Wood comes from trees.',
   metal: 'Metal is hard and strong, and it shines.',
   glass: 'Glass is hard, and you can look through most of it.',
-  paper: 'Paper is thin. You can fold it, and write on it.',
-  cloth: 'Cloth is soft. We sew our clothes from it.',
+  paper: 'Paper is thin, and you can fold it. Cardboard is thick paper.',
+  cloth: 'Cloth is soft. We make our clothes from it.',
 }
 const materialOf = (id: EmojiId) => (Object.keys(MADE) as Material[]).find((one) => MADE[one].includes(id))!
 const made = (material: Material): Topic => ({
@@ -251,7 +251,7 @@ const PACK: Partial<Record<EmojiId, string>> = {
   swimsuit: 'The swimsuit is for the lake.',
   goggles: 'The goggles are for looking under water.',
   ball: 'The ball is for playing.',
-  book: 'The book is for reading.',
+  book: 'The book is for a bedtime story.',
   ice: 'The ice is for a hot day.',
 }
 const pack = (
@@ -272,17 +272,17 @@ const pack = (
 /** Where food and wool come from. */
 const FROM: Partial<Record<EmojiId, string>> = {
   milk: 'Milk comes from a cow.',
-  cheese: 'Cheese is made of milk.',
-  icecream: 'Ice cream is made of milk.',
+  cheese: 'Cheese is made from milk.',
+  icecream: 'Ice cream is made from milk.',
   egg: 'An egg comes from a hen.',
   honey: 'Honey is made by bees.',
   yarn: 'Wool comes from a sheep.',
   scarf: 'This scarf is made of wool.',
   glove: 'These gloves are made of wool.',
-  bread: 'Bread is made of wheat, and that is a plant.',
+  bread: 'Bread is made from wheat, and wheat is a plant.',
   rice: 'Rice is the seed of a plant.',
-  popcorn: 'Popcorn is made of corn, and that is a plant.',
-  noodles: 'Noodles are made of wheat, and that is a plant.',
+  popcorn: 'Popcorn is made from corn, and corn is a plant.',
+  noodles: 'Noodles are made from wheat, and wheat is a plant.',
   apple: 'An apple grows on a tree.',
   orange: 'An orange grows on a tree.',
   cherries: 'Cherries grow on a tree.',
@@ -335,7 +335,7 @@ export const TOPICS = {
     ask: 'Take a photo of every plant.',
     right: PLANTS,
     wrong: ANIMALS,
-    no: (id) => `${A(id)} is an animal, and not a plant.`,
+    no: (id) => `${A(id)} is an animal, not a plant.`,
     done: 'Plants stay where they are. They need water and light.',
   },
   animals: {
@@ -345,7 +345,7 @@ export const TOPICS = {
     wrong: [...PLANTS, 'rock', 'teddy'],
     no: (id) =>
       isPlant(id)
-        ? `${A(id)} is a plant, and not an animal.`
+        ? `${A(id)} is a plant, not an animal.`
         : id === 'teddy'
           ? 'A teddy only looks like an animal. It is a toy.'
           : `${A(id)} is not alive.`,
@@ -383,7 +383,7 @@ export const TOPICS = {
     'What to take on a hot day',
     'It is a hot and sunny day. What do we pack?',
     ['sunglasses', 'cap', 'water'],
-    ['scarf', 'glove', 'coat', 'umbrella', 'lantern'],
+    ['scarf', 'glove', 'coat', 'boot', 'lantern'],
     'Now the sun cannot hurt us. And we drink a lot.',
   ),
   cold: pack(
@@ -396,7 +396,7 @@ export const TOPICS = {
   night: pack(
     'What to take for a night outside',
     'It is getting dark. What do we need for the night?',
-    ['lantern', 'bed', 'teddy'],
+    ['lantern', 'book', 'teddy'],
     ['sunglasses', 'cap', 'goggles', 'swimsuit', 'umbrella'],
     'Good night, everybody!',
   ),
@@ -408,11 +408,11 @@ export const TOPICS = {
     'Now we can jump into the water!',
   ),
   milk: from(
-    'What is made of milk',
-    'Take a photo of milk, and of everything that is made of it.',
+    'What is made from milk',
+    'Take a photo of milk, and of everything that is made from it.',
     ['milk', 'cheese', 'icecream'],
     ['apple', 'carrot', 'egg', 'honey', 'rice', 'potato'],
-    'A cow eats grass, and gives us milk. Cheese and ice cream are made of it.',
+    'A cow eats grass, and gives us milk. Cheese and ice cream are made from it.',
   ),
   trees: from(
     'What grows on trees',
@@ -436,11 +436,11 @@ export const TOPICS = {
     'Wool comes from a sheep. It grows again after it is cut.',
   ),
   seeds: from(
-    'What is made of seeds and corn',
-    'Rice and wheat are seeds of plants. Take a photo of everything made of such seeds.',
+    'What is made from seeds',
+    'Rice and wheat are seeds of plants. Take a photo of everything made from seeds like these.',
     ['bread', 'rice', 'popcorn', 'noodles'],
     ['milk', 'egg', 'cheese', 'honey', 'carrot'],
-    'All of them are made of the seeds of plants.',
+    'All of them are made from the seeds of plants.',
   ),
   beasts: from(
     'What animals give us',
@@ -469,7 +469,7 @@ export const CYCLES = {
       { pic: 'chrysalis', name: 'a chrysalis' },
       { pic: 'butterfly', name: 'a butterfly' },
     ],
-    done: 'And the butterfly lays an egg again.',
+    done: 'Then the butterfly lays an egg, and it all starts again.',
   },
   frog: {
     about: 'How a tadpole turns into a frog',
@@ -479,7 +479,7 @@ export const CYCLES = {
       { pic: 'froglet', name: 'a tadpole with legs' },
       { pic: 'frog', name: 'a frog' },
     ],
-    done: 'And the frog lays eggs again.',
+    done: 'Then the frog lays eggs, and it all starts again.',
   },
   hen: {
     about: 'How an egg turns into a hen',
@@ -489,7 +489,7 @@ export const CYCLES = {
       { pic: 'chick', name: 'a chick' },
       { pic: 'chicken', name: 'a hen' },
     ],
-    done: 'And the hen lays an egg again.',
+    done: 'Then the hen lays an egg, and it all starts again.',
   },
   sunflower: {
     about: 'How a seed turns into a sunflower',
@@ -499,7 +499,7 @@ export const CYCLES = {
       { pic: 'bud', name: 'a plant with a bud' },
       { pic: 'sunflower', name: 'a sunflower' },
     ],
-    done: 'And in the sunflower there are seeds again.',
+    done: 'There are new seeds in the sunflower, and it all starts again.',
   },
   apple: {
     about: 'How a pip turns into an apple tree',
@@ -509,7 +509,7 @@ export const CYCLES = {
       { pic: 'blossomtree', name: 'a tree with blossom' },
       { pic: 'appletree', name: 'a tree with apples' },
     ],
-    done: 'And in every apple there are pips again.',
+    done: 'There are new pips in every apple, and it all starts again.',
   },
   person: {
     about: 'How a baby grows up',
@@ -549,7 +549,7 @@ export const TRIALS = {
     ask: 'The hut needs a window. What can we look through?',
     right: 'glass',
     done: 'Glass keeps the wind out, and we can look through it.',
-    wrong: { wood: 'Nobody can look through wood.', metal: 'Nobody can look through metal.' },
+    wrong: { wood: 'You cannot see through wood.', metal: 'You cannot see through metal.' },
     hint: 'The windows at home are made of it.',
   },
   bridge: {
@@ -593,11 +593,11 @@ export const STUFF_NAMES: Record<Stuff, string> = {
 export const RIDDLES = {
   bee: { text: 'I have six legs. I make honey.', family: 'fly' },
   spider: { text: 'I have eight legs. I make a web.', family: 'web' },
-  frog: { text: 'I was a tadpole. Now I can hop.', family: 'hop' },
-  butterfly: { text: 'I was a caterpillar. Now I can fly.', family: 'fly' },
+  frog: { text: 'I am green and wet. I can hop.', family: 'hop' },
+  butterfly: { text: 'I have big wings. I sit on a flower.', family: 'fly' },
   snail: { text: 'My house is on my back. I am slow.', family: 'slow' },
   tree: { text: 'I have roots and a trunk. Birds sit in me.', family: 'plant' },
-  sunflower: { text: 'I am tall and yellow. I turn to the sun.', family: 'plant' },
+  sunflower: { text: 'I am tall and yellow. My seeds are good to eat.', family: 'plant' },
   fish: { text: 'I have fins. I live in the water.', family: 'wet' },
   owl: { text: 'I sleep all day. I fly at night.', family: 'night' },
   sun: { text: 'I am hot. I give you light in the day.', family: 'sky' },

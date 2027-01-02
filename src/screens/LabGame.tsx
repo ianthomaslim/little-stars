@@ -59,7 +59,7 @@ export function LabGame({ onFinish, onHome }: Props) {
   return (
     <Album.Provider value={round}>
       {result ? (
-        <Finale marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+        <Finale marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
       ) : (
         <Experiment key={jobs.index} task={round[jobs.index]} {...jobs} />
       )}

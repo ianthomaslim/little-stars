@@ -219,7 +219,7 @@ export const SHORT = shelf({
       page('jungle', 'The lion could not sleep. The lion was angry!', 'lion 50 74 4 wiggle'),
       page(
         'jungle',
-        'So the monkey played the violin. Now the lion can sleep.',
+        'So the monkey played the violin. Now the lion could sleep.',
         'monkey 28 78 3',
         'violin 44 80 2 wiggle',
         'lion 70 78 4',
@@ -410,7 +410,7 @@ export const LONG = shelf({
       ),
       page(
         'farm',
-        '“Atchoo!” Off flew the cow and the pig. “Sorry!” said the elephant.',
+        '“Atishoo!” Off flew the cow and the pig. “Sorry!” said the elephant.',
         'elephant 28 72 5 hop',
         'cow 66 30 3 spin',
         'pig 86 46 2 spin',
@@ -663,7 +663,7 @@ export const LONG = shelf({
       ['The duck ate it.', 'duck'],
     ),
     next(
-      'Here is the house of the duck. What will the snail do?',
+      "Here is the duck's house. What will the snail do?",
       3,
       "Let's see!",
       ['He will give her the present.', 'gift'],
@@ -701,7 +701,7 @@ export const LONG = shelf({
     who('Who had the scissors?', 'monkey zebra lion', 3, 'The monkey had the scissors.'),
     what('What did the lion walk into first?', 'tree car castle', 2, 'First he walked into a tree.'),
     where('Where did the lion live?', 'jungle snow city', 1, 'The lion lived in the jungle.'),
-    feel('How did the lion feel at the end?', 'happy sad scared', 4, 'The lion was happy. He can see!'),
+    feel('How did the lion feel at the end?', 'happy sad scared', 4, 'The lion was happy. He could see!'),
     why(
       'Why did the lion walk into a tree?',
       1,
@@ -786,7 +786,7 @@ export const LONG = shelf({
       ),
       page(
         'sea',
-        'Seven socks! But she has eight feet. One was still cold.',
+        'Seven socks! But she had eight feet. One was still cold.',
         'octopus 44 60 5 wiggle',
         'sock 76 78 2 wiggle',
       ),
@@ -1027,14 +1027,14 @@ export const LONG = shelf({
       page('fair', '“You are too small!” said the bear.', 'bear 62 76 4 wiggle <', 'mouse 30 84 2 wiggle'),
       page(
         'fair',
-        'So the mouse stood on the frog, and the frog stood on the cat.',
-        'cat 50 84 3',
-        'frog 50 64 3',
-        'mouse 50 46 2 wiggle',
+        'So the mouse asked the cat and the frog to come, too.',
+        'cat 74 82 4 hop',
+        'frog 48 84 3 hop',
+        'mouse 24 84 2 hop',
       ),
       page(
         'fair',
-        '“Oh, now you are big!” said the bear. And up they all went!',
+        '“With your big friends, you can go!” said the bear. And up they all went!',
         'ferriswheel 58 52 5 spin',
         'bear 16 80 3 hop',
         'mouse 48 26 1',

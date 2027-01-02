@@ -19,7 +19,7 @@ export function LunchGame({ onFinish, onHome }: Props) {
   const [round] = useState(() => makeLunchRound(getState().games.lunch.level, Math.random, itemWeight))
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Picnic marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result) return <Picnic marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   const task = round[jobs.index]
   if (isPack(task)) return <PackJob key={jobs.index} task={task} {...jobs} />
   if (task.kind === 'treats') return <TakeJob key={jobs.index} task={task} {...jobs} />

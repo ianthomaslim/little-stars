@@ -393,7 +393,7 @@ export const DINOS: Record<DinoId, Dino> = {
       'It had a long beak, and no teeth at all.',
     ],
     metres: 6.5,
-    size: 'Its wings were wider than a car is long!',
+    size: 'From wing to wing, it was longer than a car!',
     skin: ['#e0a13e', '#fbe6b4', '#a86e1a'],
     horn: '#e2574c',
     plan: {

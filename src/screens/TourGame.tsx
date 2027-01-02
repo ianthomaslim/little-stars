@@ -23,7 +23,7 @@ export function TourGame({ onFinish, onHome }: Props) {
       <ClassPhoto
         pupils={round.map(({ who }) => who)}
         marks={jobs.marks}
-        onHome={onHome}
+        onHome={() => onFinish(result)}
         onDone={() => onFinish(result)}
       />
     )

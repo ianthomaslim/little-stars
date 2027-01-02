@@ -6,7 +6,7 @@ export const GLOBE_SAYS = {
   back: 'Where shall we fly now?',
   click: 'Click! That is a lovely photo.',
   album: 'These are your photos.',
-  empty: 'There are no photos yet. Let us fly somewhere, and take one!',
+  empty: "There are no photos yet. Let's fly somewhere, and take one!",
   here: 'Here we are!',
 } as const
 
@@ -24,7 +24,7 @@ type Talk = {
 export const GLOBE_TALK: Record<PlaceId, Talk> = {
   indonesia: {
     hello: 'Halo! That is hello in Indonesian.',
-    sight: 'This is Borobudur, a very old temple. At the top stand seventy-two bells of stone.',
+    sight: 'This is Borobudur, a very old temple. There are seventy-two stone bells at the top.',
     animal: 'Tigers live deep in the forest here. Every tiger has its own stripes.',
     food: 'Nasi goreng! That is fried rice, and it even tastes good for breakfast.',
     wish: 'I would like to eat nasi goreng!',
@@ -57,7 +57,7 @@ export const GLOBE_TALK: Record<PlaceId, Talk> = {
   australia: {
     hello: "G'day! That is hello in Australia.",
     sight: 'In this house people sing and make music. Its roof looks like the sails of a ship.',
-    animal: 'A kangaroo has a pocket on its tummy. There its baby sits, and looks out.',
+    animal: 'A kangaroo has a pocket on its tummy. Its baby sits inside and looks out.',
     food: 'Prawns from the barbecue! At Christmas it is summer here, and people eat on the beach.',
     wish: 'I would like to see a kangaroo!',
     photo: "In Australia people say g'day.",
@@ -65,7 +65,7 @@ export const GLOBE_TALK: Record<PlaceId, Talk> = {
   egypt: {
     hello: 'Salam! That is hello in Arabic. It means peace.',
     sight: 'These are the pyramids. They are more than four thousand years old.',
-    animal: 'A camel can walk through the desert for many days, and drink nothing.',
+    animal: 'A camel can walk through the desert for many days without a drink.',
     food: 'Bread! Here it is round and flat, with a pocket inside.',
     wish: 'I would like to see the pyramids!',
     photo: 'In Egypt people say salam.',
@@ -96,7 +96,7 @@ export const GLOBE_TALK: Record<PlaceId, Talk> = {
   },
   britain: {
     hello: 'Hello! You know that one. Here people speak English.',
-    sight: 'In this tower hangs a bell called Big Ben. It rings every hour.',
+    sight: 'There is a bell in this tower called Big Ben. It rings every hour.',
     animal: 'Foxes live in London, too. At night they walk through the gardens.',
     food: 'Tea time! There is tea with milk, and something sweet to eat with it.',
     wish: 'I would like to hear Big Ben!',
@@ -104,7 +104,7 @@ export const GLOBE_TALK: Record<PlaceId, Talk> = {
   },
   brazil: {
     hello: 'Oi! That is hello in Brazil.',
-    sight: 'This is the Sugarloaf Mountain. A little cabin on a rope takes you up to the top.',
+    sight: 'This is Sugarloaf Mountain. A little cabin on a rope takes you up to the top.',
     animal: 'Parrots live in the rainforest. It is the biggest rainforest in the world.',
     food: 'A coconut! On the beach you can drink from it, with a straw.',
     wish: 'I would like to see the biggest rainforest!',
@@ -128,8 +128,8 @@ export const GLOBE_TALK: Record<PlaceId, Talk> = {
   },
   antarctica: {
     hello: 'Brr, it is cold! Nobody lives here all the time. Wave to the penguins!',
-    sight: 'This is an iceberg. Most of it is under the water, where you can not see it.',
-    animal: 'Penguins can not fly. But under the water they are as fast as a bicycle.',
+    sight: 'This is an iceberg. Most of it is under the water, where you cannot see it.',
+    animal: 'Penguins cannot fly. But under the water they are as fast as a bicycle.',
     food: 'Fish! That is what the penguins like best.',
     wish: 'I would like to see penguins!',
     photo: 'In Antarctica, only the penguins say hello.',

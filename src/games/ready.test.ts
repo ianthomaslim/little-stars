@@ -18,7 +18,7 @@ describe('what a level asks about', () => {
     expect([...thingsAt('pop', 5)].sort()).toEqual(capitals)
     expect(thingsAt('numbers', 3)).toHaveLength(10)
     expect(thingsAt('words', 1)).toHaveLength(20)
-    expect(thingsAt('words', 7)).toHaveLength(43)
+    expect(thingsAt('words', 9)).toHaveLength(43)
   })
 
   it('is empty for a level about an idea', () => {

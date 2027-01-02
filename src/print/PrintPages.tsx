@@ -81,11 +81,13 @@ export function PrintPages({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     if (!paper) return
     let gone = false
+    document.documentElement.classList.add('prints')
     void picturesIn(document.querySelector<HTMLElement>('.print-paper')!).then(() => {
       if (!gone) window.print()
     })
     return () => {
       gone = true
+      document.documentElement.classList.remove('prints')
     }
   }, [paper])
 

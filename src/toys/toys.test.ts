@@ -29,11 +29,13 @@ describe('the toy box', () => {
     expect(parseRoute('#/toy/nothing')).toEqual({ screen: 'home' })
   })
 
-  it('keeps what she made, and lets go of it when everything starts afresh', () => {
+  it('keeps what she made also when her progress starts afresh, and lets go of it only when a grown-up says so', () => {
     expect(loadToy('mirror')).toBeNull()
     keepToy('mirror', { strokes: [1, 2] })
     expect(loadToy('mirror')).toEqual({ strokes: [1, 2] })
     resetProgress()
+    expect(loadToy('mirror')).toEqual({ strokes: [1, 2] })
+    resetProgress(true)
     expect(loadToy('mirror')).toBeNull()
   })
 

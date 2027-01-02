@@ -229,8 +229,11 @@ function makeGarden(level: number, about: string, rng: Rng): Garden {
   }
 }
 
-/** "right, right, up" */
-const listed = (ways: readonly Way[]) => ways.join(', ')
+/** "right 2, then up 1": easier to keep in mind than every step by itself. */
+const listed = (ways: readonly Way[]) =>
+  together(ways)
+    .map(({ way, steps }) => `${way} ${steps}`)
+    .join(', then ')
 
 function words(kind: GardenKind, leaves: number, ways: Way[]): Pick<Garden, 'text' | 'say' | 'hint'> {
   switch (kind) {
@@ -250,7 +253,7 @@ function words(kind: GardenKind, leaves: number, ways: Way[]): Pick<Garden, 'tex
       return {
         text: 'Read the words, and plan the way',
         say: 'Read the words. Plan the way to the flower, and tap go.',
-        hint: `The way is ${listed(ways)}.`,
+        hint: `Go ${listed(ways)}.`,
       }
     case 'fix':
       return {
@@ -262,7 +265,7 @@ function words(kind: GardenKind, leaves: number, ways: Way[]): Pick<Garden, 'tex
       return {
         text: leaves > 1 ? 'Get the leaves, then go to the flower' : 'Get the leaf, then go to the flower',
         say: `First get the ${leaves > 1 ? 'leaves' : 'leaf'}, and then go to the flower.`,
-        hint: `The way is ${listed(ways)}.`,
+        hint: `Go ${listed(ways)}.`,
       }
     default:
       return {
@@ -271,7 +274,7 @@ function words(kind: GardenKind, leaves: number, ways: Way[]): Pick<Garden, 'tex
           kind === 'stones'
             ? 'Plan the way to the flower, around the stones. Then tap go.'
             : 'Plan the way to the flower, and tap go.',
-        hint: `The way is ${listed(ways)}.`,
+        hint: `Go ${listed(ways)}.`,
       }
   }
 }

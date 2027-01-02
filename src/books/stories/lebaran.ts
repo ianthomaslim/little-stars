@@ -25,8 +25,8 @@ export const LEBARAN: RawBook = {
     buffalo: 'Kerbau',
     table: 'Meja',
     hotbowl: 'Opor ayam',
-    fullmoon: 'Bulan',
-    bed: 'Kasur',
+    moon: 'Bulan',
+    bed: 'Tempat tidur',
     blanket: 'Selimut',
     sparkles: 'Kembang api',
     gift: 'Hadiah',
@@ -61,8 +61,8 @@ export const LEBARAN: RawBook = {
     [
       'street',
       'bus 18 92 34 bob, car 44 94 26 bob, van 68 93 28 bob, car 90 95 24 bob',
-      'Jalannya jauh, dan mobilnya banyak sekali.',
-      'Tin, tin! Semua orang mau pulang ke desa.',
+      'Jalannya jauh dan mobilnya banyak sekali.',
+      'Tin, tin! Semua orang mau pulang kampung.',
     ],
     [
       'field',
@@ -80,7 +80,7 @@ export const LEBARAN: RawBook = {
       'room',
       'nenek:sit 64 92 62 bob, sari:give 36 94 46 bob',
       'Hari Lebaran, semua bersalaman.',
-      'sari: Maaf lahir dan batin, Nek.',
+      'sari: Mohon maaf lahir dan batin, Nek.',
       'nenek: Maafkan Nenek juga, ya, Sayang.',
     ],
     [
@@ -92,7 +92,7 @@ export const LEBARAN: RawBook = {
     [
       'garden',
       'kakek:give 30 92 60 bob, ketupat 52 62 24 bob, sari:give 74 94 46 bob',
-      'Kakek mengajari Sari membuat ketupat.',
+      'Kakek mengajari Sari menganyam ketupat.',
       'kakek: Ke atas, ke bawah, ke atas, ke bawah.',
       'sari: Wah, seperti tikar kecil!',
     ],
@@ -104,9 +104,9 @@ export const LEBARAN: RawBook = {
     ],
     [
       'kampungnight',
-      'fullmoon 78 30 16, nenek:sit 62 94 60 bob, sari:sit 36 95 48 bob, cookiejar 86 95 22',
+      'moon 78 30 16, nenek:sit 62 94 60 bob, sari:sit 36 95 48 bob, cookiejar 86 95 22',
       'sari: Nek, besok Lebaran lagi?',
-      'nenek: Tahun depan, Sayang. Tetapi besok masih ada kue!',
+      'nenek: Tahun depan, Sayang. Tapi besok masih ada kue!',
     ],
   ],
 }

@@ -33,7 +33,9 @@ jobs:
       - run: npm ci
         working-directory: .
       - run: npm ci
-      - run: node plan.mjs plan.json ${{ inputs.letters }} ${{ inputs.again && 'all' || '' }}
+      - run: node plan.mjs plan.json "$LETTERS" ${{ inputs.again && 'all' || '' }}
+        env:
+          LETTERS: ${{ inputs.letters }}
       - uses: actions/cache@v6
         with:
           path: scripts/voice/english/models

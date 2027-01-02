@@ -19,7 +19,7 @@ export function GiveJob({ task, film, ...round }: Props) {
   const [taking, setTaking] = useState(false)
   const { scene, things, shot } = task
   const next = given < things.length ? things[given] : null
-  const { now, coaching, say, settle, enjoy, slip, goOn, bar } = useJob(
+  const { now, coaching, say, settle, enjoy, slip, goOn, wait, bar } = useJob(
     { ...task, asked: choice.wake },
     round,
     (tell) => {
@@ -41,6 +41,7 @@ export function GiveJob({ task, film, ...round }: Props) {
     setGiven(given + 1)
     if (given + 1 < things.length) {
       goOn(`${things[given + 1].clue} ${WHO_GETS}`, true)
+      wait()
       void say(`${yes(Math.random)} ${WHO_GETS}`, true)
       return
     }

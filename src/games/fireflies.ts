@@ -7,7 +7,8 @@
  */
 import { numberWord } from '../data/letters'
 import { chooseRound, evenly, type Weigh } from '../lib/adapt'
-import { pick, sample, shuffle, type Rng } from '../lib/random'
+import { pick, shuffle, type Rng } from '../lib/random'
+import { twoWrong } from './near'
 
 export const FIREFLY_TASKS = 5
 export const FIREFLY_LEVELS = 10
@@ -164,14 +165,9 @@ const upTo = (from: number, to: number): number[] => Array.from({ length: to - f
 const five = <T>(rng: Rng, pool: readonly T[], weigh: Weigh, key: (one: T) => string): T[] =>
   chooseRound(rng, pool, (one) => weigh(key(one)), FIREFLY_TASKS, { again: true })
 
-/** The right number between two that are close to it, in order. */
+/** The right number and two that are close to it, in order. */
 function among(rng: Rng, right: number, others: readonly number[]): { cards: number[]; right: number } {
-  const wrong = sample(
-    rng,
-    [...new Set(others)].filter((n) => n > 0 && n !== right),
-    2,
-  )
-  const cards = [right, ...wrong].sort((a, b) => a - b)
+  const cards = [right, ...twoWrong(rng, right, others)].sort((a, b) => a - b)
   return { cards, right: cards.indexOf(right) }
 }
 const around = (n: number, from = 1, to = 99): number[] =>
@@ -280,10 +276,10 @@ const more: Maker = (rng, weigh) =>
       kind: 'more',
       key: `fireflies:more-${how}`,
       guide: 'fireflies-more',
-      text: 'Where are more fireflies? Do not count. Just look!',
+      text: 'Where are there more fireflies? Do not count. Just look!',
       show:
         how === 'wide'
-          ? 'Here they sit close together, and that makes more of them.'
+          ? 'Here they sit close together, but there are more of them.'
           : 'Here it is much fuller than there.',
       done: `${big(word(most))} here, and only ${word(least)} there!`,
       why: how === 'wide' ? 'Those have a lot of room between them. Look again.' : 'Where is it fuller? Look again.',
@@ -332,12 +328,12 @@ const about: Maker = (rng, weigh) =>
       text: 'About how many fireflies are there? Do not count!',
       show:
         n === 10
-          ? 'In the jar are ten. Here are just about as many.'
+          ? 'There are ten in the jar. Here are just about as many.'
           : n === 20
-            ? 'In the jar are ten. Here are about twice as many.'
-            : 'In the jar are ten. Here are many, many more.',
+            ? 'There are ten in the jar. Here are about twice as many.'
+            : 'There are ten in the jar. Here are many, many more.',
       done: `${many}! So that is about ${word(n)}.`,
-      why: 'In the jar are ten. Are here just as many, or more?',
+      why: 'There are ten in the jar. Are there just as many here, or more?',
       swarms: [scatter(rng, many, ALL, n === 50 ? 11.5 : 17)],
       jars: many,
       cards: [...ABOUT],
@@ -361,7 +357,7 @@ const tens: Maker = (rng, weigh) =>
       kind: 'tens',
       key: `fireflies:tens-${n}`,
       guide: 'fireflies-tens',
-      text: 'In the ring are ten. About how many are there altogether?',
+      text: 'There are ten in the ring. About how many are there altogether?',
       show: `Every group is about ten. So: ${inTens(n)}.`,
       done: `${big(word(n))} groups of ten: that is about ${word(n * TEN)}!`,
       why: 'Every group is about ten. Count in tens.',

@@ -30,7 +30,7 @@ function Face() {
       />
       <ellipse cx={156} cy={164} rx={104} ry={106} fill={SKIN} />
       <path
-        d="M54 140C60 72 104 40 156 42C210 42 252 74 258 140C236 128 214 104 204 82C178 104 110 116 54 140Z"
+        d="M54 140C60 72 104 40 156 42C210 42 252 74 258 140C236 128 214 104 204 82C178 96 112 66 54 140Z"
         fill={HAIR}
       />
       <g fill="#f29c8d" opacity={0.55}>
@@ -40,13 +40,15 @@ function Face() {
       <g className="camp-eyes">
         <ellipse cx={112} cy={140} rx={19} ry={22} fill="#fff" />
         <ellipse cx={200} cy={140} rx={19} ry={22} fill="#fff" />
-        <circle cx={114} cy={142} r={12} fill={INK} />
-        <circle cx={198} cy={142} r={12} fill={INK} />
+        <circle cx={114} cy={142} r={13.5} fill="#7a4a2b" />
+        <circle cx={198} cy={142} r={13.5} fill="#7a4a2b" />
+        <circle cx={114} cy={142} r={8} fill={INK} />
+        <circle cx={198} cy={142} r={8} fill={INK} />
         <circle cx={118} cy={137} r={4} fill="#fff" />
         <circle cx={202} cy={137} r={4} fill="#fff" />
       </g>
       <path
-        d="M90 108Q110 98 130 106M182 106Q202 98 222 108"
+        d="M93 111Q111 101 130 107M182 107Q201 101 219 111"
         stroke={HAIR}
         strokeWidth={6}
         strokeLinecap="round"

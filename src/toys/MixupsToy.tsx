@@ -30,7 +30,7 @@ import {
   type Mix,
   type Strip,
 } from './mixups'
-import { MIX_SAYS } from './mixwords'
+import { MIX_SAYS, realSay } from './mixwords'
 import type { ToyProps } from './types'
 import '../styles/mixups.css'
 
@@ -89,7 +89,7 @@ export function MixupsToy({ onBack }: ToyProps) {
         return
       }
       if (isReal(here)) sfx.star()
-      void say(isReal(here) ? `${nameSay(here)} ${MIX_SAYS.real}` : nameSay(here), isReal(here))
+      void say(isReal(here) ? `${nameSay(here)} ${realSay(here[0])}` : nameSay(here), isReal(here))
     }, SETTLES_MS)
   }
 

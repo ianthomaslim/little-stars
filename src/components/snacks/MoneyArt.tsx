@@ -28,7 +28,7 @@ export function MoneyArt({ money, className = '' }: { money: Money; className?: 
           fontSize={text > 9 ? 36 : 42}
           fontWeight={700}
           fill={ink}
-          fontFamily="Andika, sans-serif"
+          fontFamily="'Little Stars Letters', sans-serif"
         >
           ${text}
         </text>
@@ -54,7 +54,7 @@ export function MoneyArt({ money, className = '' }: { money: Money; className?: 
         fontSize={money === 5 ? 50 : 44}
         fontWeight={700}
         fill={ink}
-        fontFamily="Andika, sans-serif"
+        fontFamily="'Little Stars Letters', sans-serif"
       >
         {gold ? (
           '$1'

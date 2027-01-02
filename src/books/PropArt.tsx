@@ -851,7 +851,7 @@ const ART: Record<PropId, ReactNode> = {
         fontSize={17}
         fontWeight={700}
         fill="#b01c3a"
-        fontFamily="Andika, sans-serif"
+        fontFamily="'Little Stars Letters', sans-serif"
       >
         jam
       </text>
@@ -1235,7 +1235,7 @@ const ART: Record<PropId, ReactNode> = {
         fontSize={34}
         fontWeight={700}
         fill="#fff"
-        fontFamily="Andika, sans-serif"
+        fontFamily="'Little Stars Letters', sans-serif"
       >
         fish
       </text>

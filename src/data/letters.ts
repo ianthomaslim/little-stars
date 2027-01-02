@@ -39,7 +39,7 @@ export const LETTER_PICTURES: Record<string, EmojiId[]> = {
   F: ['fish', 'frog', 'fox', 'fire', 'flamingo', 'fairy'],
   G: ['grapes', 'goat', 'guitar', 'glasses'],
   H: ['hat', 'horse', 'house', 'hedgehog', 'heart', 'helicopter', 'hippo', 'hammer'],
-  I: ['icecream', 'ice'],
+  I: ['insect'],
   J: ['jar', 'jellyfish'],
   K: ['kite', 'key', 'koala', 'kangaroo', 'kiwi'],
   L: ['lion', 'leaf', 'lemon', 'lollipop', 'ladybug', 'ladder'],

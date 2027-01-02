@@ -136,12 +136,46 @@ function ThingArt({ thing, tint }: { thing: Thing; tint: Tint }) {
       </>
     )
   }
+  if (thing === 'book') {
+    return (
+      <>
+        <path d="M22 16h52q6 0 6 6v58q0 6-6 6H22z" fill={fill} {...line} />
+        <path d="M26 86q-8 0-8-7t8-7h54v14z" fill="#F4F1E6" stroke={edge} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d="M18 79V24q0-8 8-8v56q-8 0-8 7z" fill={edge} opacity={0.75} />
+        <rect x={38} y={28} width={30} height={13} rx={3} fill={tint === 'white' ? '#C9D0E0' : '#fff'} opacity={0.85} />
+      </>
+    )
+  }
+  if (thing === 'fish') {
+    return (
+      <>
+        <path d="M68 50 92 30q5-3 5 3-5 17 0 34 0 6-5 3z" fill={fill} {...line} />
+        <path d="M34 30q12-16 27-11l-3 15zM38 70q8 12 20 9l-2-13z" fill={fill} {...line} />
+        <path d="M5 51q16-27 42-25 20 2 30 24-10 23-31 25-26 1-41-24z" fill={fill} {...line} />
+        <path d="M34 35q9 15 0 31" fill="none" stroke={edge} strokeWidth={3} strokeLinecap="round" />
+        <path d="M49 42q5 4 0 8m0 4q5 4 0 8m11-17q5 4 0 8" fill="none" stroke={edge} strokeWidth={2.5} opacity={0.6} />
+        <circle cx={22} cy={45} r={6} fill="#fff" stroke={edge} strokeWidth={2} />
+        <circle cx={21} cy={45} r={3} fill="#22263A" />
+        <path d="M10 56q5 3 9 1" fill="none" stroke={edge} strokeWidth={2.5} strokeLinecap="round" />
+      </>
+    )
+  }
   return (
     <>
-      <path d="M22 16h52q6 0 6 6v58q0 6-6 6H22z" fill={fill} {...line} />
-      <path d="M26 86q-8 0-8-7t8-7h54v14z" fill="#F4F1E6" stroke={edge} strokeWidth={2.5} strokeLinejoin="round" />
-      <path d="M18 79V24q0-8 8-8v56q-8 0-8 7z" fill={edge} opacity={0.75} />
-      <rect x={38} y={28} width={30} height={13} rx={3} fill={tint === 'white' ? '#C9D0E0' : '#fff'} opacity={0.85} />
+      <path d="M50 50v34q0 9 8 9t8-8" fill="none" stroke="#8A5A2B" strokeWidth={5.5} strokeLinecap="round" />
+      <path d="M50 6v6" stroke={edge} strokeWidth={5} strokeLinecap="round" />
+      <path
+        d="M6 54q2-42 44-43 42 1 44 43-7-7-14.500 0-7.500-7-15 0-7-7-14.500 0-7.500-7-14.500 0-7.500-7-15 0-7-7-14.500 0z"
+        fill={fill}
+        {...line}
+      />
+      <path
+        d="M35.500 54q1-30 14.500-43 13.500 13 14.500 43"
+        fill="none"
+        stroke={edge}
+        strokeWidth={2.5}
+        opacity={0.7}
+      />
     </>
   )
 }

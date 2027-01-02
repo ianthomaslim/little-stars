@@ -44,6 +44,12 @@ const NOTE_MS = 130
 const TURN_MS = 9000
 const SHARPEST = 2
 
+/** Very much on one sheet: the oldest lines make way, rather than that nothing is kept. */
+function keepStrokes(strokes: readonly Stroke[]): void {
+  let all = strokes
+  while (!keepToy('mirror', { strokes: all }) && all.length > 1) all = all.slice(Math.ceil(all.length / 8))
+}
+
 function FoldArt({ fold }: { fold: Fold }) {
   const line = {
     fill: 'none',
@@ -161,7 +167,7 @@ export function MirrorToy({ onBack }: ToyProps) {
     const s = now.current
     setCount(s.strokes.length)
     clearTimeout(s.saving)
-    s.saving = setTimeout(() => keepToy('mirror', { strokes: s.strokes }), KEEP_MS)
+    s.saving = setTimeout(() => keepStrokes(s.strokes), KEEP_MS)
   }
 
   useMount(() => {
@@ -175,7 +181,7 @@ export function MirrorToy({ onBack }: ToyProps) {
     void say(MIRROR_SAYS.how)
     return () => {
       clearTimeout(s.saving)
-      keepToy('mirror', { strokes: s.strokes })
+      keepStrokes(s.strokes)
     }
   })
 
@@ -379,6 +385,7 @@ export function MirrorToy({ onBack }: ToyProps) {
       <main
         className={`mirror-paper fold-${fold} ${count === 0 ? 'blank' : ''}`}
         ref={paper}
+        data-draw
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}

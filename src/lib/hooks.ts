@@ -6,14 +6,19 @@ import { useCallback, useEffect, useRef } from 'react'
  */
 export function useLater(): (fn: () => void, ms: number) => void {
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
+  /** Leaving stops the voice, and what was to follow the words comes here then: too late to begin anything. */
+  const gone = useRef(false)
   useEffect(() => {
     const pending = timers.current
+    gone.current = false
     return () => {
+      gone.current = true
       pending.forEach(clearTimeout)
       pending.clear()
     }
   }, [])
   return useCallback((fn: () => void, ms: number) => {
+    if (gone.current) return
     const id = setTimeout(() => {
       timers.current.delete(id)
       fn()

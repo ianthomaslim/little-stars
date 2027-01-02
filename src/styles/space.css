@@ -301,7 +301,7 @@
 }
 .space-world-pick > b {
   margin-top: 0.1rem;
-  font-family: 'Andika', sans-serif;
+  font-family: 'Little Stars Letters', sans-serif;
   font-size: clamp(0.9rem, 3.4cqmin, 1.4rem);
   line-height: 1.15;
   text-shadow: 0 1px 3px #171a45;
@@ -473,7 +473,7 @@
   border-radius: 2rem;
   background: rgb(255 255 255 / 0.16);
   color: #fff;
-  font-family: 'Andika', sans-serif;
+  font-family: 'Little Stars Letters', sans-serif;
   font-size: 1.7rem;
   line-height: 1.2;
 }

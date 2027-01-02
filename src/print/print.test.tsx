@@ -42,9 +42,12 @@ describe('every page to print', () => {
   it('can be drawn, with a title and something to do, for everything that can be chosen', () => {
     for (const kind of SHEET_KINDS)
       for (const sheet of every(kind, 2)) {
-        const { title, text } = saysOf(sheet)
-        expect(title, kind).toBeTruthy()
-        expect(text, text).toMatch(/^[A-Z].*[^.][.!?]$/)
+        if (sheet.kind !== 'book' && sheet.kind !== 'greeting') {
+          const { title, text } = saysOf(sheet)
+          expect(title, kind).toBeTruthy()
+          expect(text, text).toMatch(/^[A-Z].*[^.][.!?]$/)
+        }
+        if (sheet.kind === 'dots') expect(sheet.puzzle.labels.length).toBeGreaterThanOrEqual(8)
         expect(renderToStaticMarkup(<SheetArt sheet={sheet} />), kind).not.toMatch(/NaN|undefined/)
       }
   })

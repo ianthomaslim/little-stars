@@ -27,7 +27,7 @@ const DAYS: Record<FestiveId, Festive> = {
   newyear: {
     id: 'newyear',
     title: 'Happy New Year',
-    own: inBahasa('Selamat tahun baru!'),
+    own: inBahasa('Selamat Tahun Baru!'),
     invite: "Let's make fireworks!",
     toy: 'fireworks',
   },
@@ -41,7 +41,7 @@ const DAYS: Record<FestiveId, Festive> = {
   lebaran: {
     id: 'lebaran',
     title: 'Happy Eid',
-    own: inBahasa('Selamat Idul Fitri!'),
+    own: inBahasa('Selamat Idulfitri!'),
     invite: "Let's make fireworks!",
     toy: 'fireworks',
   },

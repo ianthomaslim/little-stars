@@ -127,7 +127,7 @@ const YEAR_B = '1. 3. 5 5 4. 3. 2-'
 const YEAR_C = '2. 3. 4 4 3. 2. 3 1'
 const YEAR_D = '1. 3. 2 -2 0. 2. 1-'
 const year = (): Written[] => [
-  chang('+新-年 好 呀！ +新-年 好 呀！', 'xin1 nian2 hao3 ya1 xin1 nian2 hao3 ya1', YEAR_A),
+  chang('+新-年 好 呀！ +新-年 好 呀！', 'xin1 nian2 hao3 ya5 xin1 nian2 hao3 ya5', YEAR_A),
   chang('祝-贺 大-家 新-年 好！', 'zhu4 he4 da4 jia1 xin1 nian2 hao3', YEAR_B),
   chang('我-们 唱 歌， 我-们 跳 舞，', 'wo3 men5 chang4 ge1 wo3 men5 tiao4 wu3', YEAR_C),
   chang('祝-贺 大-家 新-年 好！', 'zhu4 he4 da4 jia1 xin1 nian2 hao3', YEAR_D),
@@ -255,7 +255,7 @@ const PLANS: Record<SongId, Plan> = {
     ],
   },
   spider: {
-    title: 'Itsy Bitsy Spider',
+    title: 'Incy Wincy Spider',
     tongue: 'en',
     cover: 'spider',
     colour: '#8fd0a0',
@@ -266,14 +266,14 @@ const PLANS: Record<SongId, Plan> = {
     verses: [
       [
         sing(
-          'The it-sy bit-sy spi-der climbed up the wa-ter spout.',
+          'The in-cy win-cy spi-der climbed up the wa-ter spout.',
           '-2 1- 1 1- 2 3-- 3- 3 2- 1 2- 3 1-----',
           'climb',
         ),
         sing('Down came the rain and washed the spi-der out.', '3-- 3- 4 5-- 5-- 4- 3 4- 5 3-----', 'rain'),
         sing('Out came the sun and dried up all the rain,', '1-- 1- 2 3-- 3-- 2- 1 2- 3 1--', 'sun'),
         sing(
-          'and the it-sy bit-sy spi-der climbed up the spout a-gain.',
+          'and the in-cy win-cy spi-der climbed up the spout a-gain.',
           '0- 0 1- 1 1- 2 3-- 3- 3 2- 1 2- 3 1----',
           'again',
         ),
@@ -463,14 +463,14 @@ const PLANS: Record<SongId, Plan> = {
       [
         chang('眼-睛 耳-朵 小 鼻-子，', 'yan3 jing5 er3 duo5 xiao3 bi2 zi5', BRIDGE[0]),
         chang('小 鼻-子， 小 鼻-子，', 'xiao3 bi2 zi5 xiao3 bi2 zi5', BRIDGE[1]),
-        chang('小 手 小 脚 摇 一 摇，', 'xiao3 shou3 xiao3 jiao3 yao2 yi4 yao2', BRIDGE[2]),
-        chang('真 好 玩 呀！', 'zhen1 hao3 wan2 ya1', BRIDGE[3]),
+        chang('小 手 小 脚 摇 一 摇，', 'xiao3 shou3 xiao3 jiao3 yao2 yi5 yao2', BRIDGE[2]),
+        chang('真 好 玩 呀！', 'zhen1 hao3 wan2 ya5', BRIDGE[3]),
       ],
       [
         chang('小 手 小 脚 大 肚-子，', 'xiao3 shou3 xiao3 jiao3 da4 du4 zi5', BRIDGE[0]),
         chang('大 肚-子， 大 肚-子，', 'da4 du4 zi5 da4 du4 zi5', BRIDGE[1]),
-        chang('点-点 头 呀 转 一 转，', 'dian3 dian3 tou2 ya1 zhuan4 yi2 zhuan4', BRIDGE[2]),
-        chang('真 好 玩 呀！', 'zhen1 hao3 wan2 ya1', BRIDGE[3]),
+        chang('点-点 头 呀 转 一 转，', 'dian3 dian3 tou2 ya5 zhuan4 yi5 zhuan4', BRIDGE[2]),
+        chang('真 好 玩 呀！', 'zhen1 hao3 wan2 ya5', BRIDGE[3]),
       ],
     ],
   },

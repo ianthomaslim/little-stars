@@ -21,7 +21,7 @@ export function FriendsGame({ onFinish, onHome }: Props) {
   const jobs = useJobs(round.length, onHome, setResult)
 
   return result ? (
-    <Hug guests={guestsOf(round)} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+    <Hug guests={guestsOf(round)} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   ) : (
     <Scene key={jobs.index} task={round[jobs.index]} {...jobs} />
   )

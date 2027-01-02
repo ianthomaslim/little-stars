@@ -16,9 +16,11 @@ const solid = (id: SolidId, color: ColorId): Choice => ({
 })
 
 /** The right one among others, and a box is never the wrong one for a cube: which is which is hard enough by itself. */
-function choicesFor(ctx: GenContext, right: SolidId, count: number, nearly: boolean) {
+function choicesFor(ctx: GenContext, right: SolidId, count: number, nearly: boolean, never?: SolidId) {
   const boxes: SolidId[] = ['cube', 'cuboid']
-  const others = SOLID_IDS.filter((id) => id !== right && (nearly || !(boxes.includes(id) && boxes.includes(right))))
+  const others = SOLID_IDS.filter(
+    (id) => id !== right && id !== never && (nearly || !(boxes.includes(id) && boxes.includes(right))),
+  )
   const all = shuffle(ctx.rng, [right, ...sample(ctx.rng, others, count - 1)])
   const colours = sample(ctx.rng, COLOURS, count)
   return { choices: all.map((id, i) => solid(id, colours[i])), answer: all.indexOf(right) }
@@ -57,7 +59,8 @@ export function solidAround(ctx: GenContext): Question {
     hint: 'Does it have corners? Is it round? Does it have a point?',
     coach: { intro: SOLID_FACTS[right.solid], reveal: `${is} Tap it.` },
     stimulus: { kind: 'visual', visual: emoji(right.thing) },
-    ...choicesFor(ctx, right.solid, 3, false),
+    // In a flat picture a pointed tree could be either.
+    ...choicesFor(ctx, right.solid, 3, false, right.solid === 'cone' ? 'pyramid' : undefined),
     correctSay: `${yes(ctx.rng)} ${is}`,
     itemKey: key(right),
     topic: topic(right),

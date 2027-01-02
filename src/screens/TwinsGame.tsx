@@ -27,5 +27,5 @@ export function TwinsGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   if (!result) return <Job key={jobs.index} task={round[jobs.index]} {...jobs} />
-  return <Album tasks={round} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  return <Album tasks={round} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
 }

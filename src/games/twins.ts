@@ -122,7 +122,7 @@ export const TELLS = {
   asBefore: 'That is the same as before.',
   slowly: 'Look first. Then touch it.',
   lens: 'Look closely here. Do you see it?',
-  remember: 'Look well at this picture, and remember it.',
+  remember: 'Look carefully at this picture, and remember it.',
   change: 'Abracadabra!',
   again: 'This is how it was before.',
   twins: 'They are twins! They are just the same.',
@@ -220,7 +220,7 @@ export const RECIPES: Record<SceneForm, Recipe> = {
     many: 1,
     things: 8,
     rounds: 5,
-    text: 'What has another colour?',
+    text: 'What is a different colour?',
     say: 'Look at the colours. What is different?',
   },
   way: {
@@ -500,7 +500,7 @@ const MONSTER_WHY: Record<MonsterPart, (a: Monster, b: Monster) => string> = {
     between(MONSTER.coat, a.coat, b.coat, (one, two) =>
       one === 'plain' ? `One has ${two}, and the other has none.` : `One has ${one}, and the other has ${two}.`,
     ),
-  holds: () => 'Look at their hands. They do not hold the same thing.',
+  holds: () => 'Look at their hands. They are not holding the same thing.',
   glasses: () => 'One has glasses, and the other has no glasses.',
 }
 const KITE_WHY: Record<KitePart, (a: Kite, b: Kite) => string> = {

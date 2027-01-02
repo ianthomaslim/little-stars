@@ -22,7 +22,10 @@ export function RoadGame({ onFinish, onHome }: Props) {
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
   const leaders = round.map(({ who }) => who[0])
-  if (result) return <SchoolBell inside={leaders} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return (
+      <SchoolBell inside={leaders} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
+    )
   const task = round[jobs.index]
   const shared = { ...jobs, inside: leaders.slice(0, jobs.index) }
   switch (task.kind) {

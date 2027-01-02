@@ -1,4 +1,4 @@
-/** What is drawn for 小猫钓鱼: the bank of a river, rods with nothing on them and with a fish, and a dragonfly. */
+/** What is drawn for 小猫钓到什么？: the bank of a river, rods with nothing on them and with all that comes up, and a small fish. */
 import type { ReactNode } from 'react'
 
 const fish = (colour: string, deep: string) => (
@@ -9,6 +9,27 @@ const fish = (colour: string, deep: string) => (
     <path d="M-7 24q7 5 14 0M-7 34q7 5 14 0" stroke={deep} strokeWidth={2.5} strokeLinecap="round" fill="none" />
     <circle cx={-4} cy={11} r={4} fill="#fff" />
     <circle cx={-4} cy={11} r={2} fill="#1c1b3a" />
+  </>
+)
+
+/** A rubber boot, its opening at the top in the middle. */
+const wellie = (
+  <>
+    <path d="M-15 2V44Q-15 62 2 62H32Q40 62 40 54 40 40 22 38 15 36 15 28V2z" fill="#ffc93c" />
+    <path d="M-15 54V58Q-15 66 -6 66H34Q41 66 40 56 20 60 2 58 -12 56 -15 54z" fill="#e09a1e" />
+    <rect x={-18} y={-4} width={36} height={12} rx={5} fill="#e8483f" />
+    <path d="M-8 16V40" stroke="#ffe38f" strokeWidth={5} strokeLinecap="round" />
+  </>
+)
+
+/** A straw hat with a red ribbon, its top in the middle. */
+const straw = (
+  <>
+    <ellipse cx={0} cy={38} rx={42} ry={10} fill="#d9a441" />
+    <ellipse cx={0} cy={35} rx={42} ry={10} fill="#f3c766" />
+    <path d="M-24 34Q-26 4 0 2 26 4 24 34 0 42 -24 34z" fill="#f7d584" />
+    <path d="M-25 26Q0 36 25 26V34Q0 43 -25 34z" fill="#e8483f" />
+    <path d="M-14 12Q-8 6 2 7" stroke="#fdeebb" strokeWidth={4} strokeLinecap="round" fill="none" />
   </>
 )
 
@@ -64,34 +85,32 @@ export const DIAOYU_ART = {
       <path d="M90.500 90a5.500 5.500 0 0 1 11 0z" fill="#e8483f" />
     </>,
   ),
-  rodfish: rod(<g transform="translate(96 26) scale(.72)">{fish('#ff9a4a', '#e0662a')}</g>, 28),
-  rodbig: rod(<g transform="translate(94 18) scale(1.15)">{fish('#5fa8f0', '#2f6cd6')}</g>, 20),
-  /** The bucket of the app is empty: this one has two in it. */
-  bucketfish: (
+  rodboot: rod(<g transform="translate(94 22) rotate(6) scale(.78)">{wellie}</g>, 22),
+  rodhat: rod(<g transform="translate(96 30) scale(.8)">{straw}</g>, 32),
+  wellie: <g transform="translate(18 5)">{wellie}</g>,
+  /** The boot at home again, with a flower in it. */
+  bootflower: (
     <>
-      <g transform="translate(36 2) rotate(-14) scale(.8)">{fish('#ff9a4a', '#e0662a')}</g>
-      <path d="M8 36H92L82 98H18z" fill="#7fc4e8" />
-      <path d="M8 36H92L90 48H10z" fill="#4b93bd" />
-      <path d="M12 38Q50 4 88 38" stroke="#8d96a8" strokeWidth={4} fill="none" />
+      <g stroke="#3f9a4c" strokeWidth={5} strokeLinecap="round" fill="none">
+        <path d="M30 60Q28 40 30 26M34 60Q42 46 52 42" />
+      </g>
+      <path d="M31 48q-16 -2 -20 -14 16 0 20 14z" fill="#5cb85a" />
+      {[0, 72, 144, 216, 288].map((turn) => (
+        <ellipse key={turn} cx={30} cy={11} rx={7} ry={10} fill="#ff7fa8" transform={`rotate(${turn} 30 22)`} />
+      ))}
+      <circle cx={30} cy={22} r={6.5} fill="#ffd23f" />
+      {[0, 72, 144, 216, 288].map((turn) => (
+        <ellipse key={turn} cx={56} cy={32} rx={5} ry={7} fill="#8f7be8" transform={`rotate(${turn} 56 40)`} />
+      ))}
+      <circle cx={56} cy={40} r={4.5} fill="#ffd23f" />
+      <g transform="translate(30 62)">{wellie}</g>
     </>
   ),
-  /** A dragonfly, flying to the left. */
-  qingting: (
+  /** The small fish by itself, looking to the left. */
+  smallfish: (
     <>
-      <g fill="#d5f1fb" stroke="#7fbcd6" strokeWidth={2} opacity={0.92}>
-        <ellipse cx={46} cy={20} rx={9} ry={22} transform="rotate(-18 46 20)" />
-        <ellipse cx={64} cy={22} rx={9} ry={22} transform="rotate(16 64 22)" />
-        <ellipse cx={46} cy={60} rx={8} ry={19} transform="rotate(20 46 60)" />
-        <ellipse cx={64} cy={58} rx={8} ry={19} transform="rotate(-16 64 58)" />
-      </g>
-      <path d="M40 40H114" stroke="#e8483f" strokeWidth={9} strokeLinecap="round" />
-      <path d="M74 36v8M86 36v8M98 36v8" stroke="#a92a25" strokeWidth={3} />
-      <ellipse cx={44} cy={40} rx={16} ry={9} fill="#e8483f" />
-      <circle cx={24} cy={40} r={11} fill="#c93a32" />
-      <circle cx={18} cy={34} r={7} fill="#3f9a63" />
-      <circle cx={18} cy={46} r={7} fill="#3f9a63" />
-      <circle cx={16} cy={32} r={2.2} fill="#fff" />
-      <circle cx={16} cy={44} r={2.2} fill="#fff" />
+      <g transform="translate(4 24) rotate(-90)">{fish('#ff9a4a', '#e0662a')}</g>
+      <path d="M12 30q4 4 9 2" stroke="#1c1b3a" strokeWidth={2.2} strokeLinecap="round" fill="none" />
     </>
   ),
 } satisfies Record<string, ReactNode>

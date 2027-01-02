@@ -72,13 +72,13 @@ export const RIDDLES: { answer: string; lines: [string, string] }[] = [
   { answer: 'ular', lines: ['Badanku panjang.', 'Aku tidak punya kaki.'] },
   { answer: 'ikan', lines: ['Aku punya sirip.', 'Rumahku di air.'] },
   { answer: 'bebek', lines: ['Aku pandai berenang.', 'Suaraku kwek-kwek.'] },
-  { answer: 'sapi', lines: ['Aku makan rumput.', 'Susuku kamu minum.'] },
+  { answer: 'sapi', lines: ['Aku makan rumput.', 'Kamu minum susuku.'] },
   { answer: 'monyet', lines: ['Aku pandai memanjat.', 'Aku suka pisang.'] },
   { answer: 'kucing', lines: ['Aku suka ikan.', 'Suaraku meong.'] },
   { answer: 'lebah', lines: ['Badanku kecil.', 'Aku membuat madu.'] },
   { answer: 'payung', lines: ['Hari ini hujan.', 'Kamu perlu aku.'] },
   { answer: 'matahari', lines: ['Aku ada di langit.', 'Aku bersinar siang hari.'] },
-  { answer: 'bulan', lines: ['Aku ada di langit.', 'Aku datang malam hari.'] },
+  { answer: 'bulan', lines: ['Aku ada di langit.', 'Aku muncul pada malam hari.'] },
   { answer: 'pisang', lines: ['Kulitku kuning.', 'Monyet suka aku.'] },
   { answer: 'semangka', lines: ['Kulitku hijau.', 'Dagingku merah.'] },
   { answer: 'sepeda', lines: ['Rodaku dua.', 'Ayo kayuh aku!'] },
@@ -95,7 +95,7 @@ export type Question = { kind: QuestionKind; text: string; yes: Look[]; no: Look
 const boxed = (id: string, emoji: EmojiId): Question[] =>
   (['in', 'on', 'beside'] as const).map((box, _, all) => ({
     kind: 'letak',
-    text: `Apakah ${id} di ${{ in: 'dalam', on: 'atas', beside: 'samping' }[box]} kotak?`,
+    text: `Apakah ${id} ada di ${{ in: 'dalam', on: 'atas', beside: 'samping' }[box]} kotak?`,
     yes: [{ emoji, box }],
     no: all.filter((other) => other !== box).map((other) => ({ emoji, box: other })),
   }))
@@ -191,7 +191,7 @@ export const QUESTIONS: Question[] = [
     ],
   },
   // These have one answer, whatever the picture: she has to know, not to look.
-  { kind: 'tahu', text: 'Apakah ikan bisa terbang?', yes: [], no: [{ emoji: 'fish' }] },
+  { kind: 'tahu', text: 'Apakah sapi bisa terbang?', yes: [], no: [{ emoji: 'cow' }] },
   { kind: 'tahu', text: 'Apakah burung bisa terbang?', yes: [{ emoji: 'bird' }], no: [] },
   { kind: 'tahu', text: 'Apakah kuda bisa berlari?', yes: [{ emoji: 'horse' }], no: [] },
   { kind: 'tahu', text: 'Apakah ular punya kaki?', yes: [], no: [{ emoji: 'snake' }] },

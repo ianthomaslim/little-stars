@@ -82,7 +82,7 @@ export const MENDS: readonly { text: string; pic: EmojiId }[] = [
   { text: 'The sun is hot.', pic: 'sun' },
   { text: 'My cake is big.', pic: 'cake' },
   { text: 'We can play today.', pic: 'ball' },
-  { text: 'The baby is asleep.', pic: 'baby' },
+  { text: 'The baby is happy.', pic: 'baby' },
   { text: 'Can you hop?', pic: 'frog' },
   { text: 'Where is my hat?', pic: 'hat' },
   { text: 'Do you like cake?', pic: 'cake' },
@@ -185,7 +185,7 @@ export const QUESTIONS: readonly Question[] = [
       { pic: 'wave', word: 'sea' },
       { pic: 'tractor', word: 'farm' },
     ],
-    reply: 'Hooray! Let us go there together.',
+    reply: "Hooray! Let's go there together.",
     about: 'where she wants to go',
   },
 ]

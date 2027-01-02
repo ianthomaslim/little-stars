@@ -502,7 +502,7 @@ function joined(rng: Rng, set: BackdropId, join: (typeof JOINS)[number]): FilmTa
 /** The script has a hole in it: only one word fits. */
 export const RULES = {
   are: 'One cat is. Two cats are.',
-  she: 'For a girl we say she. For a boy we say he.',
+  she: 'For a girl we say she. For a boy we say he. For two or more we say they.',
   her: 'A girl has her hat. A boy has his hat.',
   have: 'One dog has. Two dogs have.',
   an: 'An apple, an egg, an orange. But a banana.',

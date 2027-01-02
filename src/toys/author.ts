@@ -85,7 +85,7 @@ export const DEEDS = {
   laugh: { picture: 'party', text: 'laughed and laughed.', scene: '%:cheer 36 95 59 hop' },
   hide: { picture: 'tree', text: 'hid behind a tree.', scene: '%:shy 45 93 52, tree 31 100 71' },
   treasure: { picture: 'gem', text: 'found a treasure.', scene: '%:gasp 29 95 59, gem 54 97 21 bob' },
-  present: { picture: 'gift', text: 'had a present.', scene: '%:give 34 95 59, gift 55 79 23 bob' },
+  present: { picture: 'gift', text: 'got a present.', scene: '%:give 34 95 59, gift 55 79 23 bob' },
   cake: { picture: 'cake', text: 'made a cake.', scene: '%:hold 34 95 59, cake 57 97 30' },
   book: { picture: 'book', text: 'read a book.', scene: '%:sit 36 95 59, book 36 86 18' },
   build: { picture: 'castle', text: 'built a castle.', scene: '%:point 27 95 57, castle 57 97 41 grow' },
@@ -94,7 +94,7 @@ export const DEEDS = {
   spider: { picture: 'spider', text: 'saw a spider.', scene: '%:gasp 31 95 59, spider 59 97 14 shake' },
   flowers: { picture: 'tulip', text: 'picked some flowers.', scene: '%:hold 36 95 59, tulip 36 77 21 bob' },
   ball: { picture: 'ball', text: 'played with a ball.', scene: '%:cheer 31 95 59 hop, ball 59 97 17 hop' },
-  lost: { picture: 'question', text: 'lost the way.', scene: '%:droop 36 95 59, question 57 49 18 float' },
+  lost: { picture: 'question', text: 'got lost.', scene: '%:droop 36 95 59, question 57 49 18 float' },
 } satisfies Record<string, Deed>
 export type DeedId = keyof typeof DEEDS
 export const DEED_IDS = Object.keys(DEEDS) as DeedId[]
@@ -328,7 +328,7 @@ export const AUTHOR_SAYS = {
   colour: 'Which colour is your book?',
   more: 'And then? What happens next?',
   full: 'Your book is full! Time to read it.',
-  away: 'Shall this book go away?',
+  away: 'Shall we throw this book away?',
 }
 
 /** Everything in these books that is read aloud, the single words as well. */

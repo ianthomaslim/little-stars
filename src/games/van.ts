@@ -87,7 +87,7 @@ const capital = (words: string) => words[0].toUpperCase() + words.slice(1)
 export const TELLS = {
   build: 'What does each animal want? Put it in the graph.',
   next: 'And the next one?',
-  together: 'Let us do it together.',
+  together: "Let's do it together.",
   row: 'Here is its row. Tap it.',
   longest: 'Look for the longest row.',
   shortest: 'Look for the shortest row.',
@@ -196,7 +196,7 @@ const ASKS: Record<Kind, { pool: readonly (string | number)[]; make: (what: stri
         answer,
         text: 'Put it in the graph',
         say: TELLS.build,
-        right: `Most of them want ${rows[answer].flavour}!`,
+        right: `More of them want ${rows[answer].flavour} than anything else!`,
         wrong: '',
       }
     },
@@ -211,8 +211,8 @@ const ASKS: Record<Kind, { pool: readonly (string | number)[]; make: (what: stri
         about: [answer],
         cards: [],
         answer,
-        text: most ? 'Which do most of them want?' : 'Which do the fewest want?',
-        say: most ? 'Which ice cream do most of the animals want?' : 'Which ice cream do the fewest animals want?',
+        text: most ? 'Which do the most want?' : 'Which do the fewest want?',
+        say: most ? 'Which ice cream do the most animals want?' : 'Which ice cream do the fewest animals want?',
         right: `${capital(rows[answer].flavour)}! ${wantSay(rows[answer].n)}`,
         wrong: most ? TELLS.longest : TELLS.shortest,
       }
@@ -419,7 +419,7 @@ export const VAN_SAYS: readonly string[] = [
   ...FLAVOURS.flatMap((flavour) => [
     thatSay(flavour),
     wantsSay(flavour),
-    `Most of them want ${flavour}!`,
+    `More of them want ${flavour} than anything else!`,
     `How many animals want ${flavour}?`,
     `One picture means two animals. How many animals want ${flavour}?`,
     ...FLAVOURS.filter((other) => other !== flavour).map(

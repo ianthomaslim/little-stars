@@ -124,7 +124,7 @@ function Name({ card, name, x, y, wide }: { card: Card; name: string; x: number;
         x={x + wide}
         y={y + LINE.height * scale * 0.66}
         textAnchor="end"
-        fontFamily="Andika, sans-serif"
+        fontFamily="'Little Stars Letters', sans-serif"
         fontSize={Math.min(LINE.height * scale * 0.56, (wide / Math.max(3, name.length)) * 1.7)}
       >
         {name}
@@ -178,7 +178,11 @@ export const Letter = memo(function Letter({
       <rect width={WIDE} height={HIGH} rx={3.5} fill="#fffdf6" />
       <rect x={2.5} y={2.5} width={95} height={HIGH - 5} rx={2.5} fill="none" stroke={ink} strokeOpacity={0.35} />
       {picture && <PopFlat kind={kind} y={HIGH - 5} scale={0.64} />}
-      <g fontFamily={tongue === 'zh' ? 'var(--kai)' : 'Andika, sans-serif'} fill="#2b2a4c" lang={tongue}>
+      <g
+        fontFamily={tongue === 'zh' ? 'var(--kai)' : "'Little Stars Letters', sans-serif"}
+        fill="#2b2a4c"
+        lang={tongue}
+      >
         {rows.map(({ text, line, x, y, size, end }, i) => (
           <text
             key={i}

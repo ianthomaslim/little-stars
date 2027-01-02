@@ -3,9 +3,10 @@
  * short vowel and a consonant, written just as they sound. One letter turns
  * many of them into each other: cat, hat, hot, pot.
  *
- * Most have a picture of their own here, kept apart from the picture library
- * so that no other game shows a rooster and calls it a hen. The rest share
- * one with the other games.
+ * Most have a picture of their own here, kept apart from the picture library.
+ * Some of them are drawn for this game, so that nothing else is seen first: a
+ * pan without an egg in it, a pot without soup. The rest share one with the
+ * other games.
  */
 import type { Line } from '../lib/clips'
 import { emojiUrl, type EmojiId } from './emoji'
@@ -52,14 +53,14 @@ export const cvcPicture = (word: string): string => (shared.has(word) ? emojiUrl
 export const MONSTERS: readonly (readonly string[])[] = [
   ['zog', 'zig', 'zag'],
   ['mip', 'mep', 'mup'],
-  ['bim', 'bem', 'bom'],
+  ['bim', 'bem', 'bam'],
   ['vek', 'vok', 'vik'],
-  ['lom', 'lum', 'lem'],
+  ['lom', 'lum', 'lim'],
   ['tov', 'tiv', 'tev'],
   ['zub', 'wub', 'yub'],
   ['rix', 'nix', 'vix'],
   ['gup', 'wup', 'zup'],
-  ['jav', 'mav', 'zav'],
+  ['yav', 'mav', 'zav'],
   ['kem', 'vem', 'zem'],
   ['wug', 'wub', 'wuv'],
   ['pim', 'pib', 'piv'],

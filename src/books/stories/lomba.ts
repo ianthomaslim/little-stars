@@ -84,7 +84,7 @@ export const LOMBA: RawBook = {
       'kampung',
       'umbul 50 22 22, raka:karung 56 95 52 hop, sari:karung 34 95 50 hop, <pakrt:cheer 86 94 60 hop, <kakek:cheer 12 94 58 hop',
       'Mereka sampai paling akhir.',
-      'Tetapi semua orang bertepuk tangan paling keras.',
+      'Tetapi tepuk tangan untuk mereka paling keras!',
     ],
     [
       'kampung',
@@ -101,7 +101,7 @@ export const LOMBA: RawBook = {
     [
       'kampungnight',
       'sparkles 20 20 12 twinkle, sparkles 76 16 14 twinkle, pakrt:give 20 94 60, gift 42 72 14, raka:hug 58 95 48 bob, sari:cheer 84 95 46 hop, tumpeng 42 96 20',
-      'pakrt: Hadiah ini untuk Raka dan Sari, karena saling menolong.',
+      'pakrt: Hadiah ini untuk Raka dan Sari karena sudah saling menolong.',
       'sari: Tahun depan kita lomba lagi, ya!',
     ],
   ],

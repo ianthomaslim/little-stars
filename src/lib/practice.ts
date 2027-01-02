@@ -155,11 +155,11 @@ const TWO_WORDS: Record<string, string> = {
 }
 
 const QUESTIONS: Record<string, string> = {
-  letak: 'Apakah bola di dalam kotak?',
+  letak: 'Apakah bola ada di dalam kotak?',
   kalimat: 'Apakah kucing makan ikan?',
   jumlah: 'Apakah ada tiga bebek?',
   warna: 'Apakah mobil ini merah?',
-  tahu: 'Apakah ikan bisa terbang?',
+  tahu: 'Apakah sapi bisa terbang?',
 }
 
 const KALIMAT: Record<string, string> = {

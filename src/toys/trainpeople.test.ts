@@ -141,8 +141,8 @@ describe('what they say', () => {
     for (const list of [PLACE_NAMES, WISHES, THANKS])
       for (const { zh, sound } of Object.values(list)) {
         // One syllable with its tone for every character.
-        expect(sound.split(' ')).toHaveLength(zh.match(/[\u4e00-\u9fff]/g)!.length)
-        for (const syllable of sound.split(' ')) expect(syllable).toMatch(/^[a-z]+[1-5]$/)
+        expect(sound.match(/[a-z]+\d/g)).toHaveLength(zh.match(/[\u4e00-\u9fff]/g)!.length)
+        for (const word of sound.split(' ')) expect(word).toMatch(/^([a-z]+[1-5](\/2)?)+$/)
       }
   })
 })

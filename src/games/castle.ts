@@ -9,6 +9,7 @@ import { chooseRound, type Weigh } from '../lib/adapt'
 import { pick, randInt, sample, shuffle, type Rng } from '../lib/random'
 import type { ColorId } from '../data/shapes'
 import type { SolidId } from '../data/solids'
+import { twoWrong } from './near'
 
 export const CASTLE_TASKS = 5
 export const CASTLE_LEVELS = 10
@@ -301,9 +302,9 @@ const BUILD_SAYS: Record<How, Pick<Build, 'text' | 'say' | 'done' | 'show' | 'em
   },
   mirror: {
     text: 'Build the other half.',
-    say: 'Build the other half. It is like in a mirror!',
+    say: 'Build the other half. It is just like a mirror!',
     done: 'Both halves are the same!',
-    show: 'Close to the mirror here, and close to the mirror there.',
+    show: 'Next to the mirror here means next to the mirror there.',
     empty: 'Look at the other half. There is no block there.',
     high: 'Look at the other half. It is not so high there.',
   },
@@ -343,7 +344,7 @@ const counts =
         : heap(rng, 3, 2, 2, n, (one) => hiding(one).length === 0)
       // Who counts only what is to be seen finds that number among the answers.
       const seen = n - hiding(plan).length
-      const choices = [...new Set([n, seen < n ? seen : n - 1, n + 1])].toSorted((a, b) => a - b)
+      const choices = shuffle(rng, [n, ...twoWrong(rng, n, [n - 2, n - 1, n + 1, n + 2], seen < n ? [seen] : [])])
       return {
         kind: 'count',
         key: key(n),

@@ -7,7 +7,7 @@ import type { RawBook } from '../book'
 export const PASAR: RawBook = {
   id: 'pasar',
   lang: 'id',
-  title: 'Pasar Pagi Bersama Ibu',
+  title: 'Ke Pasar Pagi Bersama Ibu',
   colour: '#e08a3c',
   cast: {
     laras: { called: 'Laras', art: 'girl', voice: 'small', wears: 'dress-red-sandals' },
@@ -72,7 +72,7 @@ export const PASAR: RawBook = {
       'paman:wave 26 84 60, mejaikan 30 95 38, kucing 30 96 16, laras:gasp 78 95 48',
       'Di sebelahnya ada Paman Ikan.',
       'laras: Ih, ikannya licin!',
-      'Lihat! Siapa itu, di bawah meja?',
+      'Lihat! Siapa itu di bawah meja?',
     ],
     [
       'pasar',

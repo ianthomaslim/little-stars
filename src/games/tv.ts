@@ -287,7 +287,7 @@ type AboutMe = (typeof ABOUT_ME)[number]
 const MINE: Record<AboutMe, readonly Fact[]> = {
   like: FOODS,
   colour: COLOURS,
-  can: SKILLS.filter(({ word }) => word.hanzi !== '睡觉'),
+  can: SKILLS,
   age: AGES.filter(({ years }) => years >= 4 && years <= 7),
   have: PETS,
 }

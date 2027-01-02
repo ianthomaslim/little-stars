@@ -71,6 +71,8 @@ describe('the wall of paintings', () => {
   it('is empty again after starting afresh', () => {
     hangUp(picture(1))
     resetProgress()
+    expect(loadWall()).not.toEqual([])
+    resetProgress(true)
     expect(loadWall()).toEqual([])
   })
 })

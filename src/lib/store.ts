@@ -8,8 +8,9 @@ import type { EmojiId } from '../data/emoji'
 import { festiveOn, readBirthday, type Festive } from '../data/festive'
 import { ALWAYS_THERE, GAME_IDS, MAX_LEVEL, START_LEVEL, type GameId } from '../data/games'
 import { PLACE_IDS, PLACES, stickersToOpen, type PlaceId } from '../data/places'
-import { STICKERS } from '../data/stickers'
-import { clearWall } from '../paint/wall'
+import { FIRST_STICKERS, STICKERS } from '../data/stickers'
+import { clearPainting, clearPictures } from '../paint/keep'
+import { clearWall, makeRoomFor } from '../paint/wall'
 import { clearToys } from '../toys/keep'
 import { afterAnswer, weightOf } from './adapt'
 import { pastJourney, REMEMBERED, travelled, type Journey } from './journey'
@@ -213,13 +214,24 @@ export function normalise(raw: unknown): Save {
 
 /** What is in the storage, as this copy of the app last read or wrote it. */
 let stored: string | null = null
+/** Progress that could not be read is not overwritten for good: somebody may still be able to mend it. */
+const UNREADABLE = `${KEY}/unreadable`
 
 function load(): Save {
   try {
     stored = localStorage.getItem(KEY)
+  } catch {
+    // Storage blocked: start fresh, in memory.
+    return defaultSave()
+  }
+  try {
     return stored ? normalise(JSON.parse(stored)) : defaultSave()
   } catch {
-    // Storage blocked or the save is unreadable: start fresh, in memory.
+    try {
+      localStorage.setItem(UNREADABLE, stored!)
+    } catch {
+      // No room for a copy.
+    }
     return defaultSave()
   }
 }
@@ -230,15 +242,10 @@ let unsaved = false
 const listeners = new Set<() => void>()
 
 function persist(): void {
-  try {
-    const text = JSON.stringify(state)
-    localStorage.setItem(KEY, text)
-    stored = text
-    unsaved = false
-  } catch {
-    // Storage full or blocked: keep playing with what is in memory. The grown-ups' area says so.
-    unsaved = true
-  }
+  const text = JSON.stringify(state)
+  // Storage full or blocked: keep playing with what is in memory. The grown-ups' area says so.
+  unsaved = !makeRoomFor(() => localStorage.setItem(KEY, text))
+  if (!unsaved) stored = text
 }
 
 /**
@@ -411,7 +418,11 @@ export function finishRound(game: GameId, result: RoundResult, rng: Rng = Math.r
   const levelAfter = clampLevel(game, before.level + step)
   const missing = STICKERS.filter((id) => !state.stickers.includes(id))
   const golden = missing.length === 0
-  const toWin = golden ? STICKERS.filter((id) => !state.golden.includes(id)) : missing
+  const toWin = golden
+    ? STICKERS.filter((id) => !state.golden.includes(id))
+    : state.stickers.length === 0
+      ? FIRST_STICKERS
+      : missing
   // Painting is always there and cannot go wrong, so it wins stars but no stickers: those are for the games.
   const sticker = earned && !ALWAYS_THERE.includes(game) && toWin.length > 0 ? pick(rng, toWin) : null
   setState((s) => ({
@@ -478,11 +489,15 @@ export function copyDue(save: Save): boolean {
 }
 
 /**
- * Clears progress, stickers (and the scenes made with them), stars, the wall of paintings and what was made with the
- * toys. The name and settings stay.
+ * Clears progress, stickers (and the scenes made with them) and stars. The name and settings stay, and so does what she
+ * has made (paintings, things from the toy box, films), unless that is to go as well: there is no way back from that.
  */
-export function resetProgress(): void {
-  clearWall()
-  clearToys()
+export function resetProgress(madeToo = false): void {
+  if (madeToo) {
+    clearWall()
+    clearPainting()
+    clearPictures()
+    clearToys()
+  }
   setState((s) => ({ ...defaultSave(), profile: s.profile, settings: s.settings }))
 }

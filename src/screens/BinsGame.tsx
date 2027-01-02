@@ -16,6 +16,6 @@ export function BinsGame({ onFinish, onHome }: Props) {
   const [round] = useState(() => makeBinsRound(getState().games.bins.level, Math.random, itemWeight))
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Turtles marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result) return <Turtles marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   return <BinsJob key={jobs.index} task={round[jobs.index]} {...jobs} />
 }

@@ -63,7 +63,7 @@ export const HOME: EmojiId[] = ['ball', 'teddy', 'kite', 'robot', 'balloon', 'dr
 /** Things that come by the number, and are easy to tell apart. */
 export const COUNTED: EmojiId[] = ['pencil', 'book', 'crayon', 'apple', 'banana', 'pen']
 /** Short words, spelled as they sound. */
-export const TO_READ: EmojiId[] = ['pen', 'cap', 'hat', 'egg', 'nut', 'key', 'jar', 'bus', 'cat', 'dog', 'pig', 'van']
+export const TO_READ: EmojiId[] = ['pen', 'cap', 'hat', 'egg', 'nut', 'key', 'jar', 'cup', 'box', 'fan']
 /** What each lesson needs. */
 export const LESSONS: EmojiId[][] = [
   ['goggles', 'swimsuit'],

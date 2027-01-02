@@ -1,7 +1,7 @@
 {
   "name": "little-stars",
   "private": true,
-  "version": "1.73.0",
+  "version": "1.74.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -38,5 +38,5 @@
     "workbox-routing": "^7.4.1",
     "workbox-window": "^7.4.1"
   },
-  "description": "Little Stars: learning games for a four-year-old getting ready for primary school."
+  "description": "Little Stars: learning games for a young child getting ready for primary school."
 }

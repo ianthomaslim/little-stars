@@ -17,6 +17,14 @@ export function FirefliesGame({ onFinish, onHome }: Props) {
   const [picture] = useState(() => getState().games.fireflies.rounds)
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Homecoming picture={picture} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return (
+      <Homecoming
+        picture={picture}
+        marks={jobs.marks}
+        onHome={() => onFinish(result)}
+        onDone={() => onFinish(result)}
+      />
+    )
   return <FireflyJob key={jobs.index} task={round[jobs.index]} {...jobs} />
 }

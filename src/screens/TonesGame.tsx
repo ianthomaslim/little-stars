@@ -86,6 +86,7 @@ export function TonesGame({ onFinish, onHome }: Props) {
   const [chick] = useState(() => pick(Math.random, TONES))
   const [result, setResult] = useState<RoundResult | null>(null)
   const jobs = useJobs(round.length, onHome, setResult)
-  if (result) return <Hatch chick={chick} marks={jobs.marks} onHome={onHome} onDone={() => onFinish(result)} />
+  if (result)
+    return <Hatch chick={chick} marks={jobs.marks} onHome={() => onFinish(result)} onDone={() => onFinish(result)} />
   return <OneSong key={jobs.index} task={round[jobs.index]} {...jobs} />
 }

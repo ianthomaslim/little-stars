@@ -49,7 +49,7 @@ export function ColourSheet({ task, ...round }: JobProps & { task: ColourTask })
     spent: false,
   })
   const later = useLater()
-  const { now, mood, coaching, say, wait, rest, enjoy, slip, bar } = useJob(task, round, (say) => {
+  const { now, mood, say, wait, rest, enjoy, slip, bar } = useJob(task, round, (say) => {
     void say(task.show, true)
     if (task.many) wipe()
     later(teach, 900)
@@ -224,9 +224,7 @@ export function ColourSheet({ task, ...round }: JobProps & { task: ColourTask })
                 onClick={() => take(colour)}
               >
                 <i />
-                {point === 'crayon' && (coaching ? colour === task.colour : colour === task.crayons[0]) && (
-                  <Hand className="sheet-points" />
-                )}
+                {point === 'crayon' && colour === task.colour && <Hand className="sheet-points" />}
               </button>
             ))}
           </div>

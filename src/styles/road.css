@@ -512,6 +512,7 @@
   left: 50%;
   top: 46%;
   width: 3.2rem;
+  height: auto;
   pointer-events: none;
 }
 .road-steps {

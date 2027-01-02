@@ -65,6 +65,8 @@ export function NumberPainter({ onFinish, onHome }: Props) {
     clean: steps.map(() => true),
     finished: false,
     firstTime: false,
+    /** Wrong parts one after another. */
+    misses: 0,
   })
   const script = useRef(0)
   const voice = useRef(0)
@@ -205,8 +207,12 @@ export function NumberPainter({ onFinish, onHome }: Props) {
         later(() => setTold((now) => (now === region ? null : now)), TOLD_MS)
       }
       const id = begin()
+      const lost = ++state.misses >= 3
       void say(wrongSay(task, region, state.step), true).then(() => {
-        if (current(id)) watch()
+        if (!current(id)) return
+        // Tapping here and there keeps the clock from ever coming to the hand: then it comes now.
+        if (lost) point(true)
+        watch()
       })
       return
     }
@@ -214,6 +220,7 @@ export function NumberPainter({ onFinish, onHome }: Props) {
     state.painted = next
     setPainted(next)
     setShown(null)
+    state.misses = 0
     sfx.pop()
     if (state.firstTime) {
       state.firstTime = false

@@ -1,6 +1,9 @@
 /** The sticker book: one new sticker for every round won, until all are found. After that they turn to gold, one by one. */
 import type { EmojiId } from './emoji'
 
+/** The very first one is a friend, and not a spider web or a wolf. */
+export const FIRST_STICKERS: EmojiId[] = ['dog', 'cat', 'rabbit', 'panda', 'penguin', 'butterfly', 'unicorn', 'rainbow']
+
 export const STICKERS: EmojiId[] = [
   // friends
   'dog',
@@ -217,3 +220,6 @@ export const STICKERS: EmojiId[] = [
   'sparkles',
   'glowstar',
 ]
+
+/** Said when she taps a sticker that is still a shadow. */
+export const STILL_TO_WIN = 'You can still win this one!'

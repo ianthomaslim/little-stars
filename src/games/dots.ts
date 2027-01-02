@@ -911,9 +911,17 @@ function askFor(style: Style, labels: string[]): { text: string; say: string } {
 
 const GUIDES: Partial<Record<Style, string>> = { fives: 'dots-fives', back: 'dots-back', after20: 'dots-after20' }
 
-export function makeDotRound(level: number, rng: Rng): DotPuzzle[] {
+/** The same for a sheet of paper, where a picture of five dots is over at once: then one of eight to ten. */
+export function makePaperDots(level: number, rng: Rng): DotPuzzle {
+  const pictures = picturesFor(level)
+  const enough = pictures.filter((p) => p.points.length >= 8)
+  const some = DOT_PICTURE_LIST.filter((p) => p.points.length >= 8 && p.points.length <= 10)
+  return makeDotRound(level, rng, enough.length > 0 ? enough : some)[0]
+}
+
+export function makeDotRound(level: number, rng: Rng, pictures = picturesFor(level)): DotPuzzle[] {
   const style = STYLES[Math.min(Math.max(level, 1), STYLES.length) - 1]
-  return shuffle(rng, picturesFor(level))
+  return shuffle(rng, pictures)
     .slice(0, DOT_PICTURES)
     .map((picture) => {
       const labels = picture.points.map((_, i) => LABELS[style](i))

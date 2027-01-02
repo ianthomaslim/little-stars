@@ -49,7 +49,11 @@ export function PhotoWall({ round, marks, onHome, onDone }: Props) {
         onHome={onHome}
         talking={talking}
         caption={caption}
-        onReplay={() => void say(PHOTO_THANKS, true)}
+        onReplay={() => {
+          setNear(null)
+          void say(PHOTO_THANKS, true)
+          until(SHOW_MS)
+        }}
       />
       <main className="photos-wall">
         {round.map(({ note }, i) => (

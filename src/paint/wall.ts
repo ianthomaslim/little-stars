@@ -67,6 +67,28 @@ export function hangUp(one: Hung): void {
   }
 }
 
+/**
+ * Writes something that matters more than the wall: where the device has no room for it, the oldest paintings come
+ * down one by one. False when it could not be written even so.
+ */
+export function makeRoomFor(write: () => void): boolean {
+  for (;;) {
+    try {
+      write()
+      return true
+    } catch {
+      const left = loadWall().slice(0, -1)
+      try {
+        if (left.length > 0) localStorage.setItem(KEY, JSON.stringify(left))
+        else if (localStorage.getItem(KEY) !== null) localStorage.removeItem(KEY)
+        else return false
+      } catch {
+        return false
+      }
+    }
+  }
+}
+
 export function clearWall(): void {
   try {
     localStorage.removeItem(KEY)

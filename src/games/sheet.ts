@@ -78,7 +78,7 @@ export const MEANS: Record<Mark, string> = {
   circle: 'A circle goes all the way around it.',
   tick: 'A tick goes down a little, and then up.',
   cross: 'To cross it out, draw two lines through it.',
-  line: 'Underline it: draw a line below it.',
+  line: 'Underline it: draw a line under it.',
 }
 /** What she drew, when it was something else. */
 export const SEES: Record<Mark, string> = {
@@ -94,13 +94,13 @@ const DONE: Record<Mark, string> = {
   line: 'A line right under it.',
 }
 export const SHEET_SAYS = {
-  other: 'Look again. That is another one.',
+  other: 'Look again. That is a different one.',
   both: 'Only one of them!',
   apart: 'Those two do not belong together.',
-  crayon: 'That is another colour.',
+  crayon: 'That is a different colour.',
   more: 'There are more. Look again!',
   few: 'Not enough yet. Count again.',
-  many: 'Those are too many. Count again.',
+  many: 'That is too many. Count again.',
   draw: 'Draw it with your finger.',
   read: 'Read it, and do it!',
   join: 'Draw a line from one to the other.',
