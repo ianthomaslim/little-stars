@@ -1,0 +1,483 @@
+/* Snip and Stick: a table with a picture, or a sheet of paper and scissors, and everything to make it with. */
+.topbar > .paper-acts {
+  grid-area: marks;
+  justify-self: end;
+  display: flex;
+  gap: 0.4rem;
+}
+.paper-acts > .round-btn:disabled {
+  opacity: 0.4;
+}
+.paper-acts > .round-btn > svg:not(.icon) {
+  width: 66%;
+  height: 66%;
+}
+.paper-prints {
+  position: absolute;
+}
+
+.paper-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: 'desk' minmax(0, 1fr) 'tools' auto / minmax(0, 1fr);
+  gap: 0.7rem;
+}
+.paper-desk {
+  grid-area: desk;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background:
+    repeating-linear-gradient(0deg, rgb(120 70 20 / 0.09) 0 0.12rem, transparent 0.12rem 3.1rem),
+    linear-gradient(#efcd9c, #e5bb84);
+}
+.paper-page,
+.paper-sheet {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+}
+.paper-page {
+  width: min(100cqw - 1rem, 100cqh - 1rem);
+  border: 0.45rem solid #fffdf8;
+  box-sizing: border-box;
+  border-radius: 0.4rem;
+  box-shadow: 0 0.3rem 0.8rem rgb(90 50 10 / 0.35);
+}
+.paper-page > svg,
+.paper-sheet > svg:not(.hand) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.paper-sheet > svg:not(.hand) {
+  cursor: crosshair;
+}
+.paper-pupil {
+  transition: transform 0.18s ease-out;
+}
+
+/* ------------------------------------------------------------ the scissors */
+.paper-ghost {
+  fill: none;
+  stroke: rgb(110 70 30 / 0.4);
+  stroke-width: 6;
+  stroke-dasharray: 26 20;
+}
+.paper-slit {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.9);
+  stroke-width: 15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.paper-slit.is-in {
+  stroke: #6f4a26;
+  stroke-width: 7;
+}
+.paper-hole {
+  fill: #dcb27c;
+}
+.paper-home {
+  fill: rgb(255 255 255 / 0.5);
+  stroke: #fff;
+  stroke-width: 7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: paper-beats 0.7s ease-in-out infinite alternate;
+}
+.paper-blade {
+  transform-origin: -98px 0;
+  transition: rotate 0.07s linear;
+  rotate: 15deg;
+}
+.is-shut .paper-blade {
+  rotate: 1deg;
+}
+/* What is left of the sheet slides away, and the piece is held up to be looked at. */
+.is-out .paper-rest {
+  animation: paper-slides 0.7s 0.5s ease-in both;
+}
+.paper-out {
+  transform-origin: 500px 500px;
+  filter: drop-shadow(0 14px 10px rgb(60 30 10 / 0.35));
+  animation: paper-lifts 0.9s 0.1s ease-out both;
+}
+.paper-rim {
+  fill: none;
+  stroke: rgb(40 30 60 / 0.16);
+  stroke-width: 4;
+}
+.is-folded .paper-rim {
+  animation: paper-shows 0.2s 0.85s both;
+}
+.paper-opens {
+  transform-origin: 500px 500px;
+  animation: paper-unfolds 0.6s 0.35s ease-in-out both;
+}
+@keyframes paper-slides {
+  to {
+    transform: translateY(9%) rotate(3deg);
+    opacity: 0;
+  }
+}
+@keyframes paper-lifts {
+  0% {
+    transform: scale(1);
+  }
+  60% {
+    transform: scale(1.12) rotate(-3deg);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+@keyframes paper-shows {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes paper-unfolds {
+  from {
+    transform: scaleX(-1);
+  }
+  50% {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes paper-beats {
+  to {
+    transform: scale(1.18);
+  }
+}
+
+/* ------------------------------------------------------------ alive */
+.paper-wakes {
+  animation: paper-sways 0.72s ease-in-out infinite alternate;
+}
+.paper-wakes.is-hops {
+  animation-name: paper-hops;
+  animation-duration: 0.36s;
+}
+.paper-wakes.is-swells {
+  animation-name: paper-swells;
+}
+.paper-wakes .paper-black {
+  animation: paper-rolls 1.44s linear infinite;
+}
+@keyframes paper-sways {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes paper-hops {
+  from {
+    transform: translateY(6px) scale(1.04, 0.95);
+  }
+  to {
+    transform: translateY(-64px) scale(0.98, 1.03);
+  }
+}
+@keyframes paper-swells {
+  from {
+    transform: scale(0.93) rotate(3deg);
+  }
+  to {
+    transform: scale(1.1) rotate(-3deg);
+  }
+}
+@keyframes paper-rolls {
+  0% {
+    transform: translate(12px, 0);
+  }
+  25% {
+    transform: translate(0, 12px);
+  }
+  50% {
+    transform: translate(-12px, 0);
+  }
+  75% {
+    transform: translate(0, -12px);
+  }
+  100% {
+    transform: translate(12px, 0);
+  }
+}
+
+/* ------------------------------------------------------------ what there is to do */
+.paper-tools {
+  grid-area: tools;
+  justify-self: center;
+  width: 100%;
+  max-width: 40rem;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: max(3.5rem, 48px);
+  gap: 0.45rem;
+}
+.paper-tabs {
+  grid-row: 2 / span 2;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: inherit;
+}
+.paper-tray {
+  grid-area: 2 / 2 / span 2 / span 5;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+  gap: inherit;
+}
+.paper-tools button {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 0.2rem 0 var(--edge);
+}
+.paper-tools button:active {
+  transform: translateY(0.12rem);
+}
+.paper-tools button > svg:not(.hand) {
+  width: auto;
+  max-width: 88%;
+  height: 78%;
+  aspect-ratio: 1;
+}
+.paper-tools button.on {
+  outline: 0.22rem solid var(--gold);
+}
+.paper-tools button.is-pale > svg {
+  opacity: 0.4;
+}
+.paper-tabs > button {
+  background: #fff3cf;
+}
+.paper-tray > button {
+  background: none;
+  box-shadow: none;
+}
+.paper-tray > button > svg:not(.hand) {
+  height: 94%;
+  max-width: 100%;
+  filter: drop-shadow(0 0.14rem 0.1rem rgb(60 40 20 / 0.22));
+}
+.paper-tools.is-cutting {
+  grid-template-rows: max(3.5rem, 48px) max(7.45rem, 104px);
+  grid-auto-rows: auto;
+}
+.is-cutting > .paper-fold {
+  grid-column: span 4;
+}
+.is-cutting > .paper-over {
+  grid-column: span 2;
+}
+
+/* ------------------------------------------------------------ the hand that shows how */
+.paper-sheet > .paper-hand {
+  position: absolute;
+  left: 30%;
+  top: 30%;
+  width: clamp(2.8rem, 17cqmin, 5rem);
+  pointer-events: none;
+  animation: paper-rounds 3.2s linear infinite;
+}
+.paper-sheet.is-folded > .paper-hand {
+  left: 48%;
+  top: 26%;
+  animation-name: paper-halves;
+}
+.paper-nods {
+  position: absolute;
+  z-index: 3;
+  left: 40%;
+  top: 44%;
+  width: 3rem;
+  height: 3rem;
+  pointer-events: none;
+  animation: paper-nods 0.7s ease-in-out infinite alternate;
+}
+@keyframes paper-nods {
+  to {
+    transform: translate(0.4rem, 0.5rem);
+  }
+}
+@keyframes paper-rounds {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(190%, -10%);
+  }
+  50% {
+    transform: translate(210%, 190%);
+  }
+  75% {
+    transform: translate(-10%, 200%);
+  }
+}
+@keyframes paper-halves {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(130%, -40%);
+  }
+  50% {
+    transform: translate(190%, 70%);
+  }
+  80% {
+    transform: translate(0, 230%);
+  }
+  99% {
+    transform: translate(0, 230%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* ------------------------------------------------------------ the wall */
+.paper-wall {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.paper-place {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  background: rgb(150 100 50 / 0.12);
+}
+.paper-frame {
+  position: relative;
+  width: min(94cqw, 92cqh);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 0.5rem solid #c08a52;
+  border-radius: 0.4rem;
+  box-shadow: 0 0.25rem 0.5rem rgb(90 50 10 / 0.35);
+}
+.paper-frame > button:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+.paper-small {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.paper-throw,
+.paper-sure > button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.18rem 0.3rem rgb(0 0 0 / 0.25);
+}
+.paper-throw {
+  position: absolute;
+  right: -1rem;
+  bottom: -0.7rem;
+  width: max(2.9rem, 44px);
+  height: max(2.9rem, 44px);
+  padding: 0;
+}
+.paper-throw > svg {
+  width: 62%;
+  height: 62%;
+}
+.paper-sure {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: rgb(255 253 248 / 0.8);
+}
+.paper-sure > button {
+  flex: none;
+  width: max(3.2rem, 46px);
+  height: max(3.2rem, 46px);
+  padding: 0;
+}
+.paper-sure > button > svg {
+  width: 62%;
+  height: 62%;
+}
+.paper-sure > .is-yes {
+  background: #ffd9d5;
+}
+.paper-fresh {
+  width: min(60cqw, 66cqh);
+  aspect-ratio: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0.2rem dashed #c08a52;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.55);
+  color: #a06b36;
+}
+.paper-fresh > .icon {
+  width: 52%;
+  height: 52%;
+}
+
+/* Held sideways: the table on the left, all the rest beside it. */
+@media (orientation: landscape) {
+  .paper-body {
+    grid-template: 'desk tools' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .paper-tools {
+    align-self: center;
+  }
+  .paper-wall {
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 600px) and (min-height: 600px) {
+  .paper-tools {
+    grid-auto-rows: max(5rem, 60px);
+    gap: 0.7rem;
+  }
+  .paper-tools.is-cutting {
+    grid-template-rows: max(5rem, 60px) max(8rem, 110px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-wakes,
+  .paper-wakes .paper-black,
+  .paper-out,
+  .paper-opens,
+  .paper-home,
+  .paper-nods,
+  .is-out .paper-rest,
+  .is-folded .paper-rim,
+  .paper-sheet > .paper-hand {
+    animation: none;
+  }
+}

@@ -54,6 +54,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <PotsIcon />
     case 'batik':
       return <BatikIcon />
+    case 'paper':
+      return <PaperIcon />
     case 'flip':
       return <FlipIcon />
     case 'snow':
@@ -733,6 +735,49 @@ const SnowIcon = () => (
 )
 
 /** A star that hops out of the pages of a little book. */
+const PaperIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <rect x={6} y={8} width={50} height={54} rx={3} fill="#7fd0f2" transform="rotate(-7 31 35)" />
+    <rect x={12} y={8} width={50} height={54} rx={3} fill="#ffd23f" transform="rotate(4 37 35)" />
+    <path d="M37 56C18 43 15 32 22 26Q31 20 37 31Q43 20 52 26C59 32 56 43 37 56Z" fill="#f0525a" />
+    <circle cx={30} cy={36} r={6} fill="#fff" />
+    <circle cx={44} cy={36} r={6} fill="#fff" />
+    <circle cx={31.6} cy={37} r={3} fill="#23233a" />
+    <circle cx={45.6} cy={37} r={3} fill="#23233a" />
+    <path d="M32 46Q37 50 42 46" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" fill="none" />
+    <g transform="translate(60 42) rotate(-148)">
+      <g transform="rotate(13 -20 0)">
+        <path d="M1 0L-20-3.6L-23 1Z" fill="#e6ebf6" stroke="#8a93ad" strokeWidth={1} strokeLinejoin="round" />
+        <ellipse
+          cx={-32}
+          cy={7}
+          rx={6.4}
+          ry={4.8}
+          fill="none"
+          stroke="#fff"
+          strokeWidth={3.4}
+          transform="rotate(-38 -32 7)"
+        />
+        <path d="M-21-1L-27 4" stroke="#fff" strokeWidth={3.6} strokeLinecap="round" />
+      </g>
+      <g transform="rotate(-13 -20 0)">
+        <path d="M1 0L-20 3.6L-23-1Z" fill="#f6f8fd" stroke="#8a93ad" strokeWidth={1} strokeLinejoin="round" />
+        <ellipse
+          cx={-32}
+          cy={-7}
+          rx={6.4}
+          ry={4.8}
+          fill="none"
+          stroke="#fff"
+          strokeWidth={3.4}
+          transform="rotate(38 -32 -7)"
+        />
+        <path d="M-21 1L-27-4" stroke="#fff" strokeWidth={3.6} strokeLinecap="round" />
+      </g>
+    </g>
+  </svg>
+)
+
 const FlipIcon = () => (
   <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
     <g transform="translate(13 -4) scale(0.74)">

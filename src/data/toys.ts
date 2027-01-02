@@ -27,7 +27,7 @@ export const DRAWERS = [
     say: 'Making things',
     picture: 'hammer',
     color: '#158f76',
-    toys: ['pots', 'batik', 'flip', 'blocks', 'marbles', 'train', 'mirror', 'fireworks'],
+    toys: ['paper', 'pots', 'batik', 'flip', 'blocks', 'marbles', 'train', 'mirror', 'fireworks'],
   },
   {
     id: 'outside',
@@ -125,6 +125,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#714c10',
     about:
       'A box of coloured sand to pour with a finger, with water, snow, seeds and sunshine. Sand sinks, water finds its level, snow melts, clouds rain, and a seed that gets a drink becomes a flower. Nothing to get right: she tries things out and sees what happens.',
+  },
+  paper: {
+    id: 'paper',
+    title: 'Snip and Stick',
+    say: 'Snip and stick',
+    color: '#4a63c9',
+    shade: '#33469a',
+    about:
+      'Coloured paper, scissors and glue, without the mess. She cuts along with her finger, and what she is all the way around falls out: when it is a circle, a triangle or a rectangle, she hears so. Out of folded paper comes a shape with two sides that are the same, which is symmetry, a part of the mathematics of Grade 1. Then she sticks a picture together, with eyes that look at her finger, and for a moment all of it dances. Eight pictures have a place on her wall, and none is a wrong one.',
   },
   pots: {
     id: 'pots',

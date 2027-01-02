@@ -936,6 +936,15 @@ export const sfx = {
     hiss([{ freq: 2100, to: 520, dur: 0.24, gain: 0.07, tight: 0.8 }])
     play([{ freq: 620, to: 930, at: 0.05, dur: 0.12, wave: 'sine', gain: 0.045 }])
   },
+  /** Scissors in paper: the blades slide, and meet. */
+  snip: () => {
+    hiss([
+      { freq: 2600, to: 4600, dur: 0.085, gain: 0.05, tight: 0.9 },
+      { freq: 5600, to: 4200, at: 0.085, dur: 0.03, gain: 0.07, tight: 1.4 },
+    ])
+  },
+  /** A piece of paper is patted down where it sticks. */
+  pat: () => hiss([{ freq: 620, to: 240, dur: 0.1, gain: 0.12, tight: 0.8 }]),
   /** A zip is done up: a soft little buzz on its way up. */
   zip: () => {
     hiss([{ freq: 1500, to: 4200, dur: 0.2, gain: 0.05, tight: 3 }])
