@@ -43,6 +43,7 @@ import { COPYCAT_CLIPS } from '../toys/copycatwords'
 import { DANCE_CLIPS } from '../toys/dancewords'
 import { DRESSUP_CLIPS } from '../toys/dresswords'
 import { WEATHER_CLIPS } from '../toys/weatherwords'
+import { PET_CLIPS } from '../toys/petwords'
 import { GARDEN_CLIPS } from '../toys/gardenwords'
 import { DOCTOR_CLIPS } from '../toys/doctorwords'
 import { SONG_CLIPS } from '../toys/songs'
@@ -180,6 +181,7 @@ describe('recordings', () => {
       ...DANCE_CLIPS,
       ...DRESSUP_CLIPS,
       ...WEATHER_CLIPS,
+      ...PET_CLIPS,
       ...GARDEN_CLIPS,
       ...FESTIVE_CLIPS,
       ...COPYCAT_CLIPS,

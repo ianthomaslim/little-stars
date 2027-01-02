@@ -27,6 +27,7 @@ import { MarblesToy } from '../toys/MarblesToy'
 import { MirrorToy } from '../toys/MirrorToy'
 import { MixupsToy } from '../toys/MixupsToy'
 import { BlocksToy } from '../toys/BlocksToy'
+import { PetToy } from '../toys/PetToy'
 import { PotsToy } from '../toys/PotsToy'
 import { BatikToy } from '../toys/BatikToy'
 import { FlipToy } from '../toys/FlipToy'
@@ -46,6 +47,7 @@ type Props = {
 const PARTS = {
   books: BooksToy,
   author: AuthorToy,
+  pet: PetToy,
   house: HouseToy,
   garden: GardenToy,
   dinos: DinoToy,

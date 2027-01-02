@@ -19,7 +19,7 @@ export const DRAWERS = [
     say: 'Friends',
     picture: 'teddy',
     color: '#2f9e8a',
-    toys: ['house', 'doctor', 'dressup', 'kitchen'],
+    toys: ['pet', 'house', 'doctor', 'dressup', 'kitchen'],
   },
   { id: 'music', say: 'Music', picture: 'drum', color: '#d9622b', toys: ['sing', 'band', 'dance'] },
   {
@@ -328,6 +328,15 @@ export const TOYS: Record<ToyId, ToyInfo> = {
     shade: '#345a96',
     about:
       'A white garden in front of a castle of ice. She rolls a big, a middle and a small ball of snow for a snowman and gives him a hat, a nose and a scarf. She cuts snowflakes out of folded paper, too: every cut comes again all round, and the six arms are all the same, which is what symmetry is. When the sun comes out the snow melts and becomes water. Four snowmen and eight snowflakes have room in her garden.',
+  },
+  pet: {
+    id: 'pet',
+    title: 'My Pet',
+    say: 'My pet',
+    color: '#f08a3c',
+    shade: '#b8601c',
+    about:
+      'A puppy, a kitten or a bunny of her own, with a name, a colour and something to wear. It runs after the ball and brings it back, and every catch is counted. It sits, rolls over or shakes hands when she says so in English, Bahasa or Mandarin, eats what is good for it, and after the muddy puddle there is a bath: soap, water, towel. Nothing happens to it while she is away: it is never hungry or sad because nobody came.',
   },
   weather: {
     id: 'weather',

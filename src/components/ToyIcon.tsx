@@ -1,6 +1,7 @@
 /** The picture of each toy, on the shelf and on the home screen, and the box they all live in. */
 import { emojiUrl } from '../data/emoji'
 import type { ToyId } from '../data/toys'
+import { PetParts } from '../toys/PetArt'
 
 /** Little lines all round, like something that bursts open. */
 const Burst = ({ x, y, r, colour, n = 10 }: { x: number; y: number; r: number; colour: string; n?: number }) => (
@@ -41,6 +42,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <SpaceIcon />
     case 'globe':
       return <TripIcon />
+    case 'pet':
+      return <PetIcon />
     case 'weather':
       return <WeatherIcon />
     case 'snakes':
@@ -802,6 +805,19 @@ const PotsIcon = () => (
       strokeLinejoin="round"
       fill="none"
     />
+  </svg>
+)
+
+/** A puppy and a kitten, and both of them are loved. */
+const PetIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <g transform="translate(40 3) scale(0.33)">
+      <PetParts pet="kitten" coat="grey" extra="bow" still />
+    </g>
+    <g transform="translate(-7 3) scale(0.33)">
+      <PetParts pet="puppy" coat="golden" extra="collar" still />
+    </g>
+    <path d="M50 15C41 8 42 1 46.500 1Q50 1 50 4.500Q50 1 53.500 1C58 1 59 8 50 15Z" fill="#FF5F8F" />
   </svg>
 )
 
