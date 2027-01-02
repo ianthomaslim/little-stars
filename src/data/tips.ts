@@ -530,6 +530,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Put your finger on the first one, and count along.',
     'Read the first word. It tells you what to draw.',
   ],
+  crossing: [
+    'Red man: stand still. Green man: walk.',
+    'The numbers go down. After one, the man turns green.',
+    'The first car comes from the right. So look there first.',
+    'Close your eyes, and only listen.',
+    'Count out loud. Then hold up the sign.',
+    'Hold up your hands. Which one do you write with?',
+    'A siren means: somebody needs help, fast.',
+    'Can you see the cars there? And can they see you?',
+    'Look at the colour first. Red is for no.',
+    'Stop. Look. Listen. Think.',
+  ],
   castle: [
     'Start at the bottom, and go up one by one.',
     'Listen for the first word. That one goes at the bottom.',

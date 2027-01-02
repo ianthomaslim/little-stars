@@ -306,6 +306,65 @@ export function hiss(parts: Hiss[]): void {
   }
 }
 
+/**
+ * Something with an engine drives by: soft and dull while it is far away, loud and clear when it is here, and a little
+ * lower as it goes. `low` is how deep it hums: a truck 60, a car 90, a motorbike 165.
+ */
+export function driveBy(low: number, seconds: number, loud = 0.2): void {
+  if (!getState().settings.sfx) return
+  const c = audio()
+  if (!c || c.state !== 'running') return
+  const start = c.currentTime
+  const here = start + seconds * 0.55
+  const end = start + seconds
+  const amp = c.createGain()
+  amp.gain.setValueAtTime(0.0001, start)
+  amp.gain.exponentialRampToValueAtTime(loud * 0.22, start + seconds * 0.16)
+  amp.gain.exponentialRampToValueAtTime(loud, here)
+  amp.gain.exponentialRampToValueAtTime(0.0001, end)
+  const dull = c.createBiquadFilter()
+  dull.type = 'lowpass'
+  dull.Q.value = 0.9
+  dull.frequency.setValueAtTime(low * 3.5, start)
+  dull.frequency.exponentialRampToValueAtTime(low * 11, here)
+  dull.frequency.exponentialRampToValueAtTime(low * 3, end)
+  // The engine turns: the hum flutters a little.
+  const turning = c.createGain()
+  turning.gain.value = 0.72
+  const beat = c.createOscillator()
+  const depth = c.createGain()
+  beat.frequency.value = low / 4
+  depth.gain.value = 0.28
+  beat.connect(depth).connect(turning.gain)
+  const voices = [
+    [1, 'sawtooth'],
+    [1.008, 'sawtooth'],
+    [2.01, 'triangle'],
+  ] as const
+  const all = [
+    beat,
+    ...voices.map(([times, wave]) => {
+      const osc = c.createOscillator()
+      osc.type = wave
+      osc.frequency.setValueAtTime(low * times * 1.05, start)
+      osc.frequency.setValueAtTime(low * times * 1.05, here - seconds * 0.08)
+      osc.frequency.exponentialRampToValueAtTime(low * times * 0.9, here + seconds * 0.14)
+      osc.connect(turning)
+      return osc
+    }),
+  ]
+  turning.connect(dull).connect(amp).connect(out(c))
+  for (const osc of all) {
+    osc.start(start)
+    osc.stop(end + 0.05)
+  }
+  // And the tyres on the road.
+  hiss([
+    { at: seconds * 0.12, dur: seconds * 0.8, freq: 500, to: 900, gain: loud * 0.5, tight: 0.5 },
+    { at: seconds * 0.4, dur: seconds * 0.4, freq: 1100, to: 600, gain: loud * 0.55, tight: 0.5 },
+  ])
+}
+
 /** The steps of a scale in C, from middle C up: 1 is do, 8 is the do above it. */
 const SCALE = [0, 2, 4, 5, 7, 9, 11]
 export const stepFreq = (step: number): number =>

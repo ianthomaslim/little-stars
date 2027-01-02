@@ -11,6 +11,7 @@ import { postLabel } from '../games/post'
 import { juiceLabel } from '../games/juice'
 import { filmLabel } from '../games/film'
 import { cubeLabel } from '../games/castle'
+import { roadLabel } from '../games/road'
 import { sheetLabel } from '../games/sheet'
 import { helpLabel } from '../games/helpers'
 import { mixLabel } from '../games/mixer'
@@ -562,6 +563,8 @@ export function itemLabel(key: string): string {
       return helpLabel(value) ?? key
     case 'mark':
       return sheetLabel(value) ?? key
+    case 'road':
+      return roadLabel(value) ?? key
     case 'cube':
       return cubeLabel(value) ?? key
     case 'mix':

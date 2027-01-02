@@ -56,6 +56,7 @@ import { GENERAL as PARADE_WORDS, makeParadeRound, wordsOf as paradeWordsOf } fr
 import { GENERAL as SNACK_WORDS, makeSnackRound, wordsOf as snackWordsOf } from '../games/snacks'
 import { GENERAL as FILM_WORDS, makeFilmRound, wordsOf as filmWordsOf } from '../games/film'
 import { makeSheetRound, THANKS as SHEET_THANKS, wordsOf as sheetWordsOf } from '../games/sheet'
+import { makeRoadRound, ROAD_THANKS, roadWordsOf } from '../games/road'
 import { makeCastleRound, THANKS as CASTLE_THANKS, wordsOf as castleWordsOf } from '../games/castle'
 import { GENERAL as HELPER_WORDS, makeHelpersRound, wordsOf as helperWordsOf } from '../games/helpers'
 import { GENERAL as MIXER_WORDS, makeMixerRound, wordsOf as mixerWordsOf } from '../games/mixer'
@@ -356,6 +357,11 @@ export const labSays = fromRounds(PLENTY, (level, rng) => [
   SEE_NOW,
   DONE,
   ...makeLabRound(level, rng, evenly).flatMap(saidOf),
+])
+
+export const roadSays = fromRounds(900, (level, rng) => [
+  ROAD_THANKS,
+  ...makeRoadRound(level, rng, evenly).flatMap(roadWordsOf),
 ])
 
 export const sheetSays = fromRounds(1200, (level, rng) => [
