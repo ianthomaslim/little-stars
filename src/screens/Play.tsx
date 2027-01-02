@@ -42,6 +42,7 @@ import { FilmGame } from './FilmGame'
 import { CastleGame } from './CastleGame'
 import { RoadGame } from './RoadGame'
 import { TourGame } from './TourGame'
+import { WheelGame } from './WheelGame'
 import { SheetGame } from './SheetGame'
 import { HelpersGame } from './HelpersGame'
 import { MixerGame } from './MixerGame'
@@ -234,6 +235,8 @@ export function Play({ game, onBreak }: Props) {
         <FilmGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'sheet' ? (
         <SheetGame key={roundNo} onFinish={finish} onHome={home} />
+      ) : game === 'wheel' ? (
+        <WheelGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'tour' ? (
         <TourGame key={roundNo} onFinish={finish} onHome={home} />
       ) : game === 'crossing' ? (

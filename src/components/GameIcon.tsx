@@ -514,6 +514,27 @@ export function GameIcon({ game }: { game: GameId }) {
           </g>
         </svg>
       )
+    case 'wheel':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M49 33L32 68M51 33L68 68" stroke="#B9C2E6" strokeWidth={4} strokeLinecap="round" />
+          <g fill="none" stroke="#fff">
+            <circle cx={50} cy={32} r={23} strokeWidth={2.6} />
+            <circle cx={50} cy={32} r={17} strokeWidth={1.4} />
+            <path d="M50 9V55M27 32H73M33.7 15.7L66.3 48.3M66.3 15.7L33.7 48.3" strokeWidth={1.5} />
+          </g>
+          <circle cx={50} cy={32} r={4.6} fill="#FFCF3F" />
+          {['#EF5B5B', '#F79A3C', '#FFD23F', '#5CB85C', '#3FC1E6', '#B58BF0', '#FF8FC0', '#7FD1AE'].map((fill, i) => {
+            const turn = (i * Math.PI) / 4
+            return (
+              <g key={fill} transform={`translate(${50 + 23 * Math.sin(turn)} ${32 - 23 * Math.cos(turn)})`}>
+                <path d="M-6 0Q-5-5 0-5T6 0ZM-6 3.5H6L5 8.5Q4.5 9.5 3.5 9.5H-3.5Q-4.5 9.5-5 8.5Z" fill={fill} />
+                <path d="M-5 0V4M5 0V4" stroke="#fff" strokeWidth={1.2} />
+              </g>
+            )
+          })}
+        </svg>
+      )
     case 'tour':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

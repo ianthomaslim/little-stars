@@ -13,6 +13,7 @@ import { filmLabel } from '../games/film'
 import { cubeLabel } from '../games/castle'
 import { roadLabel } from '../games/road'
 import { tourLabel } from '../games/tour'
+import { wheelLabel } from '../games/wheel'
 import { sheetLabel } from '../games/sheet'
 import { helpLabel } from '../games/helpers'
 import { mixLabel } from '../games/mixer'
@@ -564,6 +565,8 @@ export function itemLabel(key: string): string {
       return helpLabel(value) ?? key
     case 'mark':
       return sheetLabel(value) ?? key
+    case 'wheel':
+      return wheelLabel(value) ?? key
     case 'tour':
       return tourLabel(value) ?? key
     case 'road':

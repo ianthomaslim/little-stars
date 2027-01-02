@@ -530,6 +530,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Put your finger on the first one, and count along.',
     'Read the first word. It tells you what to draw.',
   ],
+  wheel: [
+    'Two in every cabin. Is there a friend for the last one?',
+    'Put two fingers on two friends, and then on the next two.',
+    'Even sounds like everybody. Everybody has a friend.',
+    'Cover two animals at a time with your fingers.',
+    'After an even number comes an odd one, and then an even one again.',
+    'Make pairs, and count the pairs. One alone needs a cabin, too.',
+    'Count in twos: two, four, six.',
+    'Cover the first number with your finger. Now look at the other one.',
+    'Two that are alone can sit together!',
+    'Say the numbers in a row, and leave out every second one.',
+  ],
   tour: [
     'Look at the things in the rooms. They tell you what it is.',
     'What do you need for that? Look for it in the rooms.',
