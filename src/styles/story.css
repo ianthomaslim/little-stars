@@ -214,6 +214,7 @@
 }
 
 .story-arrow {
+  position: relative;
   width: 5.4rem;
   height: 5.4rem;
   display: grid;

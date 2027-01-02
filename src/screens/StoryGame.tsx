@@ -58,6 +58,8 @@ export function StoryGame({ onFinish, onHome }: Props) {
   })
   const count = jobsIn(round)
   const [turn, setTurn] = useState(0)
+  /** She asked for help on this page: once it is read, the hand is on the arrow. */
+  const [pointed, setPointed] = useState(false)
   const [phase, setPhase] = useState<Phase>('cover')
   /** The page that is open, while reading and while looking back. */
   const [open, setOpen] = useState<number | null>(null)
@@ -132,6 +134,7 @@ export function StoryGame({ onFinish, onHome }: Props) {
     setPhase('read')
     setOpen(at)
     setReading(null)
+    setPointed(false)
     sfx.flip()
     rest()
     sleep(Infinity)
@@ -414,8 +417,10 @@ export function StoryGame({ onFinish, onHome }: Props) {
   const showMe = () => {
     const s = now.current
     unlockAudio()
-    if (s.phase === 'read') hearPage()
-    else if (s.phase !== 'cover') help()
+    if (s.phase === 'read') {
+      setPointed(true)
+      hearPage()
+    } else if (s.phase !== 'cover') help()
   }
 
   const { book, words, sentences } = round[turn]
@@ -487,6 +492,7 @@ export function StoryGame({ onFinish, onHome }: Props) {
               </span>
               <span className="story-arrow">
                 <Icon name={last ? 'check' : 'play'} filled={!last} />
+                {pointed && !asleep && <Hand className="words-hand" />}
               </span>
             </button>
           )}

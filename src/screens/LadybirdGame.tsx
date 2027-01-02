@@ -392,7 +392,7 @@ export function LadybirdGame({ onFinish, onHome }: Props) {
                 aria-label="Go"
               >
                 Go
-                {guiding && helping && readyToGo && help.wrong === null && <Hand className="garden-hand" />}
+                {helping && readyToGo && help.wrong === null && <Hand className="garden-hand" />}
               </button>
             </div>
           )}

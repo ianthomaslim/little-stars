@@ -32,10 +32,16 @@ const IN = LENS / 2 - 10
 const within = (at: number, size: number) => Math.min(Math.max(at, IN), size - IN)
 export const glassAt = ([x, y]: At): At => [within(x, WIDE), within(y, TALL)]
 
-/** Whatever is touched through the glass is what the glass is about, also where something else lies next to it. */
+/** The hand that points at the glass is so long. */
+const HAND = 30
+
+/**
+ * Whatever is touched through the glass is what the glass is about, also where something else lies next to it. Small
+ * children tap the hand itself as well.
+ */
 export const underGlass = (lens: At, x: number, y: number): boolean => {
   const [left, top] = glassAt(lens)
-  return Math.hypot(x - left, y - top) <= LENS / 2
+  return Math.hypot(x - left, y - top) <= LENS / 2 + HAND
 }
 
 /** The way it wanders: by two other parts of the picture, as somebody who is looking, and then to what is different. */

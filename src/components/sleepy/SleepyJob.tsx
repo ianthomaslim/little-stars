@@ -87,6 +87,7 @@ export function SleepyJob({ task, ...round }: Props) {
     now.reading++
     setRead(-1)
     setAwake(true)
+    light()
     if (now.toBed) return void say(TELLS.lamp, true)
     if (kind === 'wake') return void say(TELLS.nextDay, true)
     if (kind === 'near') return void say(goal < today ? TELLS.yesterday : TELLS.tomorrow, true)
@@ -121,8 +122,14 @@ export function SleepyJob({ task, ...round }: Props) {
     job.enjoy(task.right, 2900)
   }
 
+  /** She may put the lamp out just for fun. It is never in the way: with the next thing she does it is light again. */
+  const light = () => {
+    if (s.current.night && !s.current.toBed && !counts) dark(false)
+  }
+
   const ready = () => {
     unlockAudio()
+    light()
     return awake && !s.current.over && !s.current.night && !s.current.toBed
   }
   const answers = (right: boolean, name: string, at: number) => {

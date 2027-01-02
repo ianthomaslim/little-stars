@@ -2298,6 +2298,20 @@ p {
   box-sizing: border-box;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  /* Not every engine hides the side that looks away: it is switched off as well, half way round. */
+  transition: visibility 0s 0.13s;
+}
+
+.memory-card:not(.up) .memory-front,
+.memory-card.up .memory-back {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-back,
+  .memory-front {
+    transition: none;
+  }
 }
 
 .memory-back {
