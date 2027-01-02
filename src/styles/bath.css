@@ -1,0 +1,97 @@
+/* Bubble Pop: a bathroom, and a long bath that the bubbles come out of. */
+.pop-pop .pop-field {
+  background:
+    linear-gradient(rgb(255 255 255 / 0.5) 0 0.18rem, transparent 0.18rem) 0 0 / 4.2rem 4.2rem,
+    linear-gradient(90deg, rgb(255 255 255 / 0.5) 0 0.18rem, transparent 0.18rem) 0 0 / 4.2rem 4.2rem,
+    linear-gradient(#cfeefb, #e2f6fd);
+}
+.bath {
+  --deep: clamp(3.6rem, 14cqh, 7.5rem);
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  height: var(--deep);
+  pointer-events: none;
+}
+/* Bubbles that do not rise are in front of it. */
+.pop-field:has(.still) .bath {
+  z-index: 0;
+}
+.bath-tub {
+  position: absolute;
+  inset: 46% 0 0;
+  border-radius: 0.9rem 0.9rem 0 0;
+  background: linear-gradient(#fff 0 22%, #d6e3ee 22% 27%, #f6fafd 27%, #e3edf5);
+  box-shadow: 0 -0.15rem 0.5rem rgb(60 110 150 / 0.18);
+}
+.bath-foam {
+  --puff: clamp(1.7rem, 6.6cqh, 3.2rem);
+  position: absolute;
+  inset: auto 0 50%;
+  height: calc(var(--puff) * 0.72);
+  background: radial-gradient(circle at 50% 100%, #fff 0 66%, rgb(190 222 240 / 0.55) 67% 71%, transparent 72%) 0 100% /
+    var(--puff) 100% repeat-x;
+}
+.bath-foam.is-back {
+  bottom: 62%;
+  background-position: calc(var(--puff) / 2) 100%;
+  opacity: 0.92;
+}
+.bath-friend {
+  position: absolute;
+  bottom: 67%;
+  width: min(18cqw, calc(var(--deep) * 1.05));
+  translate: -50%;
+  animation: bath-gets-in 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+.bath-friend > img {
+  display: block;
+  width: 100%;
+}
+.bath-duck {
+  position: absolute;
+  bottom: 78%;
+  left: 3%;
+  height: calc(var(--deep) * 0.42);
+  animation: bath-floats 26s ease-in-out infinite alternate;
+}
+.bath-tap {
+  position: absolute;
+  right: 2.5%;
+  bottom: 62%;
+  height: calc(var(--deep) * 1.15);
+  transform: scaleX(-1);
+}
+.bath.is-glad .bath-friend > img {
+  animation: bath-hops 0.45s ease-in-out 3;
+}
+@keyframes bath-gets-in {
+  from {
+    transform: translateY(-160%);
+    opacity: 0;
+  }
+}
+@keyframes bath-floats {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+  to {
+    left: 74%;
+  }
+}
+@keyframes bath-hops {
+  50% {
+    transform: translateY(-24%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bath-friend,
+  .bath-duck,
+  .bath.is-glad .bath-friend > img {
+    animation: none;
+  }
+}

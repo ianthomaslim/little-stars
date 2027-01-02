@@ -4,6 +4,7 @@ import { Hand } from './Hand'
 import { Icon, Star } from './Icon'
 import { Mascot } from './Mascot'
 import { Ride } from './Ride'
+import { RideScene } from './RideScene'
 import type { RideId } from '../data/rides'
 
 /** Words with Chinese in them are set in the Chinese font, and so is how it is said: no other font here has every tone mark. */
@@ -58,7 +59,11 @@ export function TopBar({
       <button className="round-btn" onClick={onHome} aria-label={back ? 'Back' : 'Home'}>
         <Icon name={back ? 'back' : 'home'} />
       </button>
-      {marks && ride && <Ride ride={ride} marks={marks} current={current} />}
+      {marks && ride && (
+        <RideScene id={ride}>
+          <Ride ride={ride} marks={marks} current={current} />
+        </RideScene>
+      )}
       {marks && !ride && (
         <div className="marks" role="img" aria-label={`Question ${(current ?? 0) + 1} of ${marks.length}`}>
           {marks.map((mark, i) => (

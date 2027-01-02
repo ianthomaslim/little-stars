@@ -8,10 +8,10 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 
 <p>
   <img src="docs/home.png" width="150" alt="Home screen: one big game to play next, a road to the next prize, and painting, the toy box and stickers below" />
-  <img src="docs/pop.png" width="150" alt="Bubble Pop: numbered bubbles float up the screen" />
+  <img src="docs/pop.png" width="150" alt="Bubble Pop: numbered bubbles rise out of a foam bath with a pig, a bear, a penguin and a yellow duck in it" />
   <img src="docs/feed.png" width="150" alt="Feed Munch: a purple creature behind a kitchen table asks for ten lollipops, and three are on its plate" />
   <img src="docs/dots.png" width="150" alt="Dot to Dot: a cat that was hidden in the dots, and a tent under the moon" />
-  <img src="docs/puzzle.png" width="150" alt="Puzzles: a rocket to put together, and the pieces for it in a tray" />
+  <img src="docs/puzzle.png" width="150" alt="Puzzles: a castle to put together in a wooden frame, and the pieces for it in a tray" />
 </p>
 <p>
   <img src="docs/ispy.png" width="150" alt="I Spy: four pictures behind bushes, a magnifying glass, and a basket of things already found" />
@@ -58,7 +58,7 @@ It is a web app that installs to the home screen of an Android phone or tablet (
   <img src="docs/camp.png" width="150" alt="Nature Camp: a tent in the rain with a bear in it, a hole in the roof, and paper, plastic and wool to close it with" />
 </p>
 <p>
-  <img src="docs/town.png" width="150" alt="Shape Town: the shadow of a house, and shapes to build it with" />
+  <img src="docs/town.png" width="150" alt="Shape Town: the plan of a house on blue paper, half of it built already, and the shapes that are left" />
   <img src="docs/bag.png" width="150" alt="School Bag: a bag with a face and a rabbit in a bedroom, and a table of things to pack" />
   <img src="docs/mixer.png" width="150" alt="Word Mixer: a purple machine with two funnels, a cow on its way in, a cowboy in its round window, and the words made before on a shelf" />
   <img src="docs/film.png" width="150" alt="Film Studio: a strip of film with the scenes that are finished, a sentence of the script, and three pictures of cats to choose from" />
@@ -96,8 +96,9 @@ It is a web app that installs to the home screen of an Android phone or tablet (
   <img src="docs/brush.png" width="150" alt="Magic Brush: a brush writes the Chinese character for person, and a painted landscape waits for it" />
 </p>
 <p>
-  <img src="docs/bonds.png" width="150" alt="A number bond: counters in two colours, 6 and 4, and the number they make together, on a farm" />
-  <img src="docs/sums.png" width="150" alt="Ten fish, five of them crossed out, at a birthday party, and three answers to choose from" />
+  <img src="docs/numbers.png" width="150" alt="Numbers: one balloon fewer, and a train above it with a rabbit, a bear and a fox in its first wagons" />
+  <img src="docs/bonds.png" width="150" alt="Number Bonds: 13 is 5 and what? Counters in two colours, and a row of eggs on a farm, three of them hatched" />
+  <img src="docs/sums.png" width="150" alt="Add and Take Away: four pumpkins, two of them crossed out, three answers to choose from, and a birthday cake with three candles lit" />
   <img src="docs/peekaboo.png" width="150" alt="Peekaboo: mice hopping into a magician's hat, and numbers to choose from" />
   <img src="docs/party.png" width="150" alt="Party Time: a picture graph to fill with friends above the food they like, and a dog that wants mangoes" />
   <img src="docs/tracing.png" width="150" alt="A hand showing how to trace the letter a" />
@@ -200,7 +201,7 @@ Paint & Draw has four kinds of painting. **My picture** is a blank page with nin
 
 Most of the games are there to be played, and the practice is inside the play. The Chinese ones are described [below](#first-chinese), and so are the [five in Bahasa Indonesia](#reading-bahasa-indonesia).
 
-- **Bubble Pop.** Bubbles float up and she pops the right ones; three right pops finish each thing asked, and five things make a round. A wrong bubble does not pop: it wobbles, says what it is ("That is 4"), and the bubbles go quiet for a moment.
+- **Bubble Pop.** Bubbles float up and she pops the right ones; three right pops finish each thing asked, and five things make a round. A wrong bubble does not pop: it wobbles, says what it is ("That is 4"), and the bubbles go quiet for a moment. They come out of a long bath full of foam, and with every task one more friend gets in.
 - **Feed Munch.** Munch, a round purple creature, asks for "5 apples" (or "2 pears and 3 buns", or "one more than 4"). She taps food onto a plate laid out as a ten frame, takes back what is too many, and taps the green button when it is ready. The game never stops her at the right number: knowing when to stop is the point. A plate that is not right is explained and can be put right; after two tries they count it out together.
 - **I Spy.** Pictures pop up from behind the bushes and are named one by one, then Twinkle spies something that starts with a sound. What she finds goes into a basket, and the magnifying glass shows the letter for that sound. A wrong picture says its own sound ("dog starts with d"). It is all listening: there are no letters to read.
 - **Sound Fishing.** Twinkle sits in a boat and fish swim by with letters on them. She hears a sound and taps a fish that makes it; the line drops down and pulls it up. Two catches for each sound, five sounds a round. A sound she has not met before is shown first, big, with a picture that has it. A wrong fish stays in the water and says its own sound.
@@ -495,7 +496,7 @@ On special days (New Year, Chinese New Year, Eid, Kartini Day, Children's Day, I
 - **Nothing needs reading.** Every question is spoken aloud by a friendly star called Twinkle.
 - **Nobody loses.** There are no crosses and no scores to fail. A wrong answer leads to help, and every round finishes.
 - **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. A round that needed a lot of help is something else: it ends with "We did it together!", and the first round of a new game always wins its sticker. (Memory keeps its sticker back in the same way when the cards are turned at random, or when the pointing hand found most of the pairs.) The play games have short rounds of their own: five things to pop, to feed, to find or to catch, six passengers for the bus, six lines of a song, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped. It wins stars but never a sticker, so the places in the sticker book open with the games.
-- **Something grows while she answers.** In the eight games that ask questions, every right answer adds to a little scene at the top: friends get on a train, eggs hatch, candles are lit on a cake, a caterpillar gets longer, lights go on in a street, flowers open, a rocket fills up, ducklings swim behind their mother. After the sixth the train leaves, the candles are blown out, the caterpillar turns into a butterfly. Each place is filled in the end, also with help; a golden star shows what she found by herself.
+- **Something grows while she answers.** In the eight games that ask questions, the right card flies up into a picture at the top, and something happens there: friends get on a train, eggs hatch, candles are lit on a cake, a caterpillar gets longer, lights go on in a street, flowers open, a rocket fills up, ducklings swim behind their mother. After the sixth the train leaves, the candles are blown out, the caterpillar turns into a butterfly. Each place is filled in the end, also with help; a golden star shows what she found by herself.
 - **Every game has its own place.** Numbers are counted beside a railway, letters by a duck pond, sums at a birthday party; Munch sits at a kitchen table, the robot stands in a workshop, and the wizard has an owl and a cauldron. The place is pale and keeps still, so that it is never in the way of a question. When an answer is right it is glad for a moment: the train puffs, the ducks hop, the flowers sway.
 - **Plenty to collect.** The sticker book has 200 stickers, one for each round of a game won, never the same one twice, and there are places to play with them. When the book is full, each round won turns one of them to gold.
 - **Pictures can be kept.** A finished painting is shown on the reward card and hangs on her wall afterwards, and a grown-up can save or share it from either. It goes nowhere unless they do.

@@ -11,6 +11,7 @@
  * that row is shown, with the one to find missing.
  */
 import { useRef, useState, type CSSProperties } from 'react'
+import { Bath } from '../components/Bath'
 import { TopBar } from '../components/TopBar'
 import { emojiUrl, type EmojiId } from '../data/emoji'
 import { COLORS } from '../data/shapes'
@@ -335,13 +336,14 @@ export function PopGame({ game, onFinish, onHome }: Props) {
     const last = s.index + 1 >= round.length
     // The last one has to be down before everybody dances.
     later(() => setDancing(true), 750)
-    if (last && game === 'sumpop') later(sfx.giggle, 1500)
+    if (game === 'pop') later(() => sfx.splash(), 250)
+    if (last) later(sfx.giggle, 1500)
     later(
       () => {
         if (last) finish()
         else start(s.index + 1)
       },
-      game === 'pop' ? CHEER_MS.sky : last ? CHEER_MS.end : CHEER_MS.grass,
+      last ? CHEER_MS.end : game === 'pop' ? CHEER_MS.sky : CHEER_MS.grass,
     )
   }
 
@@ -454,6 +456,7 @@ export function PopGame({ game, onFinish, onHome }: Props) {
         current={index}
       />
       <main className={`pop-field ${quiet ? 'quiet' : ''}`} ref={field}>
+        {game === 'pop' && <Bath friends={marks.filter((mark) => mark !== null).length} glad={dancing} />}
         {freed.length > 0 && (
           <div className={`pop-grass ${dancing ? 'dancing' : ''}`} aria-hidden="true">
             {freed.map(({ id, who, x, y }, i) => (

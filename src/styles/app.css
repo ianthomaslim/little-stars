@@ -4279,20 +4279,24 @@ p {
   position: relative;
   width: 100%;
   height: 100%;
-  width: min(100cqw, 100cqh - 0.45rem);
-  height: min(100cqw, 100cqh - 0.45rem);
+  width: min(100cqw - 1.2rem, 100cqh - 1.7rem);
+  height: min(100cqw - 1.2rem, 100cqh - 1.7rem);
   max-width: 40rem;
   max-height: 40rem;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.5rem;
 }
 
 .puzzle-board {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--card);
-  border-radius: var(--radius);
-  box-shadow: 0 0.45rem 0 var(--edge);
+  background: #fffdf7;
+  border-radius: 0.9rem;
+  /* It lies in a wooden frame. */
+  box-shadow:
+    0 0 0 0.5rem #e2b57a,
+    0 0 0 0.62rem #b98045,
+    0 0.5rem 0 0.62rem #a06a34;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -4322,9 +4326,9 @@ p {
 }
 
 .with-model .puzzle-cell {
-  width: min(100cqw, 100cqh - var(--model) - 0.95rem);
-  height: min(100cqw, 100cqh - var(--model) - 0.95rem);
-  margin-top: calc(var(--model) + 0.5rem);
+  width: min(100cqw - 1.2rem, 100cqh - var(--model) - 2.5rem);
+  height: min(100cqw - 1.2rem, 100cqh - var(--model) - 2.5rem);
+  margin-top: calc(var(--model) + 0.9rem);
 }
 
 /* Where a square goes, and the lines between the squares that are in. */
@@ -4490,10 +4494,10 @@ p {
     translate: none;
   }
   .with-model .puzzle-cell {
-    width: min(100cqw - var(--model) - 0.6rem, 100cqh - 0.45rem);
-    height: min(100cqw - var(--model) - 0.6rem, 100cqh - 0.45rem);
+    width: min(100cqw - var(--model) - 2.2rem, 100cqh - 1.7rem);
+    height: min(100cqw - var(--model) - 2.2rem, 100cqh - 1.7rem);
     margin-top: 0;
-    margin-left: calc(var(--model) + 0.6rem);
+    margin-left: calc(var(--model) + 1.2rem);
   }
   .puzzle-tray {
     width: min(30vw, 44vh);

@@ -31,7 +31,7 @@ import { tryAgain } from '../games/phrases'
 import { RUSH_LIMIT, RUSH_MS, movedAbout, roundScore } from '../games/round'
 import type { Question, Stimulus } from '../games/types'
 import { loadLines, playLine, stopClips, type Line } from '../lib/clips'
-import { useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
+import { calm, useAlive, useLater, useMount, whenIdle } from '../lib/hooks'
 import { buzz, sfx, unlockAudio } from '../lib/sfx'
 import { speak, voiceOn } from '../lib/speech'
 import { getState, itemWeight, markGuided, needsGuide, outcomeFor, recordItem, type RoundResult } from '../lib/store'
@@ -44,6 +44,11 @@ type Props = {
 
 /** Pause after a right answer before moving on, long enough to enjoy it. */
 const CELEBRATE_MS = 1150
+/** Then the card flies up into the train, the nest or the pond, and somebody is there. */
+const FLY_MS = 480
+const LANDED_MS = 420
+/** So long all the little stars under a number are to be seen. */
+const MANY_MS = 1500
 /** With nothing tapped: repeat the question, then give the hint, then show the way. */
 const IDLE_MS = [10000, 12000, 14000]
 /** Once the answer is pointed out, how often to say so again. */
@@ -161,6 +166,11 @@ type AskingProps = {
 function Asking({ question, again, marks, current, ride, hello, onMark, onHurry, onNext, onHome }: AskingProps) {
   const [wrong, setWrong] = useState<number[]>([])
   const [solved, setSolved] = useState(false)
+  /** The card has arrived in the train, or wherever it goes. */
+  const [landed, setLanded] = useState(false)
+  /** How the place for this question was when it came up. */
+  const [before] = useState(marks[current])
+  const answer = useRef<HTMLButtonElement>(null)
   const [counted, setCounted] = useState<number[]>([])
   /** She has needed help: the picture that explains is there, if this question has one. */
   const [aided, setAided] = useState(false)
@@ -371,6 +381,39 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
     void coach()
   }
 
+  /** The right card goes where it belongs: up into the picture at the top. */
+  const flyUp = () => {
+    const card = answer.current
+    const place = document.querySelector('.ride-slot.here')
+    if (card && place && !calm()) {
+      const [from, to] = [card.getBoundingClientRect(), place.getBoundingClientRect()]
+      const [x, y] = [
+        to.left + to.width / 2 - from.left - from.width / 2,
+        to.top + to.height / 2 - from.top - from.height / 2,
+      ]
+      const small = (to.width * 0.8) / from.width
+      sfx.whoosh()
+      card.style.zIndex = '5'
+      card.animate(
+        [
+          { transform: 'none' },
+          {
+            transform: `translate(${x * 0.35}px, ${y * 0.55 - 24}px) scale(${(1 + small) / 2}) rotate(-7deg)`,
+            offset: 0.5,
+          },
+          { transform: `translate(${x}px, ${y}px) scale(${small})`, opacity: 1, offset: 0.92 },
+          { transform: `translate(${x}px, ${y}px) scale(${small * 0.6})`, opacity: 0 },
+        ],
+        { duration: FLY_MS, easing: 'ease-in-out', fill: 'forwards' },
+      )
+      later(arrive, FLY_MS * 0.9)
+    } else arrive()
+  }
+  const arrive = () => {
+    setLanded(true)
+    sfx.hop(current)
+  }
+
   const choose = (i: number) => {
     const state = now.current
     if (state.solved || !state.awake || wrong.includes(i)) return
@@ -400,8 +443,9 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
       const riders = scene?.places ? scene.things.length : 0
       for (let i = 0; i < riders; i++) later(sfx.flip, boardsAt(i) + 300)
       if (riders) later(sfx.honk, busLeavesAt(riders))
-      const enjoy = riders ? busGoneAt(riders) : CELEBRATE_MS
-      void Promise.all([say(question.correctSay, true), pause(enjoy)]).then(() => {
+      const enjoy = riders ? busGoneAt(riders) : many ? MANY_MS : CELEBRATE_MS
+      later(flyUp, enjoy - 250)
+      void Promise.all([say(question.correctSay, true), pause(enjoy - 250 + FLY_MS + LANDED_MS)]).then(() => {
         if (live(id)) onNext()
       })
       return
@@ -492,7 +536,7 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
         onReplay={replay}
         talking={talking}
         onShowMe={showMe}
-        marks={marks}
+        marks={landed ? marks : marks.map((mark, i) => (i === current ? before : mark))}
         current={current}
         ride={ride}
       />
@@ -528,6 +572,7 @@ function Asking({ question, again, marks, current, ride, hello, onMark, onHurry,
               return (
                 <button
                   key={choice.key}
+                  ref={isAnswer ? answer : undefined}
                   className={`choice ${state} ${solved && isAnswer && question.prize ? 'has-prize' : ''} ${solved && isAnswer && many > 0 ? 'has-many' : ''}`}
                   onClick={() => choose(i)}
                   aria-label={describe(choice.visual)}
