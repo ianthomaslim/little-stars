@@ -455,12 +455,8 @@ Beside the games is a box with things to play with just for fun, in the way of p
   - **Books she reads herself.** Twenty little books in English, made only of words that are written as they sound and a few small ones to know by heart. They take the steps in the order of the letter sounds: seven with short sounds (Sam the Cat), ten with long ones that are written with two or three letters (Goat in a Boat, A Light at Night), three with the magic e (The Cake at the Gate). A tap on a word helps: f, i, sh, fish.
   - **In Bahasa Indonesia** the clever mouse-deer Kancil counts his crocodiles, an ant and a dove help each other, Timun Mas runs from the giant, Bawang Putih chooses the small pumpkin and her sister the big one, Laras loses a sandal at the morning market (and whoever looks closely sees who has it), and a family spends Lebaran at grandmother's. Six short ones are for reading alone, and there a tap gives the syllables: bo, la, bola.
   - **In Chinese** the turnip is pulled out once more, a little boy takes the small pear, tadpoles look for their mother, a kitten goes fishing, and another boy finds out how heavy an elephant is, with a boat and a heap of stones. Four small books are for reading along (大和小, Big and Small). The pinyin stands above the characters.
-- **My Own Books.** She makes picture books herself. Who is it about, where are they, what happens, who comes along and
+- **My Own Books.** She makes picture books herself. Who is it about, where are they, what happens, who comes along and what do they say: every choice changes the sentence and the picture together, and the sentence is read to her. In the sentence each part has the colour of the place where it was chosen. Trees, balloons, a crown and more can be dragged into the picture. A page has a next page, up to ten of them, and the cover says who wrote it. Then the book is read aloud like those of the bookshelf, with the words lighting up, and it stays on a shelf of her own.
 - **Mix-Up Book.** A book whose pages are cut in three: the head of a crocodile, the middle of a butterfly and the legs of a kangaroo. All eight animals have names of three beats (cro-co-dile, but-ter-fly, kan-ga-roo), and every page brings its beat along, so that this one is a croterroo. There are 512 of them, each with its name read out and written in three colours: names nobody has read before, to be read beat by beat. Twinkle can wish for one, and then she listens for the beats and finds the pages. The ones she likes live in her mixed-up zoo.
-  what do they say: every choice changes the sentence and the picture together, and the sentence is read to her. In the
-  sentence each part has the colour of the place where it was chosen. Trees, balloons, a crown and more can be dragged
-  into the picture. A page has a next page, up to ten of them, and the cover says who wrote it. Then the book is read
-  aloud like those of the bookshelf, with the words lighting up, and it stays on a shelf of her own.
 - **My Pet.** A puppy, a kitten or a bunny of her own, in one of eight colours, with a name and something to wear. In the garden it runs after the ball she throws and brings it back, and every catch is counted with a paw print, up to ten. When the ball lands in the puddle the pet comes back all muddy, and then there is a bath: first the soap, then the water, then the towel, rubbed with her finger, until it shakes itself and is fluffy. It sits, lies down, rolls over, jumps, turns around or shakes hands when she says so, and the tricks she asked for last become a show. In the kitchen she finds out what it eats: fish for the kitten, green leaves for the bunny, and no chocolate for anybody. At night she turns off the lamp, and it falls asleep to a lullaby. She talks to it in English, Bahasa Indonesia or Mandarin. Nothing happens to it while she is away: it is never hungry, ill or sad because nobody came, and there is nothing to collect.
 - **Little House.** A doll's house with a bedroom, a bathroom, a kitchen, a living room and a garden, and up to eight friends from the picture books who live in it. She puts them where she likes: into the bunk bed, the tub, the swing, the paddling pool, at the table. The fridge and the stove have food, the wardrobe other clothes, the radio songs to dance to. Now and then somebody has a wish ("I am sleepy"), and nothing happens if she has other plans. The sun can be sent to bed; when the last lamp is out, everybody is asleep. Who lives where is kept.
 - **Teddy Doctor.** A bear has a scratch on the knee, a dog is covered in mud, a rabbit has too many cookies in the tummy, a frog is a little frightened. They say what hurts, in English, Bahasa Indonesia or Chinese, as she likes, and she looks into her bag: water, a plaster, a bandage, a cold cloth, a stethoscope, an X-ray, and a hug. Everybody is well again in the end, and nobody gets worse while they wait.
@@ -495,6 +491,21 @@ Beside the games is a box with things to play with just for fun, in the way of p
 - **Little Kitchen.** Cakes with up to three tiers, pizzas and ice creams, in any flavour and with anything on top. Candles can be blown out, the pizza goes into the oven, and then her friends come and eat it all up.
 
 On special days (New Year, Chinese New Year, Eid, Kartini Day, Children's Day, Independence Day, Christmas, and her birthday, if a grown-up has filled it in) the start and the home screen are dressed up, Twinkle says the greeting of the day (in English, and then as people say it here, in Bahasa Indonesia or Mandarin), and there is a toy to celebrate with. The days that follow the moon are filled in up to 2030, in `src/data/festive.ts`.
+
+## Pages to print
+
+A screen cannot train a hand to hold a pencil. In the grown-ups' area, **Pages to print** makes pages of A4 out of what is in the games, for a real pencil, crayons and scissors:
+
+<p>
+  <img src="docs/print.png" width="700" alt="Four pages to print: Chinese characters in squares with their strokes one by one, a paper cat with clothes to cut out, six English words to write, and a little book about a duck and a red sock, four small pages to a sheet" />
+</p>
+
+- **To write:** first lines and loops, her own name, letters, numbers, English words, words in Bahasa Indonesia, and Chinese characters stroke by stroke. Letters, numbers and characters begin with those that she often misses in the games.
+- **To work out:** ten frames, number bonds and sums, up to 5, 10 or 20, as far as she is in the games.
+- **To play with:** dot to dot, mazes with far more ways than a finger on glass could follow, pictures to colour (in any colours, by numbers or by sums), a paper doll with clothes to cut out, and picture cards for a game of pairs.
+- **To read:** the thirty first books from the Bookshelf, to cut out and staple. She writes her name on the cover, and draws how the story goes on.
+
+Nothing is sent anywhere: the pages are made on the device and go straight to its printer, or into a PDF.
 
 ## How it is designed for a four-year-old
 

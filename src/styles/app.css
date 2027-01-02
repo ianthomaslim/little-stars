@@ -3543,9 +3543,7 @@ p {
     inset 0 -0.45rem 0.8rem rgba(40, 60, 110, 0.1),
     0 0.2rem 0.5rem rgba(60, 90, 140, 0.2);
   touch-action: none;
-  transition:
-    opacity 0.2s,
-    filter 0.2s;
+  transition: opacity 0.2s;
 }
 
 .rising .bubble {
@@ -5112,8 +5110,7 @@ p {
   line-height: 1;
   transition:
     opacity 0.3s,
-    transform 0.3s,
-    filter 0.3s;
+    transform 0.3s;
 }
 
 .hop-pad span {
@@ -7311,9 +7308,7 @@ p {
   aspect-ratio: 140 / 96;
   pointer-events: auto;
   touch-action: none;
-  transition:
-    opacity 0.2s,
-    filter 0.2s;
+  transition: opacity 0.2s;
 }
 
 .fish-art {
@@ -7602,9 +7597,7 @@ p {
   position: relative;
   width: var(--w);
   height: var(--w);
-  transition:
-    opacity 0.2s,
-    filter 0.2s;
+  transition: opacity 0.2s;
 }
 
 .spy-spot .spy-thing {
@@ -8530,9 +8523,7 @@ p {
   pointer-events: auto;
   touch-action: none;
   animation: lantern-sway 3.2s ease-in-out infinite alternate;
-  transition:
-    opacity 0.2s,
-    filter 0.2s;
+  transition: opacity 0.2s;
 }
 
 @keyframes lantern-sway {
@@ -8569,6 +8560,7 @@ p {
   animation: shake 0.4s;
 }
 
+/* No glow in this app fades into another filter: the engine of Safari may crash over that. */
 .lantern.glow {
   filter: drop-shadow(0 0 0.25rem #fffbe0) drop-shadow(0 0 0.7rem #ffe27a) drop-shadow(0 0 0.7rem #ffe27a);
 }
@@ -11241,9 +11233,7 @@ p {
   touch-action: none;
   translate: var(--dx, 0cqw) var(--dy, 0cqh);
   will-change: translate, transform;
-  transition:
-    width 0.2s,
-    filter 0.2s;
+  transition: width 0.2s;
 }
 .scene-stage .stuck-art {
   will-change: transform;

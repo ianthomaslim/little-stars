@@ -39,6 +39,7 @@ import {
 } from '../lib/store'
 import { useClips } from '../lib/talk'
 import { useKept, type Kept } from '../lib/update'
+import { PrintPages } from '../print/PrintPages'
 
 const ACCENTS: { id: VoiceLang; label: string }[] = [
   { id: 'en-GB', label: 'British' },
@@ -160,6 +161,7 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
 export function Parents() {
   const [unlocked, setUnlocked] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
+  const [printing, setPrinting] = useState(false)
   /** Counts the times the progress was cleared: what was put aside is then shown afresh. */
   const [cleared, setCleared] = useState(0)
   // Decided once, so that the panel does not jump away as soon as a copy is saved.
@@ -184,6 +186,8 @@ export function Parents() {
       </div>
     )
   }
+
+  if (printing) return <PrintPages onClose={() => setPrinting(false)} />
 
   const practice = needsPractice(items)
   const played = roundsPlayed(getState())
@@ -234,6 +238,17 @@ export function Parents() {
           <p className="hint">
             On that day there are balloons and a cake to bake. It stays on this device too, without the year.
           </p>
+        </section>
+
+        <section className="panel">
+          <h2>Pages to print</h2>
+          <p className="hint">
+            For a real pencil, crayons and scissors: letters and numbers to write, a name, Chinese characters, maths,
+            mazes, pictures to colour and a paper doll. They follow what your child is learning in the games.
+          </p>
+          <button className="text-btn" onClick={() => setPrinting(true)}>
+            Choose pages
+          </button>
         </section>
 
         <section className="panel">

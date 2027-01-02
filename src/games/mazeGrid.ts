@@ -174,3 +174,27 @@ export function shapeFor(wanted: number, width: number, height: number): { cols:
   }
   return best
 }
+
+/** A piece of wall, one cell long. */
+export type Wall = { x1: number; y1: number; x2: number; y2: number }
+
+/** The walls between cells and around all of them, each one cell long. */
+export function wallsOf(maze: Maze): Wall[] {
+  const { cols, rows, open } = maze
+  const count = cols * rows
+  const used = (x: number, y: number) => x >= 0 && y >= 0 && x < cols && y < rows && open[y * cols + x].length > 0
+  const joined = (a: number, b: number) =>
+    [a, a + count].some((one) => open[one].some((other) => other === b || other === b + count))
+  const walls: Wall[] = []
+  for (let y = 0; y <= rows; y++) {
+    for (let x = 0; x <= cols; x++) {
+      const here = y * cols + x
+      // Above this cell, and on its left.
+      if ((used(x, y) || used(x, y - 1)) && !(used(x, y) && used(x, y - 1) && joined(here, here - cols)))
+        walls.push({ x1: x, y1: y, x2: x + 1, y2: y })
+      if ((used(x, y) || used(x - 1, y)) && !(used(x, y) && used(x - 1, y) && joined(here, here - 1)))
+        walls.push({ x1: x, y1: y, x2: x, y2: y + 1 })
+    }
+  }
+  return walls
+}

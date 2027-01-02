@@ -1,0 +1,299 @@
+/* Pages to print, in the grown-ups' area: each page as it will look, and the paper itself. */
+
+.print-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.print-pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.4rem, 1fr));
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+}
+
+.print-pages > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.55rem;
+  background: var(--card);
+  border-radius: 1rem;
+  box-shadow: 0 0.18rem 0 var(--edge);
+}
+
+.print-pages > li.on {
+  box-shadow:
+    0 0 0 0.2rem #35a854,
+    0 0.18rem 0 0.2rem var(--edge);
+}
+
+.print-pages small {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.print-look {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.3rem;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 1px #ddd6c6;
+}
+
+.print-look .sheet-page {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.print-tick {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: #ffffffe0;
+  box-shadow: inset 0 0 0 0.14rem #c9c3b4;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.print-pages > .on .print-tick {
+  background: #35a854;
+  box-shadow: none;
+}
+
+.print-set {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.35rem;
+}
+
+.print-set select {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.4rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: #f4eedd;
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.print-other {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-left: auto;
+  border-radius: 0.7rem;
+  background: #f4eedd;
+  font-size: 1.2rem;
+}
+
+.print-foot {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
+.print-foot .text-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0 1.4rem;
+}
+
+.print-foot .icon,
+.print-tick .icon,
+.print-other .icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.print-paper {
+  display: none;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  #root {
+    display: none;
+  }
+
+  .print-paper {
+    display: block;
+  }
+
+  .print-paper > .sheet-page {
+    display: block;
+    /* As wide as the paper lets it be: a printer or a browser that keeps a margin then gets a smaller page, not two. */
+    width: 100%;
+    height: auto;
+    aspect-ratio: 210 / 296.7;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-paper > .sheet-page + .sheet-page {
+    break-before: page;
+  }
+}
+
+/* A little book: four small pages to a sheet. One millimetre on the paper is --mm here, however small it is shown. */
+.booklet {
+  container-type: inline-size;
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+}
+
+.booklet-sheet {
+  --mm: calc(100cqw / 210);
+  position: relative;
+  display: grid;
+  grid-template: repeat(2, calc(148.4 * var(--mm))) / repeat(2, calc(105 * var(--mm)));
+}
+
+/* Where to cut. */
+.booklet-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(#9a98b0 0 2%, transparent 2% 3.5%) 50% 0 / max(1px, calc(0.3 * var(--mm))) 100% no-repeat,
+    repeating-linear-gradient(90deg, #9a98b0 0 2%, transparent 2% 3.5%) 0 50% / 100% max(1px, calc(0.3 * var(--mm)))
+      no-repeat;
+}
+
+.booklet section {
+  display: grid;
+  padding: calc(10 * var(--mm)) calc(9 * var(--mm));
+  min-width: 0;
+  min-height: 0;
+}
+
+.booklet .tale-art {
+  width: 100%;
+  border-radius: calc(4 * var(--mm));
+}
+
+.booklet-page {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: stretch;
+  min-height: 0;
+}
+
+.booklet-words {
+  display: grid;
+  align-content: center;
+  gap: calc(3 * var(--mm));
+  font-family: 'Andika', sans-serif;
+  font-size: calc(8.4 * var(--mm));
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.booklet-words p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.booklet-words .kai {
+  font-family: 'Kai', serif;
+  font-size: calc(12 * var(--mm));
+  line-height: 1.5;
+}
+
+.booklet rt {
+  font-family: 'Andika', sans-serif;
+  font-size: calc(4.4 * var(--mm));
+  color: var(--ink-soft);
+}
+
+.booklet-page small {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: calc(3.8 * var(--mm));
+}
+
+.booklet-frame {
+  aspect-ratio: 4 / 3;
+  border: calc(0.8 * var(--mm)) dashed #e7a91f;
+  border-radius: calc(4 * var(--mm));
+}
+
+.booklet-end {
+  grid-template-rows: 1fr;
+  place-items: center;
+}
+
+.booklet-end strong {
+  font-size: calc(14 * var(--mm));
+  font-weight: 600;
+}
+
+.booklet-cover {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  padding: calc(5 * var(--mm)) calc(5 * var(--mm)) calc(7 * var(--mm));
+  border-radius: calc(4 * var(--mm));
+  color: #fff;
+}
+
+.booklet-cover h2 {
+  margin: 0;
+  font-size: calc(10.5 * var(--mm));
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.booklet-cover .tale-art {
+  box-shadow: 0 0 0 calc(1.2 * var(--mm)) #fff;
+}
+
+.booklet-cover p {
+  margin: calc(4 * var(--mm)) 0 calc(8 * var(--mm));
+  font-size: calc(4.2 * var(--mm));
+}
+
+.booklet-cover i {
+  border-bottom: max(1px, calc(0.5 * var(--mm))) solid #ffffffc0;
+}
