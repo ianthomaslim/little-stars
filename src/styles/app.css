@@ -6241,6 +6241,15 @@ p {
   }
 }
 
+/* On a small phone the plates leave room for a face that is big enough to tap. */
+@media (orientation: portrait) and (max-height: 38rem) {
+  .of-3 .share-plate,
+  .of-4 .share-plate,
+  .of-5 .share-plate {
+    max-width: 8rem;
+  }
+}
+
 /* Places at the picnic: for friends to be asked, and for groups to be put down. */
 .share-friends.share-seats {
   grid-template-columns: repeat(3, minmax(0, 1fr));

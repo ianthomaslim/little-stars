@@ -4,6 +4,10 @@ import { STAR } from '../components/starPath'
 import { emojiUrl } from '../data/emoji'
 import { KEDOU_ART } from './art/kedou'
 import { PASAR_ART } from './art/pasar'
+import { DIAOYU_ART } from './art/diaoyu'
+import { LIGHTS_ART } from './art/lights'
+import { LOMBA_ART } from './art/lomba'
+import { TOOTH_ART } from './art/tooth'
 import { SEMUT_ART } from './art/semut'
 import { RAIN_ART } from './art/rain'
 import { DUCKLING_ART } from './art/duckling'
@@ -1628,6 +1632,10 @@ const ART: Record<PropId, ReactNode> = {
   ...SEMUT_ART,
   ...KEDOU_ART,
   ...PASAR_ART,
+  ...TOOTH_ART,
+  ...LIGHTS_ART,
+  ...LOMBA_ART,
+  ...DIAOYU_ART,
 }
 
 export function PropArt({ id }: { id: PropId }) {

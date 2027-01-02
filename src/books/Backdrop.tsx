@@ -6,6 +6,9 @@ import { FARMYARD, lakeIn } from './art/duckling'
 import { HIGHSKY, HILLSTREAM, SEA_AND_HILLS } from './art/rain'
 import { POND } from './art/kedou'
 import { PASAR } from './art/pasar'
+import { FISHING } from './art/diaoyu'
+import { DARK } from './art/lights'
+import { ROOFTOP, ROOFTOP_NIGHT } from './art/tooth'
 import type { BackdropId } from './places'
 
 /** The school is that of Good Friends. */
@@ -51,6 +54,11 @@ const SKY: Record<Here, [string, string]> = {
   hillstream: ['#a9d4ef', '#eaf6fb'],
   pond: ['#a9e2fb', '#eefaf0'],
   pasar: ['#ffe0b0', '#fff6e0'],
+  rooftop: ['#9bdcfb', '#eaf8ff'],
+  rooftopnight: ['#1c2358', '#5a5796'],
+  darkroom: ['#171a4a', '#171a4a'],
+  roomnight: ['#ffe6c4', '#ffeed8'],
+  fishing: ['#a5ddfb', '#eefaf0'],
 }
 
 const Cloud = ({ x, y, s = 1, o = 0.95 }: { x: number; y: number; s?: number; o?: number }) => (
@@ -348,6 +356,26 @@ const Window = ({
   </g>
 )
 
+const roomIn = (night: boolean) => (
+  <>
+    <path d="M0 0h400v210H0z" fill="#ffe1ba" />
+    <g fill="#ffd29d" opacity={0.7}>
+      {Array.from({ length: 10 }, (_, i) => (
+        <path key={i} d={`M${i * 42 + 8} 0h16v206h-16z`} />
+      ))}
+    </g>
+    <Window x={54} y={48} night={night} />
+    <g transform="translate(270 56)">
+      <rect width={58} height={44} rx={3} fill="#c98b56" />
+      <rect x={5} y={5} width={48} height={34} fill="#bfe8f7" />
+      <path d="M5 39 22 20 34 32 42 24 53 39z" fill="#7cc46a" />
+    </g>
+    <Boards from={206} a="#dba671" b="#c48d58" />
+    <ellipse cx={200} cy={264} rx={150} ry={24} fill="#f28b82" />
+    <ellipse cx={200} cy={264} rx={126} ry={18} fill="#ffb3a6" />
+  </>
+)
+
 const LAND: Record<Here, ReactNode> = {
   meadow: (
     <>
@@ -464,25 +492,8 @@ const LAND: Record<Here, ReactNode> = {
       <path d="M0 246Q200 232 400 246V300H0z" fill="#dcae4a" />
     </>
   ),
-  room: (
-    <>
-      <path d="M0 0h400v210H0z" fill="#ffe1ba" />
-      <g fill="#ffd29d" opacity={0.7}>
-        {Array.from({ length: 10 }, (_, i) => (
-          <path key={i} d={`M${i * 42 + 8} 0h16v206h-16z`} />
-        ))}
-      </g>
-      <Window x={54} y={48} />
-      <g transform="translate(270 56)">
-        <rect width={58} height={44} rx={3} fill="#c98b56" />
-        <rect x={5} y={5} width={48} height={34} fill="#bfe8f7" />
-        <path d="M5 39 22 20 34 32 42 24 53 39z" fill="#7cc46a" />
-      </g>
-      <Boards from={206} a="#dba671" b="#c48d58" />
-      <ellipse cx={200} cy={264} rx={150} ry={24} fill="#f28b82" />
-      <ellipse cx={200} cy={264} rx={126} ry={18} fill="#ffb3a6" />
-    </>
-  ),
+  room: roomIn(false),
+  roomnight: roomIn(true),
   kitchen: (
     <>
       <path d="M0 0h400v210H0z" fill="#fff0c4" />
@@ -780,6 +791,35 @@ const LAND: Record<Here, ReactNode> = {
   hillstream: HILLSTREAM,
   pond: POND,
   pasar: PASAR,
+  rooftop: (
+    <>
+      <Sun x={58} y={50} />
+      <Cloud x={250} y={22} s={0.9} />
+      <Palm x={86} y={256} s={1.3} />
+      {ROOFTOP}
+    </>
+  ),
+  rooftopnight: (
+    <>
+      <Stars />
+      <circle cx={64} cy={56} r={26} fill="#fff3b0" />
+      <Palm x={86} y={256} s={1.3} dark />
+      {ROOFTOP_NIGHT}
+    </>
+  ),
+  darkroom: (
+    <>
+      {roomIn(true)}
+      {DARK}
+    </>
+  ),
+  fishing: (
+    <>
+      <Cloud x={40} y={26} s={0.9} />
+      <Cloud x={210} y={44} s={0.7} />
+      {FISHING}
+    </>
+  ),
 }
 
 export function Backdrop({ place }: { place: BackdropId }) {

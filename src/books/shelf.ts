@@ -32,10 +32,15 @@ import { RAIN } from './stories/rain'
 import { SEMUT } from './stories/semut'
 import { KEDOU } from './stories/kedou'
 import { PASAR } from './stories/pasar'
+import { DIAOYU } from './stories/diaoyu'
+import { LIGHTS } from './stories/lights'
+import { LOMBA } from './stories/lomba'
+import { TOOTH } from './stories/tooth'
 
 export const BOOKS: readonly Book[] = [
   FRIEND,
   SCHOOL,
+  TOOTH,
   HARE,
   TURNIP,
   LION,
@@ -49,6 +54,7 @@ export const BOOKS: readonly Book[] = [
   BUTTERFLY,
   RAIN,
   TOWN,
+  LIGHTS,
   WOLF,
   NIAN,
   MOON,
@@ -57,10 +63,12 @@ export const BOOKS: readonly Book[] = [
   SEMUT,
   TIMUN,
   PASAR,
+  LOMBA,
   LEBARAN,
   LUOBO,
   PEARS,
   KEDOU,
+  DIAOYU,
   ...FIRST_READERS,
   ...LONGER_READERS,
   ...PAIR_READERS,

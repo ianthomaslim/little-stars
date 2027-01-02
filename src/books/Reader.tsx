@@ -15,6 +15,7 @@ import { named } from './named'
 import { PageArt } from './PageArt'
 import { SpeakerFace } from './SpeakerFace'
 import { partsOf } from './soundout'
+import { useFits } from './useFits'
 import { SPOKEN_IN, useReading, type Lit } from './useReading'
 
 export type How = 'listen' | 'self' | 'tell'
@@ -47,6 +48,7 @@ export function Reader({ book, page, how, onTurn, onHow, onBack }: Props) {
 
   const end = book.pages.length + 1
   const open = page > 0 && page < end ? book.pages[page - 1] : null
+  const words = useFits<HTMLDivElement>(`${book.id} ${page} ${how}`)
   const lines = page === 0 ? [book.title] : (open?.lines ?? [])
   const first = page === 0 ? 0 : firstLine(book, page - 1)
   const voice = voiceOn()
@@ -186,7 +188,7 @@ export function Reader({ book, page, how, onTurn, onHow, onBack }: Props) {
             </h1>
           )}
           {open && how !== 'tell' && (
-            <div className={`tale-words ${book.row} ${book.lang}`} lang={SPOKEN_IN[book.lang]}>
+            <div ref={words} className={`tale-words ${book.row} ${book.lang}`} lang={SPOKEN_IN[book.lang]}>
               {lines.map((line, i) => (
                 <TaleLine
                   key={i}

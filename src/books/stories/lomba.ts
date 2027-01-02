@@ -1,0 +1,108 @@
+import type { RawBook } from '../book'
+
+/** The games of the seventeenth of August, the birthday of Indonesia: kerupuk on a string, sacks and a long rope. */
+export const LOMBA: RawBook = {
+  id: 'lomba',
+  lang: 'id',
+  title: 'Lomba Tujuh Belasan',
+  colour: '#d8433b',
+  cast: {
+    raka: { called: 'Raka', art: 'boy', voice: 'cheeky', wears: 'shirt-red' },
+    sari: { called: 'Sari', art: 'girl', voice: 'girl', wears: 'dress-white' },
+    pakrt: { called: 'Pak RT', art: 'man', voice: 'deep', wears: 'shirt-white' },
+    kakek: { called: 'Kakek', art: 'grandpa', voice: 'old', wears: 'shirt-blue' },
+    kucing: { called: 'Kucing', art: 'kucing', voice: 'small' },
+  },
+  called: {
+    bendera: 'Bendera',
+    umbul: 'Bendera',
+    kerupuk: 'Kerupuk',
+    tiang: 'Tiang bambu',
+    tambang: 'Tali tambang',
+    bang: 'Gubrak',
+    gift: 'Hadiah',
+    tumpeng: 'Nasi tumpeng',
+    sparkles: 'Lampu',
+    songnotes: 'Lagu',
+    heart: 'Sayang',
+  },
+  cover: ['kampung', 'umbul 50 24 24, raka:karung 32 96 58, sari:karung 68 96 56'],
+  pages: [
+    [
+      'kampung',
+      'umbul 50 22 22, sari:cheer 30 95 48 hop, <raka:wave 68 95 50 bob',
+      'Hari ini tanggal tujuh belas Agustus.',
+      'sari: Hari ulang tahun Indonesia!',
+      'raka: Merdeka!',
+    ],
+    [
+      'kampung',
+      'bendera 78 92 88, kakek:stand 16 94 58, raka:stand 36 95 48, sari:stand 54 95 46, songnotes 30 22 16 float',
+      'Bendera merah putih naik pelan-pelan.',
+      'Semua orang berdiri tegak dan bernyanyi.',
+    ],
+    [
+      'kampung',
+      'umbul 50 22 22, pakrt:wave 26 94 62 bob, raka:raise 58 95 48 hop, sari:raise 80 95 46 hop',
+      'pakrt: Siapa mau ikut lomba?',
+      'raka: Aku! Aku!',
+      'sari: Aku juga, Pak!',
+    ],
+    [
+      'kampung',
+      'tiang 50 97 92, raka:stand 30 96 50 bob, sari:stand 74 96 48 bob, kerupuk:tali 41 66 54 swing, kerupuk:tali 62 67 55 swing',
+      'Yang pertama lomba makan kerupuk. Tangan tidak boleh membantu!',
+      'sari: Aduh, kerupuknya lari terus!',
+    ],
+    [
+      'kampung',
+      'tiang 50 97 92, raka:gasp 28 96 50, sari:cheer 78 96 48 hop, kucing 52 97 24 bob, kerupuk:habis 40 66 56 swing, kerupuk:tali 62 67 57 swing',
+      'Hap! Kerupuk Raka hilang.',
+      'Siapa pemenangnya? Kucing Pak RT!',
+      'kucing: Meong!',
+    ],
+    [
+      'kampung',
+      'umbul 50 22 22, raka:karung 62 95 54 hop, sari:karung 28 95 52 hop',
+      'Sekarang balap karung.',
+      'Satu, dua, tiga, lompat!',
+      'sari: Hop! Hop! Hop!',
+    ],
+    [
+      'kampung',
+      'bang 76 62 24 twinkle, raka:jatuh 72 95 30, sari:karung 26 95 52',
+      'Raka paling depan. Tiba-tiba... gubrak!',
+      'raka: Aduh, lututku!',
+    ],
+    [
+      'kampung',
+      'sari:give 32 95 50 bob, <raka:shy 64 95 50, heart 48 40 10 float',
+      'Sari berhenti. Ia tidak mau menang sendirian.',
+      'sari: Pegang tanganku. Kita lompat sama-sama!',
+    ],
+    [
+      'kampung',
+      'umbul 50 22 22, raka:karung 56 95 52 hop, sari:karung 34 95 50 hop, <pakrt:cheer 86 94 60 hop, <kakek:cheer 12 94 58 hop',
+      'Mereka sampai paling akhir.',
+      'Tetapi semua orang bertepuk tangan paling keras.',
+    ],
+    [
+      'kampung',
+      'tambang 50 74 12.5, sari:pull 17 95 46 pull, raka:pull 34 95 48 pull, <pakrt:pull 65 94 58 pull, <kakek:pull 82 94 56 pull',
+      'Yang terakhir tarik tambang: anak-anak melawan bapak-bapak.',
+      'raka: Tarik! Tarik!',
+    ],
+    [
+      'kampung',
+      'bang 76 54 26 twinkle, pakrt:sit 66 80 56, kakek:sit 88 80 54, raka:cheer 22 95 48 hop, sari:cheer 42 95 46 hop',
+      'Bruk! Bapak-bapak jatuh semua.',
+      'pakrt: Ha ha ha! Kalian kuat sekali!',
+    ],
+    [
+      'kampungnight',
+      'sparkles 20 20 12 twinkle, sparkles 76 16 14 twinkle, pakrt:give 20 94 60, gift 42 72 14, raka:hug 58 95 48 bob, sari:cheer 84 95 46 hop, tumpeng 42 96 20',
+      'pakrt: Hadiah ini untuk Raka dan Sari, karena saling menolong.',
+      'sari: Tahun depan kita lomba lagi, ya!',
+    ],
+  ],
+}

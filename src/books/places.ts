@@ -43,5 +43,11 @@ export const BACKDROPS = [
   'pond',
   // A market in the morning.
   'pasar',
+  // A house with tiles on its roof, a room without light, and the bank of a river.
+  'rooftop',
+  'rooftopnight',
+  'darkroom',
+  'roomnight',
+  'fishing',
 ] as const
 export type BackdropId = (typeof BACKDROPS)[number]
