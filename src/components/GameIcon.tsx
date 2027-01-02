@@ -482,6 +482,38 @@ export function GameIcon({ game }: { game: GameId }) {
           />
         </svg>
       )
+    case 'sheet':
+      return (
+        <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+          <path d="M14 6H58V64H14Z" fill="#fff" />
+          <path d="M14 6H58V64H14Z" fill="none" stroke="rgba(20,20,50,0.18)" strokeWidth={1.5} />
+          <rect x={27} y={2} width={18} height={8} rx={3} fill="#F2B632" />
+          <path d="M27 26l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8Z" fill="#FFC531" />
+          <path
+            d="M27 20C38 18 42 28 40 37C38 47 20 49 15.5 40C12 31 17 21 30 19"
+            fill="none"
+            stroke="#E4572E"
+            strokeWidth={3.2}
+            strokeLinecap="round"
+          />
+          <path d="M44 27H54M44 34H52" stroke="#BFC7DA" strokeWidth={3} strokeLinecap="round" />
+          <path
+            d="M22 55l4 4 9-10"
+            fill="none"
+            stroke="#2FA75A"
+            strokeWidth={3.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <g transform="rotate(38 76 36)">
+            <path d="M70 6H82V50L76 62L70 50Z" fill="#FFCF33" />
+            <path d="M70 6H74V50H70Z" fill="#FFE27A" />
+            <path d="M70 50H82L76 62Z" fill="#F6DDB6" />
+            <path d="M74 58H78L76 62Z" fill="#33304F" />
+            <path d="M70 6H82V12H70Z" fill="#FF8FA3" />
+          </g>
+        </svg>
+      )
     case 'castle':
       return (
         <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">

@@ -36,6 +36,7 @@ import { makeSateRound } from './sate'
 import { makeJuiceRound } from './juice'
 import { makeFilmRound } from './film'
 import { makeCastleRound } from './castle'
+import { makeSheetRound } from './sheet'
 import { makeHelpersRound } from './helpers'
 import { makeMixerRound } from './mixer'
 import { makeSnackRound } from './snacks'
@@ -105,6 +106,7 @@ function roundKeys(game: GameId, level: number, seed: number): (string | undefin
   if (game === 'race') return makeRaceRound(level, rng).map((task) => task.key)
   if (game === 'juice') return makeJuiceRound(level, rng).map((task) => task.key)
   if (game === 'film') return makeFilmRound(level, rng).map((task) => task.key)
+  if (game === 'sheet') return makeSheetRound(level, rng).map((task) => task.key)
   if (game === 'castle') return makeCastleRound(level, rng).map((task) => task.key)
   if (game === 'helpers') return makeHelpersRound(level, rng).map((task) => task.key)
   if (game === 'mixer') return makeMixerRound(level, rng).map((task) => task.key)

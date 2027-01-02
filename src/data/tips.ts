@@ -518,6 +518,18 @@ export const TIPS: Record<GameId, string[]> = {
     'Is somebody in danger? Then ring.',
     'Say it once more to yourself: who goes where?',
   ],
+  sheet: [
+    'All the way around it, until you are back.',
+    'Listen for the last word: that one it is.',
+    'Under it, from the left to the right.',
+    'Start with the one you are sure about.',
+    'First take the crayon. Then find the picture.',
+    'Listen to the end, before you draw.',
+    'Look at every one of them, row by row.',
+    'Do the first one. Then hear the other again.',
+    'Put your finger on the first one, and count along.',
+    'Read the first word. It tells you what to draw.',
+  ],
   castle: [
     'Start at the bottom, and go up one by one.',
     'Listen for the first word. That one goes at the bottom.',
