@@ -1,0 +1,231 @@
+/* The places the games are played in. They stay in the background: pale, and behind everything. */
+.world {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.world::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(255 250 240 / 0.34);
+}
+.world > svg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+.world > .world-top {
+  top: calc(env(safe-area-inset-top) + 7.6rem);
+  height: 24vh;
+}
+.world > .world-ground {
+  bottom: 0;
+  height: 42vh;
+}
+@media (orientation: landscape) {
+  .world > .world-top {
+    top: calc(env(safe-area-inset-top) + 4.6rem);
+  }
+  .world > .world-ground {
+    height: 46vh;
+  }
+}
+
+/* What moves, turns or grows does so round its own foot. */
+.world [class^='w-'] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.world .w-turn,
+.world .w-twinkle,
+.world .w-light {
+  transform-origin: 50% 50%;
+}
+.world .w-ring,
+.world .w-flutter {
+  transform-origin: 50% 0;
+}
+.world .w-later {
+  animation-delay: 0.18s;
+}
+.world .w-last {
+  animation-delay: 0.34s;
+}
+
+/* Always, and hardly to be seen. */
+.world .w-drift {
+  animation: w-drift 24s ease-in-out infinite alternate;
+}
+.world .w-twinkle {
+  animation: w-twinkle 4.4s ease-in-out infinite;
+}
+.world .w-twinkle.w-later {
+  animation-delay: 2.1s;
+}
+.world .w-puff,
+.world .w-peek {
+  opacity: 0;
+}
+.world .w-peek {
+  opacity: 1;
+  transform: translateY(78%);
+  transition: transform 0.35s ease-out;
+}
+.world .w-glow,
+.world .w-light {
+  transition: fill 0.3s;
+}
+
+/* When an answer was right. */
+.world.is-glad .w-hop {
+  animation: w-hop 0.62s cubic-bezier(0.3, 0.7, 0.4, 1) 2;
+}
+.world.is-glad .w-hop.w-later {
+  animation-delay: 0.18s;
+}
+.world.is-glad .w-hop.w-last {
+  animation-delay: 0.34s;
+}
+.world.is-glad .w-sway {
+  animation: w-sway 0.7s ease-in-out 2;
+}
+.world.is-glad .w-ring {
+  animation: w-ring 0.5s ease-in-out 3;
+}
+.world.is-glad .w-flutter {
+  animation: w-flutter 0.5s ease-in-out 3;
+}
+.world.is-glad .w-float {
+  animation: w-float 1.4s ease-in-out;
+}
+.world.is-glad .w-rock {
+  animation: w-rock 0.7s ease-in-out 2;
+}
+.world.is-glad .w-roll {
+  animation: w-roll 1.4s ease-in-out;
+}
+.world.is-glad .w-loop {
+  animation: w-loop 1.4s ease-in-out;
+}
+.world.is-glad .w-look {
+  animation: w-sway 1.4s ease-in-out;
+}
+.world.is-glad .w-turn {
+  animation: w-turn 1.5s ease-in-out;
+}
+.world.is-glad .w-turn.w-back {
+  animation-direction: reverse;
+}
+.world.is-glad .w-puff {
+  animation: w-puff 1.4s ease-out;
+}
+.world.is-glad .w-peek {
+  transform: none;
+}
+.world.is-glad .w-glow,
+.world.is-glad .w-light {
+  fill: #ffe27a;
+}
+
+@keyframes w-drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(18px);
+  }
+}
+@keyframes w-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes w-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  12% {
+    transform: scale(1.08, 0.9);
+  }
+  50% {
+    transform: translateY(-34%) scale(0.96, 1.05);
+  }
+}
+@keyframes w-sway {
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes w-ring {
+  25% {
+    transform: rotate(13deg);
+  }
+  75% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes w-flutter {
+  50% {
+    transform: scaleY(0.84);
+  }
+}
+@keyframes w-float {
+  50% {
+    transform: translateY(-16%);
+  }
+}
+@keyframes w-rock {
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes w-roll {
+  50% {
+    transform: translateX(26%);
+  }
+}
+@keyframes w-loop {
+  25% {
+    transform: translate(40%, -60%);
+  }
+  50% {
+    transform: translate(0, -110%);
+  }
+  75% {
+    transform: translate(-40%, -60%);
+  }
+}
+@keyframes w-turn {
+  to {
+    transform: rotate(180deg);
+  }
+}
+@keyframes w-puff {
+  0% {
+    opacity: 0;
+    transform: translateY(20%) scale(0.7);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50%) scale(1.15);
+  }
+}
+
+/* Cards that are asleep are paler, but the place behind them does not shine through. */
+.world ~ .screen {
+  --nap: 1;
+  --nap-pale: contrast(0.5) brightness(1.36);
+}

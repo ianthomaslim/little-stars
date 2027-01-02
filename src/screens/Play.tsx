@@ -11,6 +11,7 @@ import { breakDue } from '../lib/session'
 import { stopSpeaking } from '../lib/speech'
 import { finishRound, getState, type RoundResult as Result, type RoundReward } from '../lib/store'
 import { keepPicture } from '../paint/wall'
+import { World } from '../worlds/World'
 import { AngklungGame } from './AngklungGame'
 import { BagGame } from './BagGame'
 import { BridgeGame } from './BridgeGame'
@@ -145,6 +146,7 @@ export function Play({ game, onBreak }: Props) {
   if (tip !== null) {
     return (
       <div className="play" style={theme}>
+        <World game={game} />
         <Tip key={roundNo} game={game} tip={tip} onGo={() => setTip(null)} onHome={home} />
       </div>
     )
@@ -152,6 +154,7 @@ export function Play({ game, onBreak }: Props) {
 
   return (
     <div className="play" style={theme}>
+      <World game={game} />
       {isQuiz ? (
         <QuizGame key={roundNo} game={game as QuizGameId} onFinish={finish} onHome={home} />
       ) : game === 'memory' ? (

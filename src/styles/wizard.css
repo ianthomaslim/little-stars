@@ -178,7 +178,8 @@
   max-width: calc(var(--t) * 3 + 2rem);
 }
 .wizard .wizard-tray.asleep {
-  opacity: 0.4;
+  opacity: var(--nap, 0.4);
+  filter: var(--nap-pale, none);
 }
 .wizard-tray .letter-tile {
   transition: opacity 0.25s;

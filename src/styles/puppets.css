@@ -327,7 +327,8 @@
     0 0 1rem 0.3rem rgba(255, 213, 74, 0.8);
 }
 .word-cards.asleep .word-card {
-  opacity: 0.72;
+  opacity: var(--nap, 0.72);
+  filter: var(--nap-pale, none);
 }
 .word-card .words-hand {
   width: 3rem;

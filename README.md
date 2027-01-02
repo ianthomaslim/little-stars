@@ -9,25 +9,25 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 <p>
   <img src="docs/home.png" width="150" alt="Home screen: one big game to play next, a road to the next prize, and painting, the toy box and stickers below" />
   <img src="docs/pop.png" width="150" alt="Bubble Pop: numbered bubbles float up the screen" />
-  <img src="docs/feed.png" width="150" alt="Feed Munch: a purple creature asks for six oranges, and three are on its plate" />
-  <img src="docs/dots.png" width="150" alt="Dot to Dot: numbered dots, joined as far as nine" />
-  <img src="docs/puzzle.png" width="150" alt="Puzzles: a cat with some of its pieces in place" />
+  <img src="docs/feed.png" width="150" alt="Feed Munch: a purple creature behind a kitchen table asks for ten lollipops, and three are on its plate" />
+  <img src="docs/dots.png" width="150" alt="Dot to Dot: a cat that was hidden in the dots, and a tent under the moon" />
+  <img src="docs/puzzle.png" width="150" alt="Puzzles: a rocket to put together, and the pieces for it in a tray" />
 </p>
 <p>
   <img src="docs/ispy.png" width="150" alt="I Spy: four pictures behind bushes, a magnifying glass, and a basket of things already found" />
   <img src="docs/fishing.png" width="150" alt="Sound Fishing: Twinkle in a boat, and fish with letters on them swimming below" />
-  <img src="docs/robot.png" width="150" alt="Robot Talk: a robot with c, a, t on its screen, and three pictures to choose from" />
-  <img src="docs/wizard.png" width="150" alt="Word Wizard: Twinkle in a wizard's hat, the picture of a hat, the letters h, a, t under it and three letters to change it with" />
+  <img src="docs/robot.png" width="150" alt="Robot Talk: a robot in its workshop with p, i, g on its screen, and three pictures to choose from" />
+  <img src="docs/wizard.png" width="150" alt="Word Wizard: the picture of a pan, the letters p, a, n under it, and three letters to change it with, in a room with an owl and a cauldron" />
   <img src="docs/moles.png" width="150" alt="Word Moles: a garden with moles that hold up words, and a basket" />
 </p>
 <p>
   <img src="docs/bus.png" width="150" alt="Panda Bus: a red bus driven by a panda, with animals waiting at the stop" />
   <img src="docs/lanterns.png" width="150" alt="Lantern Night: paper lanterns with Chinese characters rising into a night sky" />
-  <img src="docs/dragon.png" width="150" alt="Dragon Dance: a Chinese character in a glowing pearl, and a dragon carried by animals" />
+  <img src="docs/dragon.png" width="150" alt="Dragon Dance: a Chinese character in a glowing pearl, and the head of a dragon carried by a tiger" />
 </p>
 <p>
   <img src="docs/angklung.png" width="150" alt="Angklung: bamboo instruments with syllables on them, and three animals on a stage" />
-  <img src="docs/satay.png" width="150" alt="Fruit Satay: a penguin wants a teddy bear, and pieces of fruit with its syllables go on a stick" />
+  <img src="docs/satay.png" width="150" alt="Fruit Satay: a mouse wants bread, and pieces of fruit with its syllables go on a stick" />
   <img src="docs/treasure.png" width="150" alt="Treasure Map: a scroll with a word on it, and a boat among islands with pictures" />
   <img src="docs/warung.png" width="150" alt="Warung: a duck behind the counter of a little shop, a price tag, and rupiah notes in a purse" />
   <img src="docs/pulau.png" width="150" alt="Sail the Islands: a map of Indonesia folded in two, a little sailing boat, and an orang-utan that asks to be taken home" />
@@ -35,17 +35,17 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 <p>
   <img src="docs/hop.png" width="150" alt="Frog Hop: a frog counting on in twos across a pond of lily pads" />
   <img src="docs/words.png" width="150" alt="Word Train: a picture of a cow, and a train with a wagon for each letter" />
-  <img src="docs/shop.png" width="150" alt="Star Shop: a fox sells a drum for 11, and a 10 coin and a 1 coin are on the tray" />
-  <img src="docs/share.png" width="150" alt="Fair Shares: nine oranges being shared between an owl, a cow and a koala" />
+  <img src="docs/shop.png" width="150" alt="Star Shop: a fox sells a scooter for 19, and a 10 coin is on the tray" />
+  <img src="docs/share.png" width="150" alt="Fair Shares: nine apples being shared between a mouse, a monkey and a dog" />
   <img src="docs/parade.png" width="150" alt="Monster Parade: four friendly monsters with five eyes each on a street with flags, and a drum" />
-  <img src="docs/clock.png" width="150" alt="Tick Tock: a clock set to half past nine" />
+  <img src="docs/clock.png" width="150" alt="Tick Tock: a big clock above a little town with a bell tower" />
 </p>
 <p>
-  <img src="docs/story.png" width="150" alt="Story Time: a little book open at a page about a chicken on a farm, with the words lit up" />
+  <img src="docs/story.png" width="150" alt="Story Time: a little book open at a page about a star in the jungle, in a room full of books" />
   <img src="docs/post.png" width="150" alt="Post Office: a street of coloured houses, Twinkle on a bicycle with letters in the basket, and a parcel with a name on it" />
-  <img src="docs/puppets.png" width="150" alt="Puppet Show: a tiger puppet beside a bed, and a sentence with a word missing" />
+  <img src="docs/puppets.png" width="150" alt="Puppet Show: a frog puppet beside a bed, and a sentence with a word missing" />
   <img src="docs/safari.png" width="150" alt="Animal Safari: a bat, a turtle, a fish and a dog, and the question who can fly" />
-  <img src="docs/bridge.png" width="150" alt="Bridge Builder: three pigs at a river, and planks of different lengths" />
+  <img src="docs/bridge.png" width="150" alt="Bridge Builder: three hedgehogs at a misty gap, and planks of different lengths in front of the mountains" />
 </p>
 <p>
   <img src="docs/hide.png" width="150" alt="Hide and Seek: a garden with a tree house, a bench and a table, and five cloths with somebody under one of them" />
@@ -59,11 +59,11 @@ It is a web app that installs to the home screen of an Android phone or tablet (
 </p>
 <p>
   <img src="docs/town.png" width="150" alt="Shape Town: the shadow of a house, and shapes to build it with" />
-  <img src="docs/bag.png" width="150" alt="School Bag: a bag with a face, and a table of things to pack" />
+  <img src="docs/bag.png" width="150" alt="School Bag: a bag with a face and a rabbit in a bedroom, and a table of things to pack" />
   <img src="docs/juice.png" width="150" alt="Juice Bar: a bar on the beach with a striped awning, animals waiting, and glasses of juice" />
   <img src="docs/snacks.png" width="150" alt="Snack Machine: a friendly red machine with a price on its display, coins on a tray, and a cat thinking of a cupcake" />
   <img src="docs/race.png" width="150" alt="Kart Race: animals in go-karts on a race track with a chequered flag, and a podium for the winners" />
-  <img src="docs/ladybird.png" width="150" alt="Ladybird Path: a garden of squares with a ladybird, a flower and stones, and arrows to plan the way" />
+  <img src="docs/ladybird.png" width="150" alt="Ladybird Path: a garden of squares with a ladybird, a leaf, a flower and stones, and arrows to plan the way" />
 </p>
 <p>
   <img src="docs/says.png" width="150" alt="Twinkle Says: boats on, under and beside things in a room, and the sentence Touch the boat under the table" />
@@ -86,11 +86,11 @@ It is a web app that installs to the home screen of an Android phone or tablet (
   <img src="docs/brush.png" width="150" alt="Magic Brush: a brush writes the Chinese character for person, and a painted landscape waits for it" />
 </p>
 <p>
-  <img src="docs/bonds.png" width="150" alt="A number bond being shown: counters counted aloud and a hand pointing at the answer" />
-  <img src="docs/sums.png" width="150" alt="Seven balloons, two of them crossed out, and a birthday cake with three candles lit, one for each answer" />
+  <img src="docs/bonds.png" width="150" alt="A number bond: counters in two colours, 6 and 4, and the number they make together, on a farm" />
+  <img src="docs/sums.png" width="150" alt="Ten fish, five of them crossed out, at a birthday party, and three answers to choose from" />
   <img src="docs/peekaboo.png" width="150" alt="Peekaboo: mice hopping into a magician's hat, and numbers to choose from" />
-  <img src="docs/party.png" width="150" alt="Party Time: a picture graph of animals above the food they like, and a question about it" />
-  <img src="docs/tracing.png" width="150" alt="A hand showing how to trace a letter" />
+  <img src="docs/party.png" width="150" alt="Party Time: a picture graph to fill with friends above the food they like, and a dog that wants mangoes" />
+  <img src="docs/tracing.png" width="150" alt="A hand showing how to trace the letter a" />
   <img src="docs/paint.png" width="150" alt="Painting by numbers: a hand points at a part of a picture to paint" />
   <img src="docs/reward.png" width="150" alt="Stars and a new sticker at the end of a round" />
   <img src="docs/scene.png" width="150" alt="A farm with the stickers she has won, and a sentence of the story they are acting out" />
@@ -446,6 +446,7 @@ On special days (New Year, Chinese New Year, Eid, Kartini Day, Children's Day, I
 - **Nobody loses.** There are no crosses and no scores to fail. A wrong answer leads to help, and every round finishes.
 - **Short rounds.** Six questions, about two minutes, opening with an easier one to warm up. A star is won for each question answered without help, the first time or when it comes back, and a new sticker for the sticker book when at least four of the six are. A round of hurried guesses ends quietly, with no stars and no sticker, and a reminder to look and listen first. A round that needed a lot of help is something else: it ends with "We did it together!", and the first round of a new game always wins its sticker. (Memory keeps its sticker back in the same way when the cards are turned at random, or when the pointing hand found most of the pairs.) The play games have short rounds of their own: five things to pop, to feed, to find or to catch, six passengers for the bus, six lines of a song, three dot pictures, one puzzle. A slip or two costs nothing; popping every bubble, tapping every dot or trying every piece everywhere ends with no stars and no sticker. Painting has no clock: it ends when the tick is tapped. It wins stars but never a sticker, so the places in the sticker book open with the games.
 - **Something grows while she answers.** In the eight games that ask questions, every right answer adds to a little scene at the top: friends get on a train, eggs hatch, candles are lit on a cake, a caterpillar gets longer, lights go on in a street, flowers open, a rocket fills up, ducklings swim behind their mother. After the sixth the train leaves, the candles are blown out, the caterpillar turns into a butterfly. Each place is filled in the end, also with help; a golden star shows what she found by herself.
+- **Every game has its own place.** Numbers are counted beside a railway, letters by a duck pond, sums at a birthday party; Munch sits at a kitchen table, the robot stands in a workshop, and the wizard has an owl and a cauldron. The place is pale and keeps still, so that it is never in the way of a question. When an answer is right it is glad for a moment: the train puffs, the ducks hop, the flowers sway.
 - **Plenty to collect.** The sticker book has 200 stickers, one for each round of a game won, never the same one twice, and there are places to play with them. When the book is full, each round won turns one of them to gold.
 - **Pictures can be kept.** A finished painting is shown on the reward card and hangs on her wall afterwards, and a grown-up can save or share it from either. It goes nowhere unless they do.
 - **It keeps pace.** Each game moves up a level after a round that goes well, and eases back after a hard one or one that wins no sticker, so a game is never stuck just out of reach. Letters, numbers and words have to be learned one by one, so a level that teaches them is not left behind until most of them have come up, and the rest come back a question at a time.
@@ -526,6 +527,7 @@ src/
                 pictures of the play games, and the stories about the stickers (plain functions, tested)
   tracing/      the strokes for every line, number and letter, and finger-following
   toys/         the toy box: the bookshelf, her own books, the little house, the fish tank, fireworks, the magic mirror, the band, the kitchen, the doctor, the dance, dressing up, the copycats, the songs, the theatre, the potter's wheel, the marble run, the blocks, the magic sand, the dinosaurs, the space trip, the railway, the garden and the board games, and what is kept of them
+  worlds/       the painted places behind the games
   books/        the picture books: how a page is written down, who and what can be in it, and the stories
   paint/        the paint box: brush strokes and stickers, the pictures to colour, paint by numbers
   screens/      one file per screen

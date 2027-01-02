@@ -311,15 +311,26 @@ const SCALE = [0, 2, 4, 5, 7, 9, 11]
 export const stepFreq = (step: number): number =>
   261.63 * 2 ** (Math.floor((step - 1) / 7) + SCALE[(((step - 1) % 7) + 7) % 7] / 12)
 
+/** Who wants to know that an answer was right, also when the sound is off. */
+const hearers = new Set<() => void>()
+export function onCorrect(hear: () => void): () => void {
+  hearers.add(hear)
+  return () => {
+    hearers.delete(hear)
+  }
+}
+
 export const sfx = {
   tap: () => play([{ freq: 520, dur: 0.06, wave: 'triangle', gain: 0.12 }]),
   pop: () => play([{ freq: 700, to: 320, dur: 0.09, wave: 'sine', gain: 0.16 }]),
   flip: () => play([{ freq: 380, to: 560, dur: 0.07, wave: 'triangle', gain: 0.1 }]),
-  correct: () =>
+  correct: () => {
+    for (const hear of hearers) hear()
     play([
       { freq: 784, dur: 0.14, wave: 'triangle' },
       { freq: 1175, at: 0.11, dur: 0.24, wave: 'triangle' },
-    ]),
+    ])
+  },
   /** A gentle low "boop": a nudge to try again, never a buzzer. */
   wrong: () => play([{ freq: 240, to: 190, dur: 0.2, wave: 'sine', gain: 0.14 }]),
   /** A friendly bus horn. */
