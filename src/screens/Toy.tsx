@@ -11,6 +11,7 @@ import { CopycatToy } from '../toys/CopycatToy'
 import { DanceToy } from '../toys/DanceToy'
 import { DinoToy } from '../toys/DinoToy'
 import { GlobeToy } from '../toys/GlobeToy'
+import { WeatherToy } from '../toys/WeatherToy'
 import { SpaceToy } from '../toys/SpaceToy'
 import { CongklakToy } from '../toys/CongklakToy'
 import { RowsToy } from '../toys/RowsToy'
@@ -50,6 +51,7 @@ const PARTS = {
   dinos: DinoToy,
   space: SpaceToy,
   globe: GlobeToy,
+  weather: WeatherToy,
   snakes: SnakesToy,
   rows: RowsToy,
   congklak: CongklakToy,

@@ -1,0 +1,598 @@
+/* The Weather Maker: a valley, and the weather she makes in it. What changes little by little is a number in a
+   variable of the scene, set by WeatherToy.tsx: --light, --dusk, --gloom, --snow, --puddle, --ice, --bloom ... */
+.weather-scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: linear-gradient(#4fb4f0, #b9e6fb 62%);
+  touch-action: none;
+  user-select: none;
+}
+.weather-scene svg,
+.weather-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.weather-sky {
+  position: absolute;
+  inset: 0 0 20%;
+}
+.weather-sky.is-dusk {
+  background: linear-gradient(#7a6fd0, #ff9a6b 52%, #ffd48a 72%);
+  opacity: var(--dusk, 0);
+}
+.weather-sky.is-gloom {
+  background: linear-gradient(#6d7fa3, #a9b9d2 70%);
+  opacity: var(--gloom, 0);
+}
+.weather-sky.is-night {
+  background: linear-gradient(#141a48, #33408a 70%);
+  opacity: calc(1 - var(--light, 1));
+}
+.weather-sky.is-night > b {
+  position: absolute;
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: #fff6c9;
+  animation: weather-twinkles 2.6s ease-in-out infinite alternate;
+}
+.weather-sky.is-night > b:nth-child(3n) {
+  width: 0.22rem;
+  height: 0.22rem;
+  animation-delay: -1.3s;
+}
+@keyframes weather-twinkles {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* On the other side from the sun, as it always is. */
+.weather-rainbow {
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  width: min(86cqw, 130cqh);
+  opacity: calc(var(--rainbow, 0) * 0.85);
+  transform: translateX(calc(-50% + var(--side, 1) * 16cqw));
+}
+
+/* ------------------------------------------------------------ the sun and the clouds */
+
+.weather-orb,
+.weather-cloud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  background: none;
+  touch-action: none;
+  cursor: grab;
+}
+.weather-orb {
+  width: max(27cqmin, 76px);
+}
+.weather-rays {
+  animation: weather-turns 24s linear infinite;
+}
+@keyframes weather-turns {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.weather-cloud {
+  width: max(30cqmin, 88px);
+  z-index: 5;
+}
+.weather-cloud > span {
+  display: block;
+  animation: weather-puffs 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.weather-cloud > span.is-falls > svg {
+  animation: weather-drips 0.7s ease-in-out infinite alternate;
+}
+.weather-gloom {
+  opacity: var(--dark, 0);
+}
+@keyframes weather-puffs {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes weather-drips {
+  to {
+    transform: scale(1.03, 0.96);
+  }
+}
+
+/* ------------------------------------------------------------ the land */
+
+.weather-hills {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+.weather-hills.is-far {
+  height: 42%;
+}
+.weather-hills.is-near {
+  height: 38%;
+}
+.weather-hills > svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.weather-white {
+  opacity: var(--snow, 0);
+}
+/* A low sun can be taken through the house. */
+.weather-thing {
+  position: absolute;
+  padding: 0;
+  background: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.weather-thing.is-mill {
+  width: 25cqmin;
+}
+.weather-thing.is-house {
+  width: 27cqmin;
+}
+.weather-thing.is-tree {
+  width: 30cqmin;
+}
+.weather-thing.is-pond {
+  width: min(46cqmin, 44cqw);
+}
+.weather-thing.is-snowman {
+  width: 27cqmin;
+  z-index: 2;
+  transform-origin: 50% 100%;
+  animation: weather-grows 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.weather-thing.is-snail {
+  width: 12cqmin;
+  z-index: 2;
+  animation: weather-crawls 16s linear infinite alternate;
+}
+.weather-thing.is-butterfly {
+  width: 10cqmin;
+  animation: weather-flutters 6s ease-in-out infinite;
+}
+.weather-thing.is-owl {
+  width: 14cqmin;
+  min-width: 44px;
+  z-index: 2;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: weather-grows 0.5s ease-out;
+}
+/* Turned by WeatherToy.tsx. */
+.weather-sails {
+  transform-origin: 60px 70px;
+}
+.is-windy .weather-crown {
+  transform-origin: 60px 110px;
+  animation: weather-sways 0.5s ease-in-out infinite alternate;
+}
+@keyframes weather-sways {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes weather-grows {
+  from {
+    transform: translateX(-50%) scale(0.1);
+  }
+}
+@keyframes weather-crawls {
+  to {
+    transform: translateX(-210%);
+  }
+}
+@keyframes weather-flutters {
+  33% {
+    transform: translate(40%, -140%) rotate(14deg);
+  }
+  66% {
+    transform: translate(-190%, -60%) rotate(-12deg);
+  }
+}
+.weather-smoke {
+  position: absolute;
+  left: 71%;
+  top: 2%;
+  width: 16%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+}
+.is-cold .weather-smoke {
+  animation: weather-smokes 2.4s ease-out infinite;
+}
+@keyframes weather-smokes {
+  from {
+    opacity: 0.85;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: translate(60%, -260%) scale(2);
+  }
+}
+.weather-puddle {
+  position: absolute;
+  width: var(--wide);
+  aspect-ratio: 5;
+  border-radius: 50%;
+  background: linear-gradient(#a9dffa, #5fb5ea);
+  opacity: min(1, calc(var(--puddle, 0) * 5));
+  transform: translateX(-50%) scale(calc(0.2 + 0.8 * var(--puddle, 0)));
+}
+.weather-flower {
+  position: absolute;
+  width: calc(8cqmin * var(--tall));
+  transform: translateX(-50%) scale(var(--bloom, 0.5));
+  transform-origin: 50% 100%;
+}
+.weather-ice {
+  opacity: var(--ice, 0);
+}
+.weather-duck {
+  position: absolute;
+  left: 34%;
+  bottom: 46%;
+  width: 38%;
+  min-width: 44px;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: weather-bobs 2.6s ease-in-out infinite;
+}
+.weather-duck.slides {
+  animation: weather-slides 3.6s ease-in-out infinite;
+}
+@keyframes weather-bobs {
+  50% {
+    transform: translate(-12%, 7%) rotate(-3deg);
+  }
+}
+@keyframes weather-slides {
+  0%,
+  100% {
+    transform: translateX(-62%) rotate(-8deg);
+  }
+  50% {
+    transform: translateX(66%) rotate(8deg);
+  }
+}
+.weather-steam > i {
+  position: absolute;
+  left: 30%;
+  bottom: 60%;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#fff 20%, transparent 70%);
+  opacity: 0;
+  animation: weather-rises 3.4s ease-in infinite;
+}
+.weather-steam > i:nth-child(2) {
+  left: 52%;
+  animation-delay: -1.1s;
+}
+.weather-steam > i:nth-child(3) {
+  left: 70%;
+  animation-delay: -2.2s;
+}
+@keyframes weather-rises {
+  20% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-60%, -34cqh) scale(1.9);
+  }
+}
+
+/* By night the land is dark, but not whoever is in front, and not the light in the window. */
+.weather-dark {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 50%, rgb(20 26 78 / 0.55) 64%);
+  opacity: calc(1 - var(--light, 1));
+  pointer-events: none;
+}
+.weather-thing.is-light {
+  opacity: calc(1 - var(--light, 1));
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ the wind, the rain and the lightning */
+
+.weather-gusts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.weather-gusts.to-left {
+  transform: scaleX(-1);
+}
+.weather-gusts > svg {
+  position: absolute;
+  left: 0;
+  top: 16%;
+  width: 30cqmin;
+  animation: weather-blows 1.5s linear infinite;
+}
+.weather-gusts > svg:nth-child(2) {
+  top: 40%;
+  animation-delay: -0.5s;
+}
+.weather-gusts > svg:nth-child(3) {
+  top: 62%;
+  animation-delay: -1s;
+}
+@keyframes weather-blows {
+  from {
+    transform: translateX(-34cqmin);
+  }
+  to {
+    transform: translateX(104cqw);
+  }
+}
+.weather-scene > .weather-falling {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+.weather-flash {
+  position: absolute;
+  inset: 0;
+  background: #fffbe0;
+  opacity: calc(var(--flash, 0) * 0.55);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ whoever stands there */
+
+.weather-friend {
+  position: absolute;
+  width: min(42cqw, 32cqh);
+  padding: 0;
+  background: none;
+  transform: translateX(-50%);
+  /* In front of the rain: who has an umbrella stays dry. */
+  z-index: 4;
+  cursor: pointer;
+}
+.weather-friend > span:last-child {
+  display: block;
+}
+.weather-friend > span.hops {
+  animation: weather-hops 0.5s ease-out;
+}
+@keyframes weather-hops {
+  40% {
+    transform: translateY(-12%) scale(0.97, 1.04);
+  }
+  80% {
+    transform: scale(1.04, 0.95);
+  }
+}
+.weather-kite {
+  position: absolute;
+  left: 78%;
+  bottom: 42%;
+  width: 96%;
+  pointer-events: none;
+  transform-origin: 6% 98%;
+  animation: weather-kites 1.3s ease-in-out infinite alternate;
+}
+.weather-kite.to-left {
+  left: -74%;
+  transform-origin: 94% 98%;
+  animation-name: weather-kites-left;
+}
+@keyframes weather-kites {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes weather-kites-left {
+  from {
+    transform: scaleX(-1) rotate(-7deg);
+  }
+  to {
+    transform: scaleX(-1) rotate(5deg);
+  }
+}
+.weather-words {
+  position: absolute;
+  left: 50%;
+  bottom: calc(3% + 1.44 * min(42cqw, 32cqh));
+  max-width: 90%;
+  margin: 0;
+  padding: 0.5rem 1.1rem;
+  border-radius: 1.4rem 1.4rem 1.4rem 0.3rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  transform: translateX(-36%);
+  box-shadow: 0 0.2rem 0.6rem rgb(30 40 90 / 0.25);
+  pointer-events: none;
+  z-index: 6;
+  animation: weather-says 0.25s ease-out;
+}
+.weather-words > small {
+  display: block;
+  font-size: 0.72em;
+  font-weight: 600;
+  opacity: 0.75;
+}
+@keyframes weather-says {
+  from {
+    opacity: 0;
+    transform: translateX(-36%) scale(0.7);
+  }
+}
+.weather-cloud > .weather-hand {
+  position: absolute;
+  left: 52%;
+  top: 62%;
+  width: 3.6rem;
+  animation: weather-taps 1.1s ease-in-out infinite;
+}
+@keyframes weather-taps {
+  50% {
+    transform: translateY(-0.6rem);
+  }
+}
+
+/* ------------------------------------------------------------ what she makes it with */
+
+.weather-tongue {
+  grid-area: marks;
+  justify-self: end;
+  min-width: 4.6rem;
+  height: 2.9rem;
+  padding: 0 1rem;
+  border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  background: #fff;
+  color: #2767a8;
+  font-size: 1.1rem;
+  font-weight: 800;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+.weather-tongue:active {
+  transform: translateY(0.15rem);
+}
+.weather-tools {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.6rem;
+  padding: 0.6rem 0 0.3rem;
+}
+.weather-btn,
+.weather-heat > button {
+  display: grid;
+  place-items: center;
+  height: 4.1rem;
+  background: #fff;
+}
+.weather-btn {
+  position: relative;
+  width: 4.5rem;
+  background: #d8effd;
+  padding: 0.3rem;
+  border-radius: 1.3rem;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+.weather-btn:active {
+  transform: translateY(0.15rem);
+}
+.weather-btn:last-child {
+  background: #fff;
+}
+.weather-btn.on {
+  box-shadow: 0 0 0 0.2rem var(--gold);
+}
+.weather-btn > svg {
+  width: 92%;
+}
+.weather-btn > img {
+  height: 2.7rem;
+}
+.weather-btn > b {
+  position: absolute;
+  right: 0.25rem;
+  top: 0;
+  color: var(--go);
+  font-size: 1.7rem;
+  line-height: 1;
+}
+.weather-heat {
+  display: flex;
+  overflow: hidden;
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 0.22rem 0 var(--edge);
+}
+.weather-heat > button {
+  width: 4.1rem;
+  padding: 0.3rem;
+  opacity: 0.55;
+}
+.weather-heat > button > svg {
+  width: 94%;
+}
+.weather-heat > button.on {
+  background: #ffefc2;
+  opacity: 1;
+}
+
+@container (max-height: 15rem) {
+  .weather-words {
+    bottom: auto;
+    top: 4%;
+  }
+}
+@media (max-width: 420px) {
+  .weather-tools {
+    gap: 0.45rem;
+  }
+  .weather-btn {
+    width: 4rem;
+  }
+  .weather-heat > button {
+    width: 3.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather-rays,
+  .weather-sky.is-night > b,
+  .weather-cloud > span.is-falls > svg,
+  .is-windy .weather-crown,
+  .weather-thing.is-snail,
+  .weather-thing.is-butterfly,
+  .weather-duck,
+  .weather-cloud > .weather-hand,
+  .weather-duck.slides,
+  .weather-kite,
+  .weather-kite.to-left,
+  .weather-friend > span.hops {
+    animation: none;
+  }
+  .weather-kite.to-left {
+    transform: scaleX(-1);
+  }
+  .weather-gusts > svg {
+    animation-duration: 4s;
+  }
+}

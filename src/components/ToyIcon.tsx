@@ -41,6 +41,8 @@ export function ToyIcon({ toy }: { toy: ToyId }) {
       return <SpaceIcon />
     case 'globe':
       return <TripIcon />
+    case 'weather':
+      return <WeatherIcon />
     case 'snakes':
       return <SnakesIcon />
     case 'rows':
@@ -800,6 +802,32 @@ const PotsIcon = () => (
       strokeLinejoin="round"
       fill="none"
     />
+  </svg>
+)
+
+/** The sun looks out from behind a cloud, it rains, and there is a rainbow. */
+const WeatherIcon = () => (
+  <svg viewBox="0 0 100 70" className="game-icon" aria-hidden="true">
+    <g fill="none" strokeWidth={5}>
+      {['#FF7D6E', '#FFD862', '#6FD58A', '#62C6F5'].map((colour, i) => (
+        <path key={colour} d={`M${34 + i * 5} 68A${31 - i * 5} ${31 - i * 5} 0 0 1 ${96 - i * 5} 68`} stroke={colour} />
+      ))}
+    </g>
+    <g stroke="#FFC531" strokeWidth={4.5} strokeLinecap="round">
+      {Array.from({ length: 10 }, (_, i) => (
+        <path key={i} d="M34 5V0" transform={`rotate(${i * 36} 34 24)`} />
+      ))}
+    </g>
+    <circle cx={34} cy={24} r={15} fill="#FFC531" />
+    <path
+      d="M18 54C7 54 4 44 9 39 13 34 19 35 21 36 22 26 34 22 41 29 50 25 59 31 58 40 65 42 64 54 54 54Z"
+      fill="#fff"
+      stroke="#CFE2F5"
+      strokeWidth={2}
+    />
+    <path d="M27 43h.01M42 43h.01" stroke="#3C4566" strokeWidth={4.5} strokeLinecap="round" />
+    <path d="M31 47q3.500 4 7 0" stroke="#3C4566" strokeWidth={2} strokeLinecap="round" fill="none" />
+    <path d="M18 60l-2 6M30 60l-2 6M42 60l-2 6" stroke="#4D9FE0" strokeWidth={3.6} strokeLinecap="round" />
   </svg>
 )
 

@@ -64,6 +64,7 @@ import { POT_LINES } from '../toys/potwords'
 import { BATIK_LINES } from '../toys/batikwords'
 import { FLIP_LINES } from '../toys/flipwords'
 import { globeLines } from '../toys/globewords'
+import { WEATHER_ENGLISH } from '../toys/weatherwords'
 import { HUNT_LINES } from '../toys/huntwords'
 import { MIX_LINES } from '../toys/mixwords'
 import { SNOW_LINES } from '../toys/snowwords'
@@ -216,6 +217,7 @@ const ALWAYS = [
   ...FLIP_LINES,
   ...SNOW_LINES,
   ...globeLines(),
+  ...WEATHER_ENGLISH,
   ...HUNT_LINES,
   ...MIX_LINES,
   ...Object.values(MIRROR_SAYS),
